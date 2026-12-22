@@ -3,7 +3,7 @@
 - 原版 Original: [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire) 2.1.13 (1.20.1, LGPL-3.0)，喺 `main` branch。
 - 呢個 branch 以 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 `multiloader` branch (commit `37056351`, LGPL-3.0) 為基礎，
   支援 Minecraft 1.21.1 (NeoForge / Fabric)。1.21.1 移植工作嘅功勞屬於 Vladeezyy。
-- 需要 [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0+（取代 Citadel）。
+- [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。
 
 ## 狀態
 

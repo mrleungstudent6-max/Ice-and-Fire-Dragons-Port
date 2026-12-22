@@ -97,6 +97,10 @@ repositories {
 
 dependencies {
     implementation "dev.vladeezyy.rampart:rampart-neoforge:${rampart_version}"
+    // Rampart inside the mod's jar (jar-in-jar): players install one file, a newer Rampart in mods still wins
+    jarJar("dev.vladeezyy.rampart:rampart-neoforge:${rampart_version}") {
+        version { strictly rampart_version_range; prefer rampart_version }
+    }
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     // tools/scenetest.sh -Pwith_compat: the client and performance mods this one is played with (dev runs only)
