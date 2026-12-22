@@ -16,7 +16,7 @@ public class ItemDeathwormEgg extends Item {
     private final boolean gigantic;
 
     public ItemDeathwormEgg(boolean gigantic) {
-        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().stacksTo(1));
+        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().stacksTo(1).dispensed(com.github.alexthe666.iceandfire.recipe.IafProjectileDispenseBehavior.key(gigantic ? "deathworm_egg_giant" : "deathworm_egg")));
         this.gigantic = gigantic;
     }
 

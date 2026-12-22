@@ -6,10 +6,10 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.special.SpecialModelRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.Minecraft;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -59,16 +59,18 @@ public final class IceAndFireFabricClient implements ClientModInitializer {
 
         IafBus.post(new dev.vladeezyy.iceandfire.bus.FMLClientSetupEvent());
         IceAndFire.PROXY.clientInit();
+        IafClientSetup.registerEntityRenderers();
+        IafClientSetup.registerBlockEntityRenderers();
         IafGuiRegistry.register(new IafGuiRegistry.ScreenSink() {
             @Override
             public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor) {
-                MenuScreens.register(type, constructor);
+                Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), constructor);
             }
         });
         // item model types of the mod's item definitions (NeoForge: the Register*ItemModel*Event)
-        SpecialModelRenderers.ID_MAPPER.put(IafItemSpecialRenderer.ID, IafItemSpecialRenderer.Unbaked.MAP_CODEC);
-        RangeSelectItemModelProperties.ID_MAPPER.put(IafItemModels.ICE_OR_FIRE, IafItemModels.IceOrFire.MAP_CODEC);
-        ConditionalItemModelProperties.ID_MAPPER.put(IafItemModels.HAS_DRAGON, IafItemModels.HasDragon.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, IafItemSpecialRenderer.ID, IafItemSpecialRenderer.Unbaked.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, IafItemModels.ICE_OR_FIRE, IafItemModels.IceOrFire.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, IafItemModels.HAS_DRAGON, IafItemModels.HasDragon.MAP_CODEC);
         registerArmorRenderers();
         // the appearance particles (ghost, siren) draw as a group of their own (NeoForge: RegisterParticleGroupsEvent)
         net.fabricmc.fabric.api.client.particle.v1.ParticleGroupRegistry.register(com.github.alexthe666.iceandfire.client.particle.IafAppearanceParticle.GROUP, com.github.alexthe666.iceandfire.client.particle.IafAppearanceParticle.Group::new);

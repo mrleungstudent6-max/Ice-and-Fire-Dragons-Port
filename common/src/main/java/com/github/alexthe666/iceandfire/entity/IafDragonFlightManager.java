@@ -35,7 +35,7 @@ public class IafDragonFlightManager {
 
     public static float approach(float number, float max, float min) {
         min = Math.abs(min);
-        return number < max ? Mth.clamp(number + min, number, max) : Mth.clamp(number - min, max, number);
+        return number < max ? com.github.alexthe666.iceandfire.util.IAFMath.clamp(number + min, number, max) : com.github.alexthe666.iceandfire.util.IAFMath.clamp(number - min, max, number);
     }
 
     public static float approachDegrees(float number, float max, float min) {

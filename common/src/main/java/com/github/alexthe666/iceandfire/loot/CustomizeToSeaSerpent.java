@@ -42,4 +42,8 @@ public class CustomizeToSeaSerpent extends LootItemConditionalFunction {
     public @NotNull MapCodec<CustomizeToSeaSerpent> codec() {
         return CODEC;
     }
+
+    @Override
+    protected void validateCustom(net.minecraft.world.level.storage.loot.@NotNull ValidationContext context) {
+    }
 }

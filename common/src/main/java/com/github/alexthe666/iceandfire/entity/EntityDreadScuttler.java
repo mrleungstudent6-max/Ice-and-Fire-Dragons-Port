@@ -178,10 +178,7 @@ public class EntityDreadScuttler extends EntityDreadMob implements IAnimatedEnti
     public void setInWeb() {
     }
 
-    @Override
-    public boolean canBeAffected(MobEffectInstance potioneffectIn) {
-        return potioneffectIn.getEffect() != MobEffects.POISON && super.canBeAffected(potioneffectIn);
-    }
+    // effect immunity: the entity type tags immune_to_poison / immune_to_wither (26.4: canBeAffected is final)
 
     public boolean isBesideClimbableBlock() {
         return (this.entityData.get(CLIMBING).byteValue() & 1) != 0;

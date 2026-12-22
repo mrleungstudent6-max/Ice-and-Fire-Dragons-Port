@@ -97,7 +97,7 @@ public class TileEntityEggInIce extends BlockEntity {
 
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.@NotNull Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

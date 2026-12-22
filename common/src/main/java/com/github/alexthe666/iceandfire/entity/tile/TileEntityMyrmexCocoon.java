@@ -117,7 +117,7 @@ public class TileEntityMyrmexCocoon extends RandomizableContainerBlockEntity {
 
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.@NotNull Provider registries) {
         return this.saveWithFullMetadata(registries);
     }
 

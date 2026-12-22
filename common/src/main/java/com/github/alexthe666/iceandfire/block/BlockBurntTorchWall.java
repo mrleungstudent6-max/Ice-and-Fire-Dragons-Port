@@ -5,7 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -18,7 +20,7 @@ public class BlockBurntTorchWall extends WallTorchBlock implements IDreadBlock {
                     .mapColor(MapColor.WOOD)
                     .ignitedByLava()
                     .lightLevel((state) -> 0)
-                    .sound(SoundType.WOOD).noOcclusion().dynamicShape()
+                    .sound(BlockSoundSets.WOOD).noOcclusion().dynamicShape()
                     .overrideLootTable(IafBlockRegistry.BURNT_TORCH.get().getLootTable())
                     .noCollision());
     }

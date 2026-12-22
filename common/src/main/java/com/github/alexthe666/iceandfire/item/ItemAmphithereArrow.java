@@ -21,7 +21,7 @@ import java.util.List;
 public class ItemAmphithereArrow extends ArrowItem {
 
     public ItemAmphithereArrow() {
-        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps()/*.tab(IceAndFire.TAB_ITEMS)*/);
+        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps()/*.tab(IceAndFire.TAB_ITEMS)*/.dispensed(com.github.alexthe666.iceandfire.recipe.IafProjectileDispenseBehavior.key("amphithere_arrow")));
     }
 
     @Override

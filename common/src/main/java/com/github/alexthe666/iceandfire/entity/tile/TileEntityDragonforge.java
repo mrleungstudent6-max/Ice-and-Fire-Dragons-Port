@@ -135,7 +135,7 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
                     }
                 }
             } else if (!entityDragonforge.isBurning() && entityDragonforge.cookTime > 0) {
-                entityDragonforge.cookTime = Mth.clamp(entityDragonforge.cookTime - 2, 0,
+                entityDragonforge.cookTime = com.github.alexthe666.iceandfire.util.IAFMath.clamp(entityDragonforge.cookTime - 2, 0,
                     entityDragonforge.getMaxCookTime());
             }
 
@@ -455,7 +455,7 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
 
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.@NotNull Provider registries) {
         return this.saveWithFullMetadata(registries);
     }
 

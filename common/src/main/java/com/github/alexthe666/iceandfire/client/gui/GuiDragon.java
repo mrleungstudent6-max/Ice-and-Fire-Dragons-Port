@@ -1,5 +1,5 @@
 package com.github.alexthe666.iceandfire.client.gui;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 
 import org.joml.Vector3f;
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -28,22 +28,29 @@ public class GuiDragon extends AbstractContainerScreen<ContainerDragon> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor matrixStack, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor matrixStack) {
+        int mouseX = matrixStack.mouseX();
+        int mouseY = matrixStack.mouseY();
 
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor matrixStack, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(matrixStack, mouseX, mouseY, partialTicks);
-        this.extractTooltip(matrixStack, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor matrixStack) {
+        int mouseX = matrixStack.mouseX();
+        int mouseY = matrixStack.mouseY();
+        float partialTicks = matrixStack.partialTicks();
+        super.extractRenderState(matrixStack);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor matrixStack, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(matrixStack, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor matrixStack) {
+        int mouseX = matrixStack.mouseX();
+        int mouseY = matrixStack.mouseY();
+        float partialTicks = matrixStack.partialTicks();
+        super.extractBackground(matrixStack);
         int k = (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
-        matrixStack.blit(RenderPipelines.GUI_TEXTURED, texture, k, l, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
+        matrixStack.blit(GuiPipeline.TEXTURED, texture, k, l, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
         Entity entity = IceAndFire.PROXY.getReferencedMob();
         if (entity instanceof EntityDragonBase) {
             EntityDragonBase dragon = (EntityDragonBase) entity;

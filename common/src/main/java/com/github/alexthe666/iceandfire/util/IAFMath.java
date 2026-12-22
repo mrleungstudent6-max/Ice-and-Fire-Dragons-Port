@@ -43,4 +43,17 @@ public class IAFMath {
             }
         }
     }
+
+    // Mth.clamp of the versions before 26.4 (removed): unlike Math.clamp it takes min > max (small hydra, shallow water)
+    public static int clamp(int value, int min, int max) {
+        return Math.min(Math.max(value, min), max);
+    }
+
+    public static float clamp(float value, float min, float max) {
+        return value < min ? min : Math.min(value, max);
+    }
+
+    public static double clamp(double value, double min, double max) {
+        return value < min ? min : Math.min(value, max);
+    }
 }

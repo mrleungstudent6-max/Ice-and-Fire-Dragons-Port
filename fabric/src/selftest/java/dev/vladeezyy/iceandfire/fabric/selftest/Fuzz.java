@@ -207,11 +207,7 @@ public final class Fuzz {
                         level.setChunkForced(500, 500, true);
                         level.getChunk(500, 500);
                         safe("place structure", () -> {
-                            try {
-                                server.getCommands().getDispatcher().execute("place structure " + id + " 8000 100 8000", server.createCommandSourceStack().withSuppressedOutput());
-                            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException notHere) {
-                                IceAndFire.LOGGER.info("[fuzz] {}: {}", what, notHere.getMessage()); // the biome or the ground: no bug
-                            }
+                                server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "place structure " + id + " 8000 100 8000");
                         });
                     });
                 }

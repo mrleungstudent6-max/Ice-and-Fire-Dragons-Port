@@ -161,7 +161,7 @@ public class RenderStoneStatue extends IafEntityRenderer<EntityStoneStatue> {
         matrixStackIn.popPose();
 
         if (entityIn.getCrackAmount() >= 1) {
-            int i = Mth.clamp(entityIn.getCrackAmount() - 1, 0, DESTROY_STAGES.length - 1);
+            int i = com.github.alexthe666.iceandfire.util.IAFMath.clamp(entityIn.getCrackAmount() - 1, 0, DESTROY_STAGES.length - 1);
             RenderType crackTex = IafRenderType.getStoneCrackRenderType(DESTROY_STAGES[i]);
             VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(crackTex);
             matrixStackIn.pushPose();

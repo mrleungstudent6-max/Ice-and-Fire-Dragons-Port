@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 public class ItemRottenEgg extends Item {
 
     public ItemRottenEgg() {
-        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps());
+        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().dispensed(com.github.alexthe666.iceandfire.recipe.IafProjectileDispenseBehavior.key("rotten_egg")));
     }
 
     @Override

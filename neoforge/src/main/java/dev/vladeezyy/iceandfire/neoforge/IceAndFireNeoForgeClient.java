@@ -13,11 +13,12 @@ import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.IafClientSetup;
@@ -37,7 +38,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -59,20 +59,32 @@ public final class IceAndFireNeoForgeClient {
         modBus.addListener(IceAndFireNeoForgeClient::registerClientExtensions);
         modBus.addListener((RegisterRenderPipelinesEvent event) -> {
             for (var pipeline : IafRenderType.pipelines()) {
-                event.registerPipeline(pipeline);
+                event.registerStaticPipeline(pipeline, net.minecraft.client.renderer.RenderPassLayouts.COLOR_DEPTH);
             }
         });
-        modBus.addListener((RegisterSpecialModelRendererEvent event) -> event.register(IafItemSpecialRenderer.ID, IafItemSpecialRenderer.Unbaked.MAP_CODEC));
-        modBus.addListener((RegisterRangeSelectItemModelPropertyEvent event) -> event.register(IafItemModels.ICE_OR_FIRE, IafItemModels.IceOrFire.MAP_CODEC));
-        modBus.addListener((RegisterConditionalItemModelPropertyEvent event) -> event.register(IafItemModels.HAS_DRAGON, IafItemModels.HasDragon.MAP_CODEC));
+        // 26.4: renderers and item model types are entries of the client registries
+        modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent event) -> {
+            if (event.getRegistryKey() == ClientRegistries.ENTITY_RENDERER) {
+                IafClientSetup.registerEntityRenderers();
+            } else if (event.getRegistryKey() == ClientRegistries.BLOCK_ENTITY_RENDERER) {
+                IafClientSetup.registerBlockEntityRenderers();
+            } else if (event.getRegistryKey() == ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE) {
+                Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, IafItemSpecialRenderer.ID, IafItemSpecialRenderer.Unbaked.MAP_CODEC);
+            } else if (event.getRegistryKey() == ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE) {
+                Registry.register(BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, IafItemModels.ICE_OR_FIRE, IafItemModels.IceOrFire.MAP_CODEC);
+            } else if (event.getRegistryKey() == ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE) {
+                Registry.register(BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, IafItemModels.HAS_DRAGON, IafItemModels.HasDragon.MAP_CODEC);
+            } else if (event.getRegistryKey() == ClientRegistries.MENU_SCREEN) {
+                IafGuiRegistry.register(new IafGuiRegistry.ScreenSink() {
+                    @Override
+                    public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor) {
+                        Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), constructor);
+                    }
+                });
+            }
+        });
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) -> NeoForgeClientPlatform.KEYS.forEach(event::register));
         modBus.addListener((RegisterParticleGroupsEvent event) -> event.register(IafAppearanceParticle.GROUP, IafAppearanceParticle.Group::new));
-        modBus.addListener((RegisterMenuScreensEvent event) -> IafGuiRegistry.register(new IafGuiRegistry.ScreenSink() {
-            @Override
-            public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor) {
-                event.register(type, constructor);
-            }
-        }));
 
         IEventBus bus = NeoForge.EVENT_BUS;
         // RenderLivingEvent and RenderPlayerEvent: posted by the common LivingEntityRendererMixin on 26.x

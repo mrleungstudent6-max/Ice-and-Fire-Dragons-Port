@@ -80,7 +80,7 @@ public class TileEntityDreadSpawner extends BlockEntity implements Spawner {
     }
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.@NotNull Provider registries) {
         CompoundTag compoundtag = this.saveCustomOnly(registries);
         compoundtag.remove("SpawnPotentials");
         return compoundtag;

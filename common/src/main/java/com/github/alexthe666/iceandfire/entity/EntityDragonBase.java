@@ -899,7 +899,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     public void setHunger(int hunger) {
-        this.entityData.set(HUNGER, Mth.clamp(hunger, 0, 100));
+        this.entityData.set(HUNGER, com.github.alexthe666.iceandfire.util.IAFMath.clamp(hunger, 0, 100));
     }
 
     public int getVariant() {
@@ -1390,13 +1390,20 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
 
     /**
      * The original's isChained() was inverted (true for a dragon without a chain), so a wild dragon never counted as
-     * stuck: it never dug (dragonDigWhenStuck) nor teleported out (the navigator's stuck handler). Kept so with the fixed
-     * isChained(): a chained dragon does neither either, it would break off its chain.
+     * stuck: it never dug (dragonDigWhenStuck) nor teleported out (the navigator's stuck handler), while a wild dragon with
+     * a chain did. Config: with fixDragonChainCheck a chained dragon does neither either, it would break off its chain.
      */
-    public static final boolean WILD_DRAGONS_HANDLE_STUCK = false;
+    public boolean skipsStuckHandling() {
+        return isTame() || IafConfig.fixDragonChainCheck || !isChained();
+    }
+
+    /** Whether the dragon wants to land early because of its chain; in 1.20.1 it was the dragon without one that did */
+    private boolean landsEarly() {
+        return isChained() == IafConfig.fixDragonChainCheck;
+    }
 
     private boolean isStuck() {
-        boolean skip = isChained() || isTame() || !WILD_DRAGONS_HANDLE_STUCK;
+        boolean skip = skipsStuckHandling();
 
         if (skip) {
             return false;
@@ -1552,7 +1559,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     public boolean doesWantToLand() {
-        return this.flyTicks > 6000 || isGoingDown() || flyTicks > 40 && this.flyProgress == 0 || this.isChained() && flyTicks > 100;
+        return this.flyTicks > 6000 || isGoingDown() || flyTicks > 40 && this.flyProgress == 0 || flyTicks > 100 && this.landsEarly();
     }
 
     public abstract String getVariantName(int variant);
@@ -1614,7 +1621,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         } else {
             yBodyRot = getYRot();
             final float modTick_0 = this.getAnimationTick() - 25;
-            final float modTick_1 = this.getAnimationTick() > 25 && this.getAnimationTick() < 55 ? 8 * Mth.clamp(Mth.sin((float) (Math.PI + modTick_0 * 0.25)), -0.8F, 0.8F) : 0;
+            final float modTick_1 = this.getAnimationTick() > 25 && this.getAnimationTick() < 55 ? 8 * com.github.alexthe666.iceandfire.util.IAFMath.clamp(Mth.sin((float) (Math.PI + modTick_0 * 0.25)), -0.8F, 0.8F) : 0;
             final float modTick_2 = this.getAnimationTick() > 30 ? 10 : Math.max(0, this.getAnimationTick() - 20);
             final float radius = 0.75F * (0.6F * getRenderSize() / 3) * -3;
             final float angle = (0.01745329251F * this.yBodyRot) + 3.15F + (modTick_1 * 2F) * 0.015F;
@@ -1693,7 +1700,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
             return false;
         }
 
-        if ((dmg.type().msgId().contains("arrow") || getVehicle() != null && dmg.getEntity() != null && dmg.getEntity().is(this.getVehicle())) && this.isPassenger()) {
+        if ((dmg.type().msgId().contains("arrow") || getVehicle() != null && dmg.getEntity() != null && com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(dmg.getEntity(), this.getVehicle())) && this.isPassenger()) {
             return false;
         }
 
@@ -1836,7 +1843,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGroundIn, @NotNull BlockState state, @NotNull BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, @NotNull BlockState state, @NotNull BlockPos pos) {
     }
 
     public float getRenderSize() {
@@ -2118,7 +2125,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                     strafing *= 0.1f;
                     // Diving is faster
                     // Todo: a new and better algorithm much like elytra flying
-                    glidingSpeedBonus = (float) Mth.clamp(glidingSpeedBonus + this.getDeltaMovement().y * -0.05d, -0.8d, 1.5d);
+                    glidingSpeedBonus = (float) com.github.alexthe666.iceandfire.util.IAFMath.clamp(glidingSpeedBonus + this.getDeltaMovement().y * -0.05d, -0.8d, 1.5d);
                     speed += glidingSpeedBonus;
                     // Try to match the moving vector to the rider's look vector
                     forward = Mth.abs(Mth.cos(this.getXRot() * ((float) Math.PI / 180F)));
@@ -2239,7 +2246,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
             if (!this.isHovering()) {
                 this.incrementDragonPitch((float) (verticalDelta) * 10);
             }
-            this.setDragonPitch(Mth.clamp(this.getDragonPitch(), -60, 40));
+            this.setDragonPitch(com.github.alexthe666.iceandfire.util.IAFMath.clamp(this.getDragonPitch(), -60, 40));
             final float plateau = 2;
             final float planeDist = (float) ((Math.abs(this.getDeltaMovement().x) + Math.abs(this.getDeltaMovement().z)) * 6F);
             if (this.getDragonPitch() > plateau) {
@@ -2554,7 +2561,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     private boolean isOwnersPet(LivingEntity living) {
-        return this.isTame() && this.getOwner() != null && living instanceof TamableAnimal && ((TamableAnimal) living).getOwner() != null && this.getOwner().is(((TamableAnimal) living).getOwner());
+        return this.isTame() && this.getOwner() != null && living instanceof TamableAnimal && ((TamableAnimal) living).getOwner() != null && EntityMutlipartPart.isSame(this.getOwner(), ((TamableAnimal) living).getOwner());
     }
 
     public boolean isDirectPathBetweenPoints(Entity entity, Vec3 vec1, Vec3 vec2) {
@@ -2813,11 +2820,11 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     public boolean isPart(Entity entityHit) {
-        return headPart != null && headPart.is(entityHit) || neckPart != null && neckPart.is(entityHit) ||
-                leftWingLowerPart != null && leftWingLowerPart.is(entityHit) || rightWingLowerPart != null && rightWingLowerPart.is(entityHit) ||
-                leftWingUpperPart != null && leftWingUpperPart.is(entityHit) || rightWingUpperPart != null && rightWingUpperPart.is(entityHit) ||
-                tail1Part != null && tail1Part.is(entityHit) || tail2Part != null && tail2Part.is(entityHit) ||
-                tail3Part != null && tail3Part.is(entityHit) || tail4Part != null && tail4Part.is(entityHit);
+        return headPart != null && com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(headPart, entityHit) || neckPart != null && com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(neckPart, entityHit) ||
+                leftWingLowerPart != null && com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(leftWingLowerPart, entityHit) || rightWingLowerPart != null && com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(rightWingLowerPart, entityHit) ||
+                leftWingUpperPart != null && com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(leftWingUpperPart, entityHit) || rightWingUpperPart != null && com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(rightWingUpperPart, entityHit) ||
+                tail1Part != null && com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(tail1Part, entityHit) || tail2Part != null && com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(tail2Part, entityHit) ||
+                tail3Part != null && com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(tail3Part, entityHit) || tail4Part != null && com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(tail4Part, entityHit);
     }
 
     @Override

@@ -228,7 +228,7 @@ public class EntityHydra extends Monster implements IAnimatedEntity, IMultipartE
         }
 
         if (this.getSeveredHead() != -1 && this.getSeveredHead() < this.getHeadCount()) {
-            this.setSeveredHead(Mth.clamp(this.getSeveredHead(), 0, this.getHeadCount() - 1));
+            this.setSeveredHead(com.github.alexthe666.iceandfire.util.IAFMath.clamp(this.getSeveredHead(), 0, this.getHeadCount() - 1));
             regrowHeadCooldown++;
             if (regrowHeadCooldown >= 100) {
                 headDamageTracker[this.getSeveredHead()] = 0;
@@ -443,19 +443,19 @@ public class EntityHydra extends Monster implements IAnimatedEntity, IMultipartE
     }
 
     public int getHeadCount() {
-        return Mth.clamp(this.entityData.get(HEAD_COUNT).intValue(), 1, HEADS);
+        return com.github.alexthe666.iceandfire.util.IAFMath.clamp(this.entityData.get(HEAD_COUNT).intValue(), 1, HEADS);
     }
 
     public void setHeadCount(int count) {
-        this.entityData.set(HEAD_COUNT, Mth.clamp(count, 1, HEADS));
+        this.entityData.set(HEAD_COUNT, com.github.alexthe666.iceandfire.util.IAFMath.clamp(count, 1, HEADS));
     }
 
     public int getSeveredHead() {
-        return Mth.clamp(this.entityData.get(SEVERED_HEAD).intValue(), -1, HEADS);
+        return com.github.alexthe666.iceandfire.util.IAFMath.clamp(this.entityData.get(SEVERED_HEAD).intValue(), -1, HEADS);
     }
 
     public void setSeveredHead(int count) {
-        this.entityData.set(SEVERED_HEAD, Mth.clamp(count, -1, HEADS));
+        this.entityData.set(SEVERED_HEAD, com.github.alexthe666.iceandfire.util.IAFMath.clamp(count, -1, HEADS));
     }
 
     @Override
@@ -471,10 +471,7 @@ public class EntityHydra extends Monster implements IAnimatedEntity, IMultipartE
         }
     }
 
-    @Override
-    public boolean canBeAffected(MobEffectInstance potioneffectIn) {
-        return potioneffectIn.getEffect() != MobEffects.POISON && super.canBeAffected(potioneffectIn);
-    }
+    // effect immunity: the entity type tags immune_to_poison / immune_to_wither (26.4: canBeAffected is final)
 
     public void onHitHead(float damage, int headIndex) {
         lastHitHead = headIndex;

@@ -80,9 +80,9 @@ public class DeathWormAIAttack extends Goal {
         if (target == null)
             return;
         worm.lookAt(target, 260, 30);
-        final double smoothX = Mth.clamp(Math.abs(target.getX() - worm.getX()), 0, 1);
+        final double smoothX = com.github.alexthe666.iceandfire.util.IAFMath.clamp(Math.abs(target.getX() - worm.getX()), 0, 1);
         //MathHelper.clamp(Math.abs(target.getPosY() - worm.getPosY()), 0, 1);
-        final double smoothZ = Mth.clamp(Math.abs(target.getZ() - worm.getZ()), 0, 1);
+        final double smoothZ = com.github.alexthe666.iceandfire.util.IAFMath.clamp(Math.abs(target.getZ() - worm.getZ()), 0, 1);
         final double d0 = (target.getX() - this.worm.getX()) * 0.2 * smoothX;
         //Math.signum(target.getPosY() - this.worm.getPosY());
         final double d2 = (target.getZ() - this.worm.getZ()) * 0.2 * smoothZ;
@@ -115,7 +115,7 @@ public class DeathWormAIAttack extends Goal {
             this.worm.setXRot(Mth.rotLerp(this.worm.getXRot(), 0.0F, 0.2F));
         } else {
             final double d0 = vector3d.horizontalDistance();
-            final double d1 = vector3d.length() < 1.0E-6 ? 0.0D : Math.signum(-vector3d.y) * Math.acos(Mth.clamp(d0 / vector3d.length(), -1.0D, 1.0D)) * (180F / (float) Math.PI);
+            final double d1 = vector3d.length() < 1.0E-6 ? 0.0D : Math.signum(-vector3d.y) * Math.acos(com.github.alexthe666.iceandfire.util.IAFMath.clamp(d0 / vector3d.length(), -1.0D, 1.0D)) * (180F / (float) Math.PI);
             this.worm.setXRot((float) d1);
         }
         if (shouldJump())

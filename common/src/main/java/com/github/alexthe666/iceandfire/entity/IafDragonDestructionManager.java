@@ -42,8 +42,6 @@ public class IafDragonDestructionManager {
     private static final int BREATH_STOP_GRACE = 1;
     /** A client draws the flame this long after the last sync, in case the stop never arrives. */
     private static final int CLIENT_BREATH_HOLD = 2 * BREATH_SYNC_INTERVAL;
-    /** The blocks of the breath area are attacked once per this many ticks, with the chances of the ticks in between. */
-    private static final int BLOCK_PASS_INTERVAL = 5;
     /** Spots along the strip a wall takes the breath on (the old walk cast one ray per step, from the eyes) */
     private static final int MAX_STRIP_SPOTS = 6;
     /** Spots waiting for the block pass; a full list is attacked at once */
@@ -239,7 +237,7 @@ public class IafDragonDestructionManager {
     /**
      * One tick of breath ending at {@code end}, {@code hits} times (once per step behind a wall). Entities and forge
      * inputs at the end are hit every tick as before. Blocks: the hits are spread over the strip from
-     * {@code stripStart} (null: none) to the end, and attacked once per {@link #BLOCK_PASS_INTERVAL} ticks with the
+     * {@code stripStart} (null: none) to the end, and attacked once per {@link IafConfig#dragonBreathBlockInterval} ticks with the
      * chances of all hits since the last pass (were 125 or 343 blocks per hit, up to 100 hits per tick behind a wall).
      */
     private static void breathAt(final Level level, final EntityDragonBase dragon, final BreathState state, final int hits, @Nullable final Vec3 stripStart, final Vec3 end) {
@@ -264,8 +262,8 @@ public class IafDragonDestructionManager {
             }
         }
         final long now = level.getGameTime();
-        if (now >= state.nextBlockPass || state.nextBlockPass - now > BLOCK_PASS_INTERVAL) {
-            state.nextBlockPass = now + BLOCK_PASS_INTERVAL;
+        if (now >= state.nextBlockPass || state.nextBlockPass - now > IafConfig.dragonBreathBlockInterval) {
+            state.nextBlockPass = now + IafConfig.dragonBreathBlockInterval;
             flushBlocks(level, dragon, state);
         }
         applyBreath(level, center, dragon, hits, 0);
@@ -367,7 +365,7 @@ public class IafDragonDestructionManager {
                         (double) center.getZ() + damageRadius
                 )
         ).forEach(target -> {
-            if (!DragonUtils.onSameTeam(dragon, target) && !dragon.is(target) && dragon.hasLineOfSight(target)) {
+            if (!DragonUtils.onSameTeam(dragon, target) && !com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(dragon, target) && dragon.hasLineOfSight(target)) {
                 target.hurt(damageSource, stageDamage);
                 for (int i = 0; i < effectRepeats; i++) {
                     applyDragonEffect(target, dragon, statusDuration);
@@ -520,7 +518,7 @@ public class IafDragonDestructionManager {
                         (double) center.getZ() + z
                 )
         ).forEach(target -> {
-            if (!dragon.isAlliedTo(target) && !dragon.is(target) && dragon.hasLineOfSight(target)) {
+            if (!dragon.isAlliedTo(target) && !com.github.alexthe666.iceandfire.entity.EntityMutlipartPart.isSame(dragon, target) && dragon.hasLineOfSight(target)) {
                 target.hurt(damageSource, stageDamage);
                 applyDragonEffect(target, dragon, statusDuration);
             }

@@ -181,7 +181,7 @@ public class TileEntityPodium extends BaseContainerBlockEntity implements Worldl
 
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.@NotNull Provider registries) {
         return this.saveWithFullMetadata(registries);
     }
 

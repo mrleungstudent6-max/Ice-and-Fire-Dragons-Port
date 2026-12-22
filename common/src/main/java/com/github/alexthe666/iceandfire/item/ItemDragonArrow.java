@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class ItemDragonArrow extends ArrowItem {
     public ItemDragonArrow() {
-        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps());
+        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().dispensed(com.github.alexthe666.iceandfire.recipe.IafProjectileDispenseBehavior.key("dragonbone_arrow")));
     }
 
     @Override

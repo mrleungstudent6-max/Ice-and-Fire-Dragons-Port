@@ -21,7 +21,7 @@ import java.util.List;
 public class ItemSeaSerpentArrow extends ArrowItem {
 
     public ItemSeaSerpentArrow() {
-        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps()/*.tab(IceAndFire.TAB_ITEMS)*/);
+        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps()/*.tab(IceAndFire.TAB_ITEMS)*/.dispensed(com.github.alexthe666.iceandfire.recipe.IafProjectileDispenseBehavior.key("sea_serpent_arrow")));
     }
 
     @Override

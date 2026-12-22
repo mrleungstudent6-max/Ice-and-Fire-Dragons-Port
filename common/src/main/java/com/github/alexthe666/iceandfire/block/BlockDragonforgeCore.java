@@ -17,7 +17,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -45,7 +47,7 @@ public class BlockDragonforgeCore extends BaseEntityBlock implements IDragonProo
                 .mapColor(MapColor.METAL)
                 .dynamicShape()
                 .strength(40, 500)
-                .sound(SoundType.METAL)
+                .sound(BlockSoundSets.METAL)
                 .lightLevel((state) -> activated ? 15 : 0)
         );
 

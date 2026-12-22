@@ -444,7 +444,7 @@ public class EntitySiren extends Monster implements IAnimatedEntity, IVillagerFe
     }
 
     public void setSingingPose(int pose) {
-        this.entityData.set(SING_POSE, Mth.clamp(pose, 0, 2));
+        this.entityData.set(SING_POSE, com.github.alexthe666.iceandfire.util.IAFMath.clamp(pose, 0, 2));
     }
 
 

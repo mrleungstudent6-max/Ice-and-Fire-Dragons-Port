@@ -46,75 +46,89 @@ public class IafClientSetup {
     public static final Identifier GHOST_CHEST_RIGHT_LOCATION = Identifier.fromNamespaceAndPath(IceAndFire.MODID, "models/ghost/ghost_chest_right");
 
 
-    public static void clientInit() {
-        EntityRenderers.register(IafEntityRegistry.FIRE_DRAGON.get(), x -> new RenderDragonBase(x, FIRE_DRAGON_BASE_MODEL, 0));
-        EntityRenderers.register(IafEntityRegistry.ICE_DRAGON.get(), manager -> new RenderDragonBase(manager, ICE_DRAGON_BASE_MODEL, 1));
-        EntityRenderers.register(IafEntityRegistry.LIGHTNING_DRAGON.get(), manager -> new RenderLightningDragon(manager, LIGHTNING_DRAGON_BASE_MODEL, 2));
-        EntityRenderers.register(IafEntityRegistry.DRAGON_EGG.get(), RenderDragonEgg::new);
-        EntityRenderers.register(IafEntityRegistry.DRAGON_ARROW.get(), RenderDragonArrow::new);
-        EntityRenderers.register(IafEntityRegistry.DRAGON_SKULL.get(), manager -> new RenderDragonSkull(manager, FIRE_DRAGON_BASE_MODEL, ICE_DRAGON_BASE_MODEL, LIGHTNING_DRAGON_BASE_MODEL));
-        EntityRenderers.register(IafEntityRegistry.FIRE_DRAGON_CHARGE.get(), manager -> new RenderDragonFireCharge(manager, true));
-        EntityRenderers.register(IafEntityRegistry.ICE_DRAGON_CHARGE.get(), manager -> new RenderDragonFireCharge(manager, false));
-        EntityRenderers.register(IafEntityRegistry.LIGHTNING_DRAGON_CHARGE.get(), RenderDragonLightningCharge::new);
-        EntityRenderers.register(IafEntityRegistry.HIPPOGRYPH_EGG.get(), ThrownItemRenderer::new);
-        EntityRenderers.register(IafEntityRegistry.HIPPOGRYPH.get(), RenderHippogryph::new);
-        EntityRenderers.register(IafEntityRegistry.STONE_STATUE.get(), RenderStoneStatue::new);
-        EntityRenderers.register(IafEntityRegistry.GORGON.get(), RenderGorgon::new);
-        EntityRenderers.register(IafEntityRegistry.PIXIE.get(), RenderPixie::new);
-        EntityRenderers.register(IafEntityRegistry.CYCLOPS.get(), RenderCyclops::new);
-        EntityRenderers.register(IafEntityRegistry.SIREN.get(), RenderSiren::new);
-        EntityRenderers.register(IafEntityRegistry.HIPPOCAMPUS.get(), RenderHippocampus::new);
-        EntityRenderers.register(IafEntityRegistry.DEATH_WORM.get(), RenderDeathWorm::new);
-        EntityRenderers.register(IafEntityRegistry.DEATH_WORM_EGG.get(), ThrownItemRenderer::new);
-        EntityRenderers.register(IafEntityRegistry.COCKATRICE.get(), RenderCockatrice::new);
-        EntityRenderers.register(IafEntityRegistry.COCKATRICE_EGG.get(), ThrownItemRenderer::new);
-        EntityRenderers.register(IafEntityRegistry.STYMPHALIAN_BIRD.get(), RenderStymphalianBird::new);
-        EntityRenderers.register(IafEntityRegistry.STYMPHALIAN_FEATHER.get(), RenderStymphalianFeather::new);
-        EntityRenderers.register(IafEntityRegistry.STYMPHALIAN_ARROW.get(), RenderStymphalianArrow::new);
-        EntityRenderers.register(IafEntityRegistry.TROLL.get(), RenderTroll::new);
-        EntityRenderers.register(IafEntityRegistry.MYRMEX_WORKER.get(), manager -> new RenderMyrmexBase(manager, new ModelMyrmexWorker(), 0.5F));
-        EntityRenderers.register(IafEntityRegistry.MYRMEX_SOLDIER.get(), manager -> new RenderMyrmexBase(manager, new ModelMyrmexSoldier(), 0.75F));
-        EntityRenderers.register(IafEntityRegistry.MYRMEX_QUEEN.get(), manager -> new RenderMyrmexBase(manager, new ModelMyrmexQueen(), 1.25F));
-        EntityRenderers.register(IafEntityRegistry.MYRMEX_EGG.get(), RenderMyrmexEgg::new);
-        EntityRenderers.register(IafEntityRegistry.MYRMEX_SENTINEL.get(), manager -> new RenderMyrmexBase(manager, new ModelMyrmexSentinel(), 0.85F));
-        EntityRenderers.register(IafEntityRegistry.MYRMEX_ROYAL.get(), manager -> new RenderMyrmexBase(manager, new ModelMyrmexRoyal(), 0.75F));
-        EntityRenderers.register(IafEntityRegistry.MYRMEX_SWARMER.get(), manager -> new RenderMyrmexBase(manager, new ModelMyrmexRoyal(), 0.25F));
-        EntityRenderers.register(IafEntityRegistry.AMPHITHERE.get(), RenderAmphithere::new);
-        EntityRenderers.register(IafEntityRegistry.AMPHITHERE_ARROW.get(), RenderAmphithereArrow::new);
-        EntityRenderers.register(IafEntityRegistry.SEA_SERPENT.get(), manager -> new RenderSeaSerpent(manager, SEA_SERPENT_BASE_MODEL));
-        EntityRenderers.register(IafEntityRegistry.SEA_SERPENT_BUBBLES.get(), RenderNothing::new);
-        EntityRenderers.register(IafEntityRegistry.SEA_SERPENT_ARROW.get(), RenderSeaSerpentArrow::new);
-        EntityRenderers.register(IafEntityRegistry.CHAIN_TIE.get(), RenderChainTie::new);
-        EntityRenderers.register(IafEntityRegistry.PIXIE_CHARGE.get(), RenderNothing::new);
-        EntityRenderers.register(IafEntityRegistry.TIDE_TRIDENT.get(), RenderTideTrident::new);
-        EntityRenderers.register(IafEntityRegistry.MOB_SKULL.get(), manager -> new RenderMobSkull(manager, SEA_SERPENT_BASE_MODEL));
-        EntityRenderers.register(IafEntityRegistry.DREAD_SCUTTLER.get(), RenderDreadScuttler::new);
-        EntityRenderers.register(IafEntityRegistry.DREAD_GHOUL.get(), RenderDreadGhoul::new);
-        EntityRenderers.register(IafEntityRegistry.DREAD_BEAST.get(), RenderDreadBeast::new);
-        EntityRenderers.register(IafEntityRegistry.DREAD_SCUTTLER.get(), RenderDreadScuttler::new);
-        EntityRenderers.register(IafEntityRegistry.DREAD_THRALL.get(), RenderDreadThrall::new);
-        EntityRenderers.register(IafEntityRegistry.DREAD_LICH.get(), RenderDreadLich::new);
-        EntityRenderers.register(IafEntityRegistry.DREAD_LICH_SKULL.get(), RenderDreadLichSkull::new);
-        EntityRenderers.register(IafEntityRegistry.DREAD_KNIGHT.get(), RenderDreadKnight::new);
-        EntityRenderers.register(IafEntityRegistry.DREAD_HORSE.get(), RenderDreadHorse::new);
-        EntityRenderers.register(IafEntityRegistry.HYDRA.get(), RenderHydra::new);
-        EntityRenderers.register(IafEntityRegistry.HYDRA_BREATH.get(), RenderNothing::new);
-        EntityRenderers.register(IafEntityRegistry.HYDRA_ARROW.get(), RenderHydraArrow::new);
-        EntityRenderers.register(IafEntityRegistry.SLOW_MULTIPART.get(), RenderNothing::new);
-        EntityRenderers.register(IafEntityRegistry.DRAGON_MULTIPART.get(), RenderNothing::new);
-        EntityRenderers.register(IafEntityRegistry.CYCLOPS_MULTIPART.get(), RenderNothing::new);
-        EntityRenderers.register(IafEntityRegistry.HYDRA_MULTIPART.get(), RenderNothing::new);
-        EntityRenderers.register(IafEntityRegistry.GHOST.get(), RenderGhost::new);
-        EntityRenderers.register(IafEntityRegistry.GHOST_SWORD.get(), RenderGhostSword::new);
+    /** 26.4: renderers are entries of client registries, under the id of their type */
+    private static <T extends net.minecraft.world.entity.Entity> void entity(net.minecraft.world.entity.EntityType<? extends T> type, net.minecraft.client.renderer.entity.EntityRendererProvider<T> provider) {
+        net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER,
+            net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
+    }
 
-        BlockEntityRenderers.register(IafTileEntityRegistry.PODIUM.get(), RenderPodium::new);
-        BlockEntityRenderers.register(IafTileEntityRegistry.IAF_LECTERN.get(), RenderLectern::new);
-        BlockEntityRenderers.register(IafTileEntityRegistry.EGG_IN_ICE.get(), RenderEggInIce::new);
-        BlockEntityRenderers.register(IafTileEntityRegistry.PIXIE_HOUSE.get(), RenderPixieHouse::new);
-        BlockEntityRenderers.register(IafTileEntityRegistry.PIXIE_JAR.get(), RenderJar::new);
-        BlockEntityRenderers.register(IafTileEntityRegistry.DREAD_PORTAL.get(), RenderDreadPortal::new);
-        BlockEntityRenderers.register(IafTileEntityRegistry.DREAD_SPAWNER.get(), RenderDreadSpawner::new);
-        BlockEntityRenderers.register(IafTileEntityRegistry.GHOST_CHEST.get(), RenderGhostChest::new);
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void blockEntity(net.minecraft.world.level.block.entity.BlockEntityType<? extends T> type, net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
+        net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+            net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
+    }
+
+    /** NeoForge: RegisterEvent of the client registries; Fabric: its client initializer */
+    public static void registerEntityRenderers() {
+        entity(IafEntityRegistry.FIRE_DRAGON.get(), x -> new RenderDragonBase(x, FIRE_DRAGON_BASE_MODEL, 0));
+        entity(IafEntityRegistry.ICE_DRAGON.get(), manager -> new RenderDragonBase(manager, ICE_DRAGON_BASE_MODEL, 1));
+        entity(IafEntityRegistry.LIGHTNING_DRAGON.get(), manager -> new RenderLightningDragon(manager, LIGHTNING_DRAGON_BASE_MODEL, 2));
+        entity(IafEntityRegistry.DRAGON_EGG.get(), RenderDragonEgg::new);
+        entity(IafEntityRegistry.DRAGON_ARROW.get(), RenderDragonArrow::new);
+        entity(IafEntityRegistry.DRAGON_SKULL.get(), manager -> new RenderDragonSkull(manager, FIRE_DRAGON_BASE_MODEL, ICE_DRAGON_BASE_MODEL, LIGHTNING_DRAGON_BASE_MODEL));
+        entity(IafEntityRegistry.FIRE_DRAGON_CHARGE.get(), manager -> new RenderDragonFireCharge(manager, true));
+        entity(IafEntityRegistry.ICE_DRAGON_CHARGE.get(), manager -> new RenderDragonFireCharge(manager, false));
+        entity(IafEntityRegistry.LIGHTNING_DRAGON_CHARGE.get(), RenderDragonLightningCharge::new);
+        entity(IafEntityRegistry.HIPPOGRYPH_EGG.get(), ThrownItemRenderer::new);
+        entity(IafEntityRegistry.HIPPOGRYPH.get(), RenderHippogryph::new);
+        entity(IafEntityRegistry.STONE_STATUE.get(), RenderStoneStatue::new);
+        entity(IafEntityRegistry.GORGON.get(), RenderGorgon::new);
+        entity(IafEntityRegistry.PIXIE.get(), RenderPixie::new);
+        entity(IafEntityRegistry.CYCLOPS.get(), RenderCyclops::new);
+        entity(IafEntityRegistry.SIREN.get(), RenderSiren::new);
+        entity(IafEntityRegistry.HIPPOCAMPUS.get(), RenderHippocampus::new);
+        entity(IafEntityRegistry.DEATH_WORM.get(), RenderDeathWorm::new);
+        entity(IafEntityRegistry.DEATH_WORM_EGG.get(), ThrownItemRenderer::new);
+        entity(IafEntityRegistry.COCKATRICE.get(), RenderCockatrice::new);
+        entity(IafEntityRegistry.COCKATRICE_EGG.get(), ThrownItemRenderer::new);
+        entity(IafEntityRegistry.STYMPHALIAN_BIRD.get(), RenderStymphalianBird::new);
+        entity(IafEntityRegistry.STYMPHALIAN_FEATHER.get(), RenderStymphalianFeather::new);
+        entity(IafEntityRegistry.STYMPHALIAN_ARROW.get(), RenderStymphalianArrow::new);
+        entity(IafEntityRegistry.TROLL.get(), RenderTroll::new);
+        entity(IafEntityRegistry.MYRMEX_WORKER.get(), manager -> new RenderMyrmexBase(manager, new ModelMyrmexWorker(), 0.5F));
+        entity(IafEntityRegistry.MYRMEX_SOLDIER.get(), manager -> new RenderMyrmexBase(manager, new ModelMyrmexSoldier(), 0.75F));
+        entity(IafEntityRegistry.MYRMEX_QUEEN.get(), manager -> new RenderMyrmexBase(manager, new ModelMyrmexQueen(), 1.25F));
+        entity(IafEntityRegistry.MYRMEX_EGG.get(), RenderMyrmexEgg::new);
+        entity(IafEntityRegistry.MYRMEX_SENTINEL.get(), manager -> new RenderMyrmexBase(manager, new ModelMyrmexSentinel(), 0.85F));
+        entity(IafEntityRegistry.MYRMEX_ROYAL.get(), manager -> new RenderMyrmexBase(manager, new ModelMyrmexRoyal(), 0.75F));
+        entity(IafEntityRegistry.MYRMEX_SWARMER.get(), manager -> new RenderMyrmexBase(manager, new ModelMyrmexRoyal(), 0.25F));
+        entity(IafEntityRegistry.AMPHITHERE.get(), RenderAmphithere::new);
+        entity(IafEntityRegistry.AMPHITHERE_ARROW.get(), RenderAmphithereArrow::new);
+        entity(IafEntityRegistry.SEA_SERPENT.get(), manager -> new RenderSeaSerpent(manager, SEA_SERPENT_BASE_MODEL));
+        entity(IafEntityRegistry.SEA_SERPENT_BUBBLES.get(), RenderNothing::new);
+        entity(IafEntityRegistry.SEA_SERPENT_ARROW.get(), RenderSeaSerpentArrow::new);
+        entity(IafEntityRegistry.CHAIN_TIE.get(), RenderChainTie::new);
+        entity(IafEntityRegistry.PIXIE_CHARGE.get(), RenderNothing::new);
+        entity(IafEntityRegistry.TIDE_TRIDENT.get(), RenderTideTrident::new);
+        entity(IafEntityRegistry.MOB_SKULL.get(), manager -> new RenderMobSkull(manager, SEA_SERPENT_BASE_MODEL));
+        entity(IafEntityRegistry.DREAD_GHOUL.get(), RenderDreadGhoul::new);
+        entity(IafEntityRegistry.DREAD_BEAST.get(), RenderDreadBeast::new);
+        entity(IafEntityRegistry.DREAD_SCUTTLER.get(), RenderDreadScuttler::new);
+        entity(IafEntityRegistry.DREAD_THRALL.get(), RenderDreadThrall::new);
+        entity(IafEntityRegistry.DREAD_LICH.get(), RenderDreadLich::new);
+        entity(IafEntityRegistry.DREAD_LICH_SKULL.get(), RenderDreadLichSkull::new);
+        entity(IafEntityRegistry.DREAD_KNIGHT.get(), RenderDreadKnight::new);
+        entity(IafEntityRegistry.DREAD_HORSE.get(), RenderDreadHorse::new);
+        entity(IafEntityRegistry.HYDRA.get(), RenderHydra::new);
+        entity(IafEntityRegistry.HYDRA_BREATH.get(), RenderNothing::new);
+        entity(IafEntityRegistry.HYDRA_ARROW.get(), RenderHydraArrow::new);
+        entity(IafEntityRegistry.SLOW_MULTIPART.get(), RenderNothing::new);
+        entity(IafEntityRegistry.DRAGON_MULTIPART.get(), RenderNothing::new);
+        entity(IafEntityRegistry.CYCLOPS_MULTIPART.get(), RenderNothing::new);
+        entity(IafEntityRegistry.HYDRA_MULTIPART.get(), RenderNothing::new);
+        entity(IafEntityRegistry.GHOST.get(), RenderGhost::new);
+        entity(IafEntityRegistry.GHOST_SWORD.get(), RenderGhostSword::new);
+
+    }
+
+    public static void registerBlockEntityRenderers() {
+        blockEntity(IafTileEntityRegistry.PODIUM.get(), RenderPodium::new);
+        blockEntity(IafTileEntityRegistry.IAF_LECTERN.get(), RenderLectern::new);
+        blockEntity(IafTileEntityRegistry.EGG_IN_ICE.get(), RenderEggInIce::new);
+        blockEntity(IafTileEntityRegistry.PIXIE_HOUSE.get(), RenderPixieHouse::new);
+        blockEntity(IafTileEntityRegistry.PIXIE_JAR.get(), RenderJar::new);
+        blockEntity(IafTileEntityRegistry.DREAD_PORTAL.get(), RenderDreadPortal::new);
+        blockEntity(IafTileEntityRegistry.DREAD_SPAWNER.get(), RenderDreadSpawner::new);
+        blockEntity(IafTileEntityRegistry.GHOST_CHEST.get(), RenderGhostChest::new);
 
     }
 

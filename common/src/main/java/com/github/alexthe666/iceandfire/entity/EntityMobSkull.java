@@ -90,7 +90,7 @@ public class EntityMobSkull extends Animal implements IBlacklistedFromStatues, I
     }
 
     public EnumSkullType getSkullType() {
-        return EnumSkullType.values()[Mth.clamp(getEnumOrdinal(), 0, EnumSkullType.values().length - 1)];
+        return EnumSkullType.values()[com.github.alexthe666.iceandfire.util.IAFMath.clamp(getEnumOrdinal(), 0, EnumSkullType.values().length - 1)];
     }
 
     public void setSkullType(EnumSkullType skullType) {

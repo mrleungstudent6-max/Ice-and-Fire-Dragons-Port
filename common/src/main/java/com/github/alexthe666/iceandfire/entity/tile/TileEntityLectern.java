@@ -91,7 +91,7 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements World
         p_155507_.pageFlipPrev = p_155507_.pageFlip;
         float f = (p_155507_.pageHelp1 - p_155507_.pageFlip) * 0.04F;
         float f3 = 0.02F;
-        f = Mth.clamp(f, -f3, f3);
+        f = com.github.alexthe666.iceandfire.util.IAFMath.clamp(f, -f3, f3);
         p_155507_.pageHelp2 += (f - p_155507_.pageHelp2) * 0.9F;
         p_155507_.pageFlip += p_155507_.pageHelp2;
     }
@@ -273,7 +273,7 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements World
 
 
     @Override
-    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.@NotNull Provider registries) {
         return this.saveWithFullMetadata(registries);
     }
 

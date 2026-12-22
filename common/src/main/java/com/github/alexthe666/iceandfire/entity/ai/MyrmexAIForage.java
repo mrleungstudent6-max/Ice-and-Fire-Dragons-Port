@@ -31,8 +31,6 @@ public class MyrmexAIForage extends Goal {
 
     private static final int RADIUS = 16;
     private static final Predicate<BlockState> EDIBLE = EntityMyrmexBase::isEdibleBlock;
-    // pause after a scan that found nothing: this many ticks plus up to as many again
-    private static final int EMPTY_SCAN_PAUSE = 100;
     // a worker that moved farther than this (squared) from an empty scan scans again
     private static final int MOVED_FOR_RESCAN_SQ = 4 * 4;
     private final EntityMyrmexWorker myrmex;
@@ -119,7 +117,7 @@ public class MyrmexAIForage extends Goal {
                     block.getBlock();
                     // Routine to break block and add item to myrmex
                     List<ItemStack> drops = Block.getDrops(block, (ServerLevel) this.myrmex.level(), this.targetBlock,
-                        this.myrmex.level().getBlockEntity(targetBlock)); // use the old method until it gets removed, for
+                        this.myrmex.level().getBlockEntity(targetBlock), null, ItemStack.EMPTY); // use the old method until it gets removed, for
                     // backward compatibility
                     if (!drops.isEmpty()) {
                         this.myrmex.level().destroyBlock(this.targetBlock, false);
@@ -186,7 +184,7 @@ public class MyrmexAIForage extends Goal {
      * <p>
      * Read section by section in loaded chunks only (getBlockState of an unloaded chunk loads it on the server
      * thread); a section of air only or without an edible state in its palette is skipped whole. After a scan that
-     * found nothing the same spot is not read again for 100..200 ticks (random per worker, so a hive does not scan in
+     * found nothing the same spot is not read again for the configured pause (myrmexForagePause, none as in 1.20.1; random per worker, so a hive does not scan in
      * step): it counts as empty. A worker that walked away scans its new spot at once.
      */
     @Nullable
@@ -259,7 +257,7 @@ public class MyrmexAIForage extends Goal {
             }
         }
         if (count == 0) {
-            this.emptyScanUntil = now + EMPTY_SCAN_PAUSE + this.myrmex.getRandom().nextInt(EMPTY_SCAN_PAUSE + 1);
+            this.emptyScanUntil = now + IafConfig.myrmexForagePause + this.myrmex.getRandom().nextInt(IafConfig.myrmexForagePause + 1);
             this.emptyScanPos = center;
             return null;
         }

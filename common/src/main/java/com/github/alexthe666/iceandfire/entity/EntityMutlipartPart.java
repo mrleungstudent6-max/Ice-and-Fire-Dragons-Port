@@ -170,7 +170,6 @@ public abstract class EntityMutlipartPart extends Entity {
             this.discard();
             return;
         }
-        wasTouchingWater = false;
         if (this.tickCount > 10) {
             Entity parent = getParent();
             float scaleX = getScaleX();
@@ -273,9 +272,16 @@ public abstract class EntityMutlipartPart extends Entity {
         }
     }
 
+    /** 26.4 dropped Entity.is(Entity): the same entity, or (as this part's override of it) a part and its parent */
+    public static boolean isSame(Entity first, Entity second) {
+        return first == second || first instanceof EntityMutlipartPart part && second != null && part.getParent() == second;
+    }
+
+    /** What 26.4's vanilla asks where it asked is(Entity) (as the ender dragon's parts) */
     @Override
-    public boolean is(@NotNull Entity entity) {
-        return this == entity || this.getParent() == entity;
+    public @NotNull Entity getGraphRoot() {
+        Entity parent = this.getParent();
+        return parent == null ? super.getGraphRoot() : parent.getGraphRoot();
     }
 
     @Override

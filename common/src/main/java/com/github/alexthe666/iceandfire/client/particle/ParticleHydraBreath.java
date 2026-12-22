@@ -41,7 +41,7 @@ public class ParticleHydraBreath extends SingleQuadParticle {
     @Override
     public void extract(QuadParticleRenderState iafRenderState, Camera renderInfo, float partialTicks) {
         float scaley = ((float) this.age + partialTicks) / (float) this.lifetime * 32.0F;
-        scaley = Mth.clamp(scaley, 0.0F, 1.0F);
+        scaley = com.github.alexthe666.iceandfire.util.IAFMath.clamp(scaley, 0.0F, 1.0F);
         this.quadSize = this.reddustParticleScale * scaley;
 
         float width = quadSize * 0.09F;

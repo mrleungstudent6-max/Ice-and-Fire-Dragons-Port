@@ -382,9 +382,9 @@ public abstract class DragonTabulaModelAnimator<T extends EntityDragonBase> exte
             streamCubes = pose(EnumDragonPoses.STREAM_BREATH);
             if (entity.prevFireBreathProgress <= entity.fireBreathProgress) {
                 chargeCubes = pose(EnumDragonPoses.BLAST_CHARGE3);
-                charge = Mth.clamp(Mth.lerp(partialTick, entity.prevFireBreathProgress, entity.fireBreathProgress), 0, 5);
+                charge = com.github.alexthe666.iceandfire.util.IAFMath.clamp(Mth.lerp(partialTick, entity.prevFireBreathProgress, entity.fireBreathProgress), 0, 5);
             }
-            stream = Mth.clamp(Mth.lerp(partialTick, entity.prevFireBreathProgress, entity.fireBreathProgress) - 5, 0, 5);
+            stream = com.github.alexthe666.iceandfire.util.IAFMath.clamp(Mth.lerp(partialTick, entity.prevFireBreathProgress, entity.fireBreathProgress) - 5, 0, 5);
         }
         AdvancedModelBox[] flightCubes = walking ? null : pose(EnumDragonPoses.FLYING_POSE);
 

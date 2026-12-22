@@ -164,9 +164,9 @@ public class ChunkCache implements LevelReader {
     }
 
     @Override
-    public Holder<Biome> getUncachedNoiseBiome(final int x, final int y, final int z) {
+    public Holder<Biome> getUncachedBiome(final int x, final int y, final int z) {
         // From the biome source (no chunk access); null was a crash for any biome lookup during pathfinding
-        return this.world.getUncachedNoiseBiome(x, y, z);
+        return this.world.getUncachedBiome(x, y, z);
     }
 
     /**
@@ -211,7 +211,6 @@ public class ChunkCache implements LevelReader {
         return 0;
     }
 
-    @Override
     public BiomeManager getBiomeManager() {
         return null;
     }

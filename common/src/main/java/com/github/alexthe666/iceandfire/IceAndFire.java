@@ -57,6 +57,7 @@ public class IceAndFire {
         IafPlacementFilterRegistry.PLACEMENT_MODIFIER_TYPES.getRegistryKey();
         IafWorldRegistry.FEATURES.getRegistryKey();
         IafRecipeRegistry.RECIPE_TYPE.getRegistryKey();
+        com.github.alexthe666.iceandfire.recipe.IafProjectileDispenseBehavior.TYPES.getRegistryKey();
         IafStructureTypes.STRUCTURE_TYPES.getRegistryKey();
         IafContainerRegistry.CONTAINERS.getRegistryKey();
         IafRecipeSerializers.SERIALIZERS.getRegistryKey();

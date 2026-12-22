@@ -10,7 +10,9 @@ import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,7 +30,7 @@ public class BlockGhostChest extends ChestBlock {
                 .instrument(NoteBlockInstrument.BASS)
                 .ignitedByLava()
                 .strength(2.5F)
-                .sound(SoundType.WOOD)
+                .sound(BlockSoundSets.WOOD)
         );
     }
 
@@ -49,7 +51,7 @@ public class BlockGhostChest extends ChestBlock {
 
     @Override
     public int getSignal(@NotNull BlockState blockState, @NotNull BlockGetter blockAccess, @NotNull BlockPos pos, @NotNull Direction side) {
-        return Mth.clamp(ChestBlockEntity.getOpenCount(blockAccess, pos), 0, 15);
+        return com.github.alexthe666.iceandfire.util.IAFMath.clamp(ChestBlockEntity.getOpenCount(blockAccess, pos), 0, 15);
     }
 
     @Override

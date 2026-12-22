@@ -204,7 +204,7 @@ public class EntityPixie extends TamableAnimal {
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGroundIn, @NotNull BlockState state, @NotNull BlockPos pos) {
+    protected void checkFallDamage(boolean onGroundIn, @NotNull BlockState state, @NotNull BlockPos pos) {
     }
 
     @Override
@@ -373,7 +373,7 @@ public class EntityPixie extends TamableAnimal {
     }
 
     public int getColor() {
-        return Mth.clamp(this.getEntityData().get(COLOR).intValue(), 0, 4);
+        return com.github.alexthe666.iceandfire.util.IAFMath.clamp(this.getEntityData().get(COLOR).intValue(), 0, 4);
     }
 
     public void setColor(int color) {

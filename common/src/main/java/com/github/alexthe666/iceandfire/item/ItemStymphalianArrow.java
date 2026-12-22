@@ -21,7 +21,7 @@ import java.util.List;
 public class ItemStymphalianArrow extends ArrowItem {
 
     public ItemStymphalianArrow() {
-        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps()/*.tab(IceAndFire.TAB_ITEMS)*/);
+        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps()/*.tab(IceAndFire.TAB_ITEMS)*/.dispensed(com.github.alexthe666.iceandfire.recipe.IafProjectileDispenseBehavior.key("stymphalian_arrow")));
     }
 
     @Override

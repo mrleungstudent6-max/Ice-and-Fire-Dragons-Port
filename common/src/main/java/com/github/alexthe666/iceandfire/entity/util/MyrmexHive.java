@@ -266,7 +266,7 @@ public class MyrmexHive {
 
     public int modifyPlayerReputation(UUID playerName, int reputation) {
         int i = this.getPlayerReputation(playerName);
-        int j = Mth.clamp(i + reputation, 0, 100);
+        int j = com.github.alexthe666.iceandfire.util.IAFMath.clamp(i + reputation, 0, 100);
         if (this.hasOwner && playerName.equals(ownerUUID)) {
             j = 100;
         }

@@ -251,8 +251,8 @@ public class WorldGenMyrmexHive extends IafFeature implements TypedFeature {
         {
             for (float i = 0; i < radius; i += 0.5) {
                 for (float j = 0; j < 2 * Math.PI * i; j += 0.5) {
-                    int x = (int) Math.floor(Mth.sin(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
-                    int z = (int) Math.floor(Mth.cos(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
+                    int x = (int) Math.floor(Mth.sin(j) * i * com.github.alexthe666.iceandfire.util.IAFMath.clamp(rand.nextFloat(), 0.5F, 1.0F));
+                    int z = (int) Math.floor(Mth.cos(j) * i * com.github.alexthe666.iceandfire.util.IAFMath.clamp(rand.nextFloat(), 0.5F, 1.0F));
                     if (direction == Direction.WEST || direction == Direction.EAST) {
                         world.setBlock(position.offset(0, x, z), Blocks.AIR.defaultBlockState(), 2);
                     } else {
@@ -291,8 +291,8 @@ public class WorldGenMyrmexHive extends IafFeature implements TypedFeature {
         {
             for (float i = 0; i < radius; i += 0.5) {
                 for (float j = 0; j < 2 * Math.PI * i; j += 0.5) {
-                    int x = (int) Math.floor(Mth.sin(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
-                    int z = (int) Math.floor(Mth.cos(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
+                    int x = (int) Math.floor(Mth.sin(j) * i * com.github.alexthe666.iceandfire.util.IAFMath.clamp(rand.nextFloat(), 0.5F, 1.0F));
+                    int z = (int) Math.floor(Mth.cos(j) * i * com.github.alexthe666.iceandfire.util.IAFMath.clamp(rand.nextFloat(), 0.5F, 1.0F));
                     if (direction == Direction.WEST || direction == Direction.EAST) {
                         world.setBlock(position.offset(0, x, z), Blocks.AIR.defaultBlockState(), 3);
                     } else {
@@ -311,8 +311,8 @@ public class WorldGenMyrmexHive extends IafFeature implements TypedFeature {
         {
             for (float i = 0; i < radius; i += 0.5) {
                 for (float j = 0; j < 2 * Math.PI * i; j += 0.5) {
-                    int x = (int) Math.floor(Mth.sin(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
-                    int z = (int) Math.floor(Mth.cos(j) * i * Mth.clamp(rand.nextFloat(), 0.5F, 1.0F));
+                    int x = (int) Math.floor(Mth.sin(j) * i * com.github.alexthe666.iceandfire.util.IAFMath.clamp(rand.nextFloat(), 0.5F, 1.0F));
+                    int z = (int) Math.floor(Mth.cos(j) * i * com.github.alexthe666.iceandfire.util.IAFMath.clamp(rand.nextFloat(), 0.5F, 1.0F));
                     if (direction == Direction.WEST || direction == Direction.EAST) {
                         world.setBlock(position.offset(0, x, z), Blocks.AIR.defaultBlockState(), 2);
                     } else {
@@ -333,7 +333,7 @@ public class WorldGenMyrmexHive extends IafFeature implements TypedFeature {
         int l = i2 + rand.nextInt(2);
         float f = (j + k + l) * 0.333F;
         for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-            if (blockpos.distSqr(position) <= f * f * Mth.clamp(rand.nextFloat(), 0.75F, 1.0F) && !world.isEmptyBlock(blockpos)) {
+            if (blockpos.distSqr(position) <= f * f * com.github.alexthe666.iceandfire.util.IAFMath.clamp(rand.nextFloat(), 0.75F, 1.0F) && !world.isEmptyBlock(blockpos)) {
                 world.setBlock(blockpos, fill, 3);
             }
         }
@@ -347,7 +347,7 @@ public class WorldGenMyrmexHive extends IafFeature implements TypedFeature {
         int l = i2 + rand.nextInt(2);
         float f = (j + k + l) * 0.333F;
         for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-            if (blockpos.distSqr(position) <= f * f * Mth.clamp(rand.nextFloat(), 0.75F, 1.0F)) {
+            if (blockpos.distSqr(position) <= f * f * com.github.alexthe666.iceandfire.util.IAFMath.clamp(rand.nextFloat(), 0.75F, 1.0F)) {
                 world.setBlock(blockpos, rand.nextInt(3) == 0 ? fill2 : fill, 2);
             }
         }
@@ -361,7 +361,7 @@ public class WorldGenMyrmexHive extends IafFeature implements TypedFeature {
         int l = i2 + rand.nextInt(2);
         float f = (j + k + l) * 0.333F;
         for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-            if (blockpos.distSqr(position) <= f * f * Mth.clamp(rand.nextFloat(), 0.75F, 1.0F)
+            if (blockpos.distSqr(position) <= f * f * com.github.alexthe666.iceandfire.util.IAFMath.clamp(rand.nextFloat(), 0.75F, 1.0F)
                 && (!world.isEmptyBlock(blockpos) || world.isEmptyBlock(blockpos) && !hasResinUnder(blockpos, world))) {
                 world.setBlock(blockpos, rand.nextInt(3) == 0 ? fill2 : fill, 2);
             }
@@ -376,7 +376,7 @@ public class WorldGenMyrmexHive extends IafFeature implements TypedFeature {
         int l = i2 + rand.nextInt(2);
         float f = (j + k + l) * 0.333F;
         for (BlockPos blockpos : BlockPos.betweenClosedStream(position.offset(-j, -k, -l), position.offset(j, k, l)).map(BlockPos::immutable).collect(Collectors.toSet())) {
-            if (blockpos.distSqr(position) <= f * f * Mth.clamp(rand.nextFloat(), 0.75F, 1.0F)
+            if (blockpos.distSqr(position) <= f * f * com.github.alexthe666.iceandfire.util.IAFMath.clamp(rand.nextFloat(), 0.75F, 1.0F)
                 && !world.isEmptyBlock(blockpos)) {
                 world.setBlock(blockpos, rand.nextInt(3) == 0 ? fill2 : fill, 2);
             }

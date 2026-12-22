@@ -342,7 +342,7 @@ public class ModelMyrmexQueen extends ModelMyrmexBase {
         EntityMyrmexQueen myrmexQueen = (EntityMyrmexQueen) entity;
 
         if (myrmexQueen.getAnimation() == EntityMyrmexQueen.ANIMATION_EGG) {
-            int animationTick = Mth.clamp(myrmexQueen.getAnimationTick(), 0, 20);
+            int animationTick = com.github.alexthe666.iceandfire.util.IAFMath.clamp(myrmexQueen.getAnimationTick(), 0, 20);
             float swellToPi = (float) (animationTick / 20F * Math.PI);
             this.increaseScale(Body5, 0.5F * Math.abs(Mth.sin(swellToPi + 0.5F)));
             this.increaseScale(Tail1, 0.75F * Math.abs(Mth.sin(swellToPi)));

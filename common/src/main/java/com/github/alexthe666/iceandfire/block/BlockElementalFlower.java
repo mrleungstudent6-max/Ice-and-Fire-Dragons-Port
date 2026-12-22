@@ -8,7 +8,9 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -35,7 +37,7 @@ public class BlockElementalFlower extends net.minecraft.world.level.block.Vegeta
                 .noCollision()
                 .dynamicShape()
                 .randomTicks()
-                .sound(SoundType.GRASS)
+                .sound(BlockSoundSets.GRASS)
         );
     }
 

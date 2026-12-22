@@ -48,7 +48,7 @@ public class BlockLectern extends BaseEntityBlock {
                 .noOcclusion()
                 .dynamicShape()
                 .strength(2, 5)
-                .sound(SoundType.WOOD)
+                .sound(net.minecraft.world.level.block.sounds.BlockSoundSets.WOOD)
         );
 
         this.registerDefaultState(this.getStateDefinition().any().setValue(FACING, Direction.NORTH));

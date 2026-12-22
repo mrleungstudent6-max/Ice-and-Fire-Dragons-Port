@@ -58,4 +58,8 @@ public class CustomizeToDragon extends LootItemConditionalFunction {
     public @NotNull MapCodec<CustomizeToDragon> codec() {
         return CODEC;
     }
+
+    @Override
+    protected void validateCustom(net.minecraft.world.level.storage.loot.@NotNull ValidationContext context) {
+    }
 }

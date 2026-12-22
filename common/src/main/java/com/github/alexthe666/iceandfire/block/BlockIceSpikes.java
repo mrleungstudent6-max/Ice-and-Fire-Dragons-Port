@@ -12,7 +12,9 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -30,7 +32,7 @@ public class BlockIceSpikes extends Block {
                 .noOcclusion()
                 .dynamicShape()
                 .randomTicks()
-                .sound(SoundType.GLASS)
+                .sound(BlockSoundSets.GLASS)
                 .strength(2.5F)
                 .requiresCorrectToolForDrops()
         );

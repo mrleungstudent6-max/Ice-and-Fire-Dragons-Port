@@ -111,9 +111,9 @@ public class RenderGhost extends IafMobRenderer<EntityGhost, ModelGhost> {
 
     public float getAlphaForRender(EntityGhost entityIn, float partialTicks) {
         if (entityIn.isDaytimeMode()) {
-            return Mth.clamp((101 - Math.min(entityIn.getDaytimeCounter(), 100)) / 100F, 0, 1);
+            return com.github.alexthe666.iceandfire.util.IAFMath.clamp((101 - Math.min(entityIn.getDaytimeCounter(), 100)) / 100F, 0, 1);
         }
-        return Mth.clamp((Mth.sin((entityIn.tickCount + partialTicks) * 0.1F) + 1F) * 0.5F + 0.1F, 0F, 1F);
+        return com.github.alexthe666.iceandfire.util.IAFMath.clamp((Mth.sin((entityIn.tickCount + partialTicks) * 0.1F) + 1F) * 0.5F + 0.1F, 0F, 1F);
     }
 
     @Override

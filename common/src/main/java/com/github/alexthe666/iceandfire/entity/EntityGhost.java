@@ -127,10 +127,7 @@ public class EntityGhost extends Monster implements IAnimatedEntity, IVillagerFe
         this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(IafConfig.ghostAttackStrength);
     }
 
-    @Override
-    public boolean canBeAffected(MobEffectInstance potioneffectIn) {
-        return potioneffectIn.getEffect() != MobEffects.POISON && potioneffectIn.getEffect() != MobEffects.WITHER && super.canBeAffected(potioneffectIn);
-    }
+    // effect immunity: the entity type tags immune_to_poison / immune_to_wither (26.4: canBeAffected is final)
 
     @Override
     public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
@@ -339,7 +336,7 @@ public class EntityGhost extends Monster implements IAnimatedEntity, IVillagerFe
     }
 
     public int getColor() {
-        return Mth.clamp(this.getEntityData().get(COLOR).intValue(), -1, 2);
+        return com.github.alexthe666.iceandfire.util.IAFMath.clamp(this.getEntityData().get(COLOR).intValue(), -1, 2);
     }
 
     public void setColor(int color) {

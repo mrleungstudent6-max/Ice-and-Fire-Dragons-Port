@@ -52,7 +52,7 @@ public class ParticleDragonFrost extends SingleQuadParticle {
     }
 
     public ParticleDragonFrost(ClientLevel world, double x, double y, double z, double motX, double motY, double motZ, EntityDragonBase entityDragonBase, int startingAge) {
-        this(world, x, y, z, motX, motY, motZ, Mth.clamp(entityDragonBase.getRenderSize() * 0.08F, 0.55F, 3F));
+        this(world, x, y, z, motX, motY, motZ, com.github.alexthe666.iceandfire.util.IAFMath.clamp(entityDragonBase.getRenderSize() * 0.08F, 0.55F, 3F));
         this.dragon = entityDragonBase;
         this.targetX = dragon.burnParticleX + (double) ((this.random.nextFloat() - this.random.nextFloat())) * 3.5F;
         this.targetY = dragon.burnParticleY + (double) ((this.random.nextFloat() - this.random.nextFloat())) * 3.5F;
@@ -81,7 +81,7 @@ public class ParticleDragonFrost extends SingleQuadParticle {
     @Override
     protected int getLightCoords(float partialTick) {
         float f = 0;
-        f = Mth.clamp(f, 0.0F, 1.0F);
+        f = com.github.alexthe666.iceandfire.util.IAFMath.clamp(f, 0.0F, 1.0F);
         int i = super.getLightCoords(partialTick);
         int j = i & 255;
         int k = i >> 16 & 255;

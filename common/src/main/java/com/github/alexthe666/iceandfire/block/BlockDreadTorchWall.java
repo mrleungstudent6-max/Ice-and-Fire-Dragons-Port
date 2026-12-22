@@ -8,7 +8,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -23,7 +25,7 @@ public class BlockDreadTorchWall extends WallTorchBlock implements IDreadBlock {
                 .instrument(NoteBlockInstrument.BASS)
                 .ignitedByLava()
                 .lightLevel((state) -> 5)
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .noOcclusion()
                 .dynamicShape()
                 .noCollision()

@@ -68,7 +68,6 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void clientInit() {
         super.clientInit();
-        IafClientSetup.clientInit();
     }
 
     @OnlyIn(Dist.CLIENT)

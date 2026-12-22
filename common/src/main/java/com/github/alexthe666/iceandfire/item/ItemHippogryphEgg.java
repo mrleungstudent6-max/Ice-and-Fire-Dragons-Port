@@ -28,7 +28,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class ItemHippogryphEgg extends Item {
 
     public ItemHippogryphEgg() {
-        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps()/*.tab(IceAndFire.TAB_ITEMS)*/.stacksTo(1));
+        super(dev.vladeezyy.iceandfire.platform.Registrar.itemProps()/*.tab(IceAndFire.TAB_ITEMS)*/.stacksTo(1).dispensed(com.github.alexthe666.iceandfire.recipe.IafProjectileDispenseBehavior.key("hippogryph_egg")));
     }
 
     public static ItemStack createEggStack(EnumHippogryphTypes parent1, EnumHippogryphTypes parent2) {
@@ -84,7 +84,7 @@ public class ItemHippogryphEgg extends Item {
             eggOrdinal = tag.getIntOr("EggOrdinal", 0);
         }
 
-        String type = EnumHippogryphTypes.values()[Mth.clamp(eggOrdinal, 0, EnumHippogryphTypes.values().length - 1)].name().toLowerCase();
+        String type = EnumHippogryphTypes.values()[com.github.alexthe666.iceandfire.util.IAFMath.clamp(eggOrdinal, 0, EnumHippogryphTypes.values().length - 1)].name().toLowerCase();
         tooltip.accept(Component.translatable("entity.iceandfire.hippogryph." + type).withStyle(ChatFormatting.GRAY));
     }
 }
