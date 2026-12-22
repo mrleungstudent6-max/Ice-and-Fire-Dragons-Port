@@ -7,7 +7,14 @@
 
 ## 狀態
 
-喺呢個 fork 未 build 過、未入 game 測試過。以下只係 source 同 resources 嘅靜態對比。
+2026-12-22 用 Rampart `98e7eae` build 同測試（Minecraft 1.21.1）：
+
+- `./gradlew build`：NeoForge 同 Fabric 都成功。
+- Server self-test：NeoForge 82/82，Fabric 81/81。
+- NeoForge client scene（軟件渲染）：1 項 fail，「mod particles drawn」。之後嘅截圖見到粒子有畫出，判斷係測試截圖時機問題，未重跑證實。
+- 未測試：Fabric client、聲音、真人長時間遊玩、多人連線、由 1.20.1 升級真實存檔。
+
+Build 方法：先喺 Rampart 行 `./gradlew publishToMavenLocal`，再喺呢度行 `./gradlew build`。
 
 ## 同 1.20.1 原版對比
 
