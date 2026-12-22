@@ -10,7 +10,7 @@
 2026-12-22 用 Rampart `98e7eae` build 同測試（Minecraft 1.21.1）：
 
 - `./gradlew build`：NeoForge 同 Fabric 都成功。
-- Server self-test：NeoForge 82/82，Fabric 81/81。
+- Server self-test：NeoForge 92/92，Fabric 91/91（包括下面 config 嘅測試；龍息同 Myrmex 間隔未有專門測試）。
 - NeoForge client scene（軟件渲染）：1 項 fail，「mod particles drawn」。之後嘅截圖見到粒子有畫出，判斷係測試截圖時機問題，未重跑證實。
 - 未測試：Fabric client、聲音、真人長時間遊玩、多人連線、由 1.20.1 升級真實存檔。
 
@@ -21,11 +21,23 @@ Build 方法：先喺 Rampart 行 `./gradlew publishToMavenLocal`，再喺呢度
 原版 registry class 入面嘅 item、block、entity、block entity、sound、container、recipe 名稱，同埋 `IafConfig` 嘅欄位，全部搵到。
 Myrmex 系列齊全。欠缺嘅 tag 係 1.21 改名或者取消（例如 `tools/bows` → `tools/bow`）。
 
-### 上游 port 刻意改咗嘅行為（唔係 100% 一樣）
+### 可以喺 config 揀嘅行為（預設係原版）
 
-- 鎖鏈 (chain) 唔可以再鎖玩家，亦唔可以鎖其他玩家嘅寵物。
-- Gorgon head 同 cockatrice scepter 唔會影響其他玩家嘅寵物，並會遵守 PvP / 領地設定；gorgon head 會被第一個方塊擋住。
-- 野生龍只會搵上下 32 格內嘅生物（玩家不受限）；飛行時間亦因 `isChained` 修正而改變。
-- 得被鎖住或者已馴服嘅龍先會被 dragon forge 吸引。
-- 龍息每 5 tick 先改變方塊；動物對恐懼生物嘅反應約慢至 1 秒；Myrmex 搵唔到食物後會暫停一陣。
-- 其他 bug 修正見 [README](README.md) 同 [PORTLOG](PORTLOG.md)。
+上游 port 改咗以下行為；呢個 fork 將預設改返做 1.20.1 原版，並加咗開關。
+檔案係 `config/iceandfire-common.toml` 嘅 `["Original Behaviour"]`。多人遊戲以 server 嗰份為準。
+
+| 選項 | 預設（原版） | 改成 | 效果 |
+|---|---|---|---|
+| `Chains Bind Players` | `true` | `false` | 鎖鏈唔可以鎖玩家 |
+| `Chains Bind Other Players Pets` | `true` | `false` | 鎖鏈唔可以鎖其他人嘅寵物 |
+| `Gorgon Head Respects Protection` | `false` | `true` | Gorgon head 放過其他人嘅寵物，遵守 PvP / 領地 |
+| `Gorgon Head Blocked By Blocks` | `false` | `true` | Gorgon head 會被方塊擋住 |
+| `Cockatrice Scepter Respects Protection` | `false` | `true` | 權杖放過其他人嘅寵物，遵守 PvP / 領地 |
+| `Limit Wild Dragon Search Height` | `false` | `true` | 野生龍只搵上下 32 格內嘅生物（較慳效能） |
+| `Fix Dragon Chain Check` | `false` | `true` | 修正原版反轉咗嘅「被鎖住」判斷（飛行時間、卡住處理） |
+| `Dragon Forge Ignores Wild Dragons` | `false` | `true` | 只有已馴服或者被鎖住嘅龍會被 dragon forge 吸引 |
+| `Dragon Breath Block Interval` | `1` | `5` | 龍息每幾多 tick 改變方塊（較慳效能） |
+| `Animal Fear Check Interval` | `1` | `20` | 動物／村民每幾多 tick 檢查可怕生物（較慳效能） |
+| `Myrmex Forage Pause` | `0` | `100` | Myrmex 搵唔到食物後暫停幾多 tick（較慳效能） |
+
+「改成」嗰欄就係上游 port 嘅設定。冇開關嘅其他 bug 修正同效能改寫（例如龍息路徑點樣取樣）見 [README](README.md) 同 [PORTLOG](PORTLOG.md)。
