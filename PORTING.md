@@ -11,8 +11,9 @@
 
 - `./gradlew build`：NeoForge 同 Fabric 都成功。
 - Server self-test：NeoForge 96/96，Fabric 95/95（包括下面全部 config 選項嘅測試）。
-- NeoForge client scene（軟件渲染）：1 項 fail，「mod particles drawn」。之後嘅截圖見到粒子有畫出，判斷係測試截圖時機問題，未重跑證實。
-- 未測試：Fabric client、聲音、真人長時間遊玩、多人連線、由 1.20.1 升級真實存檔。
+- Client 場景（軟件渲染）：NeoForge 50/50（之前一次「mod particles drawn」fail，重跑通過）。
+  Fabric 跑咗兩次，每次 49/50：第一次係 gorgon 整出嘅石像 0 個，第二次係「mod particles drawn」；兩項喺另一次都通過，睇落係測試時機問題，未查到根本原因。
+- 未測試：聲音、真人長時間遊玩、多人連線、由 1.20.1 升級真實存檔。
 
 Build 方法：先喺 Rampart 行 `./gradlew publishToMavenLocal`，再喺呢度行 `./gradlew build`。
 
