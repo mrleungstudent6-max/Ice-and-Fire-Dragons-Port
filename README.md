@@ -1,4 +1,4 @@
-# Ice and Fire 下載（一個 JAR 就夠，已包 Rampart）
+# Ice and Fire 下載（一個 JAR 就夠）
 
 揀啱你嘅 Minecraft 版本；放入 `mods` 資料夾，server 同每個玩家都要裝。
 
@@ -43,3 +43,12 @@ Client 場景測試：NeoForge 50/50；Fabric 兩次都係 49/50（每次 fail �
 
 - NeoForge：[IceAndFire-neoforge-2.1.13-beta.17+1.21.1.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-neoforge-2.1.13-beta.17%2B1.21.1.jar) + [rampart-neoforge-1.1.0+1.21.1.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/rampart-neoforge-1.1.0%2B1.21.1.jar)
 - Fabric：[IceAndFire-fabric-2.1.13-beta.17+1.21.1.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-fabric-2.1.13-beta.17%2B1.21.1.jar) + [rampart-fabric-1.1.0+1.21.1.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/rampart-fabric-1.1.0%2B1.21.1.jar)
+
+# Minecraft 1.20.1 Fabric（2.1.13）
+
+- **Fabric**（Loader 0.16.14 或以上）：[IceAndFire-fabric-2.1.13+1.20.1-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-fabric-2.1.13%2B1.20.1-all.jar)（另外要裝 Fabric API 0.92.13+1.20.1；唔使裝 Citadel）
+
+需要 Java 17 或以上。由原版 Forge 1.20.1 source 直接移植，行為同設定檔跟原版。用舊世界之前請先 backup。差異、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.20.1-fabric/PORTING.md)。
+
+來源：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)（LGPL-3.0）；入面包咗 [Citadel](https://github.com/AlexModGuy/Citadel) 用到嘅部分（LGPL-3.0）同 [Forge Config API Port](https://github.com/Fuzss/forgeconfigapiport) 8.0.3（MPL-2.0）。
+對應 source commit：[`7d3709f9a`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/7d3709f9a)。
