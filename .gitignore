@@ -1,31 +1,12 @@
-# eclipse
-bin
-*.launch
-.settings
-.metadata
-.classpath
-.project
-
-# idea
-out
-*.ipr
-*.iws
+.gradle/
+build/
+run/
+out/
+.idea/
 *.iml
-.idea
-
-# gradle
-build
-.gradle
-
-# other
-eclipse
-run
-/data
-server
-
-# Files from Forge MDK
-forge*changelog.txt
-
-!src/generated/resources/data/*
-
-src/generated/resources/.cache/*
+.vscode/
+logs/
+build-*.log
+run-netserver/
+src/generated/resources/.cache/
+build-*.txt

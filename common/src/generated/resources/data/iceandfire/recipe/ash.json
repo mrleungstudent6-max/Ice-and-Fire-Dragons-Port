@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "tag": "iceandfire:charred_blocks"
+    },
+    {
+      "tag": "iceandfire:charred_blocks"
+    },
+    {
+      "tag": "iceandfire:charred_blocks"
+    },
+    {
+      "tag": "iceandfire:charred_blocks"
+    },
+    {
+      "tag": "iceandfire:charred_blocks"
+    },
+    {
+      "tag": "iceandfire:charred_blocks"
+    },
+    {
+      "tag": "iceandfire:charred_blocks"
+    },
+    {
+      "tag": "iceandfire:charred_blocks"
+    },
+    {
+      "tag": "iceandfire:charred_blocks"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "iceandfire:ash"
+  }
+}

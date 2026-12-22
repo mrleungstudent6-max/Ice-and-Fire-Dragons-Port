@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "item": "iceandfire:dragonbone"
+    },
+    "S": {
+      "tag": "c:strings"
+    },
+    "W": {
+      "tag": "c:bones/wither"
+    }
+  },
+  "pattern": [
+    " DS",
+    "W S",
+    " DS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "iceandfire:dragonbone_bow"
+  }
+}

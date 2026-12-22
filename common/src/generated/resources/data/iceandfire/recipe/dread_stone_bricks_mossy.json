@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "minecraft:vine"
+    },
+    {
+      "item": "iceandfire:dread_stone_bricks"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "iceandfire:dread_stone_bricks_mossy"
+  }
+}

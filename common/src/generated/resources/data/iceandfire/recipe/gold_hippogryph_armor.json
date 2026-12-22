@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "item": "minecraft:golden_horse_armor"
+    },
+    "F": {
+      "tag": "c:feathers"
+    }
+  },
+  "pattern": [
+    "FDF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "iceandfire:gold_hippogryph_armor"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:slime_balls"
+    },
+    {
+      "item": "iceandfire:chain"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "iceandfire:chain_sticky"
+  }
+}

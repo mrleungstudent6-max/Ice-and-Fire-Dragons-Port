@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "iceandfire:frozen_blocks"
+    },
+    {
+      "tag": "iceandfire:frozen_blocks"
+    },
+    {
+      "tag": "iceandfire:frozen_blocks"
+    },
+    {
+      "tag": "iceandfire:frozen_blocks"
+    },
+    {
+      "tag": "iceandfire:frozen_blocks"
+    },
+    {
+      "tag": "iceandfire:frozen_blocks"
+    },
+    {
+      "tag": "iceandfire:frozen_blocks"
+    },
+    {
+      "tag": "iceandfire:frozen_blocks"
+    },
+    {
+      "tag": "iceandfire:frozen_blocks"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "iceandfire:dragon_ice"
+  }
+}

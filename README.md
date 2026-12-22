@@ -1,27 +1,91 @@
-<img src="https://user-images.githubusercontent.com/12676257/137376396-a758fd67-5b6a-4a95-8a51-3aa7a22dc540.png"  width="128" height="128" />
+# Ice and Fire for NeoForge and Fabric (Minecraft 1.21.1 – 26.3)
 
-[![CurseForge downloads](http://cf.way2muchnoise.eu/full_264231_downloads.svg)](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons)
+Port of [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) by Alexthe666 and TheBv
+(version 2.1.13, Forge 1.20.1) to NeoForge and Fabric. Beta.
 
-# Ice and Fire
+| Minecraft | NeoForge | Fabric (with Fabric API) | Branch |
+|---|---|---|---|
+| 1.21.1 | 21.1.197 or newer (tested 21.1.262) | loader 0.16.14+, API 0.116.17+ | `multiloader` |
+| 1.21.11 | 21.11.48+ | API 0.141.6+ | `mc/1.21.11` |
+| 26.1.2 | 26.1.2.121+ | API 0.155.3+ | `mc/26.1.2` |
+| 26.2 | 26.2.0.93+ | API 0.161.0+ | `mc/26.2` |
+| 26.3 | 26.3.0.99+ | API 0.165.0+ | `mc/26.3` |
 
-Ice and Fire is a minecraft mod created by Raptorfarian and Alexthe666 which adds various mythical creatures like dragons, hypogriffs, faries and many more to the game!
+- One jar per Minecraft version and loader ([releases](../../releases)): `iceandfire-<loader>-<version>+<minecraft>.jar`.
+- Requires [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0+ (Citadel's model and animation classes, ported) for the
+  same Minecraft version and loader; [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) is optional. Needed on the
+  server and on every client.
+- Worlds and items of the 1.20.1 version are upgraded (item data keeps its keys in `minecraft:custom_data`).
 
-## Reporting issues
-If you encounter any bugs or problems with the mod you can open an issue [here](https://github.com/Alex-the-666/Ice_and_Fire/issues).
-**Please make sure that the issue you are encountering hasn't been reported yet.**
-You can do this by using the search tool.
+Please report bugs of this port here, not to the original author.
 
-Make sure to carefully read and follow the issue template. Issues that are duplicates or don't contain the necessary information to triage and debug it may be closed.
-### **Please post your suggestions over [here](https://github.com/Alex-the-666/Ice-and-Fire-Suggestions/issues)**
+## Fixed bugs of the original
 
-## Community
-[![Discord chat](https://img.shields.io/badge/chat%20on-discord-7289DA?logo=discord&logoColor=white)](https://discord.gg/WfumvTg)
+- Log flooded with "UUID of added entity already exists: Dragon Part" ([#5089](https://github.com/AlexModGuy/Ice_and_Fire/issues/5089), [#5360](https://github.com/AlexModGuy/Ice_and_Fire/issues/5360)); dragon parts of old worlds
+  no longer pile up.
+- Features and structures generated at the world border ([#5335](https://github.com/AlexModGuy/Ice_and_Fire/issues/5335), [#5592](https://github.com/AlexModGuy/Ice_and_Fire/issues/5592)).
+- Server watchdog crash in the entity data cache ([#5495](https://github.com/AlexModGuy/Ice_and_Fire/issues/5495)).
+- "Dangerous worldgen distance from spawn" ignored ([#4398](https://github.com/AlexModGuy/Ice_and_Fire/issues/4398)).
+- Graveyards and mausoleums on oceans ([#5146](https://github.com/AlexModGuy/Ice_and_Fire/issues/5146)).
+- Dragon horn did nothing when the click hit a dragon part ([#5196](https://github.com/AlexModGuy/Ice_and_Fire/issues/5196)).
+- Hippogryphs and griffins stuck in the air with folded wings ([#5064](https://github.com/AlexModGuy/Ice_and_Fire/issues/5064), [#5251](https://github.com/AlexModGuy/Ice_and_Fire/issues/5251)).
+- Amphitheres sitting in the air after the rider gets off ([#5157](https://github.com/AlexModGuy/Ice_and_Fire/issues/5157)).
+- Skin showing through helmets ([#5112](https://github.com/AlexModGuy/Ice_and_Fire/issues/5112)).
+- Health above 1024 in the config silently capped by Minecraft: the config says so, the log warns ([#5369](https://github.com/AlexModGuy/Ice_and_Fire/issues/5369)).
+- Summoning crystal state shared by all players.
+- Dragons sent ~200 useless network packets per second each (a motion packet for every part every tick) to every
+  player nearby; a likely cause of the riding lag on servers ([#5192](https://github.com/AlexModGuy/Ice_and_Fire/issues/5192),
+  [#5208](https://github.com/AlexModGuy/Ice_and_Fire/issues/5208)), which could not be reproduced directly.
+- Light gray banner patterns showed their raw translation key.
+- Adult dragons (and big death worms, sea serpents, dread creatures, young myrmexes) were drawn several times too big
+  and had a huge hitbox (an adult dragon 23 blocks high instead of 5): Minecraft 1.21 scales models and hitboxes by
+  `getScale()` itself, and the mod scaled them again. The rider sat under the dragon's body; now on its back.
+- Lightning dragon head twitched once per wing beat while flying ([#4768](https://github.com/AlexModGuy/Ice_and_Fire/issues/4768)):
+  a segment of the flight cycle was skipped whenever its end frame equalled the still flying pose.
+- The bestiary's contents could not be read: white entry names on the light parchment buttons; now dark ink like the
+  pages.
+- Server crash when a myrmex swarmer (or a death worm / troll of an unknown kind) died.
+- Network: clients could deal any damage to any entity nearby, saddle and armor any hippogryph, teleport ridden
+  creatures, rewrite any myrmex hive, add any bestiary page on any lectern, make any dragon breathe fire anywhere.
+- Every right click with a myrmex staff added an empty hive to the world data.
+- The myrmex queen left her hive whenever she "saw the sky", also through water (a water entrance above her, a broken
+  ceiling): she dug a new nest and moved there ([#5197](https://github.com/AlexModGuy/Ice_and_Fire/issues/5197), [#4297](https://github.com/AlexModGuy/Ice_and_Fire/issues/4297)).
+- Block updates (podium, lectern, dragon forge, jar, pixie house) went to every player of every dimension, the dragon
+  forge's cook time every tick while a dragon breathed on it; now only to the players near the block.
+- Hippogryphs and amphitheres taking off in caves below y 0, dragon corpses floating there.
+- Only one hydra neck had a hitbox; deathworm armor repaired with the wrong chitin; Stymphalian feathers and hydra
+  arrows damaged the wrong item.
 
-We have an official Ice and Fire [discord community](https://discord.gg/WfumvTg). By joining you can:
-- Be notified whenever a new version of the mod get's released
-- Find servers that have ice and Fire installed
-- Get help if you have any issues
-- ... and much more!
-# FAQ
-Please take a look at the wiki pages on [fandom](https://ice-and-fire-mod.fandom.com/wiki/Frequently_asked_questions) and [github](https://github.com/Alex-the-666/Ice_and_Fire/wiki)
+## Thaumaturge
 
+With [Thaumaturge](https://www.curseforge.com/projects/1628024) installed (NeoForge 1.21.1 and 26.1.2,
+the versions Thaumaturge exists for), Ice and Fire items and creatures have aspects. Two new aspects: **Draco**
+(dragon, Bestia + Praecantatio) and **Fulgur** (lightning, Potentia + Motus); fire and ice dragons use Thaumaturge's
+Ignis and Gelum. Drops, ores and world blocks have their own aspects, everything crafted from them gets its aspects
+from the recipe, and the thaumometer reads all 30 creatures. Without Thaumaturge nothing changes. Data:
+`tools/gen_thaumaturge.py`; check: `SELFTEST_ONLY=thaumaturge tools/selftest.sh -Pwith_thaumaturge`.
+
+## Tested with
+
+A client scene (every creature, armor, the creative tabs, the bestiary and the mod's screens) with these mods, on
+NeoForge and Fabric, without errors of this mod in the log (`tools/scenetest.sh -Pwith_compat`):
+
+| Minecraft | Mods |
+|---|---|
+| 1.21.1 | Sodium 0.6.13, Iris 1.8.12 (NeoForge) / 1.8.8 (Fabric), Lithium 0.15.4, FerriteCore 7.0.3, ModernFix 5.27, Jade 15.10.6, EntityCulling 1.11.3, AttributeFix 21.1.3 (NeoForge) |
+| 1.21.11 | Sodium 0.8.14, Iris 1.10.8, Lithium 0.21.4, FerriteCore 8.2.0, Jade 21.1, EntityCulling 1.11.3 |
+| 26.1.2 | Sodium 0.9.2, Iris 1.11.4, Lithium 0.24.7, FerriteCore 9.0.0, ModernFix 5.27.25 (NeoForge), Jade 26.1, EntityCulling 1.11.3 |
+| 26.2 | Sodium 0.9.2, Iris 1.11.4, Lithium 0.25.3, FerriteCore 9.0.0, Jade 26.2, EntityCulling 1.11.3 |
+| 26.3 | Sodium 0.9.3-beta.1 (NeoForge: 0.9.2 does not load on NeoForge 26.3.0.99) / 0.9.2 (Fabric), Iris 1.11.7, Lithium 0.26.3, FerriteCore 9.0.0, Jade 26.3.5, EntityCulling 1.11.3 |
+
+JEI on every version. Not checked yet: Iris with a shader pack on. Dedicated server: a client riding an adult dragon;
+load test with 30 adult dragons and 100 creatures, 4096 generated chunks, chunk reload cycles.
+
+## Known issues
+
+- Dragon corpses shown as standing dragons on some servers ([#5297](https://github.com/AlexModGuy/Ice_and_Fire/issues/5297)):
+  not reproduced in the port. If you see it, please report it here with the list of your server mods.
+
+## License
+
+LGPL-3.0-only, like the original ([LICENSE](LICENSE)). Original code and assets © Alexthe666 and contributors.
