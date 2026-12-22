@@ -27,7 +27,8 @@
 
 ## 測試
 Server 自動測試：NeoForge 96/96，Fabric 95/95。
-未測試：Fabric client 畫面、聲音、真人多人連線、升級真實 1.20.1 存檔。
+Client 場景測試：NeoForge 50/50；Fabric 兩次都係 49/50（每次 fail 嘅項目唔同，見 PORTING.md）。
+未測試：聲音、真人多人連線、升級真實 1.20.1 存檔。
 
 ## 來源（LGPL-3.0）
 - 原版：[AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)
