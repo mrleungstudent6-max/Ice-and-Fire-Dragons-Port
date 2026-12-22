@@ -877,6 +877,14 @@ public class SelfTest {
 
     /** What 26.4 moved into data or tags: dispenser behaviors, effect immunities, block sounds, layers of the client */
     private static void data264(ServerLevel level, BlockPos base) {
+        String mixins = "all applied";
+        try {
+            // every target class at once, also those the tests never load
+            org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+        } catch (Throwable t) {
+            mixins = t.toString();
+        }
+        check("mixins fit this version", mixins.equals("all applied"), mixins);
         BlockPos at = base.offset(-3, 6, -9);
         level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.DISPENSER.defaultBlockState());
         var source = new net.minecraft.core.dispenser.BlockSource(level, at, level.getBlockState(at), (net.minecraft.world.level.block.entity.DispenserBlockEntity) level.getBlockEntity(at));
