@@ -475,6 +475,121 @@ public class SelfTest {
         }
     }
 
+    /**
+     * Dragon breath against a dirt wall, one call a tick with the game time moved on by hand: which ticks change blocks, and
+     * whether the hits since the last change still count when the breath stops.
+     */
+    private static void breathInterval(ServerLevel level, BlockPos at) {
+        var data = (net.minecraft.world.level.storage.ServerLevelData) level.getLevelData();
+        long start = level.getGameTime();
+        BlockPos wall = at.offset(0, 0, 8);
+        try {
+            for (int interval : new int[]{1, 5}) {
+                com.github.alexthe666.iceandfire.IafConfig.dragonBreathBlockInterval = interval;
+                EntityDragonBase dragon = IafEntityRegistry.FIRE_DRAGON.get().create(level);
+                dragon.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                dragon.burnProgress = 40;
+                var state = new com.github.alexthe666.iceandfire.entity.IafDragonDestructionManager.BreathState();
+                StringBuilder changed = new StringBuilder();
+                // 13 ticks: with 5 the last change is at tick 10, so the hits of 11 and 12 are still waiting
+                for (int t = 0; t < 13; t++) {
+                    data.setGameTime(start + t);
+                    dragon.tickCount++;
+                    dirtWall(level, wall, true);
+                    com.github.alexthe666.iceandfire.entity.IafDragonDestructionManager.breathServer(dragon, state, wall.getX() + 0.5, wall.getY() + 0.5, wall.getZ() + 6.5);
+                    changed.append(wallChanged(level, wall) ? 'x' : '.');
+                }
+                dirtWall(level, wall, true);
+                dragon.tickCount += 5;
+                com.github.alexthe666.iceandfire.entity.IafDragonDestructionManager.afterDragonTick(dragon, state, null);
+                boolean rest = wallChanged(level, wall);
+                String expected = interval == 1 ? "xxxxxxxxxxxxx" : "x....x....x..";
+                check(interval == 1 ? "dragon breath changes blocks every tick (1.20.1 default)" : "dragon breath changes blocks every 5 ticks (config)",
+                    changed.toString().equals(expected) && rest == (interval == 5), changed + ", waiting hits at the end of the breath " + rest);
+            }
+        } finally {
+            com.github.alexthe666.iceandfire.IafConfig.dragonBreathBlockInterval = 1;
+            dirtWall(level, wall, false);
+            data.setGameTime(start);
+        }
+    }
+
+    private static void dirtWall(ServerLevel level, BlockPos wall, boolean dirt) {
+        // the fires around it too
+        for (BlockPos pos : BlockPos.betweenClosed(wall.offset(-6, -6, -2), wall.offset(6, 6, 4))) {
+            boolean inside = Math.abs(pos.getX() - wall.getX()) <= 4 && Math.abs(pos.getY() - wall.getY()) <= 4 && pos.getZ() >= wall.getZ() && pos.getZ() <= wall.getZ() + 2;
+            level.setBlock(pos, (dirt && inside ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 2);
+        }
+    }
+
+    private static boolean wallChanged(ServerLevel level, BlockPos wall) {
+        for (BlockPos pos : BlockPos.betweenClosed(wall.offset(-4, -4, 0), wall.offset(4, 4, 2))) {
+            if (!level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.DIRT)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A worker finds nothing, then leaves appear next to it: when does it see them (the game time moved on by hand)? */
+    private static void foragePause(ServerLevel level, BlockPos at, List<Entity> made) {
+        var data = (net.minecraft.world.level.storage.ServerLevelData) level.getLevelData();
+        long start = level.getGameTime();
+        boolean ignoreDaytime = com.github.alexthe666.iceandfire.IafConfig.myrmexHiveIgnoreDaytime;
+        com.github.alexthe666.iceandfire.IafConfig.myrmexHiveIgnoreDaytime = true;
+        BlockPos food = at.offset(3, 0, 0);
+        try {
+            for (int pause : new int[]{0, 100}) {
+                com.github.alexthe666.iceandfire.IafConfig.myrmexForagePause = pause;
+                var worker = IafEntityRegistry.MYRMEX_WORKER.get().create(level);
+                worker.setGrowthStage(2);
+                worker.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                level.addFreshEntity(worker);
+                made.add(worker);
+                // the chance only decides whether it walks off after an empty search: next to never here
+                var goal = new com.github.alexthe666.iceandfire.entity.ai.MyrmexAIForage(worker, Integer.MAX_VALUE);
+                data.setGameTime(start);
+                boolean empty = !seesFood(worker, goal);
+                level.setBlock(food, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(), 2);
+                data.setGameTime(start + 1);
+                boolean next = seesFood(worker, goal);
+                if (pause == 0) {
+                    check("myrmex worker sees new food on the next tick (1.20.1 default)", empty && next, "empty search " + empty + ", next tick " + next);
+                } else {
+                    data.setGameTime(start + pause - 1);
+                    boolean during = seesFood(worker, goal);
+                    worker.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 6.5);
+                    boolean moved = seesFood(worker, goal);
+                    // a second pause, waited out on the spot
+                    level.setBlock(food, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                    boolean emptyAgain = !seesFood(worker, goal);
+                    level.setBlock(food, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(), 2);
+                    data.setGameTime(start + pause - 1 + 2 * pause + 1);
+                    boolean after = seesFood(worker, goal);
+                    check("myrmex worker pauses 100 to 200 ticks after an empty search (config)", empty && !next && !during && moved && emptyAgain && after,
+                        "empty search " + empty + ", next tick " + next + ", tick 99 " + during + ", walked away " + moved + ", empty again " + emptyAgain + ", after 201 ticks " + after);
+                }
+                level.setBlock(food, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                worker.discard();
+            }
+        } finally {
+            com.github.alexthe666.iceandfire.IafConfig.myrmexForagePause = 0;
+            com.github.alexthe666.iceandfire.IafConfig.myrmexHiveIgnoreDaytime = ignoreDaytime;
+            level.setBlock(food, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            data.setGameTime(start);
+        }
+    }
+
+    /** Runs the search of the goal; a block it found clears keepSearching */
+    private static boolean seesFood(com.github.alexthe666.iceandfire.entity.EntityMyrmexWorker worker, com.github.alexthe666.iceandfire.entity.ai.MyrmexAIForage goal) {
+        worker.getNavigation().stop();
+        worker.setWaitTicks(0);
+        worker.keepSearching = true;
+        goal.canUse();
+        worker.getNavigation().stop();
+        return !worker.keepSearching;
+    }
+
     private static void originalDefaults() {
         var c = com.github.alexthe666.iceandfire.config.ConfigHolder.SERVER;
         com.github.alexthe666.iceandfire.IafConfig.bakeServer();
@@ -867,6 +982,9 @@ public class SelfTest {
         boolean asIs = worker.groundedPos(farRoom).equals(farRoom);
         boolean roomLoaded = level.getChunkSource().getChunkNow(farRoom.getX() >> 4, farRoom.getZ() >> 4) != null;
         check("myrmex goals load no chunk for a far room", asIs && !roomLoaded, "kept " + asIs + ", chunk loaded " + roomLoaded);
+
+        breathInterval(level, at);
+        foragePause(level, at, made);
 
         // hive aggressors: distinct attackers are capped (every member reads the list every other tick)
         var hive = new com.github.alexthe666.iceandfire.entity.util.MyrmexHive();

@@ -10,7 +10,7 @@
 2026-12-22 用 Rampart `98e7eae` build 同測試（Minecraft 1.21.1）：
 
 - `./gradlew build`：NeoForge 同 Fabric 都成功。
-- Server self-test：NeoForge 92/92，Fabric 91/91（包括下面 config 嘅測試；龍息同 Myrmex 間隔未有專門測試）。
+- Server self-test：NeoForge 96/96，Fabric 95/95（包括下面全部 config 選項嘅測試）。
 - NeoForge client scene（軟件渲染）：1 項 fail，「mod particles drawn」。之後嘅截圖見到粒子有畫出，判斷係測試截圖時機問題，未重跑證實。
 - 未測試：Fabric client、聲音、真人長時間遊玩、多人連線、由 1.20.1 升級真實存檔。
 
