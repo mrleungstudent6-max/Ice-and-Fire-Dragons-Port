@@ -1,5 +1,7 @@
 {
   "values": [
+    "#forge:nuggets/iron",
+    "#forge:nuggets/gold",
     "iceandfire:copper_nugget",
     "iceandfire:silver_nugget"
   ]

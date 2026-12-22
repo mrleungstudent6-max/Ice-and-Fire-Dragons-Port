@@ -1,5 +1,11 @@
 {
   "values": [
+    "minecraft:leather_chestplate",
+    "minecraft:chainmail_chestplate",
+    "minecraft:iron_chestplate",
+    "minecraft:golden_chestplate",
+    "minecraft:diamond_chestplate",
+    "minecraft:netherite_chestplate",
     "iceandfire:armor_silver_metal_chestplate",
     "iceandfire:armor_copper_metal_chestplate",
     "iceandfire:sheep_chestplate",

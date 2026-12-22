@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nonnull;
+import org.jetbrains.annotations.NotNull;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -21,7 +21,7 @@ public class AmphithereAIFleePlayer extends Goal {
     protected Player closestLivingEntity;
     private Path path;
 
-    @Nonnull
+    @NotNull
     private List<Player> list = IAFMath.emptyPlayerEntityList;
 
     public AmphithereAIFleePlayer(EntityAmphithere entityIn, float avoidDistanceIn, double farSpeedIn, double nearSpeedIn) {

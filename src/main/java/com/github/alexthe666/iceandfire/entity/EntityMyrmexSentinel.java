@@ -1,6 +1,7 @@
 package com.github.alexthe666.iceandfire.entity;
 
-import com.github.alexthe666.citadel.animation.Animation;
+import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeEntity;
+import com.github.alexthe666.iceandfire.citadel.animation.Animation;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.entity.ai.*;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
@@ -32,9 +33,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
-public class EntityMyrmexSentinel extends EntityMyrmexBase {
+public class EntityMyrmexSentinel extends EntityMyrmexBase implements IForgeEntity {
 
     public static final Animation ANIMATION_GRAB = Animation.create(15);
     public static final Animation ANIMATION_NIBBLE = Animation.create(10);

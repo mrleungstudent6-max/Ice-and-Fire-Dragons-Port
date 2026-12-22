@@ -17,10 +17,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
+import com.github.alexthe666.iceandfire.forge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class EntityDragonCharge extends Fireball implements IDragonProjectile {
 
@@ -55,7 +55,7 @@ public abstract class EntityDragonCharge extends Fireball implements IDragonProj
 
             HitResult raytraceresult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitMob);
 
-            if (raytraceresult.getType() != HitResult.Type.MISS && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult)) {
+            if (raytraceresult.getType() != HitResult.Type.MISS && !com.github.alexthe666.iceandfire.forge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult)) {
                 this.onHit(raytraceresult);
             }
 
@@ -167,5 +167,13 @@ public abstract class EntityDragonCharge extends Fireball implements IDragonProj
     @Override
     public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
         return NetworkHooks.getEntitySpawningPacket(this);
+    }
+
+    /** As with Forge's spawn packet the client knows the movement only; vanilla would take it for the acceleration */
+    @Override
+    public void recreateFromPacket(@NotNull net.minecraft.network.protocol.game.ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.xPower = this.yPower = this.zPower = 0;
+        this.setDeltaMovement(packet.getXa(), packet.getYa(), packet.getZa());
     }
 }

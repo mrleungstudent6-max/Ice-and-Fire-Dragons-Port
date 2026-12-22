@@ -1,6 +1,7 @@
 package com.github.alexthe666.iceandfire.client.render.entity;
 
-import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
+import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeEntity;
+import com.github.alexthe666.iceandfire.citadel.client.model.AdvancedEntityModel;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.model.ICustomStatueModel;
 import com.github.alexthe666.iceandfire.client.model.ModelHydraBody;
@@ -99,7 +100,7 @@ public class RenderStoneStatue extends EntityRenderer<EntityStoneStatue> {
 
         matrixStackIn.pushPose();
         float yaw = entityIn.yRotO + (entityIn.getYRot() - entityIn.yRotO) * partialTicks;
-        boolean shouldSit = entityIn.isPassenger() && (entityIn.getVehicle() != null && entityIn.getVehicle().shouldRiderSit());
+        boolean shouldSit = entityIn.isPassenger() && (IForgeEntity.shouldRiderSit(entityIn.getVehicle()));
         model.young = entityIn.isBaby();
         model.riding = shouldSit;
         model.attackTime = entityIn.getAttackAnim(partialTicks);

@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.entity;
 
-import com.github.alexthe666.citadel.animation.Animation;
-import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.iceandfire.citadel.animation.Animation;
+import com.github.alexthe666.iceandfire.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.entity.util.*;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
@@ -32,7 +32,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public class EntityHydra extends Monster implements IAnimatedEntity, IMultipartEntity, IVillagerFear, IAnimalFear, IHasCustomizableAttributes {
 
@@ -176,7 +176,7 @@ public class EntityHydra extends Monster implements IAnimatedEntity, IMultipartE
                     isBreathing[i] = false;
                     breathTicks[i] = 0;
                     breathCooldown = 15;
-                    this.level().broadcastEntityEvent(this, (byte) (60 + i));
+                    this.level().broadcastEntityEvent(this, (byte) (70 + i)); // 60 before: 63 is the sniffer's in vanilla, the client threw on it
                 }
                 breathTicks[i]++;
             } else {
@@ -448,8 +448,8 @@ public class EntityHydra extends Monster implements IAnimatedEntity, IMultipartE
         } else if (id >= 50 && id <= 58) {
             int index = id - 50;
             isBreathing[Mth.clamp(index, 0, 8)] = true;
-        } else if (id >= 60 && id <= 68) {
-            int index = id - 60;
+        } else if (id >= 70 && id <= 78) {
+            int index = id - 70;
             isBreathing[Mth.clamp(index, 0, 8)] = false;
         } else {
             super.handleEntityEvent(id);

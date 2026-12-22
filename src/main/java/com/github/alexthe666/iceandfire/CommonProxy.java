@@ -12,19 +12,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import com.github.alexthe666.iceandfire.forge.common.MinecraftForge;
 import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
 
 
-@Mod.EventBusSubscriber(modid = IceAndFire.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class CommonProxy {
 
-    @SubscribeEvent
-    public static void onModConfigEvent(final ModConfigEvent.Loading event) {
-        final ModConfig config = event.getConfig();
+    public static void onModConfigEvent(final ModConfig config) {
         // Rebake the configs when they change
         if (config.getSpec() == ConfigHolder.CLIENT_SPEC) {
             IafConfig.bakeClient(config);
@@ -106,6 +100,9 @@ public class CommonProxy {
     }
 
     public void setRefrencedTE(BlockEntity tileEntity) {
+    }
+
+    public void handleAnimationPacket(int entityId, int index) {
     }
 
     public Player getClientSidePlayer() {

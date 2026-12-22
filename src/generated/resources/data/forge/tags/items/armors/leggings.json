@@ -1,5 +1,11 @@
 {
   "values": [
+    "minecraft:leather_leggings",
+    "minecraft:chainmail_leggings",
+    "minecraft:iron_leggings",
+    "minecraft:golden_leggings",
+    "minecraft:diamond_leggings",
+    "minecraft:netherite_leggings",
     "iceandfire:armor_silver_metal_leggings",
     "iceandfire:armor_copper_metal_leggings",
     "iceandfire:sheep_leggings",

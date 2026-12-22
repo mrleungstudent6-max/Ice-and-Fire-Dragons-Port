@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "iceandfire_selftest",
+  "version": "1",
+  "name": "Ice and Fire self test",
+  "environment": "*",
+  "entrypoints": { "main": [ "com.github.alexthe666.iceandfire.selftest.SelfTest" ] },
+  "depends": { "iceandfire": "*" }
+}

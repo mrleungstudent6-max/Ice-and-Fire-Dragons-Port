@@ -4,9 +4,9 @@ import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import com.github.alexthe666.iceandfire.forge.registries.DeferredRegister;
+import com.github.alexthe666.iceandfire.forge.registries.ForgeRegistries;
+import com.github.alexthe666.iceandfire.forge.registries.RegistryObject;
 
 import java.util.function.Supplier;
 

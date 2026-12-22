@@ -5,8 +5,8 @@ import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkEvent;
+import com.github.alexthe666.iceandfire.forge.fml.LogicalSide;
+import com.github.alexthe666.iceandfire.forge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 

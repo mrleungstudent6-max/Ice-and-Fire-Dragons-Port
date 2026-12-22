@@ -1,5 +1,9 @@
 {
   "values": [
+    "#forge:armors/helmets",
+    "#forge:armors/chestplates",
+    "#forge:armors/leggings",
+    "#forge:armors/boots",
     "iceandfire:armor_silver_metal_helmet",
     "iceandfire:armor_silver_metal_chestplate",
     "iceandfire:armor_silver_metal_leggings",

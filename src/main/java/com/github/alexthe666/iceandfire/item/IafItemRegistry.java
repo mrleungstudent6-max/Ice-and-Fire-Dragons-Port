@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.item;
 
-import com.github.alexthe666.citadel.server.item.CustomArmorMaterial;
-import com.github.alexthe666.citadel.server.item.CustomToolMaterial;
+import com.github.alexthe666.iceandfire.citadel.server.item.CustomArmorMaterial;
+import com.github.alexthe666.iceandfire.citadel.server.item.CustomToolMaterial;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.datagen.tags.BannerPatternTagGenerator;
@@ -15,18 +15,14 @@ import net.minecraft.world.item.BannerPatternItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.ForgeSpawnEggItem;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.*;
+import com.github.alexthe666.iceandfire.forge.common.ForgeSpawnEggItem;
+import com.github.alexthe666.iceandfire.forge.common.Tags;
+import com.github.alexthe666.iceandfire.forge.registries.*;
 
 import java.util.function.Supplier;
 
 import static com.github.alexthe666.iceandfire.item.DragonSteelTier.*;
 
-@Mod.EventBusSubscriber(modid = IceAndFire.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class IafItemRegistry {
     public static CustomArmorMaterial SILVER_ARMOR_MATERIAL = new IafArmorMaterial("silver", 15, new int[]{1, 4, 5, 2}, 20, SoundEvents.ARMOR_EQUIP_CHAIN, 0);
     public static CustomArmorMaterial COPPER_ARMOR_MATERIAL = new IafArmorMaterial("copper", 10, new int[]{1, 3, 4, 2}, 15, SoundEvents.ARMOR_EQUIP_GOLD, 0);
@@ -362,8 +358,7 @@ public class IafItemRegistry {
         return defaultBuilder().stacksTo(1);
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void registerItems(NewRegistryEvent event) {
+    public static void registerItems() {
         //spawn Eggs
         //@formatter:off
         registerItem("spawn_egg_fire_dragon", () -> new ForgeSpawnEggItem(IafEntityRegistry.FIRE_DRAGON, 0X340000, 0XA52929, new Item.Properties()/*.tab(IceAndFire.TAB_ITEMS)*/));
@@ -411,15 +406,9 @@ public class IafItemRegistry {
 
     /**
      Set repair materials etc.
-     Due to the priority it should run after {@link DeferredRegister#addEntries( RegisterEvent)}
-     (and therefor not cause issues when accessing the suppliers)
+     Runs after the items are registered
     */
-    @SubscribeEvent( priority = EventPriority.LOW)
-    public static void setRepairMaterials(final RegisterEvent event) {
-        if (event.getRegistryKey() != Registries.ITEM) {
-            return;
-        }
-
+    public static void setRepairMaterials() {
         IafItemRegistry.BLINDFOLD_ARMOR_MATERIAL.setRepairMaterial(Ingredient.of(Tags.Items.STRING));
         IafItemRegistry.SILVER_ARMOR_MATERIAL.setRepairMaterial(Ingredient.of(IafItemTags.INGOTS_SILVER));
         IafItemRegistry.SILVER_TOOL_MATERIAL.setRepairMaterial(Ingredient.of(IafItemTags.INGOTS_SILVER));

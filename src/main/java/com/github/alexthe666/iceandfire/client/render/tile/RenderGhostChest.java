@@ -32,8 +32,8 @@ public class RenderGhostChest extends ChestRenderer<TileEntityGhostChest> {
         }
     }
 
-    @Override
-    protected @NotNull Material getMaterial(@NotNull TileEntityGhostChest tileEntity, @NotNull ChestType chestType) {
+    /** Asked by ChestRendererMixin where Forge's chest renderer asks */
+    public @NotNull Material getMaterial(@NotNull TileEntityGhostChest tileEntity, @NotNull ChestType chestType) {
 
         return getChestMaterial(chestType, GHOST_CHEST, GHOST_CHEST_LEFT, GHOST_CHEST_RIGHT);
     }

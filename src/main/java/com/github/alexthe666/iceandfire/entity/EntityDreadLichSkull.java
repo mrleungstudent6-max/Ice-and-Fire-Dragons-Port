@@ -17,9 +17,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
+import com.github.alexthe666.iceandfire.forge.common.ToolActions;
+import com.github.alexthe666.iceandfire.forge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -51,9 +50,6 @@ public class EntityDreadLichSkull extends AbstractArrow {
         this.setBaseDamage(dmg);
     }
 
-    public EntityDreadLichSkull(PlayMessages.SpawnEntity spawnEntity, Level worldIn) {
-        this(IafEntityRegistry.DREAD_LICH_SKULL.get(), worldIn);
-    }
 
     @Override
     public boolean isInWater() {
@@ -162,8 +158,7 @@ public class EntityDreadLichSkull extends AbstractArrow {
     }
 
     protected void damageShield(Player player, float damage) {
-        if (damage >= 3.0F && player.getUseItem().getItem().canPerformAction(player.getUseItem(), ToolActions.SHIELD_BLOCK)) {
-            ItemStack copyBeforeUse = player.getUseItem().copy();
+        if (damage >= 3.0F && ToolActions.isShield(player.getUseItem())) {
             int i = 1 + Mth.floor(damage);
             player.getUseItem().hurtAndBreak(i, player, (playerSheild) -> {
                 playerSheild.broadcastBreakEvent(playerSheild.getUsedItemHand());
@@ -171,8 +166,6 @@ public class EntityDreadLichSkull extends AbstractArrow {
 
             if (player.getUseItem().isEmpty()) {
                 InteractionHand Hand = player.getUsedItemHand();
-                net.minecraftforge.event.ForgeEventFactory.onPlayerDestroyItem(player, copyBeforeUse, Hand);
-
                 if (Hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
                     this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                 } else {

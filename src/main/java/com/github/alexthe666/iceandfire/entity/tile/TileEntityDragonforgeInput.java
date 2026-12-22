@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 
+import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeBlockEntity;
 import com.github.alexthe666.iceandfire.block.BlockDragonforgeInput;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
@@ -15,14 +16,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
-public class TileEntityDragonforgeInput extends BlockEntity {
+public class TileEntityDragonforgeInput extends BlockEntity implements IForgeBlockEntity {
     private static final int LURE_DISTANCE = 50;
     private static final Direction[] HORIZONTALS = new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     private int ticksSinceDragonFire;
@@ -133,6 +131,11 @@ public class TileEntityDragonforgeInput extends BlockEntity {
         };
     }
 
+    @Nullable
+    public TileEntityDragonforge getCore() {
+        return core;
+    }
+
     private int getDragonType() {
         BlockState state = level.getBlockState(worldPosition);
 
@@ -162,12 +165,4 @@ public class TileEntityDragonforgeInput extends BlockEntity {
         return null;
     }
 
-    @Override
-    public <T> @NotNull LazyOptional<T> getCapability(@NotNull final Capability<T> capability, @Nullable final Direction facing) {
-        if (core != null && capability == ForgeCapabilities.ITEM_HANDLER) {
-            return core.getCapability(capability, facing);
-        }
-
-        return super.getCapability(capability, facing);
-    }
 }

@@ -1,3 +1,5 @@
+> **Fabric 1.20.1 移植版（非官方 fork）**：設定、差異、測試結果同未測試嘅項目見 [PORTING.md](PORTING.md)；下載見 [`downloads` branch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/downloads)。有問題請唔好搵原作者。
+
 <img src="https://user-images.githubusercontent.com/12676257/137376396-a758fd67-5b6a-4a95-8a51-3aa7a22dc540.png"  width="128" height="128" />
 
 [![CurseForge downloads](http://cf.way2muchnoise.eu/full_264231_downloads.svg)](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons)

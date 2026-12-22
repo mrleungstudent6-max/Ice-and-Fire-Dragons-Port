@@ -1,5 +1,9 @@
 {
   "values": [
-    "iceandfire:raw_silver"
+    "iceandfire:raw_silver",
+    {
+      "id": "#c:raw_silver_ores",
+      "required": false
+    }
   ]
 }

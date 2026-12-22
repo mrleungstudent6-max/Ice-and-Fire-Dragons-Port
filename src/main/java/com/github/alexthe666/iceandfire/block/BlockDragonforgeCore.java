@@ -24,7 +24,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import static com.github.alexthe666.iceandfire.entity.tile.IafTileEntityRegistry.DRAGONFORGE_CORE;
 
@@ -37,6 +37,7 @@ public class BlockDragonforgeCore extends BaseEntityBlock implements IDragonProo
         super(
             Properties
                 .of()
+                .pushReaction(PushReaction.BLOCK)
                 .mapColor(MapColor.METAL)
                 .dynamicShape()
                 .strength(40, 500)
@@ -86,11 +87,6 @@ public class BlockDragonforgeCore extends BaseEntityBlock implements IDragonProo
             tileentity.clearRemoved();
             worldIn.setBlockEntity(tileentity);
         }
-    }
-
-    @Override
-    public @NotNull PushReaction getPistonPushReaction(@NotNull BlockState state) {
-        return PushReaction.BLOCK;
     }
 
     @Override

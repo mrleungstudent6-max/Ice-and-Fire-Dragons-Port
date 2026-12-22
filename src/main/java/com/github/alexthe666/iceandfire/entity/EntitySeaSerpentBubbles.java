@@ -17,8 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
+import com.github.alexthe666.iceandfire.forge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
 public class EntitySeaSerpentBubbles extends Fireball implements IDragonProjectile {
@@ -32,9 +31,6 @@ public class EntitySeaSerpentBubbles extends Fireball implements IDragonProjecti
         super(t, posX, posY, posZ, accelX, accelY, accelZ, worldIn);
     }
 
-    public EntitySeaSerpentBubbles(PlayMessages.SpawnEntity spawnEntity, Level world) {
-        this(IafEntityRegistry.SEA_SERPENT_BUBBLES.get(), world);
-    }
 
 
     public EntitySeaSerpentBubbles(EntityType<? extends Fireball> t, Level worldIn,
@@ -76,7 +72,7 @@ public class EntitySeaSerpentBubbles extends Fireball implements IDragonProjecti
         if (this.level().isClientSide || (shootingEntity == null || !shootingEntity.isAlive()) && this.level().hasChunkAt(this.blockPosition())) {
             this.baseTick();
             HitResult raytraceresult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-            if (raytraceresult.getType() != HitResult.Type.MISS && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult)) {
+            if (raytraceresult.getType() != HitResult.Type.MISS && !com.github.alexthe666.iceandfire.forge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult)) {
                 this.onHit(raytraceresult);
             }
 
@@ -168,4 +164,11 @@ public class EntitySeaSerpentBubbles extends Fireball implements IDragonProjecti
         }
     }
 
+    /** As with Forge's spawn packet the client knows the movement only; vanilla would take it for the acceleration */
+    @Override
+    public void recreateFromPacket(@NotNull net.minecraft.network.protocol.game.ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.xPower = this.yPower = this.zPower = 0;
+        this.setDeltaMovement(packet.getXa(), packet.getYa(), packet.getZa());
+    }
 }

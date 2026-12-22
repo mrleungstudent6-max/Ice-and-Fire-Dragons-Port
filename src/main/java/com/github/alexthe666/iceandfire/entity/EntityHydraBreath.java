@@ -19,8 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
+import com.github.alexthe666.iceandfire.forge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityHydraBreath extends Fireball implements IDragonProjectile {
@@ -34,9 +33,6 @@ public class EntityHydraBreath extends Fireball implements IDragonProjectile {
         super(t, posX, posY, posZ, accelX, accelY, accelZ, worldIn);
     }
 
-    public EntityHydraBreath(PlayMessages.SpawnEntity spawnEntity, Level worldIn) {
-        this(IafEntityRegistry.HYDRA_BREATH.get(), worldIn);
-    }
 
     public EntityHydraBreath(EntityType<? extends Fireball> t, Level worldIn, EntityHydra shooter,
                              double accelX, double accelY, double accelZ) {
@@ -87,7 +83,7 @@ public class EntityHydraBreath extends Fireball implements IDragonProjectile {
             }
 
             HitResult raytraceresult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-            if (raytraceresult.getType() != HitResult.Type.MISS && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult)) {
+            if (raytraceresult.getType() != HitResult.Type.MISS && !com.github.alexthe666.iceandfire.forge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult)) {
                 this.onHit(raytraceresult);
             }
 
@@ -150,5 +146,12 @@ public class EntityHydraBreath extends Fireball implements IDragonProjectile {
             }
         }
     }
-}
 
+    /** As with Forge's spawn packet the client knows the movement only; vanilla would take it for the acceleration */
+    @Override
+    public void recreateFromPacket(@NotNull net.minecraft.network.protocol.game.ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.xPower = this.yPower = this.zPower = 0;
+        this.setDeltaMovement(packet.getXa(), packet.getYa(), packet.getZa());
+    }
+}

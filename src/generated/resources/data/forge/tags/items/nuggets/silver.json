@@ -1,5 +1,9 @@
 {
   "values": [
-    "iceandfire:silver_nugget"
+    "iceandfire:silver_nugget",
+    {
+      "id": "#c:silver_nuggets",
+      "required": false
+    }
   ]
 }

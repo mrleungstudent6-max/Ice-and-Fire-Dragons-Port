@@ -44,7 +44,7 @@ public class BlockDreadWoodLock extends Block implements IDragonProof, IDreadBlo
         if (state.getValue(PLAYER_PLACED)) {
             float f = 8f;
             //Code from super method
-            return player.getDigSpeed(state, pos) / f / (float) 30;
+            return player.getDestroySpeed(state) / f / (float) 30;
         }
         return super.getDestroyProgress(state, player, worldIn, pos);
     }

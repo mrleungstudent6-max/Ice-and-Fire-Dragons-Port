@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "iceandfire",
+  "version": "${version}",
+  "name": "Ice and Fire",
+  "description": "Ice and Fire: Dragons for Fabric 1.20.1. A port of the original Forge mod, with the original behaviour.",
+  "authors": ["Alexthe666", "Raptorfarian"],
+  "contact": {
+    "homepage": "https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port",
+    "sources": "https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port"
+  },
+  "license": "LGPL-3.0-only",
+  "icon": "assets/iceandfire/textures/logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.github.alexthe666.iceandfire.fabric.IceAndFireFabric"],
+    "client": ["com.github.alexthe666.iceandfire.fabric.IceAndFireFabricClient"],
+    "jei_mod_plugin": ["com.github.alexthe666.iceandfire.compat.jei.IceAndFireJEIPlugin"]
+  },
+  "mixins": ["iceandfire.mixins.json"],
+  "accessWidener": "iceandfire.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "fabric-api": "*",
+    "forgeconfigapiport": "*",
+    "minecraft": "1.20.1",
+    "java": ">=17"
+  }
+}
