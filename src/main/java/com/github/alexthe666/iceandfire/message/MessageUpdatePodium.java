@@ -1,18 +1,27 @@
 package com.github.alexthe666.iceandfire.message;
 
-import com.github.alexthe666.citadel.server.message.PacketBufferUtils;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityPodium;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkEvent;
 
-import java.util.function.Supplier;
 
-public class MessageUpdatePodium {
+public class MessageUpdatePodium implements CustomPacketPayload {
+    public static final Type<MessageUpdatePodium> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "update_podium"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, MessageUpdatePodium> STREAM_CODEC = StreamCodec.of((buf, message) -> MessageUpdatePodium.write(message, buf), MessageUpdatePodium::read);
+
+    @Override
+    public Type<MessageUpdatePodium> type() {
+        return TYPE;
+    }
+
 
     public long blockPos;
     public ItemStack heldStack;
@@ -26,26 +35,25 @@ public class MessageUpdatePodium {
     public MessageUpdatePodium() {
     }
 
-    public static MessageUpdatePodium read(FriendlyByteBuf buf) {
-        return new MessageUpdatePodium(buf.readLong(), PacketBufferUtils.readItemStack(buf));
+    public static MessageUpdatePodium read(RegistryFriendlyByteBuf buf) {
+        return new MessageUpdatePodium(buf.readLong(), ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
     }
 
-    public static void write(MessageUpdatePodium message, FriendlyByteBuf buf) {
+    public static void write(MessageUpdatePodium message, RegistryFriendlyByteBuf buf) {
         buf.writeLong(message.blockPos);
-        PacketBufferUtils.writeItemStack(buf, message.heldStack);
+        ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, message.heldStack);
     }
 
     public static class Handler {
         public Handler() {
         }
 
-        public static void handle(final MessageUpdatePodium message, final Supplier<NetworkEvent.Context> contextSupplier) {
-            NetworkEvent.Context context = contextSupplier.get();
+        public static void handle(final MessageUpdatePodium message, final IPayloadContext context) {
 
             context.enqueueWork(() -> {
-                Player player = context.getSender();
+                Player player = context.player();
 
-                if (context.getDirection().getReceptionSide() == LogicalSide.CLIENT) {
+                if (context.flow().isClientbound()) {
                     player = IceAndFire.PROXY.getClientSidePlayer();
                 }
 
@@ -57,8 +65,6 @@ public class MessageUpdatePodium {
                     }
                 }
             });
-
-            context.setPacketHandled(true);
         }
     }
 }

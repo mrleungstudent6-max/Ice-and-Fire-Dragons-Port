@@ -44,9 +44,7 @@ public class RenderTideTridentItem extends BlockEntityWithoutLevelRenderer {
             }
             stackIn.mulPose(Axis.XP.rotationDegrees(160.0F));
             VertexConsumer glintVertexBuilder = ItemRenderer.getFoilBufferDirect(bufferIn, RenderType.entityCutoutNoCull(RenderTideTrident.TRIDENT), false, stack.hasFoil());
-            MODEL.renderToBuffer(stackIn,
-                glintVertexBuilder, combinedLightIn,
-                combinedOverlayIn, 1.0F, 1.0F, 1.0F, 1.0F);
+            MODEL.renderToBuffer(stackIn, glintVertexBuilder, combinedLightIn, combinedOverlayIn);
             stackIn.popPose();
         }
 

@@ -1,5 +1,10 @@
 package com.github.alexthe666.iceandfire.message;
 
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityJar;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityPixieHouse;
@@ -7,12 +12,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkEvent;
 
-import java.util.function.Supplier;
 
-public class MessageUpdatePixieHouseModel {
+public class MessageUpdatePixieHouseModel implements CustomPacketPayload {
+    public static final Type<MessageUpdatePixieHouseModel> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "update_pixie_house_model"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, MessageUpdatePixieHouseModel> STREAM_CODEC = StreamCodec.of((buf, message) -> MessageUpdatePixieHouseModel.write(message, buf), MessageUpdatePixieHouseModel::read);
+
+    @Override
+    public Type<MessageUpdatePixieHouseModel> type() {
+        return TYPE;
+    }
+
 
     public long blockPos;
     public int houseType;
@@ -40,13 +50,12 @@ public class MessageUpdatePixieHouseModel {
         public Handler() {
         }
 
-        public static void handle(final MessageUpdatePixieHouseModel message, final Supplier<NetworkEvent.Context> contextSupplier) {
-            NetworkEvent.Context context = contextSupplier.get();
+        public static void handle(final MessageUpdatePixieHouseModel message, final IPayloadContext context) {
 
             context.enqueueWork(() -> {
-                Player player = context.getSender();
+                Player player = context.player();
 
-                if (context.getDirection().getReceptionSide() == LogicalSide.CLIENT) {
+                if (context.flow().isClientbound()) {
                     player = IceAndFire.PROXY.getClientSidePlayer();
                 }
 
@@ -61,8 +70,6 @@ public class MessageUpdatePixieHouseModel {
                     }
                 }
             });
-
-            context.setPacketHandled(true);
         }
     }
 }

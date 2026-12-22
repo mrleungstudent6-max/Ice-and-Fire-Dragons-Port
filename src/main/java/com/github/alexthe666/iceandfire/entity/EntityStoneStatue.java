@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.util.IBlacklistedFromStatues;
 import com.google.common.collect.ImmutableList;
@@ -13,7 +14,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityStoneStatue extends LivingEntity implements IBlacklistedFromStatues {
@@ -51,7 +51,7 @@ public class EntityStoneStatue extends LivingEntity implements IBlacklistedFromS
             IceAndFire.LOGGER.debug("Encountered issue creating stone statue from {}", parent);
         }
         statue.setTrappedTag(entityTag);
-        statue.setTrappedEntityTypeString(ForgeRegistries.ENTITY_TYPES.getKey(parent.getType()).toString());
+        statue.setTrappedEntityTypeString(BuiltInRegistries.ENTITY_TYPE.getKey(parent.getType()).toString());
         statue.setTrappedEntityWidth(parent.getBbWidth());
         statue.setTrappedHeight(parent.getBbHeight());
         statue.setTrappedScale(parent.getScale());
@@ -69,14 +69,14 @@ public class EntityStoneStatue extends LivingEntity implements IBlacklistedFromS
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(TRAPPED_ENTITY_TYPE, "minecraft:pig");
-        this.entityData.define(TRAPPED_ENTITY_DATA, new CompoundTag());
-        this.entityData.define(TRAPPED_ENTITY_WIDTH, 0.5F);
-        this.entityData.define(TRAPPED_ENTITY_HEIGHT, 0.5F);
-        this.entityData.define(TRAPPED_ENTITY_SCALE, 1F);
-        this.entityData.define(CRACK_AMOUNT, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(TRAPPED_ENTITY_TYPE, "minecraft:pig");
+        builder.define(TRAPPED_ENTITY_DATA, new CompoundTag());
+        builder.define(TRAPPED_ENTITY_WIDTH, 0.5F);
+        builder.define(TRAPPED_ENTITY_HEIGHT, 0.5F);
+        builder.define(TRAPPED_ENTITY_SCALE, 1F);
+        builder.define(CRACK_AMOUNT, 0);
     }
 
     public EntityType getTrappedEntityType() {

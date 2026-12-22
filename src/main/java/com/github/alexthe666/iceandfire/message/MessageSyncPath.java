@@ -1,21 +1,30 @@
 package com.github.alexthe666.iceandfire.message;
 
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.render.pathfinding.PathfindingDebugRenderer;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.MNode;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.Supplier;
 
 /**
  * Message to sync some path over to the client.
  */
-public class MessageSyncPath
-{
+public class MessageSyncPath implements CustomPacketPayload {
+    public static final Type<MessageSyncPath> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "sync_path"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, MessageSyncPath> STREAM_CODEC = StreamCodec.of((buf, message) -> message.write(buf), MessageSyncPath::read);
+
+    @Override
+    public Type<MessageSyncPath> type() {
+        return TYPE;
+    }
+
     /**
      * Set of visited nodes.
      */
@@ -81,11 +90,10 @@ public class MessageSyncPath
         return new MessageSyncPath(lastDebugNodesVisited, lastDebugNodesNotVisited, lastDebugNodesPath);
     }
 
-    public boolean handle(Supplier<NetworkEvent.Context> contextSupplier) {
-        contextSupplier.get().enqueueWork(() -> {
-            contextSupplier.get().setPacketHandled(true);
+    public boolean handle(IPayloadContext context) {
+        context.enqueueWork(() -> {
 
-            if (contextSupplier.get().getDirection() == NetworkDirection.PLAY_TO_CLIENT) {
+            if (context.flow().isClientbound()) {
                 PathfindingDebugRenderer.lastDebugNodesVisited = lastDebugNodesVisited;
                 PathfindingDebugRenderer.lastDebugNodesNotVisited = lastDebugNodesNotVisited;
                 PathfindingDebugRenderer.lastDebugNodesPath = lastDebugNodesPath;

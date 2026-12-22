@@ -1,17 +1,27 @@
 package com.github.alexthe666.iceandfire.message;
 
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityHydra;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkEvent;
 
-import java.util.function.Supplier;
 
-public class MessagePlayerHitMultipart {
+public class MessagePlayerHitMultipart implements CustomPacketPayload {
+    public static final Type<MessagePlayerHitMultipart> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "player_hit_multipart"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, MessagePlayerHitMultipart> STREAM_CODEC = StreamCodec.of((buf, message) -> MessagePlayerHitMultipart.write(message, buf), MessagePlayerHitMultipart::read);
+
+    @Override
+    public Type<MessagePlayerHitMultipart> type() {
+        return TYPE;
+    }
+
     public int creatureID;
     public int extraData;
 
@@ -41,13 +51,12 @@ public class MessagePlayerHitMultipart {
         public Handler() {
         }
 
-        public static void handle(final MessagePlayerHitMultipart message, final Supplier<NetworkEvent.Context> contextSupplier) {
-            NetworkEvent.Context context = contextSupplier.get();
+        public static void handle(final MessagePlayerHitMultipart message, final IPayloadContext context) {
 
             context.enqueueWork(() -> {
-                Player player = context.getSender();
+                Player player = context.player();
 
-                if (context.getDirection().getReceptionSide() == LogicalSide.CLIENT) {
+                if (context.flow().isClientbound()) {
                     player = IceAndFire.PROXY.getClientSidePlayer();
                 }
 
@@ -67,8 +76,6 @@ public class MessagePlayerHitMultipart {
                     }
                 }
             });
-
-            context.setPacketHandled(true);
         }
     }
 }

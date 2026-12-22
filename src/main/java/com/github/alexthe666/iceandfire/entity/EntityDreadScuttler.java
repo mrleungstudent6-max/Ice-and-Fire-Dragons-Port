@@ -94,10 +94,10 @@ public class EntityDreadScuttler extends EntityDreadMob implements IAnimatedEnti
 
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(CLIMBING, Byte.valueOf((byte) 0));
-        this.entityData.define(SCALE, Float.valueOf(1F));
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(CLIMBING, Byte.valueOf((byte) 0));
+        builder.define(SCALE, Float.valueOf(1F));
     }
 
     public float getSize() {
@@ -198,8 +198,8 @@ public class EntityDreadScuttler extends EntityDreadMob implements IAnimatedEnti
 
     @Override
     @Nullable
-    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor worldIn, @NotNull DifficultyInstance difficultyIn, @NotNull MobSpawnType reason, @Nullable SpawnGroupData spawnDataIn, @Nullable CompoundTag dataTag) {
-        SpawnGroupData data = super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn, dataTag);
+    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor worldIn, @NotNull DifficultyInstance difficultyIn, @NotNull MobSpawnType reason, @Nullable SpawnGroupData spawnDataIn) {
+        SpawnGroupData data = super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
         this.setAnimation(ANIMATION_SPAWN);
         this.setSize(0.5F + random.nextFloat() * 1.15F);
         return data;

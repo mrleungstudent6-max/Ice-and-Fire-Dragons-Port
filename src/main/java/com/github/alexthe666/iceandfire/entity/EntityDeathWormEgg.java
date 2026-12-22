@@ -15,11 +15,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import org.jetbrains.annotations.NotNull;
 
-public class EntityDeathWormEgg extends ThrowableItemProjectile implements IEntityAdditionalSpawnData {
+public class EntityDeathWormEgg extends ThrowableItemProjectile implements IEntityWithComplexSpawn {
 
     private boolean giant;
 
@@ -37,11 +36,6 @@ public class EntityDeathWormEgg extends ThrowableItemProjectile implements IEnti
                               Level worldIn, boolean giant) {
         super(type, x, y, z, worldIn);
         this.giant = giant;
-    }
-
-    @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
     }
 
     @Override

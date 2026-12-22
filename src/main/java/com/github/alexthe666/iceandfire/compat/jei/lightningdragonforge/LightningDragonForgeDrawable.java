@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
 public class LightningDragonForgeDrawable implements IDrawable {
-    private static final ResourceLocation TEXTURE = new ResourceLocation("iceandfire:textures/gui/dragonforge_lightning.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.parse("iceandfire:textures/gui/dragonforge_lightning.png");
 
     @Override
     public int getWidth() {
@@ -39,10 +39,10 @@ public class LightningDragonForgeDrawable implements IDrawable {
         BufferBuilder bufferbuilder = tessellator.getBuilder();
         Matrix4f matrix4f = ms.pose().last().pose();
         bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.vertex(matrix4f, x, y + height, 0).uv((float) (textureX) * 0.00390625F, (float) (textureY + height) * 0.00390625F).endVertex();
-        bufferbuilder.vertex(matrix4f, x + width, y + height, 0).uv((float) (textureX + width) * 0.00390625F, (float) (textureY + height) * 0.00390625F).endVertex();
-        bufferbuilder.vertex(matrix4f, x + width, y, 0).uv((float) (textureX + width) * 0.00390625F, (float) (textureY) * 0.00390625F).endVertex();
-        bufferbuilder.vertex(matrix4f, x, y, 0).uv((float) (textureX) * 0.00390625F, (float) (textureY) * 0.00390625F).endVertex();
+        bufferbuilder.addVertex(matrix4f, x, y + height, 0).setUv((float) (textureX) * 0.00390625F, (float) (textureY + height) * 0.00390625F);
+        bufferbuilder.addVertex(matrix4f, x + width, y + height, 0).setUv((float) (textureX + width) * 0.00390625F, (float) (textureY + height) * 0.00390625F);
+        bufferbuilder.addVertex(matrix4f, x + width, y, 0).setUv((float) (textureX + width) * 0.00390625F, (float) (textureY) * 0.00390625F);
+        bufferbuilder.addVertex(matrix4f, x, y, 0).setUv((float) (textureX) * 0.00390625F, (float) (textureY) * 0.00390625F);
         tessellator.end();
     }
 }

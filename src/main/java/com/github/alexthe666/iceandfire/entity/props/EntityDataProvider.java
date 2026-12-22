@@ -1,76 +1,42 @@
 package com.github.alexthe666.iceandfire.entity.props;
 
-import net.minecraft.core.Direction;
+import com.github.alexthe666.iceandfire.IceAndFire;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ICapabilitySerializable;
-import net.minecraftforge.common.util.LazyOptional;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.attachment.IAttachmentHolder;
+import net.neoforged.neoforge.attachment.IAttachmentSerializer;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Optional;
 
-public class EntityDataProvider implements ICapabilitySerializable<CompoundTag> {
-    public static final Map<Integer, LazyOptional<EntityData>> SERVER_CACHE = new HashMap<>();
-    public static final Map<Integer, LazyOptional<EntityData>> CLIENT_CACHE = new HashMap<>();
+/** Stores the {@link EntityData} of living entities as a data attachment (these used to be Forge capabilities) */
+public class EntityDataProvider {
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, IceAndFire.MODID);
 
-    private final EntityData data = new EntityData();
-    private final LazyOptional<EntityData> instance = LazyOptional.of(() -> data);
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<EntityData>> ENTITY_DATA = ATTACHMENTS.register("entity_data",
+            () -> AttachmentType.builder(EntityData::new).serialize(new Serializer()).build());
 
-    @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull final Capability<T> capability, @Nullable final Direction side) {
-        return capability == CapabilityHandler.ENTITY_DATA_CAPABILITY ? instance.cast() : LazyOptional.empty();
+    public static Optional<EntityData> getCapability(final Entity entity) {
+        return entity instanceof LivingEntity ? Optional.of(entity.getData(ENTITY_DATA.get())) : Optional.empty();
     }
 
-    @Override
-    public void deserializeNBT(final CompoundTag tag) {
-        instance.orElseThrow(() -> new IllegalArgumentException("Capability instance was not present")).deserialize(tag);
-    }
-
-    @Override
-    public CompoundTag serializeNBT() {
-        return instance.orElseThrow(() -> new IllegalArgumentException("Capability instance was not present")).serialize();
-    }
-
-    public static LazyOptional<EntityData> getCapability(final Entity entity) {
-        if (entity instanceof LivingEntity) {
-            int key = entity.getId();
-
-            Map<Integer, LazyOptional<EntityData>> sidedCache = entity.level().isClientSide() ? CLIENT_CACHE : SERVER_CACHE;
-            LazyOptional<EntityData> capability = sidedCache.get(key);
-
-            if (capability == null) {
-                capability = entity.getCapability(CapabilityHandler.ENTITY_DATA_CAPABILITY);
-                capability.addListener(ignored -> sidedCache.remove(key));
-
-                if (capability.isPresent()) {
-                    sidedCache.put(key, capability);
-                }
-            }
-
-            return capability;
+    private static class Serializer implements IAttachmentSerializer<CompoundTag, EntityData> {
+        @Override
+        public @NotNull EntityData read(@NotNull final IAttachmentHolder holder, @NotNull final CompoundTag tag, @NotNull final HolderLookup.Provider provider) {
+            EntityData data = new EntityData();
+            data.deserialize(tag);
+            return data;
         }
 
-        return LazyOptional.empty();
-    }
-
-    public static void removeCachedEntry(final Entity entity) {
-        if (entity instanceof LivingEntity) {
-            int key = entity.getId();
-
-            if (entity.level().isClientSide()) {
-                if (entity == CapabilityHandler.getLocalPlayer()) {
-                    // Can trigger on death or when player leaves the game (this is when we want to actually clear)
-                    CLIENT_CACHE.clear();
-                } else {
-                    CLIENT_CACHE.remove(key);
-                }
-            } else {
-                SERVER_CACHE.remove(key);
-            }
+        @Override
+        public CompoundTag write(@NotNull final EntityData data, @NotNull final HolderLookup.Provider provider) {
+            return data.serialize();
         }
     }
 }

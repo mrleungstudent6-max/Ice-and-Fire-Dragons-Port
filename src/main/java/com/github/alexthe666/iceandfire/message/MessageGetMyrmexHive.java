@@ -1,17 +1,27 @@
 package com.github.alexthe666.iceandfire.message;
 
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.util.MyrmexHive;
 import com.github.alexthe666.iceandfire.world.MyrmexWorldData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkEvent;
 
-import java.util.function.Supplier;
 
-public class MessageGetMyrmexHive {
+public class MessageGetMyrmexHive implements CustomPacketPayload {
+    public static final Type<MessageGetMyrmexHive> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "get_myrmex_hive"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, MessageGetMyrmexHive> STREAM_CODEC = StreamCodec.of((buf, message) -> MessageGetMyrmexHive.write(message, buf), MessageGetMyrmexHive::read);
+
+    @Override
+    public Type<MessageGetMyrmexHive> type() {
+        return TYPE;
+    }
+
 
     public CompoundTag hive;
 
@@ -34,13 +44,12 @@ public class MessageGetMyrmexHive {
         public Handler() {
         }
 
-        public static void handle(final MessageGetMyrmexHive message, final Supplier<NetworkEvent.Context> contextSupplier) {
-            NetworkEvent.Context context = contextSupplier.get();
+        public static void handle(final MessageGetMyrmexHive message, final IPayloadContext context) {
 
             context.enqueueWork(() -> {
-                Player player = context.getSender();
+                Player player = context.player();
 
-                if (context.getDirection().getReceptionSide() == LogicalSide.CLIENT) {
+                if (context.flow().isClientbound()) {
                     player = IceAndFire.PROXY.getClientSidePlayer();
                 }
 
@@ -55,8 +64,6 @@ public class MessageGetMyrmexHive {
                     realHive.readVillageDataFromNBT(serverHive.toNBT());
                 }
             });
-
-            context.setPacketHandled(true);
         }
     }
 }

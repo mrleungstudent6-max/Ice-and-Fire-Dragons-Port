@@ -256,14 +256,14 @@ public class EntityCockatrice extends TamableAnimal implements IAnimatedEntity, 
 
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(HEN, Boolean.FALSE);
-        this.entityData.define(STARING, Boolean.FALSE);
-        this.entityData.define(TARGET_ENTITY, 0);
-        this.entityData.define(TAMING_PLAYER, 0);
-        this.entityData.define(TAMING_LEVEL, 0);
-        this.entityData.define(COMMAND, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(HEN, Boolean.FALSE);
+        builder.define(STARING, Boolean.FALSE);
+        builder.define(TARGET_ENTITY, 0);
+        builder.define(TAMING_PLAYER, 0);
+        builder.define(TAMING_LEVEL, 0);
+        builder.define(COMMAND, 0);
     }
 
     public boolean hasTargetedEntity() {
@@ -389,8 +389,8 @@ public class EntityCockatrice extends TamableAnimal implements IAnimatedEntity, 
 
     @Override
     @Nullable
-    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor worldIn, @NotNull DifficultyInstance difficultyIn, @NotNull MobSpawnType reason, @Nullable SpawnGroupData spawnDataIn, @Nullable CompoundTag dataTag) {
-        spawnDataIn = super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn, dataTag);
+    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor worldIn, @NotNull DifficultyInstance difficultyIn, @NotNull MobSpawnType reason, @Nullable SpawnGroupData spawnDataIn) {
+        spawnDataIn = super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
         this.setHen(this.getRandom().nextBoolean());
         return spawnDataIn;
     }

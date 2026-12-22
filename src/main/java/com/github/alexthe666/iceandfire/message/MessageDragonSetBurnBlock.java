@@ -1,17 +1,27 @@
 package com.github.alexthe666.iceandfire.message;
 
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkEvent;
 
-import java.util.function.Supplier;
 
-public class MessageDragonSetBurnBlock {
+public class MessageDragonSetBurnBlock implements CustomPacketPayload {
+    public static final Type<MessageDragonSetBurnBlock> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "dragon_set_burn_block"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, MessageDragonSetBurnBlock> STREAM_CODEC = StreamCodec.of((buf, message) -> MessageDragonSetBurnBlock.write(message, buf), MessageDragonSetBurnBlock::read);
+
+    @Override
+    public Type<MessageDragonSetBurnBlock> type() {
+        return TYPE;
+    }
+
     public int dragonId;
     public boolean breathingFire;
     public int posX;
@@ -42,13 +52,12 @@ public class MessageDragonSetBurnBlock {
         public Handler() {
         }
 
-        public static void handle(final MessageDragonSetBurnBlock message, final Supplier<NetworkEvent.Context> contextSupplier) {
-            NetworkEvent.Context context = contextSupplier.get();
+        public static void handle(final MessageDragonSetBurnBlock message, final IPayloadContext context) {
 
             context.enqueueWork(() -> {
-                Player player = context.getSender();
+                Player player = context.player();
 
-                if (context.getDirection().getReceptionSide() == LogicalSide.CLIENT) {
+                if (context.flow().isClientbound()) {
                     player = IceAndFire.PROXY.getClientSidePlayer();
                 }
 
@@ -61,8 +70,6 @@ public class MessageDragonSetBurnBlock {
                     }
                 }
             });
-
-            context.setPacketHandled(true);
         }
     }
 }
