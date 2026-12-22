@@ -1,18 +1,11 @@
-# 下載 / Downloads
+# Ice and Fire 2.1.13-beta.17（Minecraft 1.21.1）
 
-- [IceAndFire-fabric-2.1.13-beta.17+1.21.1.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-fabric-2.1.13-beta.17%2B1.21.1.jar)
-- [IceAndFire-neoforge-2.1.13-beta.17+1.21.1.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-neoforge-2.1.13-beta.17%2B1.21.1.jar)
-- [rampart-fabric-1.1.0+1.21.1.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/rampart-fabric-1.1.0%2B1.21.1.jar)
-- [rampart-neoforge-1.1.0+1.21.1.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/rampart-neoforge-1.1.0%2B1.21.1.jar)
+## 下載（一個 JAR 就夠，已包 Rampart）
 
-Ice and Fire 2.1.13-beta.17 移植去 Minecraft **1.21.1**（NeoForge / Fabric）。
+- **NeoForge**（21.1.197 或以上）：[IceAndFire-neoforge-2.1.13-beta.17+1.21.1-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-neoforge-2.1.13-beta.17%2B1.21.1-all.jar)
+- **Fabric**：[IceAndFire-fabric-2.1.13-beta.17+1.21.1-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-fabric-2.1.13-beta.17%2B1.21.1-all.jar)（另外要裝 Fabric API）
 
-## 安裝
-揀一個 loader，**兩個 JAR 都要**放入 `mods`；server 同每個玩家都要裝。
-
-- **NeoForge** 21.1.197 或以上：`IceAndFire-neoforge` + `rampart-neoforge`
-- **Fabric**：`IceAndFire-fabric` + `rampart-fabric`，另外要裝 Fabric API
-
+放入 `mods` 資料夾；server 同每個玩家都要裝。更新時請刪走舊嘅 Ice and Fire JAR；舊嘅 Rampart JAR 可以一齊刪。
 用舊世界之前請先 backup。
 
 ## 設定
@@ -29,4 +22,9 @@ Server 自動測試：NeoForge 96/96，Fabric 95/95。
 
 呢個係非官方 fork，有問題請唔好搵原作者。
 
-Ice and Fire JAR 對應 source commit：[`ece88a36d`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/ece88a36d)
+合併版 JAR 對應 source commit：[`20c214abb`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/20c214abb)
+
+## 舊嘅分開版本（內容一樣，兩個都要裝）
+
+- NeoForge：[IceAndFire-neoforge-2.1.13-beta.17+1.21.1.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-neoforge-2.1.13-beta.17%2B1.21.1.jar) + [rampart-neoforge-1.1.0+1.21.1.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/rampart-neoforge-1.1.0%2B1.21.1.jar)
+- Fabric：[IceAndFire-fabric-2.1.13-beta.17+1.21.1.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-fabric-2.1.13-beta.17%2B1.21.1.jar) + [rampart-fabric-1.1.0+1.21.1.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/rampart-fabric-1.1.0%2B1.21.1.jar)
