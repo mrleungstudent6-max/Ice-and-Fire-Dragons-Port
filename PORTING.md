@@ -1,0 +1,53 @@
+# 關於呢個 fork / About this fork — Minecraft 26.4.1
+
+- 原版 Original: [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire) 2.1.13 (1.20.1, LGPL-3.0)，喺 `main` branch。
+- 呢個 branch 以 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 `mc/26.3` branch (commit `245a15b72`, 2.1.13-beta.18, LGPL-3.0) 為基礎。
+  1.21.1 至 26.3 嘅移植係 Vladeezyy 嘅功勞；26.3 → 26.4.1 由呢個 fork 做（上游未有 26.4.1）。
+- [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。
+  由 Rampart commit `16cffe031e553cfac2511c62103474d2e43d8be4` build，只改咗 build 版本號，改動喺 [rampart-26.4.1.patch](rampart-26.4.1.patch)。
+- 需要：Java 25；NeoForge 26.4.1.5-beta 或以上（NeoForge 26.4.1 暫時只有 beta），或者 Fabric Loader 0.20.1 + Fabric API 0.170.0+26.4.1。
+
+## 26.4.1 改咗啲乜（行為照舊，只係換 API）
+
+- 投射物發射器行為、出生蛋、中毒／凋零免疫、金幣堆聲音：改為 26.4 嘅 data pack 格式（`dispense_behavior`、entity type tag、`block_sound_set`）。
+- Renderer、screen、item model、龍嘅分層貼圖：改用 26.4 嘅 client registry。
+- 龍／hydra 部件嘅 entity 判斷、loot 驗證、世界生成 log mixin：跟 26.4 新 API。
+
+## 測試（2026-12-22）
+
+| 測試 | NeoForge | Fabric |
+|---|---|---|
+| Server self-test（功能、config 選項、mixin） | 103/103 | 103/103 |
+| Client 場景（龍、全部生物、盔甲、GUI、圖鑑、石像、鎖鏈、粒子、hydra 戰；軟件渲染） | 52/52 | 52/52 |
+| 獨立 server + 1 個 client 連線騎龍、騎 deathworm | 通過 | 通過 |
+| 正式 server 淨係裝呢個 JAR（Fabric 加 Fabric API），召喚龍同 Myrmex | 通過 | 通過 |
+| Rampart 自己嘅 self-test | 8/8 | 8/8 |
+
+**未測試**：聲音（測試機冇音效裝置）、真顯示卡／Vulkan 後端、多個真人長時間遊玩、由 1.20.1／1.21.1 升級真實存檔、同其他 mod（Sodium、Iris 等）一齊用。JEI 只係喺 NeoForge client 見到有載入，冇逐個配方檢查；Fabric 冇試 JEI。
+
+Build：將 `rampart-26.4.1.patch` 套用喺上面嗰個 Rampart commit，行 `./gradlew publishToMavenLocal`，再喺呢度用 Java 25 行 `./gradlew build`。
+
+## 同 1.20.1 原版對比
+
+冇發現欠缺嘅功能。冇開關嘅上游 bug 修正同效能改寫（例如龍息路徑點樣取樣）仍然同原版唔完全一樣，見 [README](README.md) 同 [PORTLOG](PORTLOG.md)。
+
+### 可以喺 config 揀嘅行為（預設係原版）
+
+上游 port 改咗以下行為；呢個 fork 將預設改返做 1.20.1 原版，並加咗開關。
+檔案係 `config/iceandfire-common.toml` 嘅 `["Original Behaviour"]`。多人遊戲以 server 嗰份為準。
+
+| 選項 | 預設（原版） | 改成 | 效果 |
+|---|---|---|---|
+| `Chains Bind Players` | `true` | `false` | 鎖鏈唔可以鎖玩家 |
+| `Chains Bind Other Players Pets` | `true` | `false` | 鎖鏈唔可以鎖其他人嘅寵物 |
+| `Gorgon Head Respects Protection` | `false` | `true` | Gorgon head 放過其他人嘅寵物，遵守 PvP / 領地 |
+| `Gorgon Head Blocked By Blocks` | `false` | `true` | Gorgon head 會被方塊擋住 |
+| `Cockatrice Scepter Respects Protection` | `false` | `true` | 權杖放過其他人嘅寵物，遵守 PvP / 領地 |
+| `Limit Wild Dragon Search Height` | `false` | `true` | 野生龍只搵上下 32 格內嘅生物（較慳效能） |
+| `Fix Dragon Chain Check` | `false` | `true` | 修正原版反轉咗嘅「被鎖住」判斷（飛行時間、卡住處理） |
+| `Dragon Forge Ignores Wild Dragons` | `false` | `true` | 只有已馴服或者被鎖住嘅龍會被 dragon forge 吸引 |
+| `Dragon Breath Block Interval` | `1` | `5` | 龍息每幾多 tick 改變方塊（較慳效能） |
+| `Animal Fear Check Interval` | `1` | `20` | 動物／村民每幾多 tick 檢查可怕生物（較慳效能） |
+| `Myrmex Forage Pause` | `0` | `100` | Myrmex 搵唔到食物後暫停幾多 tick（較慳效能） |
+
+「改成」嗰欄就係上游 port 嘅設定。冇開關嘅其他 bug 修正同效能改寫（例如龍息路徑點樣取樣）見 [README](README.md) 同 [PORTLOG](PORTLOG.md)。
