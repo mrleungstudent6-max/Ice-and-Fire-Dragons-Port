@@ -1,4 +1,18 @@
-# Ice and Fire 2.1.13-beta.17（Minecraft 1.21.1）
+# Ice and Fire 下載（一個 JAR 就夠，已包 Rampart）
+
+揀啱你嘅 Minecraft 版本；放入 `mods` 資料夾，server 同每個玩家都要裝。
+
+# Minecraft 26.4.1（2.1.13-beta.18）
+
+- **NeoForge**（26.4.1.5-beta 或以上，NeoForge 暫時只有 beta）：[IceAndFire-neoforge-2.1.13-beta.18+26.4.1-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-neoforge-2.1.13-beta.18%2B26.4.1-all.jar)
+- **Fabric**（Loader 0.20.1 或以上）：[IceAndFire-fabric-2.1.13-beta.18+26.4.1-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-fabric-2.1.13-beta.18%2B26.4.1-all.jar)（另外要裝 Fabric API 0.170.0+26.4.1）
+
+需要 Java 25。用舊世界之前請先 backup。設定、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1/PORTING.md)。
+
+來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；移植到 26.3 嘅係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire)，26.4.1 由呢個 fork 做。
+對應 source commit：[`21b52ac74`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/21b52ac74)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) 加 [rampart-26.4.1.patch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1/rampart-26.4.1.patch) build。
+
+# Minecraft 1.21.1（2.1.13-beta.17）
 
 ## 下載（一個 JAR 就夠，已包 Rampart）
 
