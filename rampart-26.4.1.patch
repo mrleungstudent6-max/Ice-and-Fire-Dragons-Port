@@ -1,0 +1,59 @@
+diff --git a/build.gradle b/build.gradle
+index fc33ecd..90f76e7 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,4 +1,4 @@
+ plugins {
+-    id 'net.fabricmc.fabric-loom' version '1.18-SNAPSHOT' apply false
+-    id 'net.neoforged.moddev' version '2.0.148' apply false
++    id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
++    id 'net.neoforged.moddev' version '2.0.151' apply false
+ }
+diff --git a/gradle.properties b/gradle.properties
+index 1dcefce..4f7549d 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -16,19 +16,19 @@ license=LGPL-3.0-only
+ java_version=25
+ 
+ # Common
+-minecraft_version=26.3
+-minecraft_version_range=[26.3]
++minecraft_version=26.4.1
++minecraft_version_range=[26.4.1]
+ # NeoForm (vanilla Minecraft for the common project) and ParchmentMC
+-neo_form_version=26.3-1
++neo_form_version=26.4.1-1
+ 
+ # NeoForge
+-neo_version=26.3.0.94
++neo_version=26.4.1.5-beta
+ # The oldest NeoForge the jar runs on
+-neo_version_range=[26.3.0.94,)
++neo_version_range=[26.4.1.5-beta,)
+ 
+ # Fabric
+-fabric_version=0.164.0+26.3
+-fabric_loader_version=0.19.5
++fabric_version=0.170.0+26.4.1
++fabric_loader_version=0.20.1
+ 
+ # Compatibility runs only (-Pwith_compat)
+ compat_sodium=mc1.21.1-0.6.13-neoforge
+@@ -37,4 +37,3 @@ compat_lithium=mc1.21.1-0.15.4-neoforge
+ compat_ferritecore=7.0.3-neoforge
+ compat_modernfix=5.27.26+mc1.21.1
+ compat_jade=15.10.6+neoforge
+-org.gradle.java.home=/Users/vladeezy/.gradle/jdks/eclipse_adoptium-25-aarch64-os_x.2/jdk-25.0.4.1+1/Contents/Home
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index 1a31fd1..fa8eaad 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.1-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME

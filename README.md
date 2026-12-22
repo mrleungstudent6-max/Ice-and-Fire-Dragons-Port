@@ -1,4 +1,4 @@
-# Ice and Fire for NeoForge and Fabric (Minecraft 1.21.1 – 26.3)
+# Ice and Fire for NeoForge and Fabric (Minecraft 1.21.1 – 26.4.1)
 
 Port of [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) by Alexthe666 and TheBv
 (version 2.1.13, Forge 1.20.1) to NeoForge and Fabric. Beta.
@@ -10,9 +10,10 @@ Port of [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire
 | 26.1.2 | 26.1.2.121+ | API 0.155.3+ | `mc/26.1.2` |
 | 26.2 | 26.2.0.93+ | API 0.161.0+ | `mc/26.2` |
 | 26.3 | 26.3.0.99+ | API 0.165.0+ | `mc/26.3` |
+| 26.4.1 (this fork, see [PORTING.md](PORTING.md)) | 26.4.1.5-beta+ | loader 0.20.1+, API 0.170.0+ | `26.4.1` |
 
 - One jar per Minecraft version and loader ([releases](../../releases)): `iceandfire-<loader>-<version>+<minecraft>.jar`.
-- Requires [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0+ (Citadel's model and animation classes, ported) for the
+- In this fork Rampart is inside the jar (jar-in-jar), nothing else to install. Upstream: requires [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0+ (Citadel's model and animation classes, ported) for the
   same Minecraft version and loader; [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) is optional. Needed on the
   server and on every client.
 - Worlds and items of the 1.20.1 version are upgraded (item data keeps its keys in `minecraft:custom_data`).

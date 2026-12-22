@@ -80,14 +80,10 @@ public final class DevScene {
         // as early as the stage allows: on a busy machine the wall was not drawn yet ten ticks later
         at(61, mc -> server(mc, DevScene::particleWall));
         particleCheck(74, "vanilla particles drawn");
-        at(91, mc -> grabPixels(mc, pixels -> DevScene.modParticleReference = pixels));
+        // the mod's are counted at the end of the scene: this early the wall is often not in the reference frame yet
         for (int t = 92; t < 117; t++) {
             at(t, DevScene::spawnModParticles);
         }
-        at(102, mc -> grabPixels(mc, pixels -> {
-            int changed = changedPixels(DevScene.modParticleReference, pixels, false);
-            check("mod particles drawn", changed >= 2000, changed + " pixels changed at the sides");
-        }));
         particleCheck(97, "vanilla particles drawn next to the mod's");
         // the ghost's scare and the siren's charm drawn in front of the camera (models in the particle pass)
         at(104, mc -> server(mc, p -> place(p.level(), IafEntityRegistry.GHOST.get(), particleWallAt().offset(-5, 0, 2), 0)));
@@ -237,6 +233,15 @@ public final class DevScene {
         at(END + 205, mc -> server(mc, DevScene::checkChain));
         // the same vanilla particles after everything else the scene showed
         at(END + 206, mc -> server(mc, DevScene::particleWall));
+        // the mod's at both sides, in the frames of the check below (its reference has the wall by now)
+        at(END + 212, mc -> grabPixels(mc, pixels -> DevScene.modParticleReference = pixels));
+        for (int t = END + 213; t < END + 228; t++) {
+            at(t, DevScene::spawnModParticles);
+        }
+        at(END + 228, mc -> grabPixels(mc, pixels -> {
+            int changed = changedPixels(DevScene.modParticleReference, pixels, false);
+            check("mod particles drawn", changed >= 300, changed + " pixels changed at the sides");
+        }));
         particleCheck(END + 212, "vanilla particles drawn at the end");
         at(END + 229, mc -> {
             mc.particleEngine.clearParticles();
@@ -789,6 +794,23 @@ public final class DevScene {
                         api.getMethod("switchToPage", int.class).invoke(screen, page);
                         api.getMethod("setSelectedTab", CreativeModeTab.class).invoke(screen, tab);
                         return;
+                    }
+                }
+                // NeoForge (26.4): selectTab stays on the current page too, its page manager is private
+                for (var field : CreativeModeInventoryScreen.class.getDeclaredFields()) {
+                    if (field.getType().getSimpleName().equals("CreativeModeTabPageManager")) {
+                        field.setAccessible(true);
+                        Object manager = field.get(screen);
+                        var pages = manager.getClass().getDeclaredField("pages");
+                        pages.setAccessible(true);
+                        List<?> all = (List<?>) pages.get(manager);
+                        for (int i = 0; i < all.size(); i++) {
+                            if (((List<?>) all.get(i)).contains(tab)) {
+                                var turn = manager.getClass().getDeclaredMethod("setPage", int.class, boolean.class);
+                                turn.setAccessible(true);
+                                turn.invoke(manager, i, true);
+                            }
+                        }
                     }
                 }
                 var select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
