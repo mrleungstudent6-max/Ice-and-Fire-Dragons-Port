@@ -53,6 +53,12 @@ public final class NetTest {
     }
 
     static void server() {
+        if (NetTestFlight.ACTIVE) {
+            ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> NetTestFlight.onLogin(handler.player));
+            ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> NetTestFlight.onLogout(handler.player));
+            ServerTickEvents.END_SERVER_TICK.register(NetTestFlight::serverTick);
+            return;
+        }
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (player == null) {
                 player = handler.player;

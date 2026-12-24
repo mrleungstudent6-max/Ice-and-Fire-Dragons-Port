@@ -32,6 +32,7 @@
     "client.CameraSetupMixin",
     "client.ChestRendererMixin",
     "client.HumanoidArmorLayerMixin",
+    "client.KeyMappingMixin",
     "client.LivingEntityRendererMixin",
     "client.MinecraftMixin",
     "client.PlayerRendererMixin"
