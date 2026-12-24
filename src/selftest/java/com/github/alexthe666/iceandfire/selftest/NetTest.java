@@ -183,6 +183,11 @@ public final class NetTest {
                 player = now;
                 EntityDataProvider.getCapability(player).ifPresent(d -> check("fresh data after a death", d.miscData.loveTicks == 0, d.miscData.loveTicks));
             }
+            // the world spawn may be under water, where a rider floats off its mount
+            case 455 -> {
+                IceAndFire.LOGGER.info("[nettest] respawned under water: {}", player.isUnderWater());
+                stand(0, 0, 0);
+            }
             case 470 -> {
                 hatchling = IafEntityRegistry.ICE_DRAGON.get().create(player.serverLevel());
                 hatchling.moveTo(player.getX() + 1, player.getY(), player.getZ()); // there from the start: the client only seats it when near

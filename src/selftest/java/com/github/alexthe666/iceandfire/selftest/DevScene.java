@@ -187,12 +187,23 @@ public final class DevScene {
         at(740, mc -> mc.setScreen(new com.github.alexthe666.iceandfire.client.gui.GuiLectern(
             new com.github.alexthe666.iceandfire.inventory.ContainerLectern(0, mc.player.getInventory()), mc.player.getInventory(),
             net.minecraft.network.chat.Component.translatable("block.iceandfire.lectern"))));
+        at(745, mc -> mouseAt(mc, 90, 22));
         at(750, mc -> shot(mc, "gui_lectern"));
         at(755, mc -> mc.setScreen(new com.github.alexthe666.iceandfire.client.gui.GuiDragonForge(
             new com.github.alexthe666.iceandfire.inventory.ContainerDragonForge(0, mc.player.getInventory()), mc.player.getInventory(),
             net.minecraft.network.chat.Component.translatable("iceandfire.fire_dragon_forge"))));
         at(765, mc -> shot(mc, "gui_dragonforge"));
-        at(770, mc -> mc.setScreen(null));
+        // The screens of the myrmex staff: their buttons worked but were never drawn
+        at(766, DevScene::myrmexStaff);
+        at(771, mc -> myrmexButtons(mc, "gui_myrmex_staff", 9));
+        at(771, DevScene::myrmexNextPage);
+        at(772, mc -> mc.setScreen(new com.github.alexthe666.iceandfire.client.gui.GuiMyrmexAddRoom(
+            new ItemStack(com.github.alexthe666.iceandfire.item.IafItemRegistry.MYRMEX_JUNGLE_STAFF.get()), BlockPos.ZERO, net.minecraft.core.Direction.NORTH)));
+        at(777, mc -> myrmexButtons(mc, "gui_myrmex_room", 5));
+        at(778, mc -> {
+            IceAndFire.PROXY.setReferencedHive(null);
+            mc.setScreen(null);
+        });
         // Stone statues of every living creature (CurseForge report 2026-11-01: a statue crashed the game and the world
         // would not load again), then a gorgon turning live mobs to stone the way it does in its temple
         at(END - 380, mc -> {
@@ -1309,5 +1320,54 @@ public final class DevScene {
             }
         }
         check("entities on the client", entities > 25, entities);
+    }
+
+    /** Opens the staff screen before the hive is there, as a slow server does; 6 rooms make two pages. */
+    private static void myrmexStaff(Minecraft mc) {
+        IceAndFire.PROXY.setReferencedHive(null);
+        mc.setScreen(new com.github.alexthe666.iceandfire.client.gui.GuiMyrmexStaff(new ItemStack(com.github.alexthe666.iceandfire.item.IafItemRegistry.MYRMEX_JUNGLE_STAFF.get())));
+        var hive = new com.github.alexthe666.iceandfire.entity.util.MyrmexHive();
+        for (int i = 0; i < 6; i++) {
+            hive.addRoom(new BlockPos(i * 10, 40, i), i < 3 ? com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive.RoomType.FOOD : com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive.RoomType.NURSERY);
+        }
+        IceAndFire.PROXY.setReferencedHive(hive);
+    }
+
+    private static void myrmexButtons(Minecraft mc, String name, int buttons) {
+        shot(mc, name);
+        var screen = mc.screen;
+        try {
+            var field = net.minecraft.client.gui.screens.Screen.class.getDeclaredField("renderables");
+            field.setAccessible(true);
+            var drawn = (List<?>) field.get(screen);
+            check(name + ": every button is drawn", screen.children().size() == buttons && drawn.containsAll(screen.children()), screen.children().size() + " buttons, " + drawn.size() + " drawn");
+        } catch (ReflectiveOperationException e) {
+            check(name + ": every button is drawn", false, e);
+        }
+    }
+
+    /** 6 rooms, 5 to a page: a click on the arrow shows the last one */
+    private static void myrmexNextPage(Minecraft mc) {
+        var screen = (com.github.alexthe666.iceandfire.client.gui.GuiMyrmexStaff) mc.screen;
+        long before = deleteButtons(screen);
+        screen.mouseClicked(screen.nextPage.getX() + 5, screen.nextPage.getY() + 5, 0);
+        check("gui_myrmex_staff: a click on the arrow turns the page", before == 5 && deleteButtons(screen) == 1, before + " rooms, then " + deleteButtons(screen));
+    }
+
+    private static long deleteButtons(net.minecraft.client.gui.screens.Screen screen) {
+        return screen.children().stream().filter(c -> c instanceof com.github.alexthe666.iceandfire.client.gui.MyrmexDeleteButton b && b.visible).count();
+    }
+
+    /** The mouse over the first page of the lectern: its tooltip shows in the screenshot */
+    private static void mouseAt(Minecraft mc, int x, int y) {
+        try {
+            for (String axis : new String[]{"xpos", "ypos"}) {
+                var field = net.minecraft.client.MouseHandler.class.getDeclaredField(axis);
+                field.setAccessible(true);
+                field.setDouble(mc.mouseHandler, (axis.equals("xpos") ? (mc.screen.width - 176) / 2 + x : (mc.screen.height - 166) / 2 + y) * mc.getWindow().getGuiScale());
+            }
+        } catch (ReflectiveOperationException e) {
+            check("mouse", false, e);
+        }
     }
 }

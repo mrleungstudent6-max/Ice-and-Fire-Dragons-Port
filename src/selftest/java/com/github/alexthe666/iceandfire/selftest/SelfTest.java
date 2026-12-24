@@ -836,6 +836,7 @@ public final class SelfTest implements ModInitializer {
     }
 
     private static void entityData() {
+        saveAndLoad(level);
         var cow = add(EntityType.COW, 3, 0);
         EntityDataProvider.getCapability(cow).ifPresent(d -> d.frozenData.setFrozen(cow, 200));
         cow.tick();
@@ -1142,5 +1143,16 @@ public final class SelfTest implements ModInitializer {
             genIndex = -1;
             check("world generation " + side * side + " chunks", GENERATED.getOrDefault("silver_ore", 0) + GENERATED.getOrDefault("deepslate_silver_ore", 0) > 0, GENERATED);
         }
+    }
+
+    /** A summoned swarmer still knows its summoner after its chunk is loaded again */
+    private static void saveAndLoad(ServerLevel level) {
+        var swarmer = com.github.alexthe666.iceandfire.entity.IafEntityRegistry.MYRMEX_SWARMER.get();
+        var summoned = new com.github.alexthe666.iceandfire.entity.EntityMyrmexSwarmer(swarmer, level);
+        var summonedCopy = new com.github.alexthe666.iceandfire.entity.EntityMyrmexSwarmer(swarmer, level);
+        java.util.UUID summoner = java.util.UUID.randomUUID();
+        summoned.setSummonerID(summoner);
+        summonedCopy.load(summoned.saveWithoutId(new CompoundTag()));
+        check("a summoned myrmex swarmer keeps its summoner through NBT", summoner.equals(summonedCopy.getSummonerUUID()), summonedCopy.getSummonerUUID());
     }
 }
