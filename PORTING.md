@@ -37,13 +37,13 @@
 
 - Myrmex 手杖畫面嘅按鈕同圖鑑講台嘅費用提示，原版整咗但冇畫出嚟，而家見到
 - 1.19.2 原版嘅 Myrmex 手杖畫面睇唔到標題、聲望同房間名，「加房間」畫面嘅背景會畫錯做字型圖；而家兩個都正常
+- 召喚水晶可以叫返喺未載入區塊嘅龍（設定 `Chunk Load Summon Crystal`，預設開）；原版 1.19.2 喺錯嘅一邊檢查 `isClientSide`，所以冇反應。搵唔到龍時會顯示訊息。龍要同玩家喺同一個維度
 - 用 Myrmex 蟲群物品召喚嘅蟲，重新載入區塊之後會記得召喚者
 - 主選單嘅 splash 文字改為背景下載，網絡慢唔會再令遊戲停住；網上版本到咗先用，之前用 mod 自己嗰份
 - 騎乘同轉視角嘅按鍵只處理自己，唔會因為視線內有其他玩家而重複處理
 
 照原版保留嘅問題：
 
-- 召喚水晶叫唔到喺未載入區塊嘅龍，因為原版 1.19.2 喺錯嘅一邊檢查 `isClientSide`；龍喺已載入區塊就正常。原作者喺 1.20.1 先修正
 - 龍眼發光層讀 `firedragon_Ground.tbl`，但檔名係細楷，所以喺 JAR 入面唔會顯示；開 client 時 log 會有 `in is null`
 - `firedragon_swimming.tbl` 同 `firedragon_swim5.tbl` 原版都冇，log 會有警告
 - Stymphalian 鳥射出嘅羽毛落地後唔會跌物品，因為原版只喺 client 做
@@ -58,7 +58,7 @@
 
 | 測試 | 結果 |
 |---|---|
-| Server 自動測試（`tools/selftest.sh`） | 98/98 |
+| Server 自動測試（`tools/selftest.sh`） | 104/104 |
 | Client 畫面同操作：生物、龍、石像、GUI、圖鑑、粒子（`tools/scenetest.sh`） | 55/55 |
 | Client：九頭蛇戰、騎龍飛行同噴火、護甲、方塊（`tools/scenetest.sh hydra`） | 18/18 |
 | 獨立伺服器加真 client 連線，包括 JEI 分類（`tools/nettest.sh`） | server 12/12，client 9/9（冇 JEI）、10/10（有 JEI） |

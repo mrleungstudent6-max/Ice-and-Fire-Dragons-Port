@@ -74,6 +74,8 @@ public final class SelfTest implements ModInitializer {
     private static ServerLevel level;
     private static TestPlayer player;
     private static UUID farDragon;
+    private static UUID farDragon2;
+    private static ItemStack crystal2;
     private static UUID farStatue;
     private static UUID farCow;
     private static ItemStack crystal;
@@ -1049,6 +1051,20 @@ public final class SelfTest implements ModInitializer {
         crystal = player.getMainHandItem().copy();
         player.setShiftKeyDown(false);
         check("crystal bound to a dragon", com.github.alexthe666.iceandfire.item.ItemSummoningCrystal.hasDragon(crystal) && dragon.isBoundToCrystal(), crystal.getTag());
+        // a second one of the same kind, for two summons at the same time
+        EntityDragonBase other = IafEntityRegistry.FIRE_DRAGON.get().create(level);
+        other.moveTo(pos.getX() + 0.5, y + 12, pos.getZ() + 0.5, 0, 0);
+        other.setAgeInDays(20);
+        other.tame(player);
+        other.setNoAi(true);
+        other.setNoGravity(true);
+        level.addFreshEntity(other);
+        farDragon2 = other.getUUID();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(IafItemRegistry.SUMMONING_CRYSTAL_FIRE.get()));
+        player.setShiftKeyDown(true);
+        other.mobInteract(player, InteractionHand.MAIN_HAND);
+        crystal2 = player.getMainHandItem().copy();
+        player.setShiftKeyDown(false);
         var statue = EntityStoneStatue.buildStatueEntity(EntityType.VILLAGER.create(level));
         statue.moveTo(pos.getX() + 3.5, y, pos.getZ() + 3.5, 0, 0);
         level.addFreshEntity(statue);
@@ -1075,26 +1091,46 @@ public final class SelfTest implements ModInitializer {
     private static void farUnloaded() {
         check("dragon chunk unloaded", level.getEntity(farDragon) == null && level.getEntity(farStatue) == null, FAR);
         check("crystal remembers the dragon", DragonPosWorldData.get(level).getDragonPos(farDragon) != null, DragonPosWorldData.get(level).getDragonPos(farDragon));
-        // the original of 1.19.2 does not get to load the chunk (chunkLoadSummonCrystal asks on the wrong side): nothing happens
+        // the summon loads the dragon's chunk and brings it here (chunkLoadSummonCrystal)
         player.setItemInHand(InteractionHand.MAIN_HAND, crystal);
         crystal.getItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(BASE), Direction.UP, BASE.offset(8, -1, 8), false)));
         crystal = player.getMainHandItem();
+        player.setItemInHand(InteractionHand.MAIN_HAND, crystal2);
+        crystal2.getItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(BASE), Direction.UP, BASE.offset(-8, 5, -8), false)));
+        check("both summons wait", com.github.alexthe666.iceandfire.item.ItemSummoningCrystal.DELAYED_SUMMONS.size() == 2, com.github.alexthe666.iceandfire.item.ItemSummoningCrystal.DELAYED_SUMMONS.size());
         IceAndFire.LOGGER.info("[selftest] summon asked, chunkLoadSummonCrystal {}", IafConfig.chunkLoadSummonCrystal);
     }
 
     private static void summoned() {
         Entity dragon = level.getEntity(farDragon);
-        check("crystal keeps a dragon of an unloaded chunk", dragon == null && com.github.alexthe666.iceandfire.item.ItemSummoningCrystal.hasDragon(crystal), crystal.getTag());
-        check("the chunk is not loaded", !level.hasChunk(FAR.x, FAR.z), FAR);
+        check("crystal summons a dragon from an unloaded chunk", dragon != null && dragon.distanceToSqr(player) < 400, dragon == null ? "not here" : dragon.position());
+        check("used crystal is empty", !com.github.alexthe666.iceandfire.item.ItemSummoningCrystal.hasDragon(crystal), crystal.getTag());
+        Entity other = level.getEntity(farDragon2);
+        check("two summons at the same time: each dragon at its own place", dragon != null && other != null && dragon.blockPosition().equals(BASE.offset(8, 0, 8)) && other.blockPosition().equals(BASE.offset(-8, 6, -8))
+            && !com.github.alexthe666.iceandfire.item.ItemSummoningCrystal.hasDragon(crystal2), (dragon == null ? null : dragon.position()) + ", " + (other == null ? null : other.position()));
+        if (other != null) {
+            other.discard();
+        }
+        check("the chunk is released", !level.hasChunk(FAR.x, FAR.z), FAR);
+        if (dragon != null) {
+            check("summoned dragon has its parts", parts(dragon).size() == 10, parts(dragon).size());
+            check("the summon is over", com.github.alexthe666.iceandfire.item.ItemSummoningCrystal.DELAYED_SUMMONS.isEmpty() && !((EntityDragonBase) dragon).isBoundToCrystal(), "");
+            // bound again and killed: the crystal has nothing to look for
+            BlockPos to = player.blockPosition().offset(8, 3, 8);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(IafItemRegistry.SUMMONING_CRYSTAL_FIRE.get()));
+            player.setShiftKeyDown(true);
+            ((EntityDragonBase) dragon).mobInteract(player, InteractionHand.MAIN_HAND);
+            player.setShiftKeyDown(false);
+            player.getMainHandItem().getItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(to), Direction.UP, to.below(), false)));
+            check("crystal summons a loaded dragon", dragon.blockPosition().equals(to), dragon.position());
+            check("its crystal is empty", !com.github.alexthe666.iceandfire.item.ItemSummoningCrystal.hasDragon(player.getMainHandItem()), player.getMainHandItem().getTag());
+            ((EntityDragonBase) dragon).setCrystalBound(true);
+            dragon.discard();
+            check("no position kept for a dragon that is gone", DragonPosWorldData.get(level).getDragonPos(farDragon) == null, DragonPosWorldData.get(level).getDragonPos(farDragon));
+        }
     }
 
     private static void farReloaded() {
-        Entity dragon = level.getEntity(farDragon);
-        BlockPos to = player.blockPosition().offset(8, 3, 8);
-        player.setItemInHand(InteractionHand.MAIN_HAND, crystal);
-        crystal.getItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(to), Direction.UP, to.below(), false)));
-        check("crystal summons a loaded dragon", dragon != null && dragon.blockPosition().equals(to), dragon == null ? "not here" : dragon.position());
-        check("used crystal is empty", !com.github.alexthe666.iceandfire.item.ItemSummoningCrystal.hasDragon(player.getMainHandItem()), player.getMainHandItem().getTag());
         check("statue after a chunk reload", level.getEntity(farStatue) instanceof EntityStoneStatue s && s.getTrappedEntityTypeString().equals("minecraft:villager"), level.getEntity(farStatue));
         Entity cow = level.getEntity(farCow);
         check("ice data after a chunk reload", cow != null && EntityDataProvider.getCapability(cow).map(d -> d.frozenData.frozenTicks > 1000).orElse(false), cow);

@@ -110,7 +110,10 @@ public final class IceAndFireFabric implements ModInitializer {
             MinecraftForge.EVENT_BUS.post(new ServerAboutToStartEvent(server));
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> IceAndFire.onServerStarted());
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> ServerLifecycleHooks.setCurrentServer(null));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            ServerLifecycleHooks.setCurrentServer(null);
+            com.github.alexthe666.iceandfire.item.ItemSummoningCrystal.DELAYED_SUMMONS.clear();
+        });
     }
 
     /** The events that Fabric API has at the same place as Forge; the others are mixins */
