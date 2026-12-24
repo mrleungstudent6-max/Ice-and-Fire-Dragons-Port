@@ -1,7 +1,7 @@
 # 關於呢個 fork / About this fork — Minecraft 26.4.1
 
 - 原版 Original: [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire) 2.1.13 (1.20.1, LGPL-3.0)，喺 `main` branch。
-- 呢個 branch 以 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 `mc/26.3` branch (commit `245a15b72`, 2.1.13-beta.18, LGPL-3.0) 為基礎。
+- 呢個 branch 以 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 `mc/26.3` branch (commit `b367ac498`, 2.1.13-beta.19, LGPL-3.0) 為基礎。
   1.21.1 至 26.3 嘅移植係 Vladeezyy 嘅功勞；26.3 → 26.4.1 由呢個 fork 做（上游未有 26.4.1）。
 - [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。
   由 Rampart commit `16cffe031e553cfac2511c62103474d2e43d8be4` build，只改咗 build 版本號，改動喺 [rampart-26.4.1.patch](rampart-26.4.1.patch)。
@@ -13,12 +13,13 @@
 - Renderer、screen、item model、龍嘅分層貼圖：改用 26.4 嘅 client registry。
 - 龍／hydra 部件嘅 entity 判斷、loot 驗證、世界生成 log mixin：跟 26.4 新 API。
 
-## 測試（2026-12-22）
+## 測試（2026-12-24 重跑；Rampart 測試係 2026-12-22）
 
 | 測試 | NeoForge | Fabric |
 |---|---|---|
-| Server self-test（功能、config 選項、mixin） | 104/104 | 104/104 |
-| Client 場景（龍、全部生物、盔甲、GUI、圖鑑、石像、鎖鏈、粒子、hydra 戰；軟件渲染） | 52/52 | 52/52 |
+| Server self-test（功能、config 選項、mixin） | 108/108 | 107/107 |
+| Client 場景（龍、全部生物、盔甲、GUI、圖鑑、石像、鎖鏈、粒子、hydra 戰；軟件渲染） | 54/54 | 54/54 |
+| 真按鍵騎龍飛行：起飛、撞爛樹葉、前進、轉彎、X 下降、落龍，三種龍（`IAF_NETTEST=flight tools/nettest.sh`） | 39/39 | 39/39 |
 | 獨立 server + 1 個 client 連線騎龍、騎 deathworm | 通過 | 通過 |
 | 正式 server 淨係裝呢個 JAR（Fabric 加 Fabric API），召喚龍同 Myrmex | 通過 | 通過 |
 | Rampart 自己嘅 self-test | 8/8 | 8/8 |
@@ -26,6 +27,18 @@
 **未測試**：聲音（測試機冇音效裝置）、真顯示卡／Vulkan 後端、多個真人長時間遊玩、由 1.20.1／1.21.1 升級真實存檔、同其他 mod（Sodium、Iris 等）一齊用。JEI 只係喺 NeoForge client 見到有載入，冇逐個配方檢查；Fabric 冇試 JEI。
 
 Build：將 `rampart-26.4.1.patch` 套用喺上面嗰個 Rampart commit，行 `./gradlew publishToMavenLocal`，再喺呢度用 Java 25 行 `./gradlew build`。
+
+## 合併上游 2.1.13-beta.19（2026-12-24）
+
+- 騎緊嘅龍會再撞爛周圍方塊，可以喺樹底或者岩石下面起飛（1.21.2 之後 Minecraft 改咗，之前會卡住）
+- Server 會知道騎緊嘅龍向前飛；之前以為佢停喺半空
+- 龍鱗同海蛇鱗方塊嘅物品說明再次顯示顏色名
+- **NeoForge：** 漏斗接觸過嘅容器唔會再一直佔住記憶體
+- 主選單嘅 splash 文字改為背景下載，網絡慢唔會再令遊戲停住
+- Myrmex 手杖畫面嘅按鈕同圖鑑講台嘅費用提示，原版整咗但冇畫出嚟，而家見到
+- 用 Myrmex 蟲群物品召喚嘅蟲，重新載入區塊之後會記得召喚者（原版會唔記得）
+- 按鍵只控制自己騎緊嘅坐騎，唔會影響視線內其他玩家嘅坐騎
+- 羊等動物搵獨眼巨人（大約每秒一次）、閒置 Myrmex 兵蟻搵守衛對象（大約每秒兩次）嘅次數少咗，減輕 lag；原版係每兩 tick 搵一次，所以反應最多慢大約一秒
 
 ## 後補修正（2026-12-24）
 
