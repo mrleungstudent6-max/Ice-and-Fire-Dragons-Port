@@ -1,9 +1,10 @@
-473f7618d6c8d72c461962e0a86a1d4da19d1f6d9bd3e20c218554afcb1c97c4  IceAndFire-fabric-2.1.13-beta.17+1.21.1-all.jar
+e27c5473e3a32efbb243acff4d8ecf8b9bc103923afaea8eef9f4cf37e028b53  IceAndFire-fabric-2.1.13+1.19.2-all.jar
+54bf6a29efff3d99bd578809e08eeb993324a79b880f1adc2c920c16cf4c6621  IceAndFire-fabric-2.1.13+1.20.1-all.jar
+750974994d27c4583b6fafa8daf13be0e77a49af7a4d7af801efff9485d93484  IceAndFire-fabric-2.1.13-beta.17+1.21.1-all.jar
 ee35c5b74f6313fb544488d39a9813e41d10a2b6d12682702eb264fb930eb843  IceAndFire-fabric-2.1.13-beta.17+1.21.1.jar
-7bdb48eceed4db4ef62091951d60bf2abefe24234d2f583f0869058aa9b36370  IceAndFire-neoforge-2.1.13-beta.17+1.21.1-all.jar
+0a7ca6856a7b2f177c1842f607bf0d5f6a6389297ef6245a64ed8d97af2bcdf8  IceAndFire-fabric-2.1.13-beta.18+26.4.1-all.jar
+c17ffdb8ef92d68deb9c08eebdb5d890c732c3682956cef8fb818a86b8e7a6f7  IceAndFire-neoforge-2.1.13-beta.17+1.21.1-all.jar
 ca5017c3ee9af8806e2c66ce7b5821bcf85473e6806091c1f41a96f5a71963b0  IceAndFire-neoforge-2.1.13-beta.17+1.21.1.jar
+adc9b939975dce77cc5e0648640af7e0986be9db8e46d0d39e540e296177826c  IceAndFire-neoforge-2.1.13-beta.18+26.4.1-all.jar
 970d20ce179aef8bfdafa1fb41c96cfb1257848401fa3d93e93fcc8a89b1841e  rampart-fabric-1.1.0+1.21.1.jar
 63658568c558eea32980ea9f746a68ce4161446335ccc5b79f0e97eae9760d77  rampart-neoforge-1.1.0+1.21.1.jar
-2ab42be784e6c3da82d3222994356bd7169e20feb55c3126991e9ad6b79d4c8f  IceAndFire-fabric-2.1.13-beta.18+26.4.1-all.jar
-260d9672be0a3c29511e1978b95c68267dca3de9135ec0c49a7bda8459041f6e  IceAndFire-neoforge-2.1.13-beta.18+26.4.1-all.jar
-a72d471b938bc646082c3967e6b1d6842062482054788c8a9b796dfc68035da9  IceAndFire-fabric-2.1.13+1.20.1-all.jar
