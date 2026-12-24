@@ -1,5 +1,11 @@
 {
   "values": [
+    "minecraft:leather_boots",
+    "minecraft:chainmail_boots",
+    "minecraft:iron_boots",
+    "minecraft:golden_boots",
+    "minecraft:diamond_boots",
+    "minecraft:netherite_boots",
     "iceandfire:armor_silver_metal_boots",
     "iceandfire:armor_copper_metal_boots",
     "iceandfire:sheep_boots",

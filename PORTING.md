@@ -1,0 +1,77 @@
+# Ice and Fire 2.1.13：Fabric 1.19.2 移植
+
+由原版 Forge 1.19.2 source（`1.19.2` branch，commit `4cc2df4c2`）直接移植。目標係原版行為：生物、數值、AI、生成、配方、設定檔都沿用原版程式碼同資料。
+
+## 安裝
+
+- Minecraft 1.19.2、Java 17 或以上、Fabric Loader 0.16.14 或以上、Fabric API（用 0.77.0+1.19.2 測試）
+- 一個 JAR 就夠：Citadel（只限用到嘅部分）同 Forge Config API Port 已經包埋，**唔使**另外裝
+- Server 同每個玩家都要裝
+- JEI 係可選（用 11.81.0.1103 測試）；要 Fabric Loader 0.19.4 或以上
+- 設定檔同 Forge 版一樣：`config/iceandfire-common.toml`、`config/iceandfire-client.toml`，可以直接搬過嚟
+
+## 點樣移植
+
+- 模組邏輯盡量逐行保留原版
+- `forge/`：自己寫嘅一層薄 API，只包原版用到嘅 Forge 事件、註冊、網絡同設定介面
+- `citadel/`：由 Citadel 搬入嚟嘅動畫、Tabula 模型同相關工具
+- `mixin/`、`fabric/`：Forge 改過 Minecraft 嘅位置，用 mixin 或者 Fabric API 喺同一個位置接返
+- `data/forge/tags` 加返 Forge 自帶嘅 tag；同時會接受其他 Fabric mod 嘅 `#c:` tag（銀、銅粒、藍寶石等）
+
+## 同原版嘅差異
+
+冇刻意移除任何生物、方塊、物品、結構或者配方。已知嘅細微差異：
+
+- 移植嘅係 source branch 最新版，比已發佈嘅 2.1.13-beta-2 JAR 新少少：多咗粗銀（raw silver）物品同方塊；凍結、鎖鏈、海妖迷惑等暫時狀態亦改咗儲存位置，所以由舊 JAR 嘅世界升級時，呢啲暫時狀態會清走（原版更新都係咁）
+- 換維度用 vanilla 嘅 `changeDimension`，冇 Forge 嘅 teleporter 介面俾其他 mod 用
+- Forge 主選單嘅額外文字（mod 數量、更新提示）唔會出現；Ice and Fire 自己嘅主選單有
+- 創造模式分頁喺第二頁（Fabric API 嘅排法）
+- 有穿透附魔嘅箭，如果擊中被 mod 取消（例如射中鬼魂），呢個版本會停止搜尋目標；Forge 1.19.2 喺呢個情況會無限 loop
+
+修正咗嘅原版問題：
+
+- Myrmex 執裝備時用物品本身嘅裝備欄；原版呢度可能 crash
+- 三個 Myrmex resin／龍箭檔案喺原版有兩份，只保留 datagen 嗰份
+
+照原版保留嘅問題：
+
+- 召喚水晶叫唔到喺未載入區塊嘅龍，因為原版 1.19.2 喺錯嘅一邊檢查 `isClientSide`；龍喺已載入區塊就正常。原作者喺 1.20.1 先修正
+- 龍眼發光層讀 `firedragon_Ground.tbl`，但檔名係細楷，所以喺 JAR 入面唔會顯示；開 client 時 log 會有 `in is null`
+- `firedragon_swimming.tbl` 同 `firedragon_swim5.tbl` 原版都冇，log 會有警告
+- Stymphalian 鳥射出嘅羽毛落地後唔會跌物品，因為原版只喺 client 做
+
+## 測試
+
+用軟件渲染，喺 Linux 自動測試：
+
+| 測試 | 結果 |
+|---|---|
+| Server 自動測試（`tools/selftest.sh`） | 97/97 |
+| Client 畫面同操作：生物、龍、石像、GUI、圖鑑、粒子（`tools/scenetest.sh`） | 51/51 |
+| Client：九頭蛇戰、騎龍飛行同噴火、護甲、方塊（`tools/scenetest.sh hydra`） | 18/18 |
+| 獨立伺服器加真 client 連線，包括 JEI 分類（`tools/nettest.sh`） | server 12/12，client 9/9（冇 JEI）、10/10（有 JEI） |
+| 正式 JAR 喺非開發環境嘅 server 同 client（`tools/prodtest.sh`） | 連到、生到龍、畫面正常 |
+| 原版 2.1.13-beta-2 喺 Forge 43.5.0 開嘅世界，用呢個版本載入（`tools/worldcmp.py`） | 92 項實體同方塊資料、122 種方塊一致；只有計時器、屬性次序、隨機值、會過期嘅藥水效果、上面講嘅暫時狀態同 Forge 專用欄位有別 |
+
+**未測試**：
+
+- 聲音（測試機冇音效裝置）
+- 真 GPU、Windows 同 macOS
+- 多個真人玩家長時間一齊玩
+- 其他 mod（JEI 除外），包括 Sodium、Iris 等渲染 mod
+- 玩家自己嘅舊 Forge 世界；上面嘅存檔測試係細細個、專登整嘅世界。用舊世界之前請先 backup
+
+## Build
+
+```bash
+./gradlew build
+```
+
+Gradle 要用 Java 25 或以上行（JAR 本身 Java 17 就行到）；JAR 喺 `build/libs`。
+
+## 來源同授權
+
+- 原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)：LGPL-3.0
+- [Citadel](https://github.com/AlexModGuy/Citadel) 1.19.2 branch，commit `1494a739518cfbbac25e195f63494256038ffa08`：LGPL-3.0，package 改名放入 `citadel/`
+- [Forge Config API Port](https://github.com/Fuzss/forgeconfigapiport) 4.2.11：MPL-2.0，原封不動包喺 JAR 入面
+- 部分測試同 Fabric 接駁碼來自 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 1.21.1 移植：LGPL-3.0

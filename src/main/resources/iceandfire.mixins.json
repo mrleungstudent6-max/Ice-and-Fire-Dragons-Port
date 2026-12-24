@@ -1,13 +1,40 @@
 {
   "required": true,
-  "package": "com.github.alexthe666.iceandfire.world.gen.mixin",
+  "package": "com.github.alexthe666.iceandfire.mixin",
   "compatibilityLevel": "JAVA_17",
-  "refmap": "iceandfire.refmap.json",
   "mixins": [
-    "NoLakesInStructuresMixin",
-    "WorldGenRegionMixin"
+    "AbstractArrowMixin",
+    "AbstractHurtingProjectileMixin",
+    "BowItemMixin",
+    "EnchantmentHelperMixin",
+    "EnchantmentMixin",
+    "EntityMixin",
+    "FireworkRocketEntityMixin",
+    "FishingHookMixin",
+    "InventoryMixin",
+    "ItemMixin",
+    "ItemStackMixin",
+    "LightningBoltMixin",
+    "LivingEntityMixin",
+    "LlamaSpitMixin",
+    "MobMixin",
+    "PlayerListMixin", "PlayerMixin",
+    "PotionBrewingMixin",
+    "ServerEntityMixin",
+    "ServerPlayerMixin",
+    "ShulkerBulletMixin",
+    "StartAttackingMixin",
+    "ThrowableProjectileMixin",
+    "gen.NoLakesInStructuresMixin",
+    "gen.WorldGenRegionMixin"
   ],
   "client": [
+    "client.CameraSetupMixin",
+    "client.ChestRendererMixin",
+    "client.HumanoidArmorLayerMixin",
+    "client.LivingEntityRendererMixin",
+    "client.MinecraftMixin",
+    "client.PlayerRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

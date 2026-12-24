@@ -15,9 +15,8 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
+import com.github.alexthe666.iceandfire.forge.common.ToolActions;
+import com.github.alexthe666.iceandfire.forge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityStymphalianFeather extends AbstractArrow {
@@ -31,9 +30,6 @@ public class EntityStymphalianFeather extends AbstractArrow {
         this.setBaseDamage(IafConfig.stymphalianBirdFeatherAttackStength);
     }
 
-    public EntityStymphalianFeather(PlayMessages.SpawnEntity spawnEntity, Level world) {
-        this(IafEntityRegistry.STYMPHALIAN_FEATHER.get(), world);
-    }
 
     @Override
     public @NotNull Packet<?> getAddEntityPacket() {
@@ -70,7 +66,7 @@ public class EntityStymphalianFeather extends AbstractArrow {
                 LivingEntity LivingEntity = (LivingEntity) entityHit.getEntity();
                 LivingEntity.setArrowCount(LivingEntity.getArrowCount() - 1);
                 ItemStack itemstack1 = LivingEntity.isUsingItem() ? LivingEntity.getUseItem() : ItemStack.EMPTY;
-                if (itemstack1.getItem().canPerformAction(itemstack1, ToolActions.SHIELD_BLOCK)) {
+                if (ToolActions.isShield(itemstack1)) {
                     damageShield(LivingEntity, 1.0F);
                 }
             }
@@ -79,7 +75,7 @@ public class EntityStymphalianFeather extends AbstractArrow {
     }
 
     protected void damageShield(LivingEntity entity, float damage) {
-        if (damage >= 3.0F && entity.getUseItem().getItem().canPerformAction(entity.getUseItem(), ToolActions.SHIELD_BLOCK)) {
+        if (damage >= 3.0F && ToolActions.isShield(entity.getUseItem())) {
             ItemStack copyBeforeUse = entity.getUseItem().copy();
             int i = 1 + Mth.floor(damage);
             InteractionHand Hand = entity.getUsedItemHand();
@@ -87,10 +83,6 @@ public class EntityStymphalianFeather extends AbstractArrow {
                 player1.broadcastBreakEvent(Hand);
             });
             if (entity.getUseItem().isEmpty()) {
-                if (entity instanceof Player) {
-                    net.minecraftforge.event.ForgeEventFactory.onPlayerDestroyItem((Player) entity, copyBeforeUse, Hand);
-                }
-
                 if (Hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
                     this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                 } else {

@@ -11,7 +11,6 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.client.ForgeHooksClient;
 import org.apache.commons.io.IOUtils;
 import org.jetbrains.annotations.NotNull;
 
@@ -192,13 +191,12 @@ public class IceAndFireMainMenu extends TitleScreen {
         }
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
-        this.getMinecraft().font.draw(ms, "Ice and Fire " + ChatFormatting.YELLOW + IceAndFire.VERSION, 2, height - 10, 0xFFFFFFFF);
+        this.minecraft.font.draw(ms, "Ice and Fire " + ChatFormatting.YELLOW + IceAndFire.VERSION, 2, height - 10, 0xFFFFFFFF);
         RenderSystem.setShaderTexture(0, MINECRAFT_TITLE_TEXTURES);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         blit(ms, width / 2 - 274 / 2, 10, 0, 0, 155, 44);
         blit(ms, width / 2 - 274 / 2 + 155, 10, 0, 45, 155, 44);
 
-        ForgeHooksClient.renderMainMenu(this, ms, this.getMinecraft().font, width, height, l);
         if (this.splashText != null) {
             ms.pushPose();
             ms.translate((this.width / 2 + 90), 70.0D, 0.0D);
@@ -212,14 +210,14 @@ public class IceAndFireMainMenu extends TitleScreen {
 
 
         String s1 = "Copyright Mojang AB. Do not distribute!";
-        Font font = this.getMinecraft().font;
-        GuiComponent.drawString(ms, font, s1, width - this.getMinecraft().font.width(s1) - 2,
+        Font font = this.minecraft.font;
+        GuiComponent.drawString(ms, font, s1, width - this.minecraft.font.width(s1) - 2,
             height - 10, 0xFFFFFFFF);
         for (int i = 0; i < this.renderables.size(); ++i) {
             this.renderables.get(i).render(ms, mouseX, mouseY, partialTicks);
         }
         for (int i = 0; i < this.renderables.size(); i++) {
-            renderables.get(i).render(ms, mouseX, mouseY, getMinecraft().getFrameTime());
+            renderables.get(i).render(ms, mouseX, mouseY, this.minecraft.getFrameTime());
         }
     }
 

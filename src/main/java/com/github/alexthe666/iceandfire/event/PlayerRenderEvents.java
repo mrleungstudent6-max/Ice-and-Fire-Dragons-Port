@@ -8,8 +8,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.event.RenderPlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import com.github.alexthe666.iceandfire.forge.client.event.RenderPlayerEvent;
+import com.github.alexthe666.iceandfire.forge.eventbus.api.SubscribeEvent;
 
 import java.util.UUID;
 

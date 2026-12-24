@@ -17,7 +17,7 @@ public class BlockBurntTorchWall extends WallTorchBlock implements IDreadBlock {
             Properties.of(Material.WOOD)
                     .lightLevel((state) -> 0)
                     .sound(SoundType.WOOD).noOcclusion().dynamicShape()
-                    .lootFrom(IafBlockRegistry.BURNT_TORCH)
+                    .dropsLike(IafBlockRegistry.BURNT_TORCH.get())
                     .noCollission(),
             DustParticleOptions.REDSTONE
         );

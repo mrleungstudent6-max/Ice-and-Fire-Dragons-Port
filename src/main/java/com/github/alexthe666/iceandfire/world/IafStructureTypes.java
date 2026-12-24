@@ -7,8 +7,8 @@ import com.github.alexthe666.iceandfire.world.structure.MausoleumStructure;
 import net.minecraft.core.Registry;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import com.github.alexthe666.iceandfire.forge.registries.DeferredRegister;
+import com.github.alexthe666.iceandfire.forge.registries.RegistryObject;
 
 import java.util.function.Supplier;
 

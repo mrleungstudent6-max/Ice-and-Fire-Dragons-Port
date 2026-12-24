@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 
+import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeEntity;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.message.MessageMultipartInteract;
 import net.minecraft.nbt.CompoundTag;
@@ -17,15 +18,15 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkHooks;
+import com.github.alexthe666.iceandfire.forge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public abstract class EntityMutlipartPart extends Entity {
+public abstract class EntityMutlipartPart extends Entity implements IForgeEntity {
 
     private static final EntityDataAccessor<Optional<UUID>> PARENT_UUID = SynchedEntityData.defineId(EntityMutlipartPart.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Float> SCALE_WIDTH = SynchedEntityData.defineId(EntityMutlipartPart.class, EntityDataSerializers.FLOAT);
@@ -270,7 +271,19 @@ public abstract class EntityMutlipartPart extends Entity {
         return source == DamageSource.FALL || source == DamageSource.DROWN || source == DamageSource.IN_WALL || source == DamageSource.FALLING_BLOCK || source == DamageSource.LAVA || source.isFire() || super.isInvulnerableTo(source);
     }
 
+    private boolean addedToWorld;
+
+    @Override
+    public void onAddedToWorld() {
+        addedToWorld = true;
+    }
+
+    @Override
+    public void onRemovedFromWorld() {
+        addedToWorld = false;
+    }
+
     public boolean shouldContinuePersisting() {
-        return isAddedToWorld() || this.isRemoved();
+        return addedToWorld || this.isRemoved();
     }
 }

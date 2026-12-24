@@ -1,8 +1,9 @@
 package com.github.alexthe666.iceandfire.client.model;
 
-import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
-import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
-import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
+import com.github.alexthe666.iceandfire.forge.common.extensions.ForgeBlocks;
+import com.github.alexthe666.iceandfire.citadel.client.model.AdvancedEntityModel;
+import com.github.alexthe666.iceandfire.citadel.client.model.AdvancedModelBox;
+import com.github.alexthe666.iceandfire.citadel.client.model.basic.BasicModelPart;
 import com.github.alexthe666.iceandfire.entity.DragonType;
 import com.github.alexthe666.iceandfire.entity.EntityDragonEgg;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityEggInIce;
@@ -55,7 +56,7 @@ public class ModelDragonEgg<T extends LivingEntity> extends AdvancedEntityModel<
         if (entity instanceof EntityDragonEgg egg) {
             boolean isLocationValid = false;
             if (egg.getEggType().dragonType == DragonType.FIRE) {
-                isLocationValid = egg.level.getBlockState(egg.blockPosition()).isBurning(entity.level, egg.blockPosition());
+                isLocationValid = ForgeBlocks.isBurning(egg.level.getBlockState(egg.blockPosition()));
             } else if (egg.getEggType().dragonType == DragonType.LIGHTNING) {
                 isLocationValid = egg.level.isRainingAt(egg.blockPosition());
             }

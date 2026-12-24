@@ -22,23 +22,22 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.client.event.RenderLivingEvent;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.event.entity.EntityMountEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import com.github.alexthe666.iceandfire.forge.api.distmarker.Dist;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import com.github.alexthe666.iceandfire.forge.client.event.RenderLevelStageEvent;
+import com.github.alexthe666.iceandfire.forge.client.event.RenderLivingEvent;
+import com.github.alexthe666.iceandfire.forge.client.event.ScreenEvent;
+import com.github.alexthe666.iceandfire.forge.client.event.ViewportEvent;
+import com.github.alexthe666.iceandfire.forge.event.entity.EntityMountEvent;
+import com.github.alexthe666.iceandfire.forge.event.entity.living.LivingEvent;
+import com.github.alexthe666.iceandfire.forge.eventbus.api.EventPriority;
+import com.github.alexthe666.iceandfire.forge.eventbus.api.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
-@OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = IceAndFire.MODID, value = Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class ClientEvents {
 
     private static final ResourceLocation SIREN_SHADER = new ResourceLocation("iceandfire:shaders/post/siren.json");

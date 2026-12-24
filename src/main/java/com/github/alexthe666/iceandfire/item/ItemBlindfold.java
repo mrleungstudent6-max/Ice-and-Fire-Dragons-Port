@@ -1,6 +1,7 @@
 package com.github.alexthe666.iceandfire.item;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
+import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeItem;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -11,7 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-public class ItemBlindfold extends ArmorItem {
+public class ItemBlindfold extends ArmorItem implements IForgeItem {
 
     public ItemBlindfold() {
         super(IafItemRegistry.BLINDFOLD_ARMOR_MATERIAL, EquipmentSlot.HEAD, new Item.Properties().tab(IceAndFire.TAB_ITEMS));
@@ -19,7 +20,6 @@ public class ItemBlindfold extends ArmorItem {
 
     @Override
     public void onArmorTick(ItemStack stack, Level world, Player player) {
-        super.onArmorTick(stack, world, player);
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0, false, false));
     }
 

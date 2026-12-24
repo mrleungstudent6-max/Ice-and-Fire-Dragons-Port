@@ -1,7 +1,9 @@
 package com.github.alexthe666.iceandfire.client;
 
+import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 
-import com.github.alexthe666.citadel.client.model.TabulaModel;
+import com.github.alexthe666.iceandfire.citadel.client.model.TabulaModel;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
 import com.github.alexthe666.iceandfire.client.gui.IafGuiRegistry;
@@ -29,17 +31,12 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterShadersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import com.github.alexthe666.iceandfire.forge.api.distmarker.Dist;
+import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 
 import java.io.IOException;
 
-@Mod.EventBusSubscriber(value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD, modid = IceAndFire.MODID)
 public class IafClientSetup {
 
     public static TabulaModel FIRE_DRAGON_BASE_MODEL;
@@ -124,21 +121,16 @@ public class IafClientSetup {
 
     }
 
-    @SubscribeEvent
-    public static void setupShaders(RegisterShadersEvent event) throws IOException {
-        ResourceProvider provider = event.getResourceManager();
-        event.registerShader(new ShaderInstance(provider, new ResourceLocation(IceAndFire.MODID, "rendertype_dread_portal"), DefaultVertexFormat.POSITION_COLOR), (p_172782_) -> {
-            rendertypeDreadPortalShader = p_172782_;
-        });
+    public static void setupShaders() {
+        CoreShaderRegistrationCallback.EVENT.register(context -> context.register(new ResourceLocation(IceAndFire.MODID, "rendertype_dread_portal"),
+            DefaultVertexFormat.POSITION_COLOR, shader -> rendertypeDreadPortalShader = shader));
     }
 
     public static ShaderInstance getRendertypeDreadPortalShader() {
         return rendertypeDreadPortalShader;
     }
 
-    @SubscribeEvent
-    public static void setupClient(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
+    public static void setupClient() {
             IafGuiRegistry.register();
             EnumSeaSerpentAnimations.initializeSerpentModels();
             DragonAnimationsLibrary.register(EnumDragonPoses.values(), EnumDragonModelTypes.values());
@@ -152,46 +144,46 @@ public class IafClientSetup {
                 e.printStackTrace();
             }
 
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.GOLD_PILE.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.SILVER_PILE.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.LECTERN.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.PODIUM_OAK.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.PODIUM_BIRCH.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.PODIUM_SPRUCE.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.PODIUM_JUNGLE.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.PODIUM_ACACIA.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.PODIUM_DARK_OAK.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.FIRE_LILY.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.FROST_LILY.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.LIGHTNING_LILY.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.DRAGON_ICE_SPIKES.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.MYRMEX_DESERT_RESIN_BLOCK.get(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.MYRMEX_DESERT_RESIN_GLASS.get(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.MYRMEX_JUNGLE_RESIN_BLOCK.get(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.MYRMEX_JUNGLE_RESIN_GLASS.get(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.MYRMEX_DESERT_BIOLIGHT.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.MYRMEX_JUNGLE_BIOLIGHT.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.DREAD_STONE_FACE.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.DREAD_TORCH.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.BURNT_TORCH.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.EGG_IN_ICE.get(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.JAR_EMPTY.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.JAR_PIXIE_0.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.JAR_PIXIE_1.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.JAR_PIXIE_2.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.JAR_PIXIE_3.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.JAR_PIXIE_4.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.PIXIE_HOUSE_MUSHROOM_BROWN.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.PIXIE_HOUSE_MUSHROOM_RED.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.PIXIE_HOUSE_OAK.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.PIXIE_HOUSE_BIRCH.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.PIXIE_HOUSE_SPRUCE.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.PIXIE_HOUSE_DARK_OAK.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.DREAD_SPAWNER.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.DREAD_TORCH_WALL.get(), RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(IafBlockRegistry.BURNT_TORCH_WALL.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.GOLD_PILE.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.SILVER_PILE.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.LECTERN.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PODIUM_OAK.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PODIUM_BIRCH.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PODIUM_SPRUCE.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PODIUM_JUNGLE.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PODIUM_ACACIA.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PODIUM_DARK_OAK.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.FIRE_LILY.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.FROST_LILY.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.LIGHTNING_LILY.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.DRAGON_ICE_SPIKES.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.MYRMEX_DESERT_RESIN_BLOCK.get(), RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.MYRMEX_DESERT_RESIN_GLASS.get(), RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.MYRMEX_JUNGLE_RESIN_BLOCK.get(), RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.MYRMEX_JUNGLE_RESIN_GLASS.get(), RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.MYRMEX_DESERT_BIOLIGHT.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.MYRMEX_JUNGLE_BIOLIGHT.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.DREAD_STONE_FACE.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.DREAD_TORCH.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.BURNT_TORCH.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.EGG_IN_ICE.get(), RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.JAR_EMPTY.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.JAR_PIXIE_0.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.JAR_PIXIE_1.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.JAR_PIXIE_2.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.JAR_PIXIE_3.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.JAR_PIXIE_4.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PIXIE_HOUSE_MUSHROOM_BROWN.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PIXIE_HOUSE_MUSHROOM_RED.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PIXIE_HOUSE_OAK.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PIXIE_HOUSE_BIRCH.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PIXIE_HOUSE_SPRUCE.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PIXIE_HOUSE_DARK_OAK.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.DREAD_SPAWNER.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.DREAD_TORCH_WALL.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.BURNT_TORCH_WALL.get(), RenderType.cutout());
         ItemPropertyFunction pulling = ItemProperties.getProperty(Items.BOW, new ResourceLocation("pulling"));
-        ItemPropertyFunction pull = (stack, worldIn, entity, p) -> {
+        ClampedItemPropertyFunction pull = (stack, worldIn, entity, p) -> {
             if (entity == null) {
                 return 0.0F;
             } else {
@@ -200,7 +192,7 @@ public class IafClientSetup {
             }
         };
 
-            ItemProperties.register(IafItemRegistry.DRAGON_BOW.get().asItem(), new ResourceLocation("pulling"), pulling);
+            ItemProperties.register(IafItemRegistry.DRAGON_BOW.get().asItem(), new ResourceLocation("pulling"), (stack, level, entity, p) -> pulling.call(stack, level, entity, p));
             ItemProperties.register(IafItemRegistry.DRAGON_BOW.get().asItem(), new ResourceLocation("pull"), pull);
             ItemProperties.register(IafItemRegistry.DRAGON_HORN.get(), new ResourceLocation("iceorfire"), (stack, level, entity, p) -> {
                 return ItemDragonHorn.getDragonType(stack) * 0.25F;
@@ -217,7 +209,6 @@ public class IafClientSetup {
             ItemProperties.register(IafItemRegistry.TIDE_TRIDENT.get(), new ResourceLocation("throwing"), (stack, level, entity, p) -> {
                 return entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F;
             });
-        });
     }
 
 }

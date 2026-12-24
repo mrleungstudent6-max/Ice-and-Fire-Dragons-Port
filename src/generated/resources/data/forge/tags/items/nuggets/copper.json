@@ -1,5 +1,9 @@
 {
   "values": [
-    "iceandfire:copper_nugget"
+    "iceandfire:copper_nugget",
+    {
+      "id": "#c:copper_nuggets",
+      "required": false
+    }
   ]
 }

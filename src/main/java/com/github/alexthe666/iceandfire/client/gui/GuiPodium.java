@@ -23,9 +23,9 @@ public class GuiPodium extends AbstractContainerScreen<ContainerPodium> {
     protected void renderLabels(PoseStack ms, int x, int y) {
         if (menu != null) {
             String s = I18n.get("block.iceandfire.podium");
-            this.getMinecraft().font.draw(ms, s, this.imageWidth / 2 - this.getMinecraft().font.width(s) / 2, 6, 4210752);
+            this.minecraft.font.draw(ms, s, this.imageWidth / 2 - this.minecraft.font.width(s) / 2, 6, 4210752);
         }
-        this.getMinecraft().font.draw(ms, this.playerInventoryTitle, 8, this.imageHeight - 96 + 2, 4210752);
+        this.minecraft.font.draw(ms, this.playerInventoryTitle, 8, this.imageHeight - 96 + 2, 4210752);
     }
 
 

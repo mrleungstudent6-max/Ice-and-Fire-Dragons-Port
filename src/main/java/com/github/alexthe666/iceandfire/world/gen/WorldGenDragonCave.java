@@ -30,8 +30,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITagManager;
+import com.github.alexthe666.iceandfire.forge.registries.ForgeRegistries;
+import com.github.alexthe666.iceandfire.forge.registries.IForgeRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -121,7 +121,7 @@ public abstract class WorldGenDragonCave extends Feature<NoneFeatureConfiguratio
     }
 
     public void createShell(LevelAccessor worldIn, RandomSource rand, Set<BlockPos> positions) {
-        ITagManager<Block> tagManager = ForgeRegistries.BLOCKS.tags();
+        IForgeRegistry.Tags<Block> tagManager = ForgeRegistries.BLOCKS.tags();
 
         List<Block> rareOres = getBlockList(tagManager, IafBlockTags.DRAGON_CAVE_RARE_ORES);
         List<Block> uncommonOres = getBlockList(tagManager, IafBlockTags.DRAGON_CAVE_UNCOMMON_ORES);
@@ -161,7 +161,7 @@ public abstract class WorldGenDragonCave extends Feature<NoneFeatureConfiguratio
         });
     }
 
-    private List<Block> getBlockList(final ITagManager<Block> tagManager, final TagKey<Block> tagKey) {
+    private List<Block> getBlockList(final IForgeRegistry.Tags<Block> tagManager, final TagKey<Block> tagKey) {
         if (tagManager == null) {
             return List.of();
         }

@@ -1,9 +1,9 @@
 package com.github.alexthe666.iceandfire.api.event;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.Cancelable;
+import com.github.alexthe666.iceandfire.forge.common.MinecraftForge;
+import com.github.alexthe666.iceandfire.forge.event.entity.living.LivingEvent;
+import com.github.alexthe666.iceandfire.forge.eventbus.api.Cancelable;
 
 /**
  * GenericGriefEvent is fired right before an entity destroys or modifies blocks in some aspect. <br>

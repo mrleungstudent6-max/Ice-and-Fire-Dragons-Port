@@ -1,6 +1,7 @@
 package com.github.alexthe666.iceandfire.item;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.github.alexthe666.iceandfire.entity.EntityDragonArrow;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,15 +23,8 @@ public class ItemDragonArrow extends ArrowItem {
         return new EntityDragonArrow(IafEntityRegistry.DRAGON_ARROW.get(), shooter, level);
     }
 
-    @Override
+    /** Asked by BowItemMixin where Forge's bow asks */
     public boolean isInfinite(@NotNull final ItemStack arrow, @NotNull final ItemStack bow, @NotNull final Player player) {
-        // Technically this would always return false - it's more a compat layer for Apotheosis' Endless Quiver enchantment
-        boolean isInfinite = super.isInfinite(arrow, bow, player);
-
-        if (!isInfinite) {
-            isInfinite = bow.getEnchantmentLevel(Enchantments.INFINITY_ARROWS) > 0 && getClass() == ItemDragonArrow.class;
-        }
-
-        return isInfinite;
+        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, bow) > 0 && getClass() == ItemDragonArrow.class;
     }
 }

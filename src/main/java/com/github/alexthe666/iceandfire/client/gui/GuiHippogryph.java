@@ -28,7 +28,7 @@ public class GuiHippogryph extends AbstractContainerScreen<ContainerHippogryph> 
     @Override
     protected void renderLabels(PoseStack ms, int mouseX, int mouseY) {
         Entity entity = IceAndFire.PROXY.getReferencedMob();
-        Font font = this.getMinecraft().font;
+        Font font = this.minecraft.font;
         if (entity instanceof EntityHippogryph hippo) {
             font.draw(ms, hippo.getDisplayName().getString(), 8, 6, 4210752);
         }

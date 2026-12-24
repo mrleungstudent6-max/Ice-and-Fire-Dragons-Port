@@ -1,6 +1,7 @@
 package com.github.alexthe666.iceandfire.item;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
+import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeItem;
 import com.github.alexthe666.iceandfire.client.render.entity.RenderTideTridentItem;
 import com.github.alexthe666.iceandfire.entity.EntityTideTrident;
 import com.google.common.collect.ImmutableMultimap;
@@ -30,15 +31,15 @@ import net.minecraft.world.item.enchantment.ArrowPiercingEnchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.common.util.NonNullLazy;
+import com.github.alexthe666.iceandfire.forge.client.extensions.common.IClientItemExtensions;
+import com.github.alexthe666.iceandfire.forge.common.util.NonNullLazy;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class ItemTideTrident extends TridentItem {
+public class ItemTideTrident extends TridentItem implements IForgeItem {
 
     public ItemTideTrident() {
         super(new Item.Properties().tab(IceAndFire.TAB_ITEMS).durability(400));

@@ -1,122 +1,43 @@
 package com.github.alexthe666.iceandfire;
 
-import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
-import com.github.alexthe666.iceandfire.client.ClientProxy;
-import com.github.alexthe666.iceandfire.config.ConfigHolder;
+import com.github.alexthe666.iceandfire.citadel.server.message.AnimationMessage;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
-import com.github.alexthe666.iceandfire.entity.IafVillagerRegistry;
 import com.github.alexthe666.iceandfire.entity.props.SyncEntityData;
-import com.github.alexthe666.iceandfire.entity.tile.IafTileEntityRegistry;
-import com.github.alexthe666.iceandfire.inventory.IafContainerRegistry;
-import com.github.alexthe666.iceandfire.item.IafItemRegistry;
-import com.github.alexthe666.iceandfire.loot.IafLootRegistry;
 import com.github.alexthe666.iceandfire.message.*;
-import com.github.alexthe666.iceandfire.recipe.IafBannerPatterns;
-import com.github.alexthe666.iceandfire.recipe.IafRecipeRegistry;
-import com.github.alexthe666.iceandfire.recipe.IafRecipeSerializers;
 import com.github.alexthe666.iceandfire.world.*;
-import com.mojang.serialization.Codec;
+import com.github.alexthe666.iceandfire.client.ClientProxy;
+import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
+import com.github.alexthe666.iceandfire.item.IafItemRegistry;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.client.itemgroup.FabricItemGroupBuilder;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.world.BiomeModifier;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import com.github.alexthe666.iceandfire.forge.network.simple.SimpleChannel;
+import com.github.alexthe666.iceandfire.forge.server.ServerLifecycleHooks;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.jetbrains.annotations.NotNull;
 
-@Mod(IceAndFire.MODID)
-@Mod.EventBusSubscriber(modid = IceAndFire.MODID)
 public class IceAndFire {
     public static final Logger LOGGER = LogManager.getLogger();
     public static final String MODID = "iceandfire";
-    public static final SimpleChannel NETWORK_WRAPPER;
-    private static final String PROTOCOL_VERSION = Integer.toString(1);
+    public static final SimpleChannel NETWORK_WRAPPER = new SimpleChannel(new ResourceLocation("iceandfire", "main_channel"));
     public static boolean DEBUG = true;
-    public static String VERSION = "UNKNOWN";
-    public static CommonProxy PROXY = DistExecutor.safeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
+    public static final String VERSION = FabricLoader.getInstance().getModContainer(MODID).orElseThrow().getMetadata().getVersion().getFriendlyString();
+    public static CommonProxy PROXY = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT ? Client.proxy() : new CommonProxy();
     private static int packetsRegistered = 0;
 
-    static {
-        NetworkRegistry.ChannelBuilder channel = NetworkRegistry.ChannelBuilder.named(new ResourceLocation("iceandfire", "main_channel"));
-        String version = PROTOCOL_VERSION;
-        version.getClass();
-        channel = channel.clientAcceptedVersions(version::equals);
-        version = PROTOCOL_VERSION;
-        version.getClass();
-        NETWORK_WRAPPER = channel.serverAcceptedVersions(version::equals).networkProtocolVersion(() -> PROTOCOL_VERSION).simpleChannel();
-    }
+    public static final CreativeModeTab TAB_ITEMS = FabricItemGroupBuilder.build(new ResourceLocation(MODID, "items"),
+        () -> new ItemStack(IafItemRegistry.DRAGON_SKULL_FIRE.get()));
+    public static final CreativeModeTab TAB_BLOCKS = FabricItemGroupBuilder.build(new ResourceLocation(MODID, "blocks"),
+        () -> new ItemStack(IafBlockRegistry.DRAGON_SCALE_RED.get()));
 
-    public IceAndFire() {
-        try {
-            ModContainer mod = ModList.get().getModContainerById(IceAndFire.MODID).orElseThrow(NullPointerException::new);
-            VERSION = mod.getModInfo().getVersion().toString(); // FIXME :: Does not get the correct version (maybe only in IDE)?
-        } catch (Exception ignored) {
-        }
-        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-
-
-        final ModLoadingContext modLoadingContext = ModLoadingContext.get();
-
-        modLoadingContext.registerConfig(ModConfig.Type.CLIENT, ConfigHolder.CLIENT_SPEC);
-        modLoadingContext.registerConfig(ModConfig.Type.COMMON, ConfigHolder.SERVER_SPEC);
-        PROXY.init();
-
-        MinecraftForge.EVENT_BUS.addListener(this::onServerStarted);
-
-
-        final DeferredRegister<Codec<? extends BiomeModifier>> biomeModifiers = DeferredRegister.create(ForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, IceAndFire.MODID);
-        biomeModifiers.register(modBus);
-        biomeModifiers.register("iaf_mob_spawns", IafMobSpawnBiomeModifier::makeCodec);
-        biomeModifiers.register("iaf_features", IafFeatureBiomeModifier::makeCodec);
-
-        IafItemRegistry.ITEMS.register(modBus);
-        IafBlockRegistry.BLOCKS.register(modBus);
-        IafEntityRegistry.ENTITIES.register(modBus);
-        IafTileEntityRegistry.TYPES.register(modBus);
-        IafPlacementFilterRegistry.PLACEMENT_MODIFIER_TYPES.register(modBus);
-        IafWorldRegistry.FEATURES.register(modBus);
-        IafRecipeRegistry.RECIPE_TYPE.register(modBus);
-        IafBannerPatterns.BANNERS.register(modBus);
-        IafStructureTypes.STRUCTURE_TYPES.register(modBus);
-        IafContainerRegistry.CONTAINERS.register(modBus);
-        IafRecipeSerializers.SERIALIZERS.register(modBus);
-        IafProcessors.PROCESSORS.register(modBus);
-
-        IafVillagerRegistry.POI_TYPES.register(modBus);
-        IafVillagerRegistry.PROFESSIONS.register(modBus);
-
-        MinecraftForge.EVENT_BUS.register(IafBlockRegistry.class);
-        MinecraftForge.EVENT_BUS.register(IafRecipeRegistry.class);
-        modBus.addListener(this::setup);
-        modBus.addListener(this::setupComplete);
-        modBus.addListener(this::setupClient);
-    }
-
-    @SubscribeEvent
-    public void onServerStarted(ServerStartedEvent event) {
+    public static void onServerStarted() {
         LOGGER.info(IafWorldRegistry.LOADED_FEATURES);
         LOGGER.info(IafEntityRegistry.LOADED_ENTITIES);
+        IafWorldRegistry.LOADED_FEATURES.clear();
     }
 
     public static <MSG> void sendMSGToServer(MSG message) {
@@ -125,15 +46,15 @@ public class IceAndFire {
 
     public static <MSG> void sendMSGToAll(MSG message) {
         for (ServerPlayer player : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) {
-            NETWORK_WRAPPER.sendTo(message, player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
+            NETWORK_WRAPPER.sendTo(message, player);
         }
     }
 
     public static <MSG> void sendMSGToPlayer(MSG message, ServerPlayer player) {
-        NETWORK_WRAPPER.sendTo(message, player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
+        NETWORK_WRAPPER.sendTo(message, player);
     }
 
-    private void setup(final FMLCommonSetupEvent event) {
+    public static void registerMessages() {
         NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageDaytime.class, MessageDaytime::write, MessageDaytime::read, MessageHandler.handle(MessageDaytime.Handler::handle));
         NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageDeathWormHitbox.class, MessageDeathWormHitbox::write, MessageDeathWormHitbox::read, MessageHandler.handle(MessageDeathWormHitbox.Handler::handle));
         NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageDragonControl.class, MessageDragonControl::write, MessageDragonControl::read, MessageHandler.handle(MessageDragonControl.Handler::handle));
@@ -157,32 +78,14 @@ public class IceAndFire {
         NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageSyncPath.class, MessageSyncPath::write, MessageSyncPath::read, MessageHandler.handle(MessageSyncPath::handle));
         NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageSyncPathReached.class, MessageSyncPathReached::write, MessageSyncPathReached::read, MessageHandler.handle(MessageSyncPathReached::handle));
         NETWORK_WRAPPER.registerMessage(packetsRegistered++, MessageSwingArm.class, MessageSwingArm::write, MessageSwingArm::read, MessageHandler.handle(MessageSwingArm.Handler::handle));
+        NETWORK_WRAPPER.registerMessage(packetsRegistered++, AnimationMessage.class, AnimationMessage::write, AnimationMessage::read, AnimationMessage.Handler::handle);
         NETWORK_WRAPPER.registerMessage(packetsRegistered++, SyncEntityData.class, SyncEntityData::encode, SyncEntityData::decode, SyncEntityData::handle);
-        event.enqueueWork(() -> {
-            PROXY.setup();
-            IafLootRegistry.init();
-        });
     }
 
-    private void setupClient(final FMLClientSetupEvent event) {
-        event.enqueueWork(() -> PROXY.clientInit());
-    }
-
-    private void setupComplete(final FMLLoadCompleteEvent event) {
-        PROXY.postInit();
-    }
-
-    public static CreativeModeTab TAB_ITEMS = new CreativeModeTab(MODID + ".items") {
-        @Override
-        public @NotNull ItemStack makeIcon() {
-            return new ItemStack(IafItemRegistry.DRAGON_SKULL_FIRE.get());
+    /** Loaded on clients only */
+    private static final class Client {
+        static CommonProxy proxy() {
+            return new ClientProxy();
         }
-    };
-
-    public static CreativeModeTab TAB_BLOCKS = new CreativeModeTab(MODID + ".blocks") {
-        @Override
-        public @NotNull ItemStack makeIcon() {
-            return new ItemStack(IafBlockRegistry.DRAGON_SCALE_RED.get());
-        }
-    };
+    }
 }

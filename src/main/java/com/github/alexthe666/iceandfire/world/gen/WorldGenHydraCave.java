@@ -77,7 +77,7 @@ public class WorldGenHydraCave extends Feature<NoneFeatureConfiguration> impleme
                             worldIn.setBlock(blockpos.above(), Blocks.GRASS.defaultBlockState(), 2);
                         }
                         if (rand.nextInt(9) == 0) {
-                            TreeFeatures.SWAMP_OAK.get().place(worldIn, generator, rand, blockpos.above());
+                            TreeFeatures.SWAMP_OAK.value().place(worldIn, generator, rand, blockpos.above());
                         }
 
                     }

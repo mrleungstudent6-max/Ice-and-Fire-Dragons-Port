@@ -3,7 +3,7 @@ package com.github.alexthe666.iceandfire.enums;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.item.ItemMobSkull;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.registries.RegistryObject;
+import com.github.alexthe666.iceandfire.forge.registries.RegistryObject;
 
 import java.util.Locale;
 

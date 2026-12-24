@@ -9,9 +9,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Fireball;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.PlayMessages;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public class EntityDragonLightningCharge extends EntityDragonCharge implements IDragonProjectile {
 
@@ -20,9 +19,6 @@ public class EntityDragonLightningCharge extends EntityDragonCharge implements I
         super(type, worldIn);
     }
 
-    public EntityDragonLightningCharge(PlayMessages.SpawnEntity spawnEntity, Level worldIn) {
-        this(IafEntityRegistry.LIGHTNING_DRAGON_CHARGE.get(), worldIn);
-    }
 
     public EntityDragonLightningCharge(EntityType<? extends Fireball> type, Level worldIn, double posX,
                                        double posY, double posZ, double accelX, double accelY, double accelZ) {

@@ -1,6 +1,6 @@
 package com.github.alexthe666.iceandfire.world;
 
-import com.github.alexthe666.citadel.config.biome.SpawnBiomeData;
+import com.github.alexthe666.iceandfire.citadel.config.biome.SpawnBiomeData;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.config.BiomeConfig;
@@ -22,10 +22,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.storage.LevelData;
-import net.minecraftforge.common.world.ModifiableBiomeInfo;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import com.github.alexthe666.iceandfire.forge.common.world.ModifiableBiomeInfo;
+import com.github.alexthe666.iceandfire.forge.registries.DeferredRegister;
+import com.github.alexthe666.iceandfire.forge.registries.ForgeRegistries;
+import com.github.alexthe666.iceandfire.forge.registries.RegistryObject;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
@@ -115,91 +115,91 @@ public class IafWorldRegistry {
     // Only a global variable because it's too bothersome to add it to the method call (alternative: method returns identifier or null)
     private static List<String> ADDED_FEATURES;
 
-    public static void addFeatures(Holder<Biome> biome, HashMap<String, Holder<PlacedFeature>> features, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+    public static void addFeatures(Holder<Biome> biome, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
         ADDED_FEATURES = new ArrayList<>();
 
         if (safelyTestBiome(BiomeConfig.fireLilyBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_FIRE_LILY, features, builder, GenerationStep.Decoration.VEGETAL_DECORATION);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_FIRE_LILY, builder, GenerationStep.Decoration.VEGETAL_DECORATION);
         }
         if (safelyTestBiome(BiomeConfig.lightningLilyBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_LIGHTNING_LILY, features, builder, GenerationStep.Decoration.VEGETAL_DECORATION);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_LIGHTNING_LILY, builder, GenerationStep.Decoration.VEGETAL_DECORATION);
         }
         if (safelyTestBiome(BiomeConfig.frostLilyBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_FROST_LILY, features, builder, GenerationStep.Decoration.VEGETAL_DECORATION);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_FROST_LILY, builder, GenerationStep.Decoration.VEGETAL_DECORATION);
         }
         if (safelyTestBiome(BiomeConfig.oreGenBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_SILVER_ORE, features, builder, GenerationStep.Decoration.UNDERGROUND_ORES);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_SILVER_ORE, builder, GenerationStep.Decoration.UNDERGROUND_ORES);
         }
         if (safelyTestBiome(BiomeConfig.sapphireBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_SAPPHIRE_ORE, features, builder, GenerationStep.Decoration.UNDERGROUND_ORES);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_SAPPHIRE_ORE, builder, GenerationStep.Decoration.UNDERGROUND_ORES);
         }
 
 
         if (safelyTestBiome(BiomeConfig.fireDragonBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_FIRE_DRAGON_ROOST, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_FIRE_DRAGON_ROOST, builder);
         }
         if (safelyTestBiome(BiomeConfig.lightningDragonBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_LIGHTNING_DRAGON_ROOST, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_LIGHTNING_DRAGON_ROOST, builder);
         }
         if (safelyTestBiome(BiomeConfig.iceDragonBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_ICE_DRAGON_ROOST, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_ICE_DRAGON_ROOST, builder);
         }
 
 
         if (safelyTestBiome(BiomeConfig.fireDragonCaveBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_FIRE_DRAGON_CAVE, features, builder, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_FIRE_DRAGON_CAVE, builder, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
         }
         if (safelyTestBiome(BiomeConfig.lightningDragonCaveBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_LIGHTNING_DRAGON_CAVE, features, builder, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_LIGHTNING_DRAGON_CAVE, builder, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
         }
         if (safelyTestBiome(BiomeConfig.iceDragonCaveBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_ICE_DRAGON_CAVE, features, builder, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_ICE_DRAGON_CAVE, builder, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
         }
 
 
         if (safelyTestBiome(BiomeConfig.cyclopsCaveBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_CYCLOPS_CAVE, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_CYCLOPS_CAVE, builder);
         }
         if (safelyTestBiome(BiomeConfig.pixieBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_PIXIE_VILLAGE, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_PIXIE_VILLAGE, builder);
         }
         if (safelyTestBiome(BiomeConfig.hydraBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_HYDRA_CAVE, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_HYDRA_CAVE, builder);
         }
         if (safelyTestBiome(BiomeConfig.desertMyrmexBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_MYRMEX_HIVE_DESERT, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_MYRMEX_HIVE_DESERT, builder);
         }
         if (safelyTestBiome(BiomeConfig.jungleMyrmexBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_MYRMEX_HIVE_JUNGLE, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_MYRMEX_HIVE_JUNGLE, builder);
         }
         if (safelyTestBiome(BiomeConfig.sirenBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_SIREN_ISLAND, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_SIREN_ISLAND, builder);
         }
         if (safelyTestBiome(BiomeConfig.deathwormBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_DEATH_WORM, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_DEATH_WORM, builder);
         }
         if (safelyTestBiome(BiomeConfig.wanderingCyclopsBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_WANDERING_CYCLOPS, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_WANDERING_CYCLOPS, builder);
         }
 
         if (safelyTestBiome(BiomeConfig.lightningDragonSkeletonBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_DRAGON_SKELETON_L, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_DRAGON_SKELETON_L, builder);
         }
         if (safelyTestBiome(BiomeConfig.fireDragonSkeletonBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_DRAGON_SKELETON_F, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_DRAGON_SKELETON_F, builder);
         }
         if (safelyTestBiome(BiomeConfig.iceDragonSkeletonBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_DRAGON_SKELETON_I, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_DRAGON_SKELETON_I, builder);
         }
 
         if (safelyTestBiome(BiomeConfig.hippocampusBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_HIPPOCAMPUS, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_HIPPOCAMPUS, builder);
         }
         if (safelyTestBiome(BiomeConfig.seaSerpentBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_SEA_SERPENT, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_SEA_SERPENT, builder);
         }
         if (safelyTestBiome(BiomeConfig.stymphalianBiomes, biome)) {
-            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_STYMPHALIAN_BIRD, features, builder);
+            addFeatureToBiome(IafPlacedFeatures.PLACED_SPAWN_STYMPHALIAN_BIRD, builder);
         }
 
         if (!ADDED_FEATURES.isEmpty()) {
@@ -215,21 +215,15 @@ public class IafWorldRegistry {
         ADDED_FEATURES = null;
     }
 
-    private static void addFeatureToBiome(ResourceKey<PlacedFeature> feature, HashMap<String, Holder<PlacedFeature>> features, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
-        addFeatureToBiome(feature, features, builder, GenerationStep.Decoration.SURFACE_STRUCTURES);
+    private static void addFeatureToBiome(ResourceKey<PlacedFeature> feature, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+        addFeatureToBiome(feature, builder, GenerationStep.Decoration.SURFACE_STRUCTURES);
     }
 
-    private static void addFeatureToBiome(ResourceKey<PlacedFeature> featureResource, HashMap<String, Holder<PlacedFeature>> features, ModifiableBiomeInfo.BiomeInfo.Builder builder, GenerationStep.Decoration step) {
+    private static void addFeatureToBiome(ResourceKey<PlacedFeature> featureResource, ModifiableBiomeInfo.BiomeInfo.Builder builder, GenerationStep.Decoration step) {
         String identifier = featureResource.location().toString();
-        Holder<PlacedFeature> feature = features.get(identifier);
-
-        if (feature != null) {
-            builder.getGenerationSettings().getFeatures(step).add(feature);
-            LOADED_FEATURES.put(identifier, true);
-            ADDED_FEATURES.add(identifier);
-        } else {
-            IceAndFire.LOGGER.warn("Feature [{}] could not be found", identifier);
-        }
+        builder.getGenerationSettings().addFeature(step, featureResource);
+        LOADED_FEATURES.put(identifier, true);
+        ADDED_FEATURES.add(identifier);
     }
 
 

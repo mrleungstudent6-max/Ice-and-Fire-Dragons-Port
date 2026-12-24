@@ -1,5 +1,9 @@
 {
   "values": [
-    "iceandfire:sapphire_block"
+    "iceandfire:sapphire_block",
+    {
+      "id": "#c:sapphire_blocks",
+      "required": false
+    }
   ]
 }

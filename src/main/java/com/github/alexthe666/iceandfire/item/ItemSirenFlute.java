@@ -23,7 +23,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -69,7 +69,7 @@ public class ItemSirenFlute extends Item {
             } else if (raytraceresult.isPresent()) {
                 double d3 = Vector3d.distanceTo(raytraceresult.get());
                 if (d3 < d2 || d2 == 0.0D) {
-                    if (entity1.getRootVehicle() == player.getRootVehicle() && !player.canRiderInteract()) {
+                    if (entity1.getRootVehicle() == player.getRootVehicle()) {
                         if (d2 == 0.0D) {
                             pointedEntity = entity1;
                         }

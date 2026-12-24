@@ -26,7 +26,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -105,7 +105,7 @@ public class ItemCockatriceScepter extends Item {
                     double d3 = playerEyePosition.distanceTo(optional.get());
 
                     if (d3 < d2 || d2 == 0.0D) {
-                        if (nearbyEntity.getRootVehicle() == player.getRootVehicle() && !player.canRiderInteract()) {
+                        if (nearbyEntity.getRootVehicle() == player.getRootVehicle()) {
                             if (d2 == 0.0D) {
                                 pointedEntity = nearbyEntity;
                             }

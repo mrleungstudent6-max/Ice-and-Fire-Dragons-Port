@@ -21,7 +21,7 @@ build
 eclipse
 run
 /data
-server
+/server
 
 # Files from Forge MDK
 forge*changelog.txt
@@ -29,3 +29,9 @@ forge*changelog.txt
 !src/generated/resources/data/*
 
 src/generated/resources/.cache/*
+
+# test runs
+run-*
+build-*.log
+build-*.txt
+__pycache__

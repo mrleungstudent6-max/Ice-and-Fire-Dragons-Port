@@ -5,9 +5,9 @@ import com.github.alexthe666.iceandfire.pathfinding.raycoms.MNode;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.Pathfinding;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
+import com.github.alexthe666.iceandfire.forge.fml.LogicalSide;
+import com.github.alexthe666.iceandfire.forge.network.NetworkDirection;
+import com.github.alexthe666.iceandfire.forge.network.NetworkEvent;
 
 import java.util.HashSet;
 import java.util.Set;
