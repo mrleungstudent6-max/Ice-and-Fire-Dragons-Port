@@ -397,3 +397,59 @@ Not checked / open:
   isSunBurnTick() in Mob`), the new one passes the self-test 84/84. Fabric and NeoForge compile on 1.21.11, 26.1.2,
   26.2 and 26.3.
 - Released as 2.1.13-beta.18 on 1.21.11 and 26.x (1.21.1 stays on beta.17): GitHub pre-releases `v2.1.13-beta.18+<mc>`, CurseForge files (Fabric/NeoForge) 1.21.11 10007091/10007107; 26.1.2 10007140/10007156; 26.2 10007176/10007189; 26.3 10007193/10007236.
+
+## Unreleased (2026-12-24): ridden dragons, code audit
+
+- CurseForge report 2026-12-24 (ash_m0use): a dragon does not take off with a rider, or flies straight on and cannot be
+  brought up or down. Version and loader not given; three causes, each reproduced with a real client on a dedicated
+  server (`IAF_NETTEST=flight tools/nettest.sh`: three dragon kinds, from the ground and in the air, the keys pressed as
+  the keyboard does it):
+  - 1.21.2 and newer: a ridden dragon broke no blocks (the server runs no AI step for a mob steered by a player, and
+    the block breaking was in it), so it hung under leaves, dirt and ledges: 2.8 blocks up in 60 ticks under a roof of leaves
+    and dirt, now 22-24. `IafDragonLogic.updateDragonServer` calls it for a ridden dragon.
+  - 1.21.2 and newer: the server read the rider's `zza`, always 0 there, and thought the dragon hovers (0 of 35 ticks of
+    forward flight seen, now 35). It reads `ServerPlayer.getLastClientInput()`.
+  - Fabric 1.21.1: X (down) is also vanilla's "load toolbar" key and only one of two mappings on a key gets the press.
+    `KeyMappingMixin` passes it on. The keys also act only on the player's own mount now.
+- Audit:
+  - 1.21.5 and newer: dragon and sea serpent scale blocks lost the tooltip with their colour (blocks have no tooltip
+    method any more): `BlockItemWithTooltip`.
+  - NeoForge 1.21.11 and newer: `NeoForgeTransfer` kept every item handler a hopper had asked, with its block entity
+    and level, for good (a weak map whose values hold the keys). Self-test: 20 of 20 left before, 0 after.
+  - Every version: the buttons of the myrmex staff screens were never drawn (`addWidget`, as in the original) and were built
+    anew every frame. Drawn now, built when the hive or the page changes; the client scene checks both screens.
+  - Every version: the title screen downloaded the splash texts on the render thread without a read timeout. Now in the
+    background, the mod's own list until it is there.
+  - Every version: every sheep-like animal searched for a cyclops every other tick, and the follow goal stopped while
+    the cyclops lived (a new path search every other tick); an idle myrmex soldier searched its whole follow range every
+    other tick. Once a second / twice a second now.
+  - Every version: the cost tooltip of the bestiary lectern was made and never drawn (as in the original).
+  - Every version: a swarm summoned with the myrmex swarm item forgot its summoner when its chunk was loaded again (written as a
+    string, read only if it is a binary UUID, as in the original): it neither followed nor defended the player.
+    From 1.21.5 on vanilla also logged "Serialization errors ... SummonerUUID ... Not a list" on every load; an egg in ice without an
+    owner did the same. Self-test: all 99 kinds of entities and block entities of the mod are saved and loaded without a
+    problem report; on the old code it names exactly these two.
+- Left as in the original: the tackle of a ridden dragon only exists on
+  the client (no damage); the dragon view key switches every tick while held.
+- Tests (macOS, 2026-12-24): flight test 39 checks, 0 failed, on every version from 1.21.1 to 26.4 on both loaders. The first runs
+  on 26.3 and 26.1.2 Fabric stopped at "a right click mounts it": the player had picked up the drops of the broken roof, and
+  a dragon is mounted with an empty hand only. The test empties the inventory now.
+- Self-test 0 failed: 1.21.1 NeoForge 83, Fabric 81; 1.21.11 86 / 87; 26.1.2 89 / 85; 26.2 86 / 87; 26.3 89 / 86; 26.4 90 / 89 (the loader
+  with the lower count ran before the save/load checks were added, except on 26.4).
+  The generation step orders its chunks with tickets and waits across ticks: a blocking `getChunk` of the first far
+  chunk took 10-60 s in one tick, and the watchdog stopped 1.21.1 NeoForge twice on the busy Mac. Hives are counted near the
+  test's hive only (the world generates its own meanwhile).
+- The stress test tells how each dragon left the arena. Gorgons among its creatures turn dragons to stone without a death
+  event (as in the original): such a dragon counted as lost on the disk in one run, now it is told apart (seen in 4 of 4 runs).
+
+## 2.1.13-beta.19 (2026-12-24, every version, first one for 26.4)
+
+- Everything of "Unreleased (2026-12-24)" above.
+- CI on 26.4 Fabric failed once at "wild dragon searches mobs 32 blocks up and down" (near null). The test, not the mod: a forced
+  chunk hides its entities from every search until it is entity ticking (vanilla cancels the promotion to FULL when the ticket asks
+  for more), which needs the chunks two around it. The test waited for the chunks at z -10 only (43 ticks in that run), the dragon
+  stands in one at z -11. Now it waits for all six, as on 1.21.1.
+- Released 2026-12-24 for 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3: GitHub pre-releases v2.1.13-beta.19+<mc>, CurseForge files
+  (fabric/neoforge) 10573247/10573249, 10573251/10573254, 10573256/10573257, 10573258/10573260, 10573261/10573262. CI green on every
+  branch (self-test NeoForge/Fabric: 83/82, 88/87, 89/87, 88/87, 89/88, 26.4 90/89). 26.4 the same day, files
+  10573312/10573313, after Rampart v1.1.0+26.4 (10573306/10573307).

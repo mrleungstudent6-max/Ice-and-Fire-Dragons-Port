@@ -10,6 +10,7 @@ Port of [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire
 | 26.1.2 | 26.1.2.121+ | API 0.155.3+ | `mc/26.1.2` |
 | 26.2 | 26.2.0.93+ | API 0.161.0+ | `mc/26.2` |
 | 26.3 | 26.3.0.99+ | API 0.165.0+ | `mc/26.3` |
+| 26.4 | 26.4.0.34-beta+ | loader 0.20.1+, API 0.169.4+ | `mc/26.4` |
 | 26.4.1 (this fork, see [PORTING.md](PORTING.md)) | 26.4.1.5-beta+ | loader 0.20.1+, API 0.170.0+ | `26.4.1` |
 
 - One jar per Minecraft version and loader ([releases](../../releases)): `iceandfire-<loader>-<version>+<minecraft>.jar`.
@@ -31,6 +32,8 @@ Please report bugs of this port here, not to the original author.
 - Dragon horn did nothing when the click hit a dragon part ([#5196](https://github.com/AlexModGuy/Ice_and_Fire/issues/5196)).
 - Hippogryphs and griffins stuck in the air with folded wings ([#5064](https://github.com/AlexModGuy/Ice_and_Fire/issues/5064), [#5251](https://github.com/AlexModGuy/Ice_and_Fire/issues/5251)).
 - Amphitheres sitting in the air after the rider gets off ([#5157](https://github.com/AlexModGuy/Ice_and_Fire/issues/5157)).
+- The buttons of the myrmex staff screens (establish a room, delete a room, breeding, pages) worked but were never drawn.
+- The main menu waited for a download on the render thread: a slow network froze the game at the title screen.
 - Skin showing through helmets ([#5112](https://github.com/AlexModGuy/Ice_and_Fire/issues/5112)).
 - Health above 1024 in the config silently capped by Minecraft: the config says so, the log warns ([#5369](https://github.com/AlexModGuy/Ice_and_Fire/issues/5369)).
 - Summoning crystal state shared by all players.
@@ -69,6 +72,7 @@ NeoForge and Fabric, without errors of this mod in the log (`tools/scenetest.sh 
 | 26.1.2 | Sodium 0.9.2, Iris 1.11.4, Lithium 0.24.7, FerriteCore 9.0.0, ModernFix 5.27.25 (NeoForge), Jade 26.1, EntityCulling 1.11.3 |
 | 26.2 | Sodium 0.9.2, Iris 1.11.4, Lithium 0.25.3, FerriteCore 9.0.0, Jade 26.2, EntityCulling 1.11.3 |
 | 26.3 | Sodium 0.9.3-beta.1 (NeoForge: 0.9.2 does not load on NeoForge 26.3.0.99) / 0.9.2 (Fabric), Iris 1.11.7, Lithium 0.26.3, FerriteCore 9.0.0, Jade 26.3.5, EntityCulling 1.11.3 |
+| 26.4 | Sodium 0.9.4, Iris 1.12.5, Lithium 0.27.1, FerriteCore 9.0.0, Jade 26.4.3, EntityCulling 1.12.3, LambDynamicLights 4.14.1, Puzzles Lib 26.4.6 |
 
 JEI on every version. Not checked yet: Iris with a shader pack on. Dedicated server: a client riding an adult dragon;
 load test with 30 adult dragons and 100 creatures, 4096 generated chunks, chunk reload cycles.

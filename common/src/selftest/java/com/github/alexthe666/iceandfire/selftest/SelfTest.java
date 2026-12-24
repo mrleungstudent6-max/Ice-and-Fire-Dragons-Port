@@ -40,6 +40,13 @@ import java.util.UUID;
  * "[selftest] CHECK OK/FAIL" lines and stops the server. Not part of the jar.
  */
 public class SelfTest {
+    public interface Checker {
+        void check(String name, boolean ok, Object detail);
+    }
+
+    /** Checks of one loader's own code, run with the item checks */
+    public static java.util.function.Consumer<Checker> LOADER_CHECKS;
+
     private static final boolean ENABLED = Boolean.getBoolean("iceandfire.selftest");
     private static int tick = -1;
     private static int ok;
@@ -103,7 +110,10 @@ public class SelfTest {
                 case 240 -> checkSpawned(level);
                 case 260 -> items(level);
                 case 270 -> wormLandPath(level);
-                case 272 -> groundBlast(level);
+                case 272 -> {
+                    groundBlast(level);
+                    saveAndLoad(level);
+                }
                 case 273 -> {
                     auditFixes(level);
                     groundBlastChunks(level, false);
@@ -244,6 +254,68 @@ public class SelfTest {
     }
 
     /**
+     * Every entity and block entity of the mod is saved and loaded, and nothing it wrote is read as another type (vanilla
+     * logs "Serialization errors" then and the value is lost). A summoned swarmer still knows its summoner.
+     */
+    private static void saveAndLoad(ServerLevel level) {
+        var registries = level.registryAccess();
+        List<String> problems = new java.util.ArrayList<>();
+        int count = 0;
+        for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+            if (!net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals(IceAndFire.MODID)) {
+                continue;
+            }
+            var saved = type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            var loaded = type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            if (saved == null || loaded == null) {
+                continue;
+            }
+            count++;
+            try (var collector = new net.minecraft.util.ProblemReporter.ScopedCollector(com.mojang.logging.LogUtils.getLogger())) {
+                var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(collector, registries);
+                saved.saveWithoutId(output);
+                loaded.load(net.minecraft.world.level.storage.TagValueInput.create(collector, registries, output.buildResult()));
+                if (!collector.getReport().isEmpty()) {
+                    problems.add(type + ": " + collector.getReport());
+                }
+            }
+        }
+        for (var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            if (!(block instanceof net.minecraft.world.level.block.EntityBlock entityBlock)
+                || !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(IceAndFire.MODID)) {
+                continue;
+            }
+            var saved = entityBlock.newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+            var loaded = entityBlock.newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+            if (saved == null || loaded == null) {
+                continue;
+            }
+            count++;
+            saved.setLevel(level);
+            loaded.setLevel(level);
+            try (var collector = new net.minecraft.util.ProblemReporter.ScopedCollector(com.mojang.logging.LogUtils.getLogger())) {
+                var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(collector, registries);
+                saved.saveWithoutMetadata(output);
+                loaded.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(collector, registries, output.buildResult()));
+                if (!collector.getReport().isEmpty()) {
+                    problems.add(block + ": " + collector.getReport());
+                }
+            }
+        }
+        check("everything the mod saves is read as the type it was written", count > 40 && problems.isEmpty(), count + " kinds, problems: " + problems);
+
+        var swarmer = com.github.alexthe666.iceandfire.entity.IafEntityRegistry.MYRMEX_SWARMER.get();
+        var summoned = new com.github.alexthe666.iceandfire.entity.EntityMyrmexSwarmer(swarmer, level);
+        var summonedCopy = new com.github.alexthe666.iceandfire.entity.EntityMyrmexSwarmer(swarmer, level);
+        java.util.UUID summoner = java.util.UUID.randomUUID();
+        summoned.setSummonerID(summoner);
+        var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, registries);
+        summoned.saveWithoutId(output);
+        summonedCopy.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, registries, output.buildResult()));
+        check("a summoned myrmex swarmer keeps its summoner through NBT", summoner.equals(summonedCopy.getSummonerUUID()), summonedCopy.getSummonerUUID());
+    }
+
+    /**
      * CurseForge reports 2026-11-05 and 2026-11-11: the bite of a death worm. A ServerExplosion computes its blocks once (with
      * Lithium a second call throws), and its explode() runs whole (PuzzlesLib's Fabric detonate event threw on a bare
      * hurtEntities()). Both cases: a blast that breaks the blocks and one that keeps them (a dragon without mob griefing),
@@ -259,7 +331,16 @@ public class SelfTest {
 
     /** Both pigs' chunks (x 2 and 18 at z -160) are entity ticking. */
     private static boolean groundBlastReady(ServerLevel level) {
-        return level.isPositionEntityTicking(new BlockPos(2, 64, -160)) && level.isPositionEntityTicking(new BlockPos(18, 64, -160));
+        // every chunk groundBlastChunks forces: the audit checks put mobs into the ones at z -11 too, and a chunk that is not
+        // ready hides its entities from every search (one CI run on 26.4 Fabric)
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -11; z <= -10; z++) {
+                if (!level.isPositionEntityTicking(new BlockPos(x * 16 + 8, 64, z * 16 + 8))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
@@ -444,6 +525,23 @@ public class SelfTest {
         boolean macuahuitl = weapon != null && weapon.disableBlockingForSeconds() > 0;
         boolean plainSword = sword != null && sword.disableBlockingForSeconds() > 0;
         check("amphithere macuahuitl disables shields", macuahuitl && !plainSword, "macuahuitl " + macuahuitl + ", iron sword " + plainSword);
+
+        // since 1.21.5 blocks have no tooltip of their own
+        java.util.List<String> bare = new java.util.ArrayList<>();
+        int scales = 0;
+        for (var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            if (block instanceof com.github.alexthe666.iceandfire.block.BlockDragonScales || block instanceof com.github.alexthe666.iceandfire.block.BlockSeaSerpentScales) {
+                scales++;
+                java.util.List<net.minecraft.network.chat.Component> lines = new ItemStack(block).getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(level), null, net.minecraft.world.item.TooltipFlag.NORMAL);
+                if (lines.stream().noneMatch(line -> line.toString().contains("dragon.") || line.toString().contains("sea_serpent."))) {
+                    bare.add(block.toString());
+                }
+            }
+        }
+        check("scale blocks name their colour in the tooltip", scales > 0 && bare.isEmpty(), scales + " blocks, without: " + bare);
+        if (LOADER_CHECKS != null) {
+            LOADER_CHECKS.accept(SelfTest::check);
+        }
 
         BlockPos jarPos = pos.above();
         level.setBlock(pos, net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState(), 2);
@@ -1347,7 +1445,7 @@ public class SelfTest {
         made.add(near);
         var close = goal.search();
         com.github.alexthe666.iceandfire.IafConfig.limitWildDragonSearchHeight = false;
-        check("wild dragon searches mobs 32 blocks up and down (config)", deep == null && close == near, "below " + deep + ", near " + close);
+        check("wild dragon searches mobs 32 blocks up and down (config)", deep == null && close == near, "below " + deep + ", near " + close + ", entity ticking " + level.isPositionEntityTicking(at));
 
         // myrmex: a target in an unloaded chunk is used as it is (grounding it loaded the chunk on the server thread)
         var worker = IafEntityRegistry.MYRMEX_WORKER.get().create(level, EntitySpawnReason.COMMAND);
@@ -1421,26 +1519,52 @@ public class SelfTest {
         genIndex = 0;
     }
 
-    private static void generateStep(ServerLevel level) {
+    /** Not in the registry: only saved tickets need a name */
+    private static final net.minecraft.server.level.TicketType GEN_TICKETS =
+        new net.minecraft.server.level.TicketType(net.minecraft.server.level.TicketType.NO_TIMEOUT, net.minecraft.server.level.TicketType.FLAG_LOADING);
+    /** Chunks ordered ahead of the one waited for */
+    private static final int GEN_AHEAD = 48;
+    private static final long GEN_LIMIT_NANOS = 420_000_000_000L;
+    private static int genOrdered;
+    private static long genStart;
+
+    private static ChunkPos genChunk(int index) {
         int side = GEN_RADIUS * 2;
-        int total = side * side;
-        // up to 16 chunks, at most ~2 s per tick: a CI runner with 2 cores needs over a minute for 16 fresh chunks far
-        // from spawn, and the watchdog (60 s, kept on to catch real hangs) stopped the server there
-        long start = System.nanoTime();
-        for (int n = 0; n < 16 && genIndex < total && System.nanoTime() - start < 2_000_000_000L; n++, genIndex++) {
-            int cx = 500 + genIndex % side - GEN_RADIUS;
-            int cz = 500 + genIndex / side - GEN_RADIUS;
-            long chunkStart = System.nanoTime();
-            level.getChunk(cx, cz);
-            long ms = (System.nanoTime() - chunkStart) / 1_000_000L;
-            if (ms > 5000) {
-                IceAndFire.LOGGER.warn("[selftest] slow chunk {} {}: {} ms, structures {}", cx, cz, ms,
-                    level.structureManager().startsForStructure(cx, cz, structure -> true).size());
+        return new ChunkPos(500 + index % side - GEN_RADIUS, 500 + index / side - GEN_RADIUS);
+    }
+
+    /**
+     * Orders the chunks with tickets and waits for them across ticks. A blocking getChunk held the server thread for the
+     * whole surroundings of the first far chunk: over 60 s on a busy machine, and the watchdog stopped the server.
+     */
+    private static void generateStep(ServerLevel level) {
+        int total = GEN_RADIUS * 2 * GEN_RADIUS * 2;
+        if (genIndex == 0 && genOrdered == 0) {
+            genStart = System.nanoTime();
+        }
+        for (; genOrdered < total && genOrdered < genIndex + GEN_AHEAD; genOrdered++) {
+            ChunkPos pos = genChunk(genOrdered);
+            level.getChunkSource().addTicketWithRadius(GEN_TICKETS, pos, 0);
+        }
+        while (genIndex < total) {
+            ChunkPos pos = genChunk(genIndex);
+            if (level.getChunkSource().getChunkNow(pos.x(), pos.z()) == null) {
+                break;
+            }
+            level.getChunkSource().removeTicketWithRadius(GEN_TICKETS, pos, 0);
+            genIndex++;
+            if (genIndex % 200 == 0 || genIndex == 1) {
+                // a growing log tells the hang watchdog of the script that the run is alive
+                IceAndFire.LOGGER.info("[selftest] generated {} of {} chunks", genIndex, total);
             }
         }
-        if (genIndex >= total) {
+        long nanos = System.nanoTime() - genStart;
+        if (genIndex >= total || nanos > GEN_LIMIT_NANOS) {
+            check("world generation " + total + " chunks", genIndex >= total, genIndex + " chunks in " + nanos / 1_000_000_000L + " s");
+            for (int i = genIndex; i < genOrdered; i++) {
+                level.getChunkSource().removeTicketWithRadius(GEN_TICKETS, genChunk(i), 0);
+            }
             genIndex = -1;
-            check("world generation " + total + " chunks", true, "no crash");
         }
     }
 
