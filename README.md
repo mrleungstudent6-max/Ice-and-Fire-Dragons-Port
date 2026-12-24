@@ -8,6 +8,7 @@
 - **26.4.1**：騎緊嘅龍可以撞開樹葉同泥土起飛
 - **1.19.2 同 1.20.1**：修正原版 bug——Myrmex 手杖按鈕同圖鑑講台提示而家見到、蟲群記得召喚者、主選單唔會因網絡慢停住
 - **1.19.2**：召喚水晶可以叫返喺遠處（未載入區塊）嘅龍
+- **1.20.1**：兩個玩家同時用召喚水晶唔會再互相影響，而且主世界以外都用到
 - 大型生物喺遠處出現嘅距離還原做原版
 
 # Minecraft 26.4.1（2.1.13-beta.19）
@@ -59,7 +60,7 @@ Client 場景測試：兩個都係 52/52。真按鍵騎龍飛行測試：兩個�
 需要 Java 17 或以上。由原版 Forge 1.20.1 source 直接移植，行為同設定檔跟原版（修正咗幾個原版 bug，見 PORTING.md）。用舊世界之前請先 backup。差異、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.20.1-fabric/PORTING.md)。
 
 來源：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)（LGPL-3.0）；入面包咗 [Citadel](https://github.com/AlexModGuy/Citadel) 用到嘅部分（LGPL-3.0）同 [Forge Config API Port](https://github.com/Fuzss/forgeconfigapiport) 8.0.3（MPL-2.0）。
-對應 source commit：[`91c0b8746`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/91c0b8746)。
+對應 source commit：[`6ed3ae2fc`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/6ed3ae2fc)。
 
 # Minecraft 1.19.2 Fabric（2.1.13）
 
