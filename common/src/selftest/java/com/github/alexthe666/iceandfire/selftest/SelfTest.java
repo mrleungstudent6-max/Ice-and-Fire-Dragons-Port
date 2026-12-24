@@ -1477,7 +1477,7 @@ public class SelfTest {
     private static final ChunkPos HIVE_CHUNK = new ChunkPos(490, 490);
     private static com.github.alexthe666.iceandfire.entity.util.MyrmexHive hive;
     private static com.github.alexthe666.iceandfire.entity.EntityMyrmexQueen queen;
-    private static int hivesBefore;
+    private static long hivesBefore;
 
     private static void hiveArea(ServerLevel level, boolean load) {
         for (int x = -3; x <= 3; x++) {
@@ -1503,7 +1503,7 @@ public class SelfTest {
         newQueen.setHive(hive);
         newQueen.moveTo(ground.getX() + 0.5D, ground.getY() + 1D, ground.getZ() + 0.5D, 0, 0);
         level.addFreshEntity(newQueen);
-        hivesBefore = com.github.alexthe666.iceandfire.world.MyrmexWorldData.get(level).getHivelist().size();
+        hivesBefore = hivesNear(level);
         IceAndFire.LOGGER.info("[selftest] hive at {} (surface {})", center, surface);
     }
 
@@ -1512,13 +1512,18 @@ public class SelfTest {
             .stream().filter(q -> q.getHive() == hive).findFirst().orElse(null);
     }
 
+    /** Only the hives a queen could dig here: the world generation adds its own far away during the test */
+    private static long hivesNear(ServerLevel level) {
+        return com.github.alexthe666.iceandfire.world.MyrmexWorldData.get(level).getHivelist().stream()
+            .filter(h -> h.getCenter().distSqr(hive.getCenter()) < 200 * 200).count();
+    }
+
     private static String queenState(ServerLevel level) {
         if (queen == null) {
             return "no queen";
         }
-        var data = com.github.alexthe666.iceandfire.world.MyrmexWorldData.get(level);
         return "alive " + queen.isAlive() + ", own hive " + (queen.getHive() == hive) + ", " + String.format("%.1f", Math.sqrt(queen.distanceToSqr(hive.getCenter().getCenter())))
-            + " blocks from the center, hives " + hivesBefore + " -> " + data.getHivelist().size() + ", sees the sky " + queen.canSeeSky();
+            + " blocks from the center, hives " + hivesBefore + " -> " + hivesNear(level) + ", sees the sky " + queen.canSeeSky();
     }
 
     private static void hiveSettled(ServerLevel level) {
@@ -1546,7 +1551,7 @@ public class SelfTest {
 
     private static void hiveAfterFlood(ServerLevel level) {
         check("myrmex queen stays in her hive under a water entrance (#5197)", queen != null && queen.isAlive() && queen.getHive() == hive
-            && queen.distanceToSqr(hive.getCenter().getCenter()) < 20 * 20 && com.github.alexthe666.iceandfire.world.MyrmexWorldData.get(level).getHivelist().size() == hivesBefore, queenState(level));
+            && queen.distanceToSqr(hive.getCenter().getCenter()) < 20 * 20 && hivesNear(level) == hivesBefore, queenState(level));
         hiveArea(level, false);
     }
 
