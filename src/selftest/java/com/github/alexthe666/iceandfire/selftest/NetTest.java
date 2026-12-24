@@ -190,6 +190,7 @@ public final class NetTest {
                 stand(0, 0, 0);
             }
             case 470 -> {
+                player.getInventory().clearContent(); // the drops of the death lie here, and only an empty hand lifts it
                 hatchling = IafEntityRegistry.ICE_DRAGON.get().create(player.getLevel());
                 hatchling.moveTo(player.getX() + 1, player.getY(), player.getZ()); // there from the start: the client only seats it when near
                 hatchling.setNoAi(true);
@@ -199,6 +200,7 @@ public final class NetTest {
                 player.getLevel().addFreshEntity(hatchling);
             }
             case 510 -> {
+                IceAndFire.LOGGER.info("[nettest] hand {}, hatchling under water {}", player.getMainHandItem(), hatchling.isUnderWater());
                 rode = hatchling.getVehicle() == player;
                 check("a click puts the hatchling on the player", rode, hatchling.getVehicle());
             }
