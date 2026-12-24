@@ -17,7 +17,7 @@
 
 | 測試 | NeoForge | Fabric |
 |---|---|---|
-| Server self-test（功能、config 選項、mixin） | 103/103 | 103/103 |
+| Server self-test（功能、config 選項、mixin） | 104/104 | 104/104 |
 | Client 場景（龍、全部生物、盔甲、GUI、圖鑑、石像、鎖鏈、粒子、hydra 戰；軟件渲染） | 52/52 | 52/52 |
 | 獨立 server + 1 個 client 連線騎龍、騎 deathworm | 通過 | 通過 |
 | 正式 server 淨係裝呢個 JAR（Fabric 加 Fabric API），召喚龍同 Myrmex | 通過 | 通過 |
