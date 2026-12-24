@@ -8,3 +8,5 @@ aafcc050741258d0e5a4a35e9642937bf3ed708a5a6995b95e7b92e0ca58c0b6  IceAndFire-neo
 9c1aa076f21ca2fed53a498b37dcffdd2dfa5a1b901e79d38a873ebeafee621b  IceAndFire-neoforge-2.1.13-beta.19+26.4.1-all.jar
 970d20ce179aef8bfdafa1fb41c96cfb1257848401fa3d93e93fcc8a89b1841e  rampart-fabric-1.1.0+1.21.1.jar
 63658568c558eea32980ea9f746a68ce4161446335ccc5b79f0e97eae9760d77  rampart-neoforge-1.1.0+1.21.1.jar
+b35d87e65766556f9ebfad0644274c6336d8163cffc45883ed9d406ed2dcc445  IceAndFire-fabric-2.1.13-beta.19+1.21.8-all.jar
+dbfc589f3f76a177d8d06557cdd03dfd08ef35dd0e2bc53822ec504d2722855a  IceAndFire-neoforge-2.1.13-beta.19+1.21.8-all.jar

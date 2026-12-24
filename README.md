@@ -2,7 +2,7 @@
 
 揀啱你嘅 Minecraft 版本；放入 `mods` 資料夾，server 同每個玩家都要裝。
 
-**2026-12-24 更新**：全部版本都有新 JAR，請換新，世界照用。
+**2026-12-24 更新**：新增 Minecraft 1.21.8；其他版本都有新 JAR，請換新，世界照用。
 - **全部 Fabric 版**：馴服龍殺怪會有經驗同玩家戰利品；1.19.2、1.20.1、1.21.1 騎龍撳 X 可以落地（之前落唔到）
 - **1.21.1 同 26.4.1**：合併咗上游 2.1.13-beta.19 嘅修正，詳情見各自嘅 PORTING.md
 - **26.4.1**：騎緊嘅龍可以撞開樹葉同泥土起飛
@@ -20,6 +20,16 @@
 
 來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；移植到 26.3 嘅係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire)，26.4.1 由呢個 fork 做。
 對應 source commit：[`a49658506`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/a49658506)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) 加 [rampart-26.4.1.patch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1/rampart-26.4.1.patch) build。
+
+# Minecraft 1.21.8（2.1.13-beta.19）
+
+- **NeoForge**（21.8.57 或以上）：[IceAndFire-neoforge-2.1.13-beta.19+1.21.8-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-neoforge-2.1.13-beta.19%2B1.21.8-all.jar)
+- **Fabric**（Loader 0.19.5 或以上）：[IceAndFire-fabric-2.1.13-beta.19+1.21.8-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-fabric-2.1.13-beta.19%2B1.21.8-all.jar)（另外要裝 Fabric API 0.136.1+1.21.8）
+
+需要 Java 21。用舊世界之前請先 backup。設定、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.21.8/PORTING.md)。
+
+來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；移植到 1.21.11 嘅係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire)，1.21.8 由呢個 fork 做。
+對應 source commit：[`566f0cafd`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/566f0cafd)；入面嘅 Rampart 1.1.0 由 [`dbe6c6a`](https://github.com/Vladeezyy/rampart/commit/dbe6c6a74f16d99c3a71cd44cb958984efda31f5) 加 [rampart-1.21.8.patch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.21.8/rampart-1.21.8.patch) build。
 
 # Minecraft 1.21.1（2.1.13-beta.19）
 
