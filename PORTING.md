@@ -1,7 +1,7 @@
 # 關於呢個 fork / About this fork
 
 - 原版 Original: [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire) 2.1.13 (1.20.1, LGPL-3.0)，喺 `main` branch。
-- 呢個 branch 以 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 `multiloader` branch (commit `37056351`, LGPL-3.0) 為基礎，
+- 呢個 branch 以 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 `multiloader` branch (commit `c897b5302`, 2.1.13-beta.19, LGPL-3.0) 為基礎，
   支援 Minecraft 1.21.1 (NeoForge / Fabric)。1.21.1 移植工作嘅功勞屬於 Vladeezyy。
 - [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。
 
@@ -10,12 +10,21 @@
 2026-12-22 用 Rampart `98e7eae` build 同測試（Minecraft 1.21.1）：
 
 - `./gradlew build`：NeoForge 同 Fabric 都成功。
-- Server self-test：NeoForge 97/97，Fabric 96/96（2026-12-24 重跑，包括下面全部 config 選項嘅測試）。
-- Client 場景（軟件渲染）：NeoForge 50/50（之前一次「mod particles drawn」fail，重跑通過）。
-  Fabric 跑咗兩次，每次 49/50：第一次係 gorgon 整出嘅石像 0 個，第二次係「mod particles drawn」；兩項喺另一次都通過，睇落係測試時機問題，未查到根本原因。
-- 未測試：聲音、真人長時間遊玩、多人連線、由 1.20.1 升級真實存檔。
+- Server self-test：NeoForge 98/98，Fabric 97/97（2026-12-24 重跑，包括下面全部 config 選項嘅測試）。
+- 真按鍵騎龍飛行測試（獨立 server 加真 client，三種龍）：NeoForge 39/39，Fabric 39/39。
+- Client 場景（軟件渲染，2026-12-24）：NeoForge 52/52，Fabric 52/52。
+- 未測試：聲音、真人長時間遊玩、多個真人連線、由 1.20.1 升級真實存檔。
 
 Build 方法：先喺 Rampart 行 `./gradlew publishToMavenLocal`，再喺呢度行 `./gradlew build`。
+
+## 合併上游 2.1.13-beta.19（2026-12-24）
+
+- **Fabric：** 騎龍時按 X 可以落地。之前 X 同 Minecraft「載入快捷欄」撞鍵，落唔到
+- 主選單嘅 splash 文字改為背景下載，網絡慢唔會再令遊戲停住
+- Myrmex 手杖畫面嘅按鈕同圖鑑講台嘅費用提示，原版整咗但冇畫出嚟，而家見到
+- 用 Myrmex 蟲群物品召喚嘅蟲，重新載入區塊之後會記得召喚者（原版會唔記得）
+- 按鍵只控制自己騎緊嘅坐騎，唔會影響視線內其他玩家嘅坐騎
+- 羊等動物搵獨眼巨人（大約每秒一次）、閒置 Myrmex 兵蟻搵守衛對象（大約每秒兩次）嘅次數少咗，減輕 lag；原版係每兩 tick 搵一次，所以反應最多慢大約一秒
 
 ## 後補修正（2026-12-24）
 
