@@ -12,7 +12,6 @@ import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforge;
 import com.github.alexthe666.iceandfire.event.ServerEvents;
 import com.github.alexthe666.iceandfire.forge.common.MinecraftForge;
 import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeEntity;
-import com.github.alexthe666.iceandfire.forge.common.world.ForgeChunkManager;
 import com.github.alexthe666.iceandfire.forge.common.world.ModifiableBiomeInfo;
 import com.github.alexthe666.iceandfire.forge.event.entity.EntityAttributeCreationEvent;
 import com.github.alexthe666.iceandfire.forge.event.entity.EntityJoinLevelEvent;
@@ -115,7 +114,7 @@ public final class IceAndFireFabric implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> IceAndFire.onServerStarted());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             ServerLifecycleHooks.setCurrentServer(null);
-            ForgeChunkManager.clear();
+            com.github.alexthe666.iceandfire.item.ItemSummoningCrystal.DELAYED_SUMMONS.clear();
         });
     }
 

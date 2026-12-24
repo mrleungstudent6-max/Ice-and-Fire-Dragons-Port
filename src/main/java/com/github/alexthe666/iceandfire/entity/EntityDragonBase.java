@@ -2870,7 +2870,12 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
             if (this.isBoundToCrystal()) {
                 DragonPosWorldData data = DragonPosWorldData.get(level());
                 if (data != null) {
-                    data.addDragon(this.getUUID(), this.blockPosition());
+                    // Gone for good: the crystal has nothing to load
+                    if (this.getRemovalReason() != null && this.getRemovalReason().shouldDestroy()) {
+                        data.removeDragon(this.getUUID());
+                    } else {
+                        data.addDragon(this.getUUID(), this.blockPosition());
+                    }
                 }
             }
         }
@@ -2878,9 +2883,12 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
 
     @Override
     public void onAddedToWorld() {
-        ItemSummoningCrystal itemSummoningCrystal = ItemSummoningCrystal.DELAYED_SUMMONS.get(this.getUUID());
-        if (itemSummoningCrystal != null) {
-            itemSummoningCrystal.delayedSummon();
+        ItemSummoningCrystal.PendingSummon summon = ItemSummoningCrystal.DELAYED_SUMMONS.remove(this.getUUID());
+        if (summon != null) {
+            // Not here: this can run while the level walks an entity section, and moving the dragon then
+            // throws a CME. server.execute would run it at once on the server thread; tell queues it for after the tick.
+            net.minecraft.server.MinecraftServer server = summon.serverWorld().getServer();
+            server.tell(new net.minecraft.server.TickTask(server.getTickCount(), () -> ItemSummoningCrystal.delayedSummon(summon)));
         }
     }
 

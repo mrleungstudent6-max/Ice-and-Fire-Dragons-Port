@@ -22,7 +22,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import com.github.alexthe666.iceandfire.forge.common.world.ForgeChunkManager;
 import org.jetbrains.annotations.NotNull;
 
 import org.jetbrains.annotations.Nullable;
@@ -32,17 +31,17 @@ import java.util.Map;
 import java.util.UUID;
 
 public class ItemSummoningCrystal extends Item {
-    public static Map<UUID, ItemSummoningCrystal> DELAYED_SUMMONS = new HashMap<>();
 
-    private UUID dragonUuid;
-    private BlockPos dragonTargetPosition;
-    private float dragonTargetYaw;
-    private Player summoningPlayer;
-    private InteractionHand summoningHand;
-    private ServerLevel serverWorld;
-    private BlockPos dragonOriginPosition;
-    private ItemStack stack;
-    private long summoningTime = 0;
+    /** Ticks a summon waits for its dragon: it may be gone from the last known position */
+    private static final int SUMMON_TIMEOUT = 2_000;
+
+    /** Keeps the chunk of a summoned dragon loaded until it arrived */
+    public static final net.minecraft.server.level.TicketType<ChunkPos> CHUNK_TICKETS = net.minecraft.server.level.TicketType.create(IceAndFire.MODID + ":summoning_crystal", java.util.Comparator.comparingLong(ChunkPos::toLong), SUMMON_TIMEOUT);
+    /**
+     * Summons waiting for their dragon to load, by dragon UUID. The original kept it in fields
+     * of the item, which exists once for the whole game: two players summoning at the same time overwrote each other.
+     */
+    public static final Map<UUID, PendingSummon> DELAYED_SUMMONS = new HashMap<>();
 
     public ItemSummoningCrystal() {
         super(new Item.Properties()/*.tab(IceAndFire.TAB_ITEMS)*/.stacksTo(1));
@@ -106,19 +105,16 @@ public class ItemSummoningCrystal extends Item {
 
     @Override
     public @NotNull InteractionResult useOn(UseOnContext context) {
-        if (context.getLevel().isClientSide) {
+        if (context.getLevel().isClientSide || context.getPlayer() == null) {
             return InteractionResult.PASS;
         }
 
-        this.serverWorld = (ServerLevel) context.getLevel();
-        if (serverWorld.dimension() != Level.OVERWORLD) {
-            return InteractionResult.PASS;
-        }
-        this.summoningPlayer = context.getPlayer();
-        this.summoningHand = context.getHand();
-        this.stack = summoningPlayer.getItemInHand(summoningHand);
-        this.dragonTargetYaw = summoningPlayer.getYRot();
-        this.dragonTargetPosition = context.getClickedPos().relative(context.getClickedFace());
+        ServerLevel serverWorld = (ServerLevel) context.getLevel();
+        Player summoningPlayer = context.getPlayer();
+        InteractionHand summoningHand = context.getHand();
+        ItemStack stack = summoningPlayer.getItemInHand(summoningHand);
+        float dragonTargetYaw = summoningPlayer.getYRot();
+        BlockPos dragonTargetPosition = context.getClickedPos().relative(context.getClickedFace());
 
         if (stack.getItem() != this) {
             return InteractionResult.PASS;
@@ -129,56 +125,59 @@ public class ItemSummoningCrystal extends Item {
             return InteractionResult.PASS;
         }
 
-        this.dragonUuid = dragonTag.getUUID("DragonUUID");
+        // getUUID threw on a crystal tag without the dragon's id
+        if (!dragonTag.hasUUID("DragonUUID")) {
+            displayClientError(summoningPlayer);
+            return InteractionResult.PASS;
+        }
+        UUID dragonUuid = dragonTag.getUUID("DragonUUID");
 
-        IceAndFire.LOGGER.info("Trying to summon dragon {} {}", this.dragonUuid, dragonTag.getString("CustomName"));
-        Entity entity = serverWorld.getEntity(this.dragonUuid);
+        IceAndFire.LOGGER.debug("Trying to summon dragon {} {}", dragonUuid, dragonTag.getString("CustomName"));
+        Entity entity = serverWorld.getEntity(dragonUuid);
         // If the dragon is already loaded, summon it immediately
         if (entity != null) {
-            summonEntity(entity, this.serverWorld, this.dragonTargetPosition, this.dragonTargetYaw);
+            summonEntity(entity, serverWorld, dragonTargetPosition, dragonTargetYaw, summoningPlayer, summoningHand, stack);
             return InteractionResult.PASS;
         }
 
         // early exit if we are not allowed to load chunks to summon
         if (!IafConfig.chunkLoadSummonCrystal) {
-            IceAndFire.LOGGER.info("Dragon entity {} not loaded, and chunk loading is disabled", this.dragonUuid);
-            this.displayClientError();
+            IceAndFire.LOGGER.info("Dragon entity {} not loaded, and chunk loading is disabled", dragonUuid);
+            displayClientError(summoningPlayer);
             return InteractionResult.PASS;
         }
 
-        DragonPosWorldData data = DragonPosWorldData.get(this.serverWorld);
+        DragonPosWorldData data = DragonPosWorldData.get(serverWorld);
         if (data == null) {
-            IceAndFire.LOGGER.warn("Unable to load DragonPosWorldData for world {}", this.serverWorld);
-            this.displayClientError();
+            IceAndFire.LOGGER.warn("Unable to load DragonPosWorldData for world {}", serverWorld);
+            displayClientError(summoningPlayer);
             return InteractionResult.PASS;
         }
 
-        this.dragonOriginPosition = data.getDragonPos(this.dragonUuid);
+        BlockPos dragonOriginPosition = data.getDragonPos(dragonUuid);
 
-        if (this.dragonOriginPosition == null) {
-            IceAndFire.LOGGER.warn("Summoning dragon origin position unknown for dragon {}", this.dragonUuid);
-            this.displayClientError();
+        if (dragonOriginPosition == null) {
+            IceAndFire.LOGGER.warn("Summoning dragon origin position unknown for dragon {}", dragonUuid);
+            displayClientError(summoningPlayer);
             return InteractionResult.PASS;
         }
 
-        ChunkPos pos = new ChunkPos(this.dragonOriginPosition);
+        ChunkPos pos = new ChunkPos(dragonOriginPosition);
         IceAndFire.LOGGER.info("Dragon entity not loaded, loading chunk {}", pos);
 
         // try to load the chunk, and mark the entity to be summoned as soon as it gets added to the world
-        if (ForgeChunkManager.forceChunk(serverWorld, IceAndFire.MODID, this.summoningPlayer, pos.x, pos.z, true, false)) {
-            this.summoningTime = serverWorld.getGameTime();
-            DELAYED_SUMMONS.put(this.dragonUuid, this);
-        } else {
-            IceAndFire.LOGGER.warn("Failed to force load chunk with Dragon {}", this.dragonUuid);
-        }
+        serverWorld.getChunkSource().addRegionTicket(CHUNK_TICKETS, pos, 2, pos);
+        // A dragon that never arrived leaves its summon here (its ticket expires by itself)
+        DELAYED_SUMMONS.values().removeIf(ItemSummoningCrystal::isExpired);
+        DELAYED_SUMMONS.put(dragonUuid, new PendingSummon(this, dragonUuid, dragonTargetPosition, dragonTargetYaw, summoningPlayer, summoningHand, serverWorld, dragonOriginPosition, stack, serverWorld.getGameTime()));
 
         return InteractionResult.PASS;
     }
 
-    public void summonEntity(Entity entity, Level worldIn, BlockPos offsetPos, float yaw) {
+    public void summonEntity(Entity entity, Level worldIn, BlockPos offsetPos, float yaw, Player summoningPlayer, InteractionHand summoningHand, ItemStack stack) {
         entity.moveTo(offsetPos.getX() + 0.5D, offsetPos.getY() + 0.5D, offsetPos.getZ() + 0.5D, yaw, 0);
-        if (entity instanceof EntityDragonBase) {
-            ((EntityDragonBase) entity).setCrystalBound(false);
+        if (entity instanceof EntityDragonBase dragon) {
+            dragon.setCrystalBound(false);
         }
         if (IafConfig.chunkLoadSummonCrystal) {
             DragonPosWorldData data = DragonPosWorldData.get(worldIn);
@@ -186,47 +185,47 @@ public class ItemSummoningCrystal extends Item {
                 data.removeDragon(entity.getUUID());
             }
         }
-        this.summoningPlayer.playSound(SoundEvents.ENDERMAN_TELEPORT, 1, 1);
-        this.summoningPlayer.playSound(SoundEvents.GLASS_BREAK, 1, 1);
-        this.summoningPlayer.swing(this.summoningHand);
-        this.summoningPlayer.displayClientMessage(Component.translatable("message.iceandfire.dragonTeleport"), true);
+        summoningPlayer.playSound(SoundEvents.ENDERMAN_TELEPORT, 1, 1);
+        summoningPlayer.playSound(SoundEvents.GLASS_BREAK, 1, 1);
+        summoningPlayer.swing(summoningHand);
+        summoningPlayer.displayClientMessage(Component.translatable("message.iceandfire.dragonTeleport"), true);
         stack.setTag(new CompoundTag());
     }
 
-    public void delayedSummon() {
-        DELAYED_SUMMONS.remove(this.dragonUuid);
-        ChunkPos pos = new ChunkPos(this.dragonOriginPosition);
+    private static boolean isExpired(PendingSummon summon) {
+        return summon.serverWorld().getGameTime() - SUMMON_TIMEOUT > summon.summoningTime();
+    }
+
+    /** Called when the dragon of a pending summon was added to the level. */
+    public static void delayedSummon(PendingSummon summon) {
+        // Only this summon: a newer one for the same dragon may have been queued meanwhile
+        DELAYED_SUMMONS.remove(summon.dragonUuid(), summon);
+        ChunkPos pos = new ChunkPos(summon.dragonOriginPosition());
 
         // make delayed summons expire if for some reason the chunk loading, or entity loading takes too long
         // wouldn't want the dragon to summon minutes later at the original position
-        final long SUMMON_DELAY_TOLERANCE = 2_000;
-        if (this.serverWorld.getGameTime() - SUMMON_DELAY_TOLERANCE > this.summoningTime) {
-            IceAndFire.LOGGER.info("Dragon summon timed out for dragon {}; unloading chunk {}", dragonUuid, pos);
+        if (isExpired(summon)) {
+            IceAndFire.LOGGER.info("Dragon summon timed out for dragon {}; unloading chunk {}", summon.dragonUuid(), pos);
         } else {
-            Entity entity = serverWorld.getEntity(this.dragonUuid);
+            Entity entity = summon.serverWorld().getEntity(summon.dragonUuid());
             if (entity != null) {
-                if (this.summoningPlayer.isAlive()) {
-                    summonEntity(entity, this.serverWorld, this.dragonTargetPosition, this.dragonTargetYaw);
-                    IceAndFire.LOGGER.info("Summoned dragon {} and unloading chunk {}", dragonUuid, pos);
+                if (summon.summoningPlayer().isAlive()) {
+                    summon.item().summonEntity(entity, summon.serverWorld(), summon.dragonTargetPosition(), summon.dragonTargetYaw(), summon.summoningPlayer(), summon.summoningHand(), summon.stack());
+                    IceAndFire.LOGGER.info("Summoned dragon {} and unloading chunk {}", summon.dragonUuid(), pos);
                 } else {
-                    IceAndFire.LOGGER.info("Player died since summoning {}; unloading chunk {}", dragonUuid, pos);
+                    IceAndFire.LOGGER.info("Player died since summoning {}; unloading chunk {}", summon.dragonUuid(), pos);
                 }
             }
         }
 
-        ForgeChunkManager.forceChunk(this.serverWorld, IceAndFire.MODID, this.summoningPlayer, pos.x, pos.z, false, false);
-
-        this.dragonUuid = null;
-        this.summoningPlayer = null;
-        this.summoningHand = null;
-        this.stack = null;
-        this.dragonTargetPosition = null;
-        this.serverWorld = null;
-        this.dragonOriginPosition = null;
-        this.summoningTime = 0;
+        summon.serverWorld().getChunkSource().removeRegionTicket(CHUNK_TICKETS, pos, 2, pos);
     }
 
-    private void displayClientError() {
+    public record PendingSummon(ItemSummoningCrystal item, UUID dragonUuid, BlockPos dragonTargetPosition, float dragonTargetYaw, Player summoningPlayer,
+                                InteractionHand summoningHand, ServerLevel serverWorld, BlockPos dragonOriginPosition, ItemStack stack, long summoningTime) {
+    }
+
+    private static void displayClientError(Player summoningPlayer) {
         summoningPlayer.displayClientMessage(Component.translatable("message.iceandfire.noDragonTeleport"), true);
     }
 }
