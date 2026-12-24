@@ -32,6 +32,15 @@ import static com.github.alexthe666.iceandfire.selftest.NetTest.*;
 /** The client half of {@link NetTest} */
 final class NetTestClient {
     static void client(Minecraft mc) {
+        if (NetTestFlight.ACTIVE) {
+            if (mc.player == null || mc.level == null) {
+                NetTestFlight.Client.offline(mc);
+            } else {
+                mc.options.pauseOnLostFocus = false;
+                NetTestFlight.Client.tick(mc);
+            }
+            return;
+        }
         if (mc.player == null || mc.level == null) {
             return;
         }

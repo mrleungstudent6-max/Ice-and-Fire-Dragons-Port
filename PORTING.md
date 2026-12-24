@@ -37,6 +37,9 @@
 
 照原版保留嘅問題：
 
+- Myrmex 手杖畫面嘅按鈕同圖鑑講台嘅費用提示冇畫出嚟，但撳落按鈕位置係有反應
+- 主選單每次開都會即時下載 splash 文字，網絡好慢時可能停一停
+- 用 Myrmex 蟲群物品召喚嘅蟲，重新載入區塊之後會唔記得召喚者
 - 龍眼發光層讀 `firedragon_Ground.tbl`，但檔名係細楷，所以喺 JAR 入面唔會顯示；開 client 時 log 會有 `in is null`
 - `firedragon_swimming.tbl` 同 `firedragon_swim5.tbl` 原版都冇，log 會有警告
 - Stymphalian 鳥射出嘅羽毛落地後唔會跌物品，因為原版只喺 client 做
@@ -45,6 +48,7 @@
 
 - 之前漏咗一個 Forge 改動——馴服咗嘅龍（同其他馴服生物）殺死怪物，應該計入主人，所以會跌經驗同「玩家擊殺」先有嘅戰利品。舊 JAR 冇做到，而家同原版一樣
 - 龍、海蛇、Amphithere 等大型生物喺遠處出現嘅距離改返原版數值（128／256 個 chunk 上限，實際由 server 視距決定）；之前係 8–10 個 chunk
+- 騎龍時按 X 可以落地：Forge 會將按鍵傳俾同一個鍵嘅全部功能，原版 Minecraft 只傳俾其中一個，而 X 亦係「載入快捷欄」。之前嘅 JAR 冇補返呢個 Forge 改動
 
 ## 測試
 
@@ -56,6 +60,7 @@
 | Client 畫面同操作：生物、龍、石像、GUI、圖鑑、粒子（`tools/scenetest.sh`） | 52/52 |
 | Client：九頭蛇戰、騎龍飛行同噴火、護甲、方塊（`tools/scenetest.sh hydra`） | 18/18 |
 | 獨立伺服器加真 client 連線，包括 JEI 分類（`tools/nettest.sh`） | server 12/12，client 10/10 |
+| 真按鍵騎龍飛行：起飛、撞爛樹葉、前進、轉彎、X 下降、落龍，三種龍（`IAF_NETTEST=flight tools/nettest.sh`） | 39/39 |
 | 正式 JAR 喺非開發環境嘅 server 同 client（`tools/prodtest.sh`） | 連到、生到龍、畫面正常 |
 | 原版 2.1.13-beta-5 喺 NeoForge 47.1.106 開嘅世界，用呢個版本載入（`tools/worldcmp.py`） | 93 項實體同方塊資料、123 種方塊一致；只有計時器、屬性次序、會過期嘅藥水效果同 Forge 專用欄位有別 |
 
