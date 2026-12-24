@@ -17,6 +17,11 @@
 
 Build 方法：先喺 Rampart 行 `./gradlew publishToMavenLocal`，再喺呢度行 `./gradlew build`。
 
+## 後補修正（2026-12-24）
+
+- **只限 Fabric**：之前漏咗一個 Forge 改動——馴服咗嘅龍（同其他馴服生物）殺死怪物，應該計入主人，所以會跌經驗同「玩家擊殺」先有嘅戰利品。舊 JAR 冇做到，而家同原版一樣。NeoForge 版本身冇呢個問題
+- 龍、海蛇、Amphithere 等大型生物喺遠處出現嘅距離改返原版數值（128／256 個 chunk 上限，實際由 server 視距決定）；之前係 8–10 個 chunk
+
 ## 同 1.20.1 原版對比
 
 原版 registry class 入面嘅 item、block、entity、block entity、sound、container、recipe 名稱，同埋 `IafConfig` 嘅欄位，全部搵到。

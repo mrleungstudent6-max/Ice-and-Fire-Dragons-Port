@@ -12,12 +12,15 @@ import dev.vladeezyy.iceandfire.fabric.DropCapture;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
 import com.github.alexthe666.iceandfire.item.ItemAmphithereMacuahuitl;
 import com.github.alexthe666.iceandfire.item.ItemTrollWeapon;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -34,6 +37,10 @@ public abstract class LivingEntityMixin {
 
     @Shadow
     protected int lastHurtByPlayerTime;
+
+    @Shadow
+    @Nullable
+    protected Player lastHurtByPlayer;
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void iceandfire$tick(CallbackInfo ci) {
@@ -60,6 +67,15 @@ public abstract class LivingEntityMixin {
             return false;
         }
         return original.call(event.getDistance(), event.getDamageMultiplier(), source);
+    }
+
+    // NeoForge counts a hit by any tamed animal as one of its owner, for the experience and the loot; the game only does for wolves
+    @Inject(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/DamageSource;getEntity()Lnet/minecraft/world/entity/Entity;", ordinal = 0))
+    private void iceandfire$hurtByTamed(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        if (source.getEntity() instanceof TamableAnimal animal && animal.isTame()) {
+            this.lastHurtByPlayerTime = 100;
+            this.lastHurtByPlayer = animal.getOwner() instanceof Player owner ? owner : null;
+        }
     }
 
     @Inject(method = "updateUsingItem", at = @At("HEAD"), cancellable = true)
