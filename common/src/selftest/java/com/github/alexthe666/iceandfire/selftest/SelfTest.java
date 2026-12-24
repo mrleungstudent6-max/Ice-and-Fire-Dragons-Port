@@ -394,8 +394,29 @@ public class SelfTest {
         check("crystal ticket expires", !level.hasChunk(CRYSTAL_CHUNK.x(), CRYSTAL_CHUNK.z()), CRYSTAL_CHUNK);
     }
 
+    /** NeoForge: a kill of a tamed animal is one of its owner, with experience and the loot of a player's kill */
+    private static void checkTamedKill(ServerLevel level, BlockPos pos) {
+        EntityDragonBase dragon = IafEntityRegistry.FIRE_DRAGON.get().create(level, EntitySpawnReason.COMMAND);
+        net.minecraft.world.phys.AABB around = new net.minecraft.world.phys.AABB(pos).inflate(8);
+        int[] orbs = new int[2];
+        for (int i = 0; i < 2; i++) {
+            Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+            zombie.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+            level.addFreshEntity(zombie);
+            zombie.hurtServer(level, level.damageSources().mobAttack(dragon), 1000);
+            List<net.minecraft.world.entity.ExperienceOrb> found = level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, around);
+            orbs[i] = found.size();
+            found.forEach(Entity::discard);
+            zombie.discard();
+            dragon.setTame(true, false);
+            dragon.setOwnerReference(net.minecraft.world.entity.EntityReference.of(UUID.randomUUID()));
+        }
+        check("experience for the kill of a tamed dragon, not of a wild one", orbs[0] == 0 && orbs[1] > 0, orbs[0] + ", " + orbs[1]);
+    }
+
     /** Infinity keeps dragonbone arrows, the macuahuitl disables shields, a hopper takes pixie dust out of a jar */
     private static void checkItemHooks(ServerLevel level, BlockPos pos) {
+        checkTamedKill(level, pos.above(3));
         var skeleton = net.minecraft.world.entity.EntityTypes.SKELETON.create(level, EntitySpawnReason.COMMAND);
         skeleton.snapTo(pos.getX() + 0.5, pos.getY() + 3, pos.getZ() + 0.5, 0, 0);
         ItemStack bow = new ItemStack(net.minecraft.world.item.Items.BOW);

@@ -27,6 +27,11 @@
 
 Build：將 `rampart-26.4.1.patch` 套用喺上面嗰個 Rampart commit，行 `./gradlew publishToMavenLocal`，再喺呢度用 Java 25 行 `./gradlew build`。
 
+## 後補修正（2026-12-24）
+
+- **只限 Fabric**：之前漏咗一個 Forge 改動——馴服咗嘅龍（同其他馴服生物）殺死怪物，應該計入主人，所以會跌經驗同「玩家擊殺」先有嘅戰利品。舊 JAR 冇做到，而家同原版一樣。NeoForge 版本身冇呢個問題
+- 龍、海蛇、Amphithere 等大型生物喺遠處出現嘅距離改返原版數值（128／256 個 chunk 上限，實際由 server 視距決定）；之前係 8–10 個 chunk
+
 ## 同 1.20.1 原版對比
 
 冇發現欠缺嘅功能。冇開關嘅上游 bug 修正同效能改寫（例如龍息路徑點樣取樣）仍然同原版唔完全一樣，見 [README](README.md) 同 [PORTLOG](PORTLOG.md)。
