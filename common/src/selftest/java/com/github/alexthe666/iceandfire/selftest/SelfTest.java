@@ -116,7 +116,10 @@ public class SelfTest {
                 case 250 -> auditChunks(level, true);
                 case 260 -> items(level);
                 case 270 -> wormLandPath(level);
-                case 272 -> groundBlast(level);
+                case 272 -> {
+                    groundBlast(level);
+                    saveAndLoad(level);
+                }
                 case 273 -> {
                     auditFixes(level);
                     auditChunks(level, false);
@@ -254,6 +257,17 @@ public class SelfTest {
         } catch (RuntimeException e) {
             check("death worm follows a path on land", false, detail + ": " + e);
         }
+    }
+
+    /** A summoned swarmer still knows its summoner after its chunk is loaded again */
+    private static void saveAndLoad(ServerLevel level) {
+        var swarmer = com.github.alexthe666.iceandfire.entity.IafEntityRegistry.MYRMEX_SWARMER.get();
+        var summoned = new com.github.alexthe666.iceandfire.entity.EntityMyrmexSwarmer(swarmer, level);
+        var summonedCopy = new com.github.alexthe666.iceandfire.entity.EntityMyrmexSwarmer(swarmer, level);
+        java.util.UUID summoner = java.util.UUID.randomUUID();
+        summoned.setSummonerID(summoner);
+        summonedCopy.load(summoned.saveWithoutId(new CompoundTag()));
+        check("a summoned myrmex swarmer keeps its summoner through NBT", summoner.equals(summonedCopy.getSummonerUUID()), summonedCopy.getSummonerUUID());
     }
 
     /** CurseForge report 2026-11-05: the bite of a death worm. A ServerExplosion computes its blocks once: with Lithium a second call throws. */
@@ -973,7 +987,7 @@ public class SelfTest {
         made.add(near);
         var close = goal.search();
         com.github.alexthe666.iceandfire.IafConfig.limitWildDragonSearchHeight = false;
-        check("wild dragon searches mobs 32 blocks up and down (config)", deep == null && close == near, "below " + deep + ", near " + close);
+        check("wild dragon searches mobs 32 blocks up and down (config)", deep == null && close == near, "below " + deep + ", near " + close + ", entity ticking " + level.isPositionEntityTicking(at));
 
         // myrmex: a target in an unloaded chunk is used as it is (grounding it loaded the chunk on the server thread)
         var worker = IafEntityRegistry.MYRMEX_WORKER.get().create(level);
@@ -1343,26 +1357,51 @@ public class SelfTest {
         genIndex = 0;
     }
 
-    private static void generateStep(ServerLevel level) {
+    private static final net.minecraft.server.level.TicketType<ChunkPos> GEN_TICKETS =
+        net.minecraft.server.level.TicketType.create("iceandfire:selftest_generation", java.util.Comparator.comparingLong(ChunkPos::toLong));
+    /** Chunks ordered ahead of the one waited for */
+    private static final int GEN_AHEAD = 48;
+    private static final long GEN_LIMIT_NANOS = 420_000_000_000L;
+    private static int genOrdered;
+    private static long genStart;
+
+    private static ChunkPos genChunk(int index) {
         int side = GEN_RADIUS * 2;
-        int total = side * side;
-        // up to 16 chunks, at most ~2 s per tick: a CI runner with 2 cores needs over a minute for 16 fresh chunks far
-        // from spawn, and the watchdog (60 s, kept on to catch real hangs) stopped the server there
-        long start = System.nanoTime();
-        for (int n = 0; n < 16 && genIndex < total && System.nanoTime() - start < 2_000_000_000L; n++, genIndex++) {
-            int cx = 500 + genIndex % side - GEN_RADIUS;
-            int cz = 500 + genIndex / side - GEN_RADIUS;
-            long chunkStart = System.nanoTime();
-            level.getChunk(cx, cz);
-            long ms = (System.nanoTime() - chunkStart) / 1_000_000L;
-            if (ms > 5000) {
-                IceAndFire.LOGGER.warn("[selftest] slow chunk {} {}: {} ms, structures {}", cx, cz, ms,
-                    level.structureManager().startsForStructure(new net.minecraft.world.level.ChunkPos(cx, cz), structure -> true).size());
+        return new ChunkPos(500 + index % side - GEN_RADIUS, 500 + index / side - GEN_RADIUS);
+    }
+
+    /**
+     * Orders the chunks with tickets and waits for them across ticks. A blocking getChunk held the server thread for the
+     * whole surroundings of the first far chunk: over 60 s on a busy machine, and the watchdog stopped the server.
+     */
+    private static void generateStep(ServerLevel level) {
+        int total = GEN_RADIUS * 2 * GEN_RADIUS * 2;
+        if (genIndex == 0 && genOrdered == 0) {
+            genStart = System.nanoTime();
+        }
+        for (; genOrdered < total && genOrdered < genIndex + GEN_AHEAD; genOrdered++) {
+            ChunkPos pos = genChunk(genOrdered);
+            level.getChunkSource().addRegionTicket(GEN_TICKETS, pos, 0, pos);
+        }
+        while (genIndex < total) {
+            ChunkPos pos = genChunk(genIndex);
+            if (level.getChunkSource().getChunkNow(pos.x, pos.z) == null) {
+                break;
+            }
+            level.getChunkSource().removeRegionTicket(GEN_TICKETS, pos, 0, pos);
+            genIndex++;
+            if (genIndex % 200 == 0 || genIndex == 1) {
+                // a growing log tells the hang watchdog of the script that the run is alive
+                IceAndFire.LOGGER.info("[selftest] generated {} of {} chunks", genIndex, total);
             }
         }
-        if (genIndex >= total) {
+        long nanos = System.nanoTime() - genStart;
+        if (genIndex >= total || nanos > GEN_LIMIT_NANOS) {
+            check("world generation " + total + " chunks", genIndex >= total, genIndex + " chunks in " + nanos / 1_000_000_000L + " s");
+            for (int i = genIndex; i < genOrdered; i++) {
+                level.getChunkSource().removeRegionTicket(GEN_TICKETS, genChunk(i), 0, genChunk(i));
+            }
             genIndex = -1;
-            check("world generation " + total + " chunks", true, "no crash");
         }
     }
 
