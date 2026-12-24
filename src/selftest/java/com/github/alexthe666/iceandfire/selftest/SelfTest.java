@@ -461,6 +461,16 @@ public final class SelfTest implements ModInitializer {
         }
         bones = dropped(IafItemRegistry.WITHERBONE.get());
         check("wither skeletons drop wither bones", bones > 0 && bones <= 12, bones + " of 12, all " + drops());
+        // Forge: a kill of a tamed animal is one of its owner, with experience and the loot of a player's kill
+        var tamed = add(IafEntityRegistry.FIRE_DRAGON.get(), 12, 12);
+        int[] orbs = new int[2];
+        for (int i = 0; i < 2; i++) {
+            add(EntityType.ZOMBIE, 3, 3).hurt(level.damageSources().mobAttack(tamed), 1000);
+            orbs[i] = level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, new AABB(BASE).inflate(30)).size();
+            tamed.tame(player);
+        }
+        check("experience for the kill of a tamed dragon, not of a wild one", orbs[0] == 0 && orbs[1] > 0, orbs[0] + ", " + orbs[1]);
+        tamed.discard();
         var chained = add(EntityType.COW, 3, 3);
         EntityDataProvider.getCapability(chained).ifPresent(d -> d.chainData.attachChain(player));
         chained.hurt(level.damageSources().generic(), 1000);

@@ -178,10 +178,13 @@ public final class NetTest {
                 EntityDataProvider.getCapability(player).ifPresent(d -> check("fresh data after a death", d.miscData.loveTicks == 0, d.miscData.loveTicks));
             }
             case 470 -> {
-                hatchling = add(IafEntityRegistry.ICE_DRAGON.get(), player.getX() - BASE.getX(), player.getZ() - BASE.getZ());
-                hatchling.moveTo(player.getX() + 1, player.getY(), player.getZ());
+                hatchling = IafEntityRegistry.ICE_DRAGON.get().create(player.serverLevel());
+                hatchling.moveTo(player.getX() + 1, player.getY(), player.getZ()); // there from the start: the client only seats it when near
+                hatchling.setNoAi(true);
+                hatchling.setPersistenceRequired();
                 hatchling.tame(player);
                 hatchling.setAgeInDays(5);
+                player.serverLevel().addFreshEntity(hatchling);
             }
             case 510 -> {
                 rode = hatchling.getVehicle() == player;

@@ -41,13 +41,18 @@
 - `firedragon_swimming.tbl` 同 `firedragon_swim5.tbl` 原版都冇，log 會有警告
 - Stymphalian 鳥射出嘅羽毛落地後唔會跌物品，因為原版只喺 client 做
 
+## 後補修正（2026-12-24）
+
+- 之前漏咗一個 Forge 改動——馴服咗嘅龍（同其他馴服生物）殺死怪物，應該計入主人，所以會跌經驗同「玩家擊殺」先有嘅戰利品。舊 JAR 冇做到，而家同原版一樣
+- 龍、海蛇、Amphithere 等大型生物喺遠處出現嘅距離改返原版數值（128／256 個 chunk 上限，實際由 server 視距決定）；之前係 8–10 個 chunk
+
 ## 測試
 
 用軟件渲染，喺 Linux 自動測試：
 
 | 測試 | 結果 |
 |---|---|
-| Server 自動測試（`tools/selftest.sh`） | 96/96 |
+| Server 自動測試（`tools/selftest.sh`） | 97/97 |
 | Client 畫面同操作：生物、龍、石像、GUI、圖鑑、粒子（`tools/scenetest.sh`） | 52/52 |
 | Client：九頭蛇戰、騎龍飛行同噴火、護甲、方塊（`tools/scenetest.sh hydra`） | 18/18 |
 | 獨立伺服器加真 client 連線，包括 JEI 分類（`tools/nettest.sh`） | server 12/12，client 10/10 |
@@ -70,7 +75,7 @@
 ./gradlew build
 ```
 
-Gradle 要用 Java 21 或以上行；JAR 喺 `build/libs`。
+Gradle 要用 Java 25 或以上行（JAR 本身 Java 17 就行到）；JAR 喺 `build/libs`。
 
 ## 來源同授權
 

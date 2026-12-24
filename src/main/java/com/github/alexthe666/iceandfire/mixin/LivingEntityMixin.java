@@ -20,9 +20,11 @@ import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -36,6 +38,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityMixin implements EntityDataProvider.Holder {
     @Shadow
     protected int useItemRemaining;
+
+    @Shadow
+    protected int lastHurtByPlayerTime;
+
+    @Shadow
+    @Nullable
+    protected Player lastHurtByPlayer;
 
     @Unique
     private final EntityData iceandfire$entityData = new EntityData();
@@ -72,6 +81,15 @@ public abstract class LivingEntityMixin implements EntityDataProvider.Holder {
         LivingEntity self = (LivingEntity) (Object) this;
         if (!(self instanceof Player) && MinecraftForge.EVENT_BUS.post(new LivingAttackEvent(self, source, amount))) {
             cir.setReturnValue(false);
+        }
+    }
+
+    // Forge counts a hit by any tamed animal as one of its owner, for the experience and the loot; the game only does for wolves
+    @Inject(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/DamageSource;getEntity()Lnet/minecraft/world/entity/Entity;", ordinal = 0))
+    private void iceandfire$hurtByTamed(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        if (source.getEntity() instanceof TamableAnimal animal && animal.isTame()) {
+            this.lastHurtByPlayerTime = 100;
+            this.lastHurtByPlayer = animal.getOwner() instanceof Player owner ? owner : null;
         }
     }
 
