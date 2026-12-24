@@ -2,6 +2,7 @@ package com.github.alexthe666.iceandfire.client.gui;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.ClientProxy;
+import com.github.alexthe666.iceandfire.entity.util.MyrmexHive;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.message.MessageGetMyrmexHive;
 import com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive;
@@ -26,13 +27,14 @@ public class GuiMyrmexAddRoom extends Screen {
     private final boolean jungle;
     private final BlockPos interactPos;
     private final Direction facing;
+    /** The hive the buttons were made for; its packet may come after the screen opened */
+    private MyrmexHive shownHive;
 
     public GuiMyrmexAddRoom(ItemStack staff, BlockPos interactPos, Direction facing) {
         super(Component.translatable("myrmex_add_room"));
         this.jungle = staff.getItem() == IafItemRegistry.MYRMEX_JUNGLE_STAFF.get();
         this.interactPos = interactPos;
         this.facing = facing;
-        init();
     }
 
     public static void onGuiClosed() {
@@ -42,12 +44,12 @@ public class GuiMyrmexAddRoom extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.renderables.clear();
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
-        if (ClientProxy.getReferedClientHive() != null) {
+        this.shownHive = ClientProxy.getReferedClientHive();
+        if (this.shownHive != null) {
             Player player = Minecraft.getInstance().player;
-            this.addWidget(new Button(
+            this.addRenderableWidget(new Button(
                     i + 50, j + 35,
                     150, 20,
                     Component.translatable("myrmex.message.establishroom_food"),
@@ -57,7 +59,7 @@ public class GuiMyrmexAddRoom extends Screen {
                         Minecraft.getInstance().setScreen(null);
                     }
             ));
-            this.addWidget(new Button(
+            this.addRenderableWidget(new Button(
                     i + 50, j + 60,
                     150, 20,
                     Component.translatable("myrmex.message.establishroom_nursery"),
@@ -68,7 +70,7 @@ public class GuiMyrmexAddRoom extends Screen {
                     }
             ));
 
-            this.addWidget(new Button(
+            this.addRenderableWidget(new Button(
                     i + 50, j + 85,
                     150, 20,
                     Component.translatable("myrmex.message.establishroom_enterance_surface"),
@@ -78,7 +80,7 @@ public class GuiMyrmexAddRoom extends Screen {
                         Minecraft.getInstance().setScreen(null);
                     }
             ));
-            this.addWidget(new Button(
+            this.addRenderableWidget(new Button(
                     i + 50, j + 110,
                     150, 20,
                     Component.translatable("myrmex.message.establishroom_enterance_bottom"),
@@ -88,7 +90,7 @@ public class GuiMyrmexAddRoom extends Screen {
                         Minecraft.getInstance().setScreen(null);
                     }
             ));
-            this.addWidget(new Button(
+            this.addRenderableWidget(new Button(
                     i + 50, j + 135,
                     150, 20,
                     Component.translatable("myrmex.message.establishroom_misc"),
@@ -105,7 +107,8 @@ public class GuiMyrmexAddRoom extends Screen {
     public void renderBackground(@NotNull PoseStack ms) {
         super.renderBackground(ms);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bindForSetup(jungle ? JUNGLE_TEXTURE : DESERT_TEXTURE);
+        // the original only bound it (bindForSetup): blit drew the texture used last, the font
+        RenderSystem.setShaderTexture(0, jungle ? JUNGLE_TEXTURE : DESERT_TEXTURE);
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
         blit(ms, i, j, 0, 0, 248, 166);
@@ -114,7 +117,10 @@ public class GuiMyrmexAddRoom extends Screen {
     @Override
     public void render(@NotNull PoseStack ms, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(ms);
-        init();
+        // the original built the buttons anew every frame and never drew them (addWidget)
+        if (this.shownHive != ClientProxy.getReferedClientHive()) {
+            this.rebuildWidgets();
+        }
         int i = (this.width - 248) / 2 + 10;
         int j = (this.height - 166) / 2 + 8;
         super.render(ms, mouseX, mouseY, partialTicks);
