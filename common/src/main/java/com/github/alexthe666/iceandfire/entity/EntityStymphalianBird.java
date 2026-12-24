@@ -198,7 +198,7 @@ public class EntityStymphalianBird extends Monster implements IAnimatedEntity, E
     }
 
     public void setVictorId(@Nullable UUID uuid) {
-        this.entityData.set(VICTOR_ENTITY, (Optional.ofNullable(uuid)).map(EntityReference::of));
+        this.entityData.set(VICTOR_ENTITY, (Optional.ofNullable(uuid)).map(EntityReference::new));
     }
 
     @Nullable

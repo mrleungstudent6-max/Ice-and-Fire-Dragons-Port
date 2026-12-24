@@ -14,14 +14,14 @@ public final class IafModels {
     private IafModels() {
     }
 
-    public static void render(Model<?> model, PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
-        if (model instanceof BasicEntityModel<?> rampart) {
+    public static void render(Model model, PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
+        if (model instanceof BasicEntityModel rampart) {
             rampart.syncPose();
         }
         model.renderToBuffer(poseStack, buffer, light, overlay, color);
     }
 
-    public static void render(Model<?> model, PoseStack poseStack, VertexConsumer buffer, int light, int overlay) {
+    public static void render(Model model, PoseStack poseStack, VertexConsumer buffer, int light, int overlay) {
         render(model, poseStack, buffer, light, overlay, -1);
     }
 }

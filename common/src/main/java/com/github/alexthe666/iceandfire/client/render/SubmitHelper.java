@@ -2,14 +2,13 @@ package com.github.alexthe666.iceandfire.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -54,7 +53,7 @@ public final class SubmitHelper {
 
 	/** Resolves the item's model (for {@link #resolvedIs3d()}); {@link #submitResolved} then draws it */
 	public void resolve(ItemStack stack, ItemDisplayContext display, @Nullable Entity holder) {
-		this.items.updateForTopItem(this.itemState, stack, display, holder == null ? null : holder.level(), holder instanceof ItemOwner owner ? owner : null, holder == null ? 0 : holder.getId() + display.ordinal());
+		this.items.updateForTopItem(this.itemState, stack, display, holder == null ? null : holder.level(), holder instanceof LivingEntity living ? living : null, holder == null ? 0 : holder.getId() + display.ordinal());
 	}
 
 	/** Whether the resolved item is drawn as a 3D (block-lit) model, 1.21.1's {@code BakedModel.isGui3d} */
@@ -63,11 +62,11 @@ public final class SubmitHelper {
 	}
 
 	public void submitResolved(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay) {
-		this.itemState.submit(poseStack, collector, light, overlay, 0);
+		collector.submitItem(poseStack, this.itemState, light, overlay);
 	}
 
 	/** A block model as {@code BlockRenderDispatcher.renderSingleBlock} drew it (the block from 0,0,0 to 1,1,1) */
 	public void block(BlockState state, PoseStack poseStack, SubmitNodeCollector collector, int light) {
-		collector.submitBlock(poseStack, state, light, OverlayTexture.NO_OVERLAY, 0);
+		collector.submitBlock(poseStack, state, light, OverlayTexture.NO_OVERLAY);
 	}
 }

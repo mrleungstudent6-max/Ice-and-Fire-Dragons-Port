@@ -1,0 +1,71 @@
+# 關於呢個 fork / About this fork — Minecraft 1.21.8
+
+- 原版 Original: [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire) 2.1.13 (1.20.1, LGPL-3.0)，喺 `main` branch。
+- 呢個 branch 以 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 `mc/1.21.11` branch (commit `4d0005c5e`, 2.1.13-beta.19, LGPL-3.0) 為基礎。
+  1.21.11 嘅移植係 Vladeezyy 嘅功勞；1.21.11 → 1.21.8（向後移植）由呢個 fork 做，上游未有 1.21.8。
+- [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。
+  由 Rampart commit `dbe6c6a74f16d99c3a71cd44cb958984efda31f5` 改到 1.21.8，改動喺 [rampart-1.21.8.patch](rampart-1.21.8.patch)。
+- 需要：Java 21；NeoForge 21.8.57 或以上，或者 Fabric Loader 0.19.5 + Fabric API 0.136.1+1.21.8。
+
+## 由 1.21.11 搬去 1.21.8 改咗啲乜（行為照 1.20.1）
+
+- 繪圖：1.21.8 未有 1.21.9 嘅「提交式」繪圖。`SubmitNodeCollector` 係 mod 自己嘅小類別，即場畫出嚟；方塊、物品、盔甲、粒子、鬼魂同海妖嘅畫面都跟返 1.21.8 嘅方法。
+- 42 種透明方塊（精靈罐、冰封龍蛋、Myrmex 樹脂玻璃、花、火把等）重新指定繪圖層：上游 1.21.11 冇咗呢段，喺 1.21.8 玻璃會變黑。
+- 海妖迷惑畫面：新版 shader 嘅飽和度固定係 1.8，數值換算返做原版 0.8 嘅顏色。
+- 精靈罐：放低之後 client 仍然見到入面嘅精靈（新版會讀空白更新而清走佢）。
+- **Fabric**：X 掣同「載入工具列」共用，加返 key mapping 處理（NeoForge 自己有）；龍鍛造配方由 mod 自己嘅封包傳去 client（Fabric API 1.21.9 先有呢個功能）；發射器識用全部生怪蛋；馴服生物嘅擊殺計入主人。
+- 大型生物嘅出現距離係原版數值；`["Original Behaviour"]` config 選項、寵物擊殺、單一 JAR 同其他版本一樣。
+- 其餘係改名：`minecraft:chain`、game rules、`ResourceLocation`、容器同方塊方法等。
+
+## 測試（2026-12-24）
+
+| 測試 | NeoForge | Fabric |
+|---|---|---|
+| Server self-test（功能、config 選項、mixin、世界生成） | 107/107 | 106/106 |
+| Client 場景（龍、全部生物、盔甲、GUI、圖鑑、石像、鎖鏈、粒子、hydra 戰；軟件渲染） | 54/54 | 54/54 |
+| 方塊同手持物品場景（講台、冰封蛋、精靈罐、傳送門、巨魔武器、冰封、鎖鏈、海妖畫面；`SCENE_ONLY=tiles`） | 11/11 | 11/11 |
+| 真按鍵騎龍飛行：起飛、撞爛樹葉、前進、轉彎、X 下降、落龍，三種龍（`IAF_NETTEST=flight tools/nettest.sh`） | 39/39 | 39/39 |
+| 獨立 server + 1 個 client 連線騎龍、騎 deathworm | 2/2 | 2/2 |
+| 正式 server 淨係裝呢個 JAR（Fabric 加 Fabric API），召喚龍同 Myrmex | OK | OK |
+| Rampart 自己嘅 self-test 同畫面測試 | 8/8、9/9 | 8/8、9/9 |
+
+**未測試**：聲音（測試機冇音效裝置）、真顯示卡、多個真人長時間遊玩、由 1.20.1／1.21.1 升級真實存檔、同其他 mod（Sodium、Iris 等）一齊用。JEI 只係喺 NeoForge client 見到有載入，冇逐個配方檢查；Fabric 冇試 JEI。
+
+Build：將 `rampart-1.21.8.patch` 套用喺上面嗰個 Rampart commit，行 `./gradlew publishToMavenLocal`，再喺呢度行 `./gradlew build`（Gradle 用 Java 25 行，遊戲用 Java 21）。
+
+## 已包含上游 2.1.13-beta.19
+
+- 騎緊嘅龍會再撞爛周圍方塊，可以喺樹底或者岩石下面起飛（1.21.2 之後 Minecraft 改咗，之前會卡住）
+- Server 會知道騎緊嘅龍向前飛；之前以為佢停喺半空
+- 龍鱗同海蛇鱗方塊嘅物品說明再次顯示顏色名
+- **NeoForge：** 漏斗接觸過嘅容器唔會再一直佔住記憶體
+- 主選單嘅 splash 文字改為背景下載，網絡慢唔會再令遊戲停住
+- Myrmex 手杖畫面嘅按鈕同圖鑑講台嘅費用提示，原版整咗但冇畫出嚟，而家見到
+- 用 Myrmex 蟲群物品召喚嘅蟲，重新載入區塊之後會記得召喚者（原版會唔記得）
+- 按鍵只控制自己騎緊嘅坐騎，唔會影響視線內其他玩家嘅坐騎
+- 羊等動物搵獨眼巨人（大約每秒一次）、閒置 Myrmex 兵蟻搵守衛對象（大約每秒兩次）嘅次數少咗，減輕 lag；原版係每兩 tick 搵一次，所以反應最多慢大約一秒
+
+## 同 1.20.1 原版對比
+
+冇發現欠缺嘅功能。冇開關嘅上游 bug 修正同效能改寫（例如龍息路徑點樣取樣）仍然同原版唔完全一樣，見 [README](README.md) 同 [PORTLOG](PORTLOG.md)。
+
+### 可以喺 config 揀嘅行為（預設係原版）
+
+上游 port 改咗以下行為；呢個 fork 將預設改返做 1.20.1 原版，並加咗開關。
+檔案係 `config/iceandfire-common.toml` 嘅 `["Original Behaviour"]`。多人遊戲以 server 嗰份為準。
+
+| 選項 | 預設（原版） | 改成 | 效果 |
+|---|---|---|---|
+| `Chains Bind Players` | `true` | `false` | 鎖鏈唔可以鎖玩家 |
+| `Chains Bind Other Players Pets` | `true` | `false` | 鎖鏈唔可以鎖其他人嘅寵物 |
+| `Gorgon Head Respects Protection` | `false` | `true` | Gorgon head 放過其他人嘅寵物，遵守 PvP / 領地 |
+| `Gorgon Head Blocked By Blocks` | `false` | `true` | Gorgon head 會被方塊擋住 |
+| `Cockatrice Scepter Respects Protection` | `false` | `true` | 權杖放過其他人嘅寵物，遵守 PvP / 領地 |
+| `Limit Wild Dragon Search Height` | `false` | `true` | 野生龍只搵上下 32 格內嘅生物（較慳效能） |
+| `Fix Dragon Chain Check` | `false` | `true` | 修正原版反轉咗嘅「被鎖住」判斷（飛行時間、卡住處理） |
+| `Dragon Forge Ignores Wild Dragons` | `false` | `true` | 只有已馴服或者被鎖住嘅龍會被 dragon forge 吸引 |
+| `Dragon Breath Block Interval` | `1` | `5` | 龍息每幾多 tick 改變方塊（較慳效能） |
+| `Animal Fear Check Interval` | `1` | `20` | 動物／村民每幾多 tick 檢查可怕生物（較慳效能） |
+| `Myrmex Forage Pause` | `0` | `100` | Myrmex 搵唔到食物後暫停幾多 tick（較慳效能） |
+
+「改成」嗰欄就係上游 port 嘅設定。冇開關嘅其他 bug 修正同效能改寫（例如龍息路徑點樣取樣）見 [README](README.md) 同 [PORTLOG](PORTLOG.md)。

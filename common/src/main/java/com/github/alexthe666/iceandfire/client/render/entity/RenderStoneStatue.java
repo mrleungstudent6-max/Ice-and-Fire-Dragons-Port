@@ -4,8 +4,7 @@ import dev.vladeezyy.rampart.client.model.basic.BasicEntityModel;
 import com.github.alexthe666.iceandfire.entity.util.Values;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;import net.minecraft.client.renderer.rendertype.RenderTypes;
-
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.util.ARGB;
 import dev.vladeezyy.rampart.client.model.AdvancedEntityModel;
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -21,17 +20,18 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.animal.pig.PigModel;
+import net.minecraft.client.model.PigModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -42,7 +42,7 @@ import java.util.Map;
 
 public class RenderStoneStatue extends IafEntityRenderer<EntityStoneStatue> {
 
-    protected static final Identifier[] DESTROY_STAGES = new Identifier[]{Identifier.parse("textures/block/destroy_stage_0.png"), Identifier.parse("textures/block/destroy_stage_1.png"), Identifier.parse("textures/block/destroy_stage_2.png"), Identifier.parse("textures/block/destroy_stage_3.png"), Identifier.parse("textures/block/destroy_stage_4.png"), Identifier.parse("textures/block/destroy_stage_5.png"), Identifier.parse("textures/block/destroy_stage_6.png"), Identifier.parse("textures/block/destroy_stage_7.png"), Identifier.parse("textures/block/destroy_stage_8.png"), Identifier.parse("textures/block/destroy_stage_9.png")};
+    protected static final ResourceLocation[] DESTROY_STAGES = new ResourceLocation[]{ResourceLocation.parse("textures/block/destroy_stage_0.png"), ResourceLocation.parse("textures/block/destroy_stage_1.png"), ResourceLocation.parse("textures/block/destroy_stage_2.png"), ResourceLocation.parse("textures/block/destroy_stage_3.png"), ResourceLocation.parse("textures/block/destroy_stage_4.png"), ResourceLocation.parse("textures/block/destroy_stage_5.png"), ResourceLocation.parse("textures/block/destroy_stage_6.png"), ResourceLocation.parse("textures/block/destroy_stage_7.png"), ResourceLocation.parse("textures/block/destroy_stage_8.png"), ResourceLocation.parse("textures/block/destroy_stage_9.png")};
     private final Map<String, Model> modelMap = new HashMap();
     private final Map<String, EntityRenderer> rendererMap = new HashMap();
     private final Map<String, Entity> hollowEntityMap = new HashMap();
@@ -56,7 +56,7 @@ public class RenderStoneStatue extends IafEntityRenderer<EntityStoneStatue> {
         this.context = context;
     }
 
-    public @NotNull Identifier getTextureLocation(@NotNull EntityStoneStatue entity) {
+    public @NotNull ResourceLocation getTextureLocation(@NotNull EntityStoneStatue entity) {
         return TextureAtlas.LOCATION_BLOCKS;
     }
 
@@ -110,7 +110,7 @@ public class RenderStoneStatue extends IafEntityRenderer<EntityStoneStatue> {
         }
         RenderType tex = IafRenderType.getStoneMobRenderType(200, 200);
         if (fakeEntity instanceof EntityTroll) {
-            tex = RenderTypes.entityCutout(((EntityTroll) fakeEntity).getTrollType().TEXTURE_STONE);
+            tex = RenderType.entityCutout(((EntityTroll) fakeEntity).getTrollType().TEXTURE_STONE);
         }
 
         VertexConsumer ivertexbuilder = bufferIn.getBuffer(tex);
@@ -137,7 +137,9 @@ public class RenderStoneStatue extends IafEntityRenderer<EntityStoneStatue> {
                     living.yRot = 0.0F;
                     living.xRot = 0.0F;
                 }
-                model.setupAnim(state);
+                if (model instanceof EntityModel posed) {
+                    posed.setupAnim(state);
+                }
             } catch (RuntimeException e) {
                 // a creature (of another mod) whose renderer needs more than a copy outside the level: its rest pose
                 UNPOSED.add(key);

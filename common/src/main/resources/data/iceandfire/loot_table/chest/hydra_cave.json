@@ -77,7 +77,7 @@
         },
         {
           "type": "item",
-          "name": "minecraft:iron_chain",
+          "name": "minecraft:chain",
           "functions": [
             {
               "function": "set_count",

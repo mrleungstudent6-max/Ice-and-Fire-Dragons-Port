@@ -53,7 +53,7 @@ public class ItemCockatriceScepter extends Item {
     public boolean releaseUsing(@NotNull ItemStack stack, @NotNull Level worldIn, @NotNull LivingEntity livingEntity, int timeLeft) {
         EntityDataProvider.getExisting(livingEntity).ifPresent(data -> {
             if (data.miscData.scepterWear > 0) {
-                stack.hurtAndBreak(data.miscData.scepterWear, livingEntity, livingEntity.getUsedItemHand().asEquipmentSlot());
+                stack.hurtAndBreak(data.miscData.scepterWear, livingEntity, net.minecraft.world.entity.LivingEntity.getSlotForHand(livingEntity.getUsedItemHand()));
                 data.miscData.scepterWear = 0;
             }
             data.miscData.getTargetedByScepter().clear();
@@ -126,7 +126,7 @@ public class ItemCockatriceScepter extends Item {
 
                 Player caster = (Player) player;
                 EntityDataProvider.getCapability(player).ifPresent(data -> {
-                    // Other players' pets, PvP off and claims stop the beam. Asked once a target, a refusal again at most
+                    // Config: other players' pets, PvP off and claims stop the beam. Asked once a target, a refusal again at most
                     // once a second: the event every tick repeated a claim mod's refusal message 20 times a second
                     var misc = data.miscData;
                     if (misc.getTargetedByScepter().contains(target)) {
@@ -140,7 +140,7 @@ public class ItemCockatriceScepter extends Item {
                     if (misc.scepterRefused.contains(target.getId())) {
                         return;
                     }
-                    if (com.github.alexthe666.iceandfire.entity.util.IafAttackRules.mayHarm(caster, target)) {
+                    if (!com.github.alexthe666.iceandfire.IafConfig.cockatriceScepterRespectsProtection || com.github.alexthe666.iceandfire.entity.util.IafAttackRules.mayHarm(caster, target)) {
                         misc.addScepterTarget(target);
                     } else {
                         misc.scepterRefused.add(target.getId());
@@ -166,8 +166,8 @@ public class ItemCockatriceScepter extends Item {
 
                 if (caster.tickCount % 20 == 0) {
                     data.miscData.scepterWear++;
-                    // with the caster as the attacker: without one, PvP off, kill credit and claim mods missed it
-                    target.hurt(new net.minecraft.world.damagesource.DamageSource(caster.level().registryAccess()
+                    // Config: with the caster as the attacker, so PvP off, kill credit and claim mods see it (1.20.1 named none)
+                    target.hurt(!com.github.alexthe666.iceandfire.IafConfig.cockatriceScepterRespectsProtection ? caster.level().damageSources().wither() : new net.minecraft.world.damagesource.DamageSource(caster.level().registryAccess()
                         .lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getOrThrow(net.minecraft.world.damagesource.DamageTypes.WITHER), caster), 2);
                 }
 

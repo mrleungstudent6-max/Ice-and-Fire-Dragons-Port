@@ -42,11 +42,11 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -593,15 +593,15 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
     }
 
     /** 1.21.1's boat variant planks: 26.x boats are one entity type per wood (oak_boat, bamboo_raft, oak_chest_boat) */
-    private static net.minecraft.world.item.Item planksOf(net.minecraft.world.entity.vehicle.boat.AbstractBoat boat) {
+    private static net.minecraft.world.item.Item planksOf(net.minecraft.world.entity.vehicle.AbstractBoat boat) {
         String path = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(boat.getType()).getPath().replace("_chest_boat", "").replace("_chest_raft", "").replace("_boat", "").replace("_raft", "");
-        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.withDefaultNamespace(path + "_planks")).orElse(Items.OAK_PLANKS);
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.withDefaultNamespace(path + "_planks")).orElse(Items.OAK_PLANKS);
     }
 
     public void destroyBoat(Entity sailor) {
-        if (sailor.getVehicle() instanceof net.minecraft.world.entity.vehicle.boat.AbstractBoat boat && !level().isClientSide()) {
+        if (sailor.getVehicle() instanceof net.minecraft.world.entity.vehicle.AbstractBoat boat && !level().isClientSide()) {
             boat.remove(RemovalReason.KILLED);
-            if (((net.minecraft.server.level.ServerLevel) this.level()).getGameRules().get(GameRules.ENTITY_DROPS)) {
+            if (((net.minecraft.server.level.ServerLevel) this.level()).getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                 for (int i = 0; i < 3; ++i) {
                     boat.spawnAtLocation((net.minecraft.server.level.ServerLevel) boat.level(), new ItemStack(planksOf(boat)), 0.0F);
                 }
@@ -854,7 +854,7 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
     }
 
     @Override
-    public boolean killedEntity(ServerLevel world, LivingEntity entity, DamageSource damageSource) {
+    public boolean killedEntity(ServerLevel world, LivingEntity entity) {
         this.attackDecision = this.getRandom().nextBoolean();
         return attackDecision;
     }

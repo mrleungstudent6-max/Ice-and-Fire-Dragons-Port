@@ -98,18 +98,6 @@
             "display": "fixed"
           }
         }
-      },
-      {
-        "when": "on_shelf",
-        "model": {
-          "type": "minecraft:special",
-          "base": "iceandfire:item/pixie_house_spruce",
-          "model": {
-            "type": "iceandfire:item_renderer",
-            "renderer": "block_items",
-            "display": "on_shelf"
-          }
-        }
       }
     ],
     "fallback": {

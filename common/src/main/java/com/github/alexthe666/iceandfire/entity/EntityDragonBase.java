@@ -56,7 +56,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -110,7 +110,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     // Used by the ice dragon only, but every dragon must define it: 1.21 refuses entities with undefined data ids
     protected static final EntityDataAccessor<Boolean> SWIMMING = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.BOOLEAN);
     // The UUID of the original as id: dragons of 1.20 worlds have the modifier as minecraft:<uuid> after the upgrade
-    private static final Identifier ARMOR_MODIFIER_ID = Identifier.withDefaultNamespace("556e1665-8b10-40c8-8f9d-cf9b1667f295");
+    private static final ResourceLocation ARMOR_MODIFIER_ID = ResourceLocation.withDefaultNamespace("556e1665-8b10-40c8-8f9d-cf9b1667f295");
     private static final EntityDataAccessor<Integer> HUNGER = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> AGE_TICKS = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> GENDER = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.BOOLEAN);
@@ -1193,11 +1193,11 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                         if (dragonStage < 2) {
                             if (player.getPassengers().size() >= 3)
                                 return InteractionResult.FAIL;
-                            this.startRiding(player, true, true);
+                            this.startRiding(player, true);
                             IceAndFire.sendMSGToTracking(this, new MessageStartRidingMob(this.getId(), true, true));
                         } else if (dragonStage > 2 && !player.isPassenger()) {
                             player.setShiftKeyDown(false);
-                            player.startRiding(this, true, true);
+                            player.startRiding(this, true);
                             IceAndFire.sendMSGToTracking(this, new MessageStartRidingMob(this.getId(), true, false));
                             this.setInSittingPose(false);
                         }
@@ -1389,13 +1389,20 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
 
     /**
      * The original's isChained() was inverted (true for a dragon without a chain), so a wild dragon never counted as
-     * stuck: it never dug (dragonDigWhenStuck) nor teleported out (the navigator's stuck handler). Kept so with the fixed
-     * isChained(): a chained dragon does neither either, it would break off its chain.
+     * stuck: it never dug (dragonDigWhenStuck) nor teleported out (the navigator's stuck handler), while a wild dragon with
+     * a chain did. Config: with fixDragonChainCheck a chained dragon does neither either, it would break off its chain.
      */
-    public static final boolean WILD_DRAGONS_HANDLE_STUCK = false;
+    public boolean skipsStuckHandling() {
+        return isTame() || IafConfig.fixDragonChainCheck || !isChained();
+    }
+
+    /** Whether the dragon wants to land early because of its chain; in 1.20.1 it was the dragon without one that did */
+    private boolean landsEarly() {
+        return isChained() == IafConfig.fixDragonChainCheck;
+    }
 
     private boolean isStuck() {
-        boolean skip = isChained() || isTame() || !WILD_DRAGONS_HANDLE_STUCK;
+        boolean skip = skipsStuckHandling();
 
         if (skip) {
             return false;
@@ -1551,7 +1558,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     public boolean doesWantToLand() {
-        return this.flyTicks > 6000 || isGoingDown() || flyTicks > 40 && this.flyProgress == 0 || this.isChained() && flyTicks > 100;
+        return this.flyTicks > 6000 || isGoingDown() || flyTicks > 40 && this.flyProgress == 0 || flyTicks > 100 && this.landsEarly();
     }
 
     public abstract String getVariantName(int variant);
@@ -1643,12 +1650,8 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         return getDragonStage() < 4 && getDragonStage() > 2;
     }
 
-    @Override
-    public boolean shouldDropLoot(ServerLevel level) {
-        return shouldDropLoot();
-    }
-
     /** The original's check of an adult dragon (stage 4+), also used outside the loot code */
+    @Override
     public boolean shouldDropLoot() {
         return getDragonStage() >= 4;
     }

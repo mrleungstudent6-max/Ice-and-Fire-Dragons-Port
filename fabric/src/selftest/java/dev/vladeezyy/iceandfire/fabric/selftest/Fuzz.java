@@ -199,7 +199,7 @@ public final class Fuzz {
             com.github.alexthe666.iceandfire.IafConfig.dangerousWorldGenSeparationLimit = 0;
             com.github.alexthe666.iceandfire.IafConfig.dangerousWorldGenDistanceLimit = 0;
             for (var entry : level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).listElements().toList()) {
-                var id = entry.key().identifier();
+                var id = entry.key().location();
                 if (id.getNamespace().equals(IceAndFire.MODID)) {
                     int place = 2000 + 400 * at[0]++;
                     WORK.add(() -> {
@@ -217,7 +217,7 @@ public final class Fuzz {
                 }
             }
             for (var entry : level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE).listElements().toList()) {
-                var id = entry.key().identifier();
+                var id = entry.key().location();
                 if (id.getNamespace().equals(IceAndFire.MODID)) {
                     int place = 2000 + 400 * at[0]++;
                     WORK.add(() -> {
@@ -372,7 +372,7 @@ public final class Fuzz {
         if (e.isRemoved()) {
             return;
         }
-        safe("ride", () -> player.startRiding(e, true, true));
+        safe("ride", () -> player.startRiding(e, true));
         for (int i = 0; i < 20; i++) {
             safe("tick ridden", e::tick);
         }
@@ -455,7 +455,7 @@ public final class Fuzz {
         }
         player.getInventory().clearContent();
         safe("attack", () -> level.getBlockState(pos).attack(level, pos, player));
-        safe("entityInside", () -> level.getBlockState(pos).entityInside(level, pos, player, InsideBlockEffectApplier.NOOP, false));
+        safe("entityInside", () -> level.getBlockState(pos).entityInside(level, pos, player, InsideBlockEffectApplier.NOOP));
         safe("stepOn", () -> level.getBlockState(pos).getBlock().stepOn(level, pos, level.getBlockState(pos), player));
         safe("fallOn", () -> level.getBlockState(pos).getBlock().fallOn(level, level.getBlockState(pos), pos, player, 5));
         BlockEntity be = level.getBlockEntity(pos);

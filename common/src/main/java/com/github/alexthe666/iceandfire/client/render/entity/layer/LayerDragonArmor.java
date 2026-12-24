@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.client.render.entity.layer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.github.alexthe666.iceandfire.client.render.SubmitNodeCollector;
 import com.github.alexthe666.iceandfire.client.render.entity.IafMobRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import dev.vladeezyy.rampart.client.model.AdvancedEntityModel;
 import com.github.alexthe666.iceandfire.client.texture.ArrayLayeredTexture;
@@ -13,11 +12,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import org.jetbrains.annotations.NotNull;
 
@@ -26,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 public class LayerDragonArmor extends IafEntityLayer<EntityDragonBase, IafMobRenderState, AdvancedEntityModel<EntityDragonBase>> {
-    private static final Map<String, Identifier> LAYERED_ARMOR_CACHE = Maps.newHashMap();
+    private static final Map<String, ResourceLocation> LAYERED_ARMOR_CACHE = Maps.newHashMap();
     private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private final MobRenderer render;
 
@@ -48,9 +47,9 @@ public class LayerDragonArmor extends IafEntityLayer<EntityDragonBase, IafMobRen
         int armorFeet = dragon.getArmorOrdinal(dragon.getItemBySlot(EquipmentSlot.FEET));
         String armorTexture = dragon.dragonType.getName() + "_" + armorHead + "_" + armorNeck + "_" + armorLegs + "_" + armorFeet;
         if (!armorTexture.equals(dragon.dragonType.getName() + "_0_0_0_0")) {
-            Identifier resourcelocation = LAYERED_ARMOR_CACHE.get(armorTexture);
+            ResourceLocation resourcelocation = LAYERED_ARMOR_CACHE.get(armorTexture);
             if (resourcelocation == null) {
-                resourcelocation = Identifier.parse("iceandfire" + "dragon_armor_" + armorTexture);
+                resourcelocation = ResourceLocation.parse("iceandfire" + "dragon_armor_" + armorTexture);
                 List<String> tex = new ArrayList<String>();
                 for (EquipmentSlot slot : ARMOR_SLOTS) {
                     if (dragon.dragonType == DragonType.FIRE) {
@@ -65,7 +64,7 @@ public class LayerDragonArmor extends IafEntityLayer<EntityDragonBase, IafMobRen
                 Minecraft.getInstance().getTextureManager().registerAndLoad(resourcelocation, layeredBase);
                 LAYERED_ARMOR_CACHE.put(armorTexture, resourcelocation);
             }
-            submitParent(matrixStackIn, iafCollector, iafState, RenderTypes.entityCutoutNoCull(resourcelocation), packedLightIn, OverlayTexture.NO_OVERLAY, -1, 1);
+            submitParent(matrixStackIn, iafCollector, iafState, RenderType.entityCutoutNoCull(resourcelocation), packedLightIn, OverlayTexture.NO_OVERLAY, -1, 1);
         }
     }
 }

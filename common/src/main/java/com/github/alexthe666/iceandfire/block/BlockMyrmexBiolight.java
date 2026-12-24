@@ -34,7 +34,7 @@ public class BlockMyrmexBiolight extends net.minecraft.world.level.block.Vegetat
                 .mapColor(MapColor.PLANT)
                 .pushReaction(PushReaction.DESTROY)
                 .noOcclusion()
-                .noCollision()
+                .noCollission()
                 .dynamicShape()
                 .strength(0)
                 .lightLevel((state) -> 7)

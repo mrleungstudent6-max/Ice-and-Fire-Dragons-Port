@@ -6,17 +6,15 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.state.QuadParticleRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public class ParticleSerpentBubble extends SingleQuadParticle {
-    private static final Identifier BUBBLE_TEXTURE = Identifier.parse("iceandfire:textures/particles/sea_serpent_bubble.png");
+public class ParticleSerpentBubble extends IafQuadParticle {
+    private static final ResourceLocation BUBBLE_TEXTURE = ResourceLocation.parse("iceandfire:textures/particles/sea_serpent_bubble.png");
 
     public ParticleSerpentBubble(ClientLevel world, double x, double y, double z, double motX, double motY, double motZ, float size) {
         super(world, x, y, z, motX, motY, motZ, IafParticleSprites.get(BUBBLE_TEXTURE));
@@ -25,11 +23,11 @@ public class ParticleSerpentBubble extends SingleQuadParticle {
     }
 
     @Override
-    public void extract(QuadParticleRenderState iafRenderState, Camera renderInfo, float partialTicks) {
+    public void render(VertexConsumer iafRenderState, Camera renderInfo, float partialTicks) {
         if (age > this.getLifetime()) {
             this.remove();
         }
-        super.extract(iafRenderState, renderInfo, partialTicks);
+        super.render(iafRenderState, renderInfo, partialTicks);
     }
 
     @Override
@@ -43,9 +41,5 @@ public class ParticleSerpentBubble extends SingleQuadParticle {
         return 3;
     }
 
-    @Override
-    protected Layer getLayer() {
-        return Layer.TRANSLUCENT;
-    }
 
 }

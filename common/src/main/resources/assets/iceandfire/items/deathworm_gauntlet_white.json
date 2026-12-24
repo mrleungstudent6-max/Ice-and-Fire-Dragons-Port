@@ -98,18 +98,6 @@
             "display": "fixed"
           }
         }
-      },
-      {
-        "when": "on_shelf",
-        "model": {
-          "type": "minecraft:special",
-          "base": "iceandfire:item/deathworm_gauntlet_white",
-          "model": {
-            "type": "iceandfire:item_renderer",
-            "renderer": "deathworm_gauntlet",
-            "display": "on_shelf"
-          }
-        }
       }
     ],
     "fallback": {

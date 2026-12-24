@@ -84,7 +84,7 @@ public class ItemDeathwormGauntlet extends Item {
     public boolean releaseUsing(@NotNull ItemStack stack, @NotNull Level worldIn, @NotNull LivingEntity LivingEntity, int timeLeft) {
         EntityDataProvider.getExisting(LivingEntity).ifPresent(data -> {
             if (data.miscData.gauntletWear > 0) {
-                stack.hurtAndBreak(data.miscData.gauntletWear, LivingEntity, LivingEntity.getUsedItemHand().asEquipmentSlot());
+                stack.hurtAndBreak(data.miscData.gauntletWear, LivingEntity, net.minecraft.world.entity.LivingEntity.getSlotForHand(LivingEntity.getUsedItemHand()));
                 data.miscData.gauntletWear = 0;
             }
         });

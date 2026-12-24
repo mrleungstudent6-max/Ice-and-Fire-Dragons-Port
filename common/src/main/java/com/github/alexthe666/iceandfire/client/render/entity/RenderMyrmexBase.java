@@ -1,6 +1,4 @@
 package com.github.alexthe666.iceandfire.client.render.entity;
-import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 
 import net.minecraft.util.ARGB;
 import dev.vladeezyy.rampart.client.model.AdvancedEntityModel;
@@ -12,7 +10,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 
@@ -29,19 +27,18 @@ public class RenderMyrmexBase extends IafMobRenderer<EntityMyrmexBase, AdvancedE
     }
 
     @Override
-    public void submit(IafMobRenderState iafState, PoseStack matrixStackIn, SubmitNodeCollector iafCollector, CameraRenderState iafCamera) {
+    public void render(@NotNull IafMobRenderState iafState, @NotNull PoseStack matrixStackIn, @NotNull MultiBufferSource iafCollector, int packedLight) {
         EntityMyrmexBase entityIn = (EntityMyrmexBase) iafState.pose.entity;
         float entityYaw = iafState.bodyRot;
         float partialTicks = iafState.partialTick;
-        int packedLightIn = iafState.lightCoords;
-        if (entityIn.getGrowthStage() == 0) {
+                if (entityIn.getGrowthStage() == 0) {
             model = LARVA_MODEL;
         } else if (entityIn.getGrowthStage() == 1) {
             model = PUPA_MODEL;
         } else {
             model = adultModel;
         }
-        super.submit(iafState, matrixStackIn, iafCollector, iafCamera);
+        super.render(iafState, matrixStackIn, iafCollector, packedLight);
 
     }
 
@@ -64,7 +61,7 @@ public class RenderMyrmexBase extends IafMobRenderer<EntityMyrmexBase, AdvancedE
     }
 
     @Override
-    protected Identifier getTexture(EntityMyrmexBase myrmex) {
+    protected ResourceLocation getTexture(EntityMyrmexBase myrmex) {
         return myrmex.getTexture();
     }
 

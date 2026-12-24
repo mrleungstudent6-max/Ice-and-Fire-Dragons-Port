@@ -6,17 +6,15 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.state.QuadParticleRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public class ParticleHydraBreath extends SingleQuadParticle {
-    private static final Identifier HYDRA_POISON = Identifier.parse("iceandfire:textures/particles/hydra_poison.png");
+public class ParticleHydraBreath extends IafQuadParticle {
+    private static final ResourceLocation HYDRA_POISON = ResourceLocation.parse("iceandfire:textures/particles/hydra_poison.png");
     float reddustParticleScale;
 
     public ParticleHydraBreath(ClientLevel worldIn, double xCoordIn, double yCoordIn, double zCoordIn, float p_i46349_8_, float p_i46349_9_, float p_i46349_10_) {
@@ -39,7 +37,7 @@ public class ParticleHydraBreath extends SingleQuadParticle {
     }
 
     @Override
-    public void extract(QuadParticleRenderState iafRenderState, Camera renderInfo, float partialTicks) {
+    public void render(VertexConsumer iafRenderState, Camera renderInfo, float partialTicks) {
         float scaley = ((float) this.age + partialTicks) / (float) this.lifetime * 32.0F;
         scaley = Mth.clamp(scaley, 0.0F, 1.0F);
         this.quadSize = this.reddustParticleScale * scaley;
@@ -48,7 +46,7 @@ public class ParticleHydraBreath extends SingleQuadParticle {
         if (age > this.getLifetime()) {
             this.remove();
         }
-        super.extract(iafRenderState, renderInfo, partialTicks);
+        super.render(iafRenderState, renderInfo, partialTicks);
     }
 
 
@@ -83,8 +81,4 @@ public class ParticleHydraBreath extends SingleQuadParticle {
         }
     }
 
-    @Override
-    protected Layer getLayer() {
-        return Layer.TRANSLUCENT;
-    }
 }

@@ -17,6 +17,12 @@ public final class IafLegacyRender {
     private IafLegacyRender() {
     }
 
+    /** Makes {@code target} the current pose of a stack */
+    static void setPose(PoseStack stack, PoseStack.Pose target) {
+        stack.last().pose().set(target.pose());
+        stack.last().normal().set(target.normal());
+    }
+
     /** ItemRenderer.renderStatic(stack, display, light, overlay, poseStack, buffers, level, seed) */
     public static void renderStatic(ItemStack stack, ItemDisplayContext display, int light, int overlay, PoseStack poseStack, MultiBufferSource buffers, @Nullable Level level, int seed) {
         if (buffers instanceof IafBufferSource source) {
@@ -39,8 +45,8 @@ public final class IafLegacyRender {
     }
 
     /** 1.21.1's ItemRenderer.getFoilBuffer(Direct): the glint is a render type of its own on 26.x, drawn with the same vertices */
-    public static com.mojang.blaze3d.vertex.VertexConsumer foilBuffer(MultiBufferSource buffers, net.minecraft.client.renderer.rendertype.RenderType type, boolean foil) {
+    public static com.mojang.blaze3d.vertex.VertexConsumer foilBuffer(MultiBufferSource buffers, net.minecraft.client.renderer.RenderType type, boolean foil) {
         com.mojang.blaze3d.vertex.VertexConsumer base = buffers.getBuffer(type);
-        return foil ? com.mojang.blaze3d.vertex.VertexMultiConsumer.create(buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.entityGlint()), base) : base;
+        return foil ? com.mojang.blaze3d.vertex.VertexMultiConsumer.create(buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityGlint()), base) : base;
     }
 }

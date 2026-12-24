@@ -59,7 +59,7 @@ public class ItemPixieWand extends Item {
                 worldIn.addFreshEntity(charge);
             }
             playerIn.playSound(IafSoundRegistry.PIXIE_WAND, 1F, 0.75F + 0.5F * playerIn.getRandom().nextFloat());
-            itemstack.hurtAndBreak(1, playerIn, playerIn.getUsedItemHand().asEquipmentSlot());
+            itemstack.hurtAndBreak(1, playerIn, net.minecraft.world.entity.LivingEntity.getSlotForHand(playerIn.getUsedItemHand()));
             playerIn.getCooldowns().addCooldown(itemstack, 5);
         }
         return InteractionResult.PASS;

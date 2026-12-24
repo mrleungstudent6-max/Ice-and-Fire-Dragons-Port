@@ -20,7 +20,7 @@ public class BlockBurntTorchWall extends WallTorchBlock implements IDreadBlock {
                     .lightLevel((state) -> 0)
                     .sound(SoundType.WOOD).noOcclusion().dynamicShape()
                     .overrideLootTable(IafBlockRegistry.BURNT_TORCH.get().getLootTable())
-                    .noCollision());
+                    .noCollission());
     }
 
     @Override

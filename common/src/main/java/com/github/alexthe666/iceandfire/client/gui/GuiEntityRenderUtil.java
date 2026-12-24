@@ -46,8 +46,7 @@ public final class GuiEntityRenderUtil {
     public static void renderEntityInInventory(GuiGraphics guiGraphics, int x, int y, float scale, Vector3f translation, Quaternionf pose, @org.jetbrains.annotations.Nullable Quaternionf cameraOrientation, LivingEntity entity) {
         net.minecraft.client.renderer.entity.EntityRenderer<? super LivingEntity, ?> renderer = net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
         net.minecraft.client.renderer.entity.state.EntityRenderState state = renderer.createRenderState(entity, 1.0F);
-        state.shadowPieces.clear();
-        state.outlineColor = 0;
+        state.hitboxesRenderState = null;
         int half = 400;
         guiGraphics.submitEntityRenderState(state, scale, translation, pose, cameraOrientation, x - half, y - half, x + half, y + half);
     }

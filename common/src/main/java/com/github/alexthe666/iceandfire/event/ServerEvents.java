@@ -36,7 +36,7 @@ import com.github.alexthe666.iceandfire.world.gen.WorldGenLightningDragonCave;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -48,9 +48,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
+import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -137,7 +137,7 @@ public class ServerEvents {
         }
     }
 
-    private static boolean isInEntityTag(Identifier loc, EntityType<?> type) {
+    private static boolean isInEntityTag(ResourceLocation loc, EntityType<?> type) {
         return type.builtInRegistryHolder().is(TagKey.create(Registries.ENTITY_TYPE, loc));
     }
 
@@ -210,7 +210,7 @@ public class ServerEvents {
             Registry<StructureTemplatePool> templatePoolRegistry = event.getServer().registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
             Registry<StructureProcessorList> processorListRegistry = event.getServer().registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST);
             for (String type : VILLAGE_TYPES) {
-                IafVillagerRegistry.addBuildingToPool(templatePoolRegistry, processorListRegistry, Identifier.parse("village/" + type + "/houses"), "iceandfire:village/" + type + "_scriber_1", IafConfig.villagerHouseWeight);
+                IafVillagerRegistry.addBuildingToPool(templatePoolRegistry, processorListRegistry, ResourceLocation.parse("village/" + type + "/houses"), "iceandfire:village/" + type + "_scriber_1", IafConfig.villagerHouseWeight);
             }
         }
 
@@ -576,7 +576,7 @@ public class ServerEvents {
 
     //@SubscribeEvent // FIXME :: Unused
     public void onChestGenerated(LootTableLoadEvent event) {
-        final Identifier eventName = event.getName();
+        final ResourceLocation eventName = event.getName();
         final boolean condition1 = eventName.equals(BuiltInLootTables.SIMPLE_DUNGEON)
                 || eventName.equals(BuiltInLootTables.ABANDONED_MINESHAFT)
                 || eventName.equals(BuiltInLootTables.DESERT_PYRAMID)
@@ -641,7 +641,7 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onVillagerTrades(VillagerTradesEvent event) {
-        if (event.getType().identifier().equals(IafVillagerRegistry.SCRIBE.getId())) {
+        if (event.getType().location().equals(IafVillagerRegistry.SCRIBE.getId())) {
             IafVillagerRegistry.addScribeTrades(event.getTrades());
         }
     }

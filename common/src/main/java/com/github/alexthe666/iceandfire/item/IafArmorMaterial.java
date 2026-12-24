@@ -3,7 +3,7 @@ package com.github.alexthe666.iceandfire.item;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
@@ -51,7 +51,7 @@ public class IafArmorMaterial {
             for (ArmorType type : ArmorType.values()) {
                 defense.put(type, getDefenseForType(type));
             }
-            ResourceKey<EquipmentAsset> asset = ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(IceAndFire.MODID, id));
+            ResourceKey<EquipmentAsset> asset = ResourceKey.create(EquipmentAssets.ROOT_ID, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, id));
             vanilla = new ArmorMaterial(maxDamageFactor, defense, getEnchantmentValue(), sound, getToughness(), getKnockbackResistance(), repairItems(), asset);
         }
         return vanilla;
@@ -63,7 +63,7 @@ public class IafArmorMaterial {
     }
 
     public TagKey<Item> repairItems() {
-        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(IceAndFire.MODID, "repairs/" + id));
+        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "repairs/" + id));
     }
 
     public String getName() {

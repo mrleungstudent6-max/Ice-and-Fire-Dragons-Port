@@ -44,14 +44,14 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacements;
-import net.minecraft.world.entity.npc.villager.VillagerProfession;
-import net.minecraft.world.entity.npc.villager.VillagerTrades;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -82,9 +82,16 @@ public final class IceAndFireFabric implements ModInitializer {
         });
         registerBiomeModifications();
         FabricBrewingRecipeRegistryBuilder.BUILD.register(IafRecipeRegistry::registerBrewing);
-        // 26.x: the client gets only the recipe serializers the server syncs (JEI shows the dragon forge recipes)
-        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(com.github.alexthe666.iceandfire.recipe.DragonForgeRecipe.SERIALIZER);
+        // the forge screen and JEI need the dragon forge recipes on the client
+        DragonForgeRecipesPayload.register();
         registerStorages();
+        // the game gives its dispenser behavior to the spawn eggs that exist when it starts (NeoForge adds the eggs of mods)
+        var eggBehavior = net.minecraft.world.level.block.DispenserBlock.DISPENSER_REGISTRY.get(net.minecraft.world.item.Items.PIG_SPAWN_EGG);
+        for (var item : com.github.alexthe666.iceandfire.item.IafItemRegistry.ITEMS.getEntries()) {
+            if (item.get() instanceof net.minecraft.world.item.SpawnEggItem egg) {
+                net.minecraft.world.level.block.DispenserBlock.registerBehavior(egg, eggBehavior);
+            }
+        }
 
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             FabricPlatform.server = server;
@@ -97,7 +104,7 @@ public final class IceAndFireFabric implements ModInitializer {
         });
         // saved data taken on the server thread before the level generates (the worldgen threads read IafSavedData's cache);
         // in a phase before the default one, as another listener may already generate chunks
-        Identifier savedDataPhase = Identifier.fromNamespaceAndPath(IceAndFire.MODID, "saved_data");
+        ResourceLocation savedDataPhase = ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "saved_data");
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.LOAD.addPhaseOrdering(savedDataPhase, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.LOAD.register(savedDataPhase, (server, level) -> com.github.alexthe666.iceandfire.world.IafSavedData.onLevelLoad(level));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.UNLOAD.register((server, level) -> com.github.alexthe666.iceandfire.world.IafSavedData.onLevelUnload(level));
@@ -146,12 +153,12 @@ public final class IceAndFireFabric implements ModInitializer {
         HolderOwner<PlacedFeature> owner = new HolderOwner<>() {
         };
         for (String id : FabricFeatures.IDS) {
-            features.put(id, Holder.Reference.createStandAlone(owner, ResourceKey.create(Registries.PLACED_FEATURE, Identifier.parse(id))));
+            features.put(id, Holder.Reference.createStandAlone(owner, ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.parse(id))));
         }
-        BiomeModifications.create(Identifier.fromNamespaceAndPath(IceAndFire.MODID, "iaf_features")).add(ModificationPhase.ADDITIONS, BiomeSelectors.all(),
+        BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "iaf_features")).add(ModificationPhase.ADDITIONS, BiomeSelectors.all(),
             (selection, context) -> IafWorldRegistry.addFeatures(selection.getBiomeRegistryEntry(), features,
                 (step, feature) -> context.getGenerationSettings().addFeature(step, feature.unwrapKey().orElseThrow())));
-        BiomeModifications.create(Identifier.fromNamespaceAndPath(IceAndFire.MODID, "iaf_mob_spawns")).add(ModificationPhase.ADDITIONS, BiomeSelectors.all(),
+        BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "iaf_mob_spawns")).add(ModificationPhase.ADDITIONS, BiomeSelectors.all(),
             (selection, context) -> IafEntityRegistry.addSpawners(selection.getBiomeRegistryEntry(),
                 (category, spawner, weight) -> context.getSpawnSettings().addSpawn(category, spawner, weight)));
     }
@@ -174,7 +181,7 @@ public final class IceAndFireFabric implements ModInitializer {
     /** VillagerTradesEvent per level: the listener fills one map, only the list of the level Fabric asks for is kept */
     private static void registerTrades() {
         for (var profession : BuiltInRegistries.VILLAGER_PROFESSION.registryKeySet()) {
-            if (!profession.identifier().getNamespace().equals(IceAndFire.MODID)) {
+            if (!profession.location().getNamespace().equals(IceAndFire.MODID)) {
                 continue;
             }
             for (int level = 1; level <= 5; level++) {

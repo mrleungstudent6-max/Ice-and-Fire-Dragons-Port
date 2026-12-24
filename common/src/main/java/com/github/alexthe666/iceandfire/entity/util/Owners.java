@@ -19,6 +19,6 @@ public final class Owners {
 
     /** 1.21.1's {@code setOwnerUUID(uuid)} */
     public static void set(net.minecraft.world.entity.TamableAnimal entity, @Nullable UUID uuid) {
-        entity.setOwnerReference(uuid == null ? null : EntityReference.of(uuid));
+        entity.setOwnerReference(uuid == null ? null : new EntityReference<>(uuid));
     }
 }

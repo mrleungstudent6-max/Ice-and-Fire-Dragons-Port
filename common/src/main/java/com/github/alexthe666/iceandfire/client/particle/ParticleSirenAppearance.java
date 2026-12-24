@@ -1,5 +1,4 @@
 package com.github.alexthe666.iceandfire.client.particle;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import net.minecraft.util.ARGB;
 import com.github.alexthe666.iceandfire.client.model.ModelSiren;
@@ -12,7 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.multiplayer.ClientLevel;
 import com.github.alexthe666.iceandfire.client.render.IafBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
@@ -37,7 +36,7 @@ public class ParticleSirenAppearance extends IafAppearanceParticle {
         matrixstack.mulPose(Axis.XP.rotationDegrees(150.0F * f - 60.0F));
         matrixstack.scale(-1.0F, -1.0F, 1.0F);
         matrixstack.translate(0.0D, -1.101F, 1.5D);
-        VertexConsumer ivertexbuilder = irendertypebuffer$impl.getBuffer(RenderTypes.entityTranslucent(RenderSiren.getSirenOverlayTexture(sirenType)));
+        VertexConsumer ivertexbuilder = irendertypebuffer$impl.getBuffer(RenderType.entityTranslucent(RenderSiren.getSirenOverlayTexture(sirenType)));
         com.github.alexthe666.iceandfire.client.render.IafModels.render(this.model, matrixstack, ivertexbuilder, 15728880, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(f1, 1.0F, 1.0F, 1.0F));
     }
 }

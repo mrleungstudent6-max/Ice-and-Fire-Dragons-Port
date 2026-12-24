@@ -29,7 +29,7 @@ public class TileEntityGhostChest extends ChestBlockEntity {
     }
 
     @Override
-    public void startOpen(@NotNull net.minecraft.world.entity.ContainerUser user) {
+    public void startOpen(@NotNull net.minecraft.world.entity.player.Player user) {
         super.startOpen(user);
         if (this.level.getDifficulty() != Difficulty.PEACEFUL) {
             EntityGhost ghost = IafEntityRegistry.GHOST.get().create(level, EntitySpawnReason.MOB_SUMMONED);
@@ -37,8 +37,8 @@ public class TileEntityGhostChest extends ChestBlockEntity {
                 ThreadLocalRandom.current().nextFloat() * 360F, 0);
             if (!this.level.isClientSide()) {
                 ghost.finalizeSpawn((ServerLevel) level, ((net.minecraft.world.level.ServerLevelAccessor) level).getCurrentDifficultyAt(this.worldPosition), EntitySpawnReason.SPAWNER, null);
-                if (user.getLivingEntity() instanceof Player player && !player.isCreative()) {
-                    ghost.setTarget(player);
+                if (!user.isCreative()) {
+                    ghost.setTarget(user);
                 }
                 ghost.setPersistenceRequired();
                 level.addFreshEntity(ghost);

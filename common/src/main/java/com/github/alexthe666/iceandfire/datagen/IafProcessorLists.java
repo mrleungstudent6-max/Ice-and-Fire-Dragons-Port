@@ -3,7 +3,7 @@ package com.github.alexthe666.iceandfire.datagen;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.structure.templatesystem.*;
 
 
@@ -15,7 +15,7 @@ public class IafProcessorLists {
     public static final ResourceKey<StructureProcessorList> HOUSE_PROCESSOR = createKey("village_house_processor");
 
     private static ResourceKey<StructureProcessorList> createKey(String name) {
-        return ResourceKey.create(Registries.PROCESSOR_LIST, Identifier.fromNamespaceAndPath(IceAndFire.MODID, name));
+        return ResourceKey.create(Registries.PROCESSOR_LIST, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, name));
     }
 
 

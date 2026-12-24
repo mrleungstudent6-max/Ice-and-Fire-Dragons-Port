@@ -110,7 +110,7 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
     }
 
     public void setOwnerId(@Nullable UUID p_184754_1_) {
-        this.entityData.set(OWNER_UNIQUE_ID, (java.util.Optional.ofNullable(p_184754_1_)).map(EntityReference::of));
+        this.entityData.set(OWNER_UNIQUE_ID, (java.util.Optional.ofNullable(p_184754_1_)).map(EntityReference::new));
     }
 
     public EnumDragonEgg getEggType() {

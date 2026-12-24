@@ -5,7 +5,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -43,18 +43,18 @@ public class ItemModArmor extends IafArmorItem implements IafArmorTextureItem {
 
     @Override
     @Nullable
-    public Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot) {
+    public ResourceLocation getArmorTexture(ItemStack stack, EquipmentSlot slot) {
         if (this.material == IafItemRegistry.MYRMEX_DESERT_ARMOR_MATERIAL) {
-            return Identifier.parse("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "myrmex_desert_layer_2" : "myrmex_desert_layer_1") + ".png");
+            return ResourceLocation.parse("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "myrmex_desert_layer_2" : "myrmex_desert_layer_1") + ".png");
         }
         if (this.material == IafItemRegistry.MYRMEX_JUNGLE_ARMOR_MATERIAL) {
-            return Identifier.parse("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "myrmex_jungle_layer_2" : "myrmex_jungle_layer_1") + ".png");
+            return ResourceLocation.parse("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "myrmex_jungle_layer_2" : "myrmex_jungle_layer_1") + ".png");
         }
         if (this.material == IafItemRegistry.SHEEP_ARMOR_MATERIAL) {
-            return Identifier.parse("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "sheep_disguise_layer_2" : "sheep_disguise_layer_1") + ".png");
+            return ResourceLocation.parse("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "sheep_disguise_layer_2" : "sheep_disguise_layer_1") + ".png");
         }
         if (this.material == IafItemRegistry.EARPLUGS_ARMOR_MATERIAL) {
-            return Identifier.parse("iceandfire:textures/models/armor/earplugs_layer_1.png");
+            return ResourceLocation.parse("iceandfire:textures/models/armor/earplugs_layer_1.png");
         }
         return null;
     }

@@ -261,7 +261,7 @@ public class MyrmexHive {
     private UUID findUUID(String name) {
         if (this.world == null || this.world.getServer() == null)
             return UUIDUtil.createOfflinePlayerUUID(name);
-        return this.world.getServer().services().nameToIdCache().get(name).map(net.minecraft.server.players.NameAndId::id).orElseGet(() -> UUIDUtil.createOfflinePlayerUUID(name));
+        return java.util.Optional.ofNullable(this.world.getServer().getProfileCache()).flatMap(cache -> cache.get(name)).map(com.mojang.authlib.GameProfile::getId).orElseGet(() -> UUIDUtil.createOfflinePlayerUUID(name));
     }
 
     public int modifyPlayerReputation(UUID playerName, int reputation) {

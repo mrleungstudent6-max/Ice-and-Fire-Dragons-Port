@@ -44,7 +44,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -57,7 +57,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.npc.villager.VillagerTrades;
+import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -90,10 +90,10 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
     private static final EntityDataAccessor<Byte> CLIMBING = SynchedEntityData.defineId(EntityMyrmexBase.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> GROWTH_STAGE = SynchedEntityData.defineId(EntityMyrmexBase.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> VARIANT = SynchedEntityData.defineId(EntityMyrmexBase.class, EntityDataSerializers.BOOLEAN);
-    private static final Identifier TEXTURE_DESERT_LARVA = Identifier.parse("iceandfire:textures/models/myrmex/myrmex_desert_larva.png");
-    private static final Identifier TEXTURE_DESERT_PUPA = Identifier.parse("iceandfire:textures/models/myrmex/myrmex_desert_pupa.png");
-    private static final Identifier TEXTURE_JUNGLE_LARVA = Identifier.parse("iceandfire:textures/models/myrmex/myrmex_jungle_larva.png");
-    private static final Identifier TEXTURE_JUNGLE_PUPA = Identifier.parse("iceandfire:textures/models/myrmex/myrmex_jungle_pupa.png");
+    private static final ResourceLocation TEXTURE_DESERT_LARVA = ResourceLocation.parse("iceandfire:textures/models/myrmex/myrmex_desert_larva.png");
+    private static final ResourceLocation TEXTURE_DESERT_PUPA = ResourceLocation.parse("iceandfire:textures/models/myrmex/myrmex_desert_pupa.png");
+    private static final ResourceLocation TEXTURE_JUNGLE_LARVA = ResourceLocation.parse("iceandfire:textures/models/myrmex/myrmex_jungle_larva.png");
+    private static final ResourceLocation TEXTURE_JUNGLE_PUPA = ResourceLocation.parse("iceandfire:textures/models/myrmex/myrmex_jungle_pupa.png");
     private final SimpleContainer villagerInventory = new SimpleContainer(8);
     public boolean isEnteringHive = false;
     public boolean isBeingGuarded = false;
@@ -575,11 +575,11 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
         return super.getDefaultDimensions(pose).scale(this.getIafScale());
     }
 
-    public abstract Identifier getAdultTexture();
+    public abstract ResourceLocation getAdultTexture();
 
     public abstract float getModelScale();
 
-    public Identifier getTexture() {
+    public ResourceLocation getTexture() {
         if (this.getGrowthStage() == 0) {
             return isJungle() ? TEXTURE_JUNGLE_LARVA : TEXTURE_DESERT_LARVA;
         } else if (this.getGrowthStage() == 1) {
@@ -814,7 +814,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
     // 26.x Merchant: the trading screen stays open while the player is trading and near (as vanilla villagers)
     @Override
     public boolean stillValid(@NotNull Player player) {
-        return this.getTradingPlayer() == player && this.isAlive() && player.isWithinEntityInteractionRange(this, 4.0D);
+        return this.getTradingPlayer() == player && this.isAlive() && player.canInteractWithEntity(this, 4.0D);
     }
 
     @Override

@@ -81,7 +81,7 @@ public class IafWorldRegistry {
             return false;
         }
         // The original took the Y of the spawn point as its Z (issue #4398)
-        BlockPos spawn = level.getLevelData().getRespawnData().pos();
+        BlockPos spawn = level.getLevelData().getSpawnPos();
         BlockPos spawnRelative = new BlockPos(spawn.getX(), position.getY(), spawn.getZ());
         return !spawnRelative.closerThan(position, IafConfig.dangerousWorldGenDistanceLimit);
     }
@@ -222,7 +222,7 @@ public class IafWorldRegistry {
                 featureList.append("\n").append("\t- ").append(feature);
             }
 
-            IceAndFire.LOGGER.debug("Added the following features to the biome [{}]: {}", biome.unwrapKey().get().identifier(), featureList);
+            IceAndFire.LOGGER.debug("Added the following features to the biome [{}]: {}", biome.unwrapKey().get().location(), featureList);
         }
 
         ADDED_FEATURES.clear();
@@ -234,7 +234,7 @@ public class IafWorldRegistry {
     }
 
     private static void addFeatureToBiome(ResourceKey<PlacedFeature> featureResource, HashMap<String, Holder<PlacedFeature>> features, java.util.function.BiConsumer<GenerationStep.Decoration, Holder<PlacedFeature>> builder, GenerationStep.Decoration step) {
-        String identifier = featureResource.identifier().toString();
+        String identifier = featureResource.location().toString();
         Holder<PlacedFeature> feature = features.get(identifier);
 
         if (feature != null) {

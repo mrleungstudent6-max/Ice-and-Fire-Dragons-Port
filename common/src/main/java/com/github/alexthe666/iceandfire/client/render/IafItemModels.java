@@ -7,8 +7,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -19,8 +18,8 @@ import org.jetbrains.annotations.Nullable;
  * dragon bow's pull and the tide trident's throwing are vanilla's using_item / use_duration.
  */
 public final class IafItemModels {
-    public static final Identifier ICE_OR_FIRE = Identifier.fromNamespaceAndPath(IceAndFire.MODID, "iceorfire");
-    public static final Identifier HAS_DRAGON = Identifier.fromNamespaceAndPath(IceAndFire.MODID, "has_dragon");
+    public static final ResourceLocation ICE_OR_FIRE = ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "iceorfire");
+    public static final ResourceLocation HAS_DRAGON = ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "has_dragon");
 
     private IafItemModels() {
     }
@@ -30,7 +29,7 @@ public final class IafItemModels {
         public static final MapCodec<IceOrFire> MAP_CODEC = MapCodec.unit(new IceOrFire());
 
         @Override
-        public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+        public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner, int seed) {
             return ItemDragonHorn.getDragonType(stack) * 0.25F;
         }
 

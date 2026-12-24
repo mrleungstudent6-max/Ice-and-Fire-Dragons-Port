@@ -9,7 +9,7 @@ import com.github.alexthe666.iceandfire.item.ItemTrollArmor;
 import com.github.alexthe666.iceandfire.item.ItemTrollLeather;
 import com.github.alexthe666.iceandfire.item.ItemTrollWeapon;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
@@ -26,9 +26,9 @@ public enum EnumTroll {
     MOUNTAIN(IafItemRegistry.TROLL_MOUNTAIN_ARMOR_MATERIAL, Weapon.COLUMN, Weapon.AXE, Weapon.HAMMER);
 
     private final Weapon[] weapons;
-    public Identifier TEXTURE;
-    public Identifier TEXTURE_STONE;
-    public Identifier TEXTURE_EYES;
+    public ResourceLocation TEXTURE;
+    public ResourceLocation TEXTURE_STONE;
+    public ResourceLocation TEXTURE_EYES;
     public IafArmorMaterial material;
     public Supplier<Item> leather;
     public Supplier<Item> helmet;
@@ -39,9 +39,9 @@ public enum EnumTroll {
     EnumTroll(IafArmorMaterial material, Weapon... weapons) {
         this.weapons = weapons;
         this.material = material;
-        TEXTURE = Identifier.parse("iceandfire:textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + ".png");
-        TEXTURE_STONE = Identifier.parse("iceandfire:textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + "_stone.png");
-        TEXTURE_EYES = Identifier.parse("iceandfire:textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + "_eyes.png");
+        TEXTURE = ResourceLocation.parse("iceandfire:textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + ".png");
+        TEXTURE_STONE = ResourceLocation.parse("iceandfire:textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + "_stone.png");
+        TEXTURE_EYES = ResourceLocation.parse("iceandfire:textures/models/troll/troll_" + this.name().toLowerCase(Locale.ROOT) + "_eyes.png");
         leather = () ->new ItemTrollLeather(this);
         helmet = () -> new ItemTrollArmor(this, material, ArmorType.HELMET);
         chestplate = () -> new ItemTrollArmor(this, material, ArmorType.CHESTPLATE);
@@ -96,11 +96,11 @@ public enum EnumTroll {
 
     public enum Weapon {
         AXE, COLUMN, COLUMN_FOREST, COLUMN_FROST, HAMMER, TRUNK, TRUNK_FROST;
-        public Identifier TEXTURE;
+        public ResourceLocation TEXTURE;
         public Supplier<Item> item;
 
         Weapon() {
-            TEXTURE = Identifier.parse("iceandfire:textures/models/troll/weapon/weapon_" + this.name().toLowerCase(Locale.ROOT) + ".png");
+            TEXTURE = ResourceLocation.parse("iceandfire:textures/models/troll/weapon/weapon_" + this.name().toLowerCase(Locale.ROOT) + ".png");
             item = IafItemRegistry.registerItem("troll_weapon_" + this.name().toLowerCase(Locale.ROOT), () -> new ItemTrollWeapon(this));
         }
 

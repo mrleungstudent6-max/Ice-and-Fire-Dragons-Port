@@ -6,17 +6,15 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.state.QuadParticleRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public class ParticleSirenMusic extends SingleQuadParticle {
-    private static final Identifier SIREN_MUSIC = Identifier.parse("iceandfire:textures/particles/siren_music.png");
+public class ParticleSirenMusic extends IafQuadParticle {
+    private static final ResourceLocation SIREN_MUSIC = ResourceLocation.parse("iceandfire:textures/particles/siren_music.png");
 
     float noteParticleScale;
     float colorScale;
@@ -31,11 +29,11 @@ public class ParticleSirenMusic extends SingleQuadParticle {
     }
 
     @Override
-    public void extract(QuadParticleRenderState iafRenderState, Camera renderInfo, float partialTicks) {
+    public void render(VertexConsumer iafRenderState, Camera renderInfo, float partialTicks) {
         if (age > this.getLifetime()) {
             this.remove();
         }
-        super.extract(iafRenderState, renderInfo, partialTicks);
+        super.render(iafRenderState, renderInfo, partialTicks);
     }
 
     @Override
@@ -60,9 +58,5 @@ public class ParticleSirenMusic extends SingleQuadParticle {
         return 3;
     }
 
-    @Override
-    protected Layer getLayer() {
-        return Layer.TRANSLUCENT;
-    }
 
 }

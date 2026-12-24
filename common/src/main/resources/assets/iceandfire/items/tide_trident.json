@@ -101,18 +101,6 @@
               "display": "fixed"
             }
           }
-        },
-        {
-          "when": "on_shelf",
-          "model": {
-            "type": "minecraft:special",
-            "base": "iceandfire:item/tide_trident",
-            "model": {
-              "type": "iceandfire:item_renderer",
-              "renderer": "tide_trident",
-              "display": "on_shelf"
-            }
-          }
         }
       ],
       "fallback": {
@@ -222,18 +210,6 @@
               "type": "iceandfire:item_renderer",
               "renderer": "tide_trident",
               "display": "fixed"
-            }
-          }
-        },
-        {
-          "when": "on_shelf",
-          "model": {
-            "type": "minecraft:special",
-            "base": "iceandfire:item/tide_trident_throwing",
-            "model": {
-              "type": "iceandfire:item_renderer",
-              "renderer": "tide_trident",
-              "display": "on_shelf"
             }
           }
         }

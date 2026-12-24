@@ -19,7 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
@@ -137,7 +137,7 @@ public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
     }
 
     public void setSummonerID(@Nullable UUID uuid) {
-        this.entityData.set(SUMMONER_ID, (Optional.ofNullable(uuid)).map(EntityReference::of));
+        this.entityData.set(SUMMONER_ID, (Optional.ofNullable(uuid)).map(EntityReference::new));
     }
 
     @Override
@@ -239,7 +239,7 @@ public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
 
     @Override
     protected void dropFromLootTable(@NotNull ServerLevel level, @NotNull DamageSource source, boolean playerKilled) {
-        this.getIafLootTable().ifPresent(table -> this.dropFromLootTable(level, source, playerKilled, table));
+        this.getIafLootTable().ifPresent(table -> com.github.alexthe666.iceandfire.entity.util.IafLoot.drop(this, level, source, playerKilled, table));
     }
 
     @Override

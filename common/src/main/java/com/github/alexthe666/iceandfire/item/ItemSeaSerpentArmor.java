@@ -4,7 +4,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import com.github.alexthe666.iceandfire.client.model.armor.ModelSeaSerpentArmor;
 import com.github.alexthe666.iceandfire.enums.EnumSeaSerpent;
 import net.minecraft.ChatFormatting;
@@ -56,8 +56,8 @@ public class ItemSeaSerpentArmor extends IafArmorItem implements IafArmorTexture
 
 
     @Override
-    public Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot) {
-        return Identifier.parse("iceandfire:textures/models/armor/armor_tide_" + armor_type.resourceName + (slot == EquipmentSlot.LEGS ? "_legs.png" : ".png"));
+    public ResourceLocation getArmorTexture(ItemStack stack, EquipmentSlot slot) {
+        return ResourceLocation.parse("iceandfire:textures/models/armor/armor_tide_" + armor_type.resourceName + (slot == EquipmentSlot.LEGS ? "_legs.png" : ".png"));
     }
 
     @Override

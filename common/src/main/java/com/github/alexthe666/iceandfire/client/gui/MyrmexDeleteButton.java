@@ -12,11 +12,4 @@ public class MyrmexDeleteButton extends Button {
         super(x, y, 50, 20, delete, onPress, DEFAULT_NARRATION);
         this.pos = pos;
     }
-
-    // 26.x: the plain button look (Button.Plain)
-    @Override
-    protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderDefaultSprite(graphics);
-        this.renderDefaultLabel(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
-    }
 }

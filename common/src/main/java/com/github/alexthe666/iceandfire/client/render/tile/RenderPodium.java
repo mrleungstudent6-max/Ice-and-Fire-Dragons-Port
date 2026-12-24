@@ -1,5 +1,4 @@
 package com.github.alexthe666.iceandfire.client.render.tile;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import net.minecraft.world.phys.AABB;
 import com.github.alexthe666.iceandfire.client.model.ModelDragonEgg;
@@ -14,7 +13,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
@@ -35,18 +34,18 @@ public class RenderPodium<T extends TileEntityPodium> extends IafBlockEntityRend
 
     protected static RenderType getEggTexture(EnumDragonEgg type) {
         return switch (type) {
-            default -> RenderTypes.entityCutout(RenderDragonEgg.EGG_RED);
-            case GREEN -> RenderTypes.entityCutout(RenderDragonEgg.EGG_GREEN);
-            case BRONZE -> RenderTypes.entityCutout(RenderDragonEgg.EGG_BRONZE);
-            case GRAY -> RenderTypes.entityCutout(RenderDragonEgg.EGG_GREY);
-            case BLUE -> RenderTypes.entityCutout(RenderDragonEgg.EGG_BLUE);
-            case WHITE -> RenderTypes.entityCutout(RenderDragonEgg.EGG_WHITE);
-            case SAPPHIRE -> RenderTypes.entityCutout(RenderDragonEgg.EGG_SAPPHIRE);
-            case SILVER -> RenderTypes.entityCutout(RenderDragonEgg.EGG_SILVER);
-            case ELECTRIC -> RenderTypes.entityCutout(RenderDragonEgg.EGG_ELECTRIC);
-            case AMYTHEST -> RenderTypes.entityCutout(RenderDragonEgg.EGG_AMYTHEST);
-            case COPPER -> RenderTypes.entityCutout(RenderDragonEgg.EGG_COPPER);
-            case BLACK -> RenderTypes.entityCutout(RenderDragonEgg.EGG_BLACK);
+            default -> RenderType.entityCutout(RenderDragonEgg.EGG_RED);
+            case GREEN -> RenderType.entityCutout(RenderDragonEgg.EGG_GREEN);
+            case BRONZE -> RenderType.entityCutout(RenderDragonEgg.EGG_BRONZE);
+            case GRAY -> RenderType.entityCutout(RenderDragonEgg.EGG_GREY);
+            case BLUE -> RenderType.entityCutout(RenderDragonEgg.EGG_BLUE);
+            case WHITE -> RenderType.entityCutout(RenderDragonEgg.EGG_WHITE);
+            case SAPPHIRE -> RenderType.entityCutout(RenderDragonEgg.EGG_SAPPHIRE);
+            case SILVER -> RenderType.entityCutout(RenderDragonEgg.EGG_SILVER);
+            case ELECTRIC -> RenderType.entityCutout(RenderDragonEgg.EGG_ELECTRIC);
+            case AMYTHEST -> RenderType.entityCutout(RenderDragonEgg.EGG_AMYTHEST);
+            case COPPER -> RenderType.entityCutout(RenderDragonEgg.EGG_COPPER);
+            case BLACK -> RenderType.entityCutout(RenderDragonEgg.EGG_BLACK);
         };
     }
 
@@ -74,7 +73,7 @@ public class RenderPodium<T extends TileEntityPodium> extends IafBlockEntityRend
                 matrixStackIn.pushPose();
                 matrixStackIn.pushPose();
                 model.renderPodium();
-                com.github.alexthe666.iceandfire.client.render.IafModels.render(model, matrixStackIn, bufferIn.getBuffer(RenderTypes.entityCutout(jungle ? RenderMyrmexEgg.EGG_JUNGLE : RenderMyrmexEgg.EGG_DESERT)), combinedLightIn, combinedOverlayIn, -1);
+                com.github.alexthe666.iceandfire.client.render.IafModels.render(model, matrixStackIn, bufferIn.getBuffer(RenderType.entityCutout(jungle ? RenderMyrmexEgg.EGG_JUNGLE : RenderMyrmexEgg.EGG_DESERT)), combinedLightIn, combinedOverlayIn, -1);
                 matrixStackIn.popPose();
                 matrixStackIn.popPose();
                 matrixStackIn.popPose();

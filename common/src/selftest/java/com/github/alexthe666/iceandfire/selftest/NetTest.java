@@ -150,12 +150,12 @@ public class NetTest {
             }
             if (offDragonTicks == 100 && worm != null) {
                 rider.teleportTo(worm.getX(), worm.getY() + 2, worm.getZ());
-                boolean mounted = rider.startRiding(worm, true, true);
+                boolean mounted = rider.startRiding(worm, true);
                 IceAndFire.LOGGER.info("[nettest] worm mounted {} age {} scale {} at {}", mounted, worm.getWormAge(), worm.getDeathwormScale(), worm.blockPosition().toShortString());
             }
         }
         if (serverTicks == 80 && dragon != null) {
-            boolean mounted = rider.startRiding(dragon, true, true);
+            boolean mounted = rider.startRiding(dragon, true);
             IceAndFire.LOGGER.info("[nettest] mounted {} stage {}", mounted, dragon.getDragonStage());
         }
         if (serverTicks % 20 == 0) {
@@ -208,7 +208,7 @@ public class NetTest {
         private static void countVehicleMotion(Object packet) {
             if (packet instanceof net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket motion && motion.getId() == vehicleId) {
                 vehicleMotions++;
-                lastVehicleMotion = motion.getMovement().toString();
+                lastVehicleMotion = motion.getXa() + ", " + motion.getYa() + ", " + motion.getZa();
             }
         }
 
@@ -454,7 +454,7 @@ public class NetTest {
 
         private static void finish(Minecraft mc) {
             IceAndFire.LOGGER.info("[nettest] client DONE, failed checks: {}", fails);
-            mc.disconnectFromWorld(net.minecraft.network.chat.Component.literal("nettest done"));
+            mc.disconnectWithProgressScreen();
             mc.stop();
         }
     }

@@ -1,7 +1,5 @@
 package com.github.alexthe666.iceandfire.client.render.entity;
 import com.github.alexthe666.iceandfire.client.render.IafBufferSource;
-import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 
 import net.minecraft.util.ARGB;
 import dev.vladeezyy.rampart.client.model.AdvancedEntityModel;
@@ -15,7 +13,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
@@ -24,10 +22,10 @@ import org.jetbrains.annotations.NotNull;
 
 public class RenderCockatrice extends IafMobRenderer<EntityCockatrice, AdvancedEntityModel<EntityCockatrice>> {
 
-    public static final Identifier TEXTURE_ROOSTER = Identifier.parse("iceandfire:textures/models/cockatrice/cockatrice_0.png");
-    public static final Identifier TEXTURE_HEN = Identifier.parse("iceandfire:textures/models/cockatrice/cockatrice_1.png");
-    public static final Identifier TEXTURE_ROOSTER_CHICK = Identifier.parse("iceandfire:textures/models/cockatrice/cockatrice_0_chick.png");
-    public static final Identifier TEXTURE_HEN_CHICK = Identifier.parse("iceandfire:textures/models/cockatrice/cockatrice_1_chick.png");
+    public static final ResourceLocation TEXTURE_ROOSTER = ResourceLocation.parse("iceandfire:textures/models/cockatrice/cockatrice_0.png");
+    public static final ResourceLocation TEXTURE_HEN = ResourceLocation.parse("iceandfire:textures/models/cockatrice/cockatrice_1.png");
+    public static final ResourceLocation TEXTURE_ROOSTER_CHICK = ResourceLocation.parse("iceandfire:textures/models/cockatrice/cockatrice_0_chick.png");
+    public static final ResourceLocation TEXTURE_HEN_CHICK = ResourceLocation.parse("iceandfire:textures/models/cockatrice/cockatrice_1_chick.png");
     public static final ModelCockatrice ADULT_MODEL = new ModelCockatrice();
     public static final ModelCockatriceChick BABY_MODEL = new ModelCockatriceChick();
 
@@ -62,18 +60,17 @@ public class RenderCockatrice extends IafMobRenderer<EntityCockatrice, AdvancedE
     }
 
     @Override
-    public void submit(IafMobRenderState iafState, PoseStack matrixStackIn, SubmitNodeCollector iafCollector, CameraRenderState iafCamera) {
+    public void render(@NotNull IafMobRenderState iafState, @NotNull PoseStack matrixStackIn, @NotNull MultiBufferSource iafCollector, int packedLight) {
         IafBufferSource bufferIn = new IafBufferSource();
         EntityCockatrice entityIn = (EntityCockatrice) iafState.pose.entity;
         float entityYaw = iafState.bodyRot;
         float partialTicks = iafState.partialTick;
-        int packedLightIn = iafState.lightCoords;
-        if (entityIn.isBaby()) {
+                if (entityIn.isBaby()) {
             model = BABY_MODEL;
         } else {
             model = ADULT_MODEL;
         }
-        super.submit(iafState, matrixStackIn, iafCollector, iafCamera);
+        super.render(iafState, matrixStackIn, iafCollector, packedLight);
         LivingEntity livingentity = entityIn.getTargetedEntity();
         boolean blindness = entityIn.hasEffect(MobEffects.BLINDNESS) || livingentity != null && livingentity.hasEffect(MobEffects.BLINDNESS);
         if (!blindness && livingentity != null && EntityGorgon.isEntityLookingAt(entityIn, livingentity, EntityCockatrice.VIEW_RADIUS) && EntityGorgon.isEntityLookingAt(livingentity, entityIn, EntityCockatrice.VIEW_RADIUS)) {
@@ -94,7 +91,7 @@ public class RenderCockatrice extends IafMobRenderer<EntityCockatrice, AdvancedE
     }
 
     @Override
-    protected Identifier getTexture(EntityCockatrice cockatrice) {
+    protected ResourceLocation getTexture(EntityCockatrice cockatrice) {
         if (cockatrice.isBaby()) {
             return cockatrice.isHen() ? TEXTURE_HEN_CHICK : TEXTURE_ROOSTER_CHICK;
         } else {

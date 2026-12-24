@@ -40,7 +40,7 @@ public class ItemLichStaff extends Item {
             worldIn.addFreshEntity(charge);
             charge.shoot(d2, d3, d4, 1, 1);
             playerIn.playSound(SoundEvents.ZOMBIE_INFECT, 1F, 0.75F + 0.5F * playerIn.getRandom().nextFloat());
-            itemStackIn.hurtAndBreak(1, playerIn, hand.asEquipmentSlot());
+            itemStackIn.hurtAndBreak(1, playerIn, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
             playerIn.getCooldowns().addCooldown(itemStackIn, 4);
         }
         return InteractionResult.SUCCESS;

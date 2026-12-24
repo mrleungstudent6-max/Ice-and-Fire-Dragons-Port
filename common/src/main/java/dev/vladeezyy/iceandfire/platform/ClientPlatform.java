@@ -3,7 +3,7 @@ package dev.vladeezyy.iceandfire.platform;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,4 +28,7 @@ public interface ClientPlatform {
 
     /** Adds a key binding to the controls */
     void registerKeyMapping(net.minecraft.client.KeyMapping mapping);
+
+    /** The layer of the chunk a block is drawn in (cutout, translucent) */
+    void setRenderLayer(net.minecraft.world.level.block.Block block, net.minecraft.client.renderer.chunk.ChunkSectionLayer layer);
 }

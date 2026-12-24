@@ -1,6 +1,7 @@
 package com.github.alexthe666.iceandfire.entity.ai;
 import com.github.alexthe666.iceandfire.entity.util.IafSelectors;
 
+import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public class DragonAITargetNonTamed<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
-    /** Mobs are searched this far above and below the dragon (it was the whole follow range, 256+ blocks high) */
+    /** Config: mobs are searched this far above and below the dragon (as in 1.20.1: the whole follow range) */
     private static final double MOB_VERTICAL_REACH = 32.0D;
     /** Asleep, only a player this close wakes the dragon (squared below) */
     private static final double SLEEP_WAKE_DISTANCE = 4.0D;
@@ -70,10 +71,10 @@ public class DragonAITargetNonTamed<T extends LivingEntity> extends NearestAttac
                 this.targetConditions.range(followDistance), this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
             return;
         }
-        // Mobs: +-32 blocks of height (cave mobs deep below are skipped); airborne, down to 32 below the ground under it
-        double up = Math.min(followDistance, MOB_VERTICAL_REACH);
+        // Mobs, with the height limited: +-32 blocks of height (cave mobs deep below are skipped); airborne, down to 32 below the ground under it
+        double up = IafConfig.limitWildDragonSearchHeight ? Math.min(followDistance, MOB_VERTICAL_REACH) : followDistance;
         double down = up;
-        if (dragon.isFlying() || dragon.isHovering()) {
+        if (IafConfig.limitWildDragonSearchHeight && (dragon.isFlying() || dragon.isHovering())) {
             int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, this.dragon.getBlockX(), this.dragon.getBlockZ());
             down = Math.min(followDistance, Math.max(down, box.minY - ground + MOB_VERTICAL_REACH));
         }

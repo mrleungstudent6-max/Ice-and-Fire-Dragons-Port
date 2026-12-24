@@ -99,15 +99,15 @@ public class TileEntityMyrmexCocoon extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    public void startOpen(@NotNull net.minecraft.world.entity.ContainerUser user) {
+    public void startOpen(@NotNull net.minecraft.world.entity.player.Player user) {
         this.unpackLootTable(null);
-        user.getLivingEntity().level().playLocalSound(this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), SoundEvents.SLIME_JUMP, SoundSource.BLOCKS, 1, 1, false);
+        user.level().playLocalSound(this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), SoundEvents.SLIME_JUMP, SoundSource.BLOCKS, 1, 1, false);
     }
 
     @Override
-    public void stopOpen(@NotNull net.minecraft.world.entity.ContainerUser user) {
+    public void stopOpen(@NotNull net.minecraft.world.entity.player.Player user) {
         this.unpackLootTable(null);
-        user.getLivingEntity().level().playLocalSound(this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.BLOCKS, 1, 1, false);
+        user.level().playLocalSound(this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.BLOCKS, 1, 1, false);
     }
 
     @Override

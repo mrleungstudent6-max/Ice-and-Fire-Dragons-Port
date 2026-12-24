@@ -37,7 +37,7 @@ public class BlockElementalFlower extends net.minecraft.world.level.block.Vegeta
                 .ignitedByLava()
                 .pushReaction(PushReaction.DESTROY)
                 .noOcclusion()
-                .noCollision()
+                .noCollission()
                 .dynamicShape()
                 .randomTicks()
                 .sound(SoundType.GRASS)

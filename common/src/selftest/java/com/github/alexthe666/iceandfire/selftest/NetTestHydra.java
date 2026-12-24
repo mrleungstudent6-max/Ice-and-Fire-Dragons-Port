@@ -91,7 +91,7 @@ final class NetTestHydra {
         player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 20000, 0, false, false));
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
         // a flat stone yard, cleared above, 300 blocks from the spawn: no other mob on it
-        BlockPos spawn = level.getRespawnData().pos();
+        BlockPos spawn = level.getSharedSpawnPos();
         int x0 = spawn.getX() + 300;
         int z0 = spawn.getZ();
         int top = Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x0, z0), level.getSeaLevel() + 1);
@@ -368,7 +368,7 @@ final class NetTestHydra {
             check("the hydra died on the client", sawDying && removedAt > 0, "seen dying " + sawDying + ", removed " + (removedAt > 0));
             check("stayed connected", mc.getConnection() != null && mc.getConnection().getConnection().isConnected(), "to the end");
             IceAndFire.LOGGER.info("[nettest] client DONE, failed checks: {}", fails);
-            mc.disconnectFromWorld(net.minecraft.network.chat.Component.literal("nettest done"));
+            mc.disconnectWithProgressScreen();
             mc.stop();
         }
     }

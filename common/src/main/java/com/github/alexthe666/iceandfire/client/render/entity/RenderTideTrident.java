@@ -11,12 +11,12 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public class RenderTideTrident extends IafEntityRenderer<EntityTideTrident> {
-    public static final Identifier TRIDENT = Identifier.parse("iceandfire:textures/models/misc/tide_trident.png");
+    public static final ResourceLocation TRIDENT = ResourceLocation.parse("iceandfire:textures/models/misc/tide_trident.png");
     private final ModelTideTrident tridentModel = new ModelTideTrident();
 
     public RenderTideTrident(EntityRendererProvider.Context context) {
@@ -36,7 +36,7 @@ public class RenderTideTrident extends IafEntityRenderer<EntityTideTrident> {
     /**
      * Returns the location of an entity's texture.
      */
-    public @NotNull Identifier getTextureLocation(@NotNull EntityTideTrident entity) {
+    public @NotNull ResourceLocation getTextureLocation(@NotNull EntityTideTrident entity) {
         return TRIDENT;
     }
 

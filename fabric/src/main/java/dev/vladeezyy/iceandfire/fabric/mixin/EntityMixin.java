@@ -30,8 +30,8 @@ public abstract class EntityMixin {
         }
     }
 
-    @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;ZZ)Z", at = @At("RETURN"))
-    private void iceandfire$mount(Entity vehicle, boolean force, boolean sendEventAndTriggers, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;Z)Z", at = @At("RETURN"))
+    private void iceandfire$mount(Entity vehicle, boolean force, CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ()) {
             IafBus.post(new EntityMountEvent((Entity) (Object) this, vehicle, true));
         }

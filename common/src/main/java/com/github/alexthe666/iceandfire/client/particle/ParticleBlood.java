@@ -6,17 +6,15 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.state.QuadParticleRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public class ParticleBlood extends SingleQuadParticle {
-    private static final Identifier BLOOD = Identifier.parse("iceandfire:textures/particles/blood.png");
+public class ParticleBlood extends IafQuadParticle {
+    private static final ResourceLocation BLOOD = ResourceLocation.parse("iceandfire:textures/particles/blood.png");
 
     public ParticleBlood(ClientLevel world, double x, double y, double z) {
         super(world, x, y, z, 0, Math.random() * (double) 0.2F + 0.1, 0, IafParticleSprites.get(BLOOD));
@@ -25,7 +23,7 @@ public class ParticleBlood extends SingleQuadParticle {
     }
 
     @Override
-    public void extract(QuadParticleRenderState iafRenderState, Camera renderInfo, float partialTicks) {
+    public void render(VertexConsumer iafRenderState, Camera renderInfo, float partialTicks) {
         quadSize = 0.125F * (this.lifetime - (this.age));
         quadSize = quadSize * 0.09F;
         xd *= 0.75D;
@@ -34,7 +32,7 @@ public class ParticleBlood extends SingleQuadParticle {
         if (age > this.getLifetime()) {
             this.remove();
         }
-        super.extract(iafRenderState, renderInfo, partialTicks);
+        super.render(iafRenderState, renderInfo, partialTicks);
     }
 
 
@@ -47,9 +45,5 @@ public class ParticleBlood extends SingleQuadParticle {
         return 3;
     }
 
-    @Override
-    protected Layer getLayer() {
-        return Layer.TRANSLUCENT;
-    }
 
 }

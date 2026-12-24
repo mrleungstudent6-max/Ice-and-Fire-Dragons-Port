@@ -176,9 +176,11 @@ public class ItemDragonHorn extends Item {
     private static CompoundTag getEntityTag(ItemStack stack) {
         CompoundTag tag = ItemNbt.view(stack).getCompoundOrEmpty("EntityTag");
         if (tag.isEmpty()) {
-            net.minecraft.world.item.component.TypedEntityData<EntityType<?>> entityData = stack.get(DataComponents.ENTITY_DATA);
+            net.minecraft.world.item.component.CustomData entityData = stack.get(DataComponents.ENTITY_DATA);
             if (entityData != null) {
-                return entityData.copyTagWithoutId();
+                CompoundTag stored = entityData.copyTag();
+                stored.remove("id");
+                return stored;
             }
         }
         return tag.copy();

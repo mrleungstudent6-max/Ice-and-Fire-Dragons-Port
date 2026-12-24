@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.client.render.entity.layer;
 
 import net.minecraft.client.renderer.entity.state.EntityRenderState;import com.github.alexthe666.iceandfire.client.render.IafBufferSource;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.github.alexthe666.iceandfire.client.render.SubmitNodeCollector;
 import com.github.alexthe666.iceandfire.client.render.entity.IafMobRenderState;
 
 import net.minecraft.util.ARGB;
@@ -19,7 +19,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.animal.equine.HorseModel;
+import net.minecraft.client.model.HorseModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.QuadrupedModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -143,13 +143,15 @@ public class LayerDragonRider extends IafEntityLayer<EntityDragonBase, IafMobRen
     }
 
 
+    private static <E extends Entity, R extends EntityRenderState> void renderAt(EntityRenderer<? super E, R> renderer, E entity, float partialTicks, PoseStack matrixStack, SubmitNodeCollector collector, int packedLight) {
+        renderer.render(renderer.createRenderState(entity, partialTicks), matrixStack, collector.buffers(), packedLight);
+    }
+
     public <E extends Entity> void renderEntity(E entityIn, int x, int y, int z, float yaw, float partialTicks, PoseStack matrixStack, SubmitNodeCollector collector, int packedLight) {
-        // 26.x: the rider's render state, submitted where the dragon holds it (its own render is cancelled while it rides)
+        // the rider where the dragon holds it (its own render is cancelled while it rides), without its shadow
         EntityRenderDispatcher manager = Minecraft.getInstance().getEntityRenderDispatcher();
         try {
-            EntityRenderState state = manager.extractEntity(entityIn, partialTicks);
-            state.shadowPieces.clear();
-            manager.submit(state, Minecraft.getInstance().gameRenderer.getLevelRenderState().cameraRenderState, 0, 0, 0, matrixStack, collector);
+            renderAt(manager.getRenderer(entityIn), entityIn, partialTicks, matrixStack, collector, packedLight);
         } catch (Throwable throwable3) {
             CrashReport crashreport = CrashReport.forThrowable(throwable3, "Rendering entity in world");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Entity being rendered");

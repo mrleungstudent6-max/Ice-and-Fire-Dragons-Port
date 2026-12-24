@@ -1,22 +1,22 @@
 package com.github.alexthe666.iceandfire.client.render;
 
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.renderer.MultiBufferSource;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.IafItemRenderers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
-import org.joml.Vector3fc;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Consumer;
+import java.util.Set;
 
 /**
  * The items the mod draws in code (1.21.1: builtin/entity models with a BlockEntityWithoutLevelRenderer): a special
@@ -25,7 +25,7 @@ import java.util.function.Consumer;
  * without the field the context of the call is used.
  */
 public class IafItemSpecialRenderer implements SpecialModelRenderer<ItemStack> {
-    public static final Identifier ID = Identifier.fromNamespaceAndPath(IceAndFire.MODID, "item_renderer");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "item_renderer");
     private final Kind kind;
     private final ItemDisplayContext display;
 
@@ -35,13 +35,13 @@ public class IafItemSpecialRenderer implements SpecialModelRenderer<ItemStack> {
     }
 
     @Override
-    public void submit(@Nullable ItemStack stack, ItemDisplayContext displayContext, PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, boolean hasFoil, int outlineColor) {
+    public void render(@Nullable ItemStack stack, ItemDisplayContext displayContext, PoseStack poseStack, MultiBufferSource target, int light, int overlay, boolean hasFoil) {
         if (stack == null) {
             return;
         }
         IafBufferSource buffers = new IafBufferSource();
         IafItemRenderers.renderer(this.kind).renderByItem(stack, this.display != ItemDisplayContext.NONE ? this.display : displayContext, poseStack, buffers, light, overlay);
-        buffers.submit(collector);
+        buffers.submit(target);
     }
 
     @Override
@@ -50,10 +50,10 @@ public class IafItemSpecialRenderer implements SpecialModelRenderer<ItemStack> {
     }
 
     @Override
-    public void getExtents(Consumer<Vector3fc> output) {
+    public void getExtents(Set<Vector3f> output) {
         // a block-sized cube, as the 1.21.1 builtin/entity items were drawn in
         for (int i = 0; i < 8; i++) {
-            output.accept(new Vector3f(i & 1, (i >> 1) & 1, (i >> 2) & 1));
+            output.add(new Vector3f(i & 1, (i >> 1) & 1, (i >> 2) & 1));
         }
     }
 
@@ -84,7 +84,7 @@ public class IafItemSpecialRenderer implements SpecialModelRenderer<ItemStack> {
         ).apply(i, Unbaked::new));
 
         @Override
-        public SpecialModelRenderer<ItemStack> bake(SpecialModelRenderer.BakingContext context) {
+        public SpecialModelRenderer<ItemStack> bake(EntityModelSet models) {
             return new IafItemSpecialRenderer(this.kind, this.display);
         }
 

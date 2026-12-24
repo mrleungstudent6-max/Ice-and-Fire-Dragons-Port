@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -73,7 +73,7 @@ public final class NeoForgePlatform implements Platform {
 
     @Override
     public boolean isClient() {
-        return FMLEnvironment.getDist().isClient();
+        return FMLEnvironment.dist.isClient();
     }
 
     @Override
@@ -91,7 +91,7 @@ public final class NeoForgePlatform implements Platform {
 
     @SuppressWarnings("unchecked")
     @Override
-    public void registerDataSerializer(Identifier id, net.minecraft.network.syncher.EntityDataSerializer<?> serializer) {
+    public void registerDataSerializer(ResourceLocation id, net.minecraft.network.syncher.EntityDataSerializer<?> serializer) {
         registerFor(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS).register(id.getPath(), () -> serializer);
     }
 
@@ -100,14 +100,14 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
-    public <R, T extends R> void register(ResourceKey<? extends Registry<R>> registry, Identifier id, Supplier<? extends T> factory) {
+    public <R, T extends R> void register(ResourceKey<? extends Registry<R>> registry, ResourceLocation id, Supplier<? extends T> factory) {
         registerFor(registry).register(id.getPath(), factory);
     }
 
     @Override
     public Item spawnEgg(Supplier<? extends EntityType<? extends Mob>> type, int background, int highlight, Item.Properties properties) {
         // 26.x: eggs have their own textures (no colors), entity types are registered before items
-        return new net.minecraft.world.item.SpawnEggItem(properties.spawnEgg(type.get()));
+        return new net.minecraft.world.item.SpawnEggItem(type.get(), properties);
     }
 
     @Override

@@ -2,10 +2,13 @@ package com.github.alexthe666.iceandfire.client.render.pathfinding;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.MNode;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.gizmos.GizmoStyle;
-import net.minecraft.gizmos.Gizmos;
-import net.minecraft.gizmos.TextGizmo;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShapeRenderer;
+import net.minecraft.client.renderer.debug.DebugRenderer;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -17,7 +20,7 @@ import java.util.Set;
 
 /**
  * The pathfinding debug view (the original's, from Minecolonies): a small box per node, a line to its parent and the
- * cost of the nodes near the camera. 26.x draws it with vanilla's debug gizmos (the original drew its own quads).
+ * cost of the nodes near the camera. Drawn with vanilla's debug renderer (the original drew its own quads).
  */
 public class PathfindingDebugRenderer {
     /**
@@ -36,7 +39,7 @@ public class PathfindingDebugRenderer {
     public static Set<MNode> lastDebugNodesPath = new HashSet<>();
 
     /**
-     * Adds the debug view of the last synced path to the frame's gizmos (call inside a gizmo collection).
+     * Draws the debug view of the last synced path.
      */
     public static void render() {
         if (lastDebugNodesVisited.isEmpty() && lastDebugNodesNotVisited.isEmpty() && lastDebugNodesPath.isEmpty()) {
@@ -64,25 +67,28 @@ public class PathfindingDebugRenderer {
     }
 
     private static void debugDrawNode(final MNode n, final int argbColor) {
+        final MultiBufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        final Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        final PoseStack poseStack = new PoseStack();
         final double x = n.pos.getX() + 0.375D, y = n.pos.getY() + 0.375D, z = n.pos.getZ() + 0.375D;
-        Gizmos.cuboid(new AABB(x, y, z, x + 0.25D, y + 0.25D, z + 0.25D), GizmoStyle.fill(argbColor));
+        DebugRenderer.renderFilledBox(poseStack, buffers, new AABB(x, y, z, x + 0.25D, y + 0.25D, z + 0.25D).move(camera.reverse()), ARGB.redFloat(argbColor), ARGB.greenFloat(argbColor), ARGB.blueFloat(argbColor), 1.0F);
 
         if (n.parent != null) {
             final Vec3 center = new Vec3(x + 0.125D, y + 0.125D, z + 0.125D);
             final Vec3 parent = new Vec3(n.parent.pos.getX() + 0.5D, n.parent.pos.getY() + 0.5D, n.parent.pos.getZ() + 0.5D);
-            Gizmos.line(center, parent, 0xffbfbfbf);
+            ShapeRenderer.renderVector(poseStack, buffers.getBuffer(RenderType.lines()), center.subtract(camera).toVector3f(), parent.subtract(center), 0xffbfbfbf);
         }
 
         final Entity entity = Minecraft.getInstance().getCameraEntity();
         if (entity != null && n.pos.closerThan(entity.blockPosition(), 5d)) {
-            renderDebugText(n, x + 0.125D, y + 0.75D, z + 0.125D);
+            renderDebugText(n, poseStack, buffers, x + 0.125D, y + 0.75D, z + 0.125D);
         }
     }
 
-    private static void renderDebugText(@NotNull final MNode n, double x, double y, double z) {
+    private static void renderDebugText(@NotNull final MNode n, PoseStack poseStack, MultiBufferSource buffers, double x, double y, double z) {
         final String s1 = String.format("F: %.3f [%d]", n.getCost(), n.getCounterAdded());
         final String s2 = String.format("G: %.3f [%d]", n.getScore(), n.getCounterVisited());
-        Gizmos.billboardText(s1, new Vec3(x, y + 0.12D, z), TextGizmo.Style.whiteAndCentered());
-        Gizmos.billboardText(s2, new Vec3(x, y, z), TextGizmo.Style.whiteAndCentered());
+        DebugRenderer.renderFloatingText(poseStack, buffers, s1, x, y + 0.12D, z, 0xffffffff, 0.01F, true, 0.0F, true);
+        DebugRenderer.renderFloatingText(poseStack, buffers, s2, x, y, z, 0xffffffff, 0.01F, true, 0.0F, true);
     }
 }

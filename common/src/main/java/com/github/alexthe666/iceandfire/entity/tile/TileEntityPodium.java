@@ -129,11 +129,11 @@ public class TileEntityPodium extends BaseContainerBlockEntity implements Worldl
     }
 
     @Override
-    public void startOpen(@NotNull net.minecraft.world.entity.ContainerUser user) {
+    public void startOpen(@NotNull net.minecraft.world.entity.player.Player user) {
     }
 
     @Override
-    public void stopOpen(@NotNull net.minecraft.world.entity.ContainerUser user) {
+    public void stopOpen(@NotNull net.minecraft.world.entity.player.Player user) {
     }
 
     @Override

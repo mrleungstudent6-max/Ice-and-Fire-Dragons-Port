@@ -1,12 +1,11 @@
 package com.github.alexthe666.iceandfire.client.render.entity;
 
+import org.jetbrains.annotations.NotNull;
 import com.github.alexthe666.iceandfire.client.render.IafBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.world.entity.Entity;
 
 /**
@@ -33,13 +32,13 @@ public abstract class IafEntityRenderer<T extends Entity> extends EntityRenderer
 
     @Override
     @SuppressWarnings("unchecked")
-    public void submit(IafEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void render(@NotNull IafEntityRenderState state, @NotNull PoseStack poseStack, @NotNull MultiBufferSource collector, int packedLight) {
         if (state.entity != null) {
             IafBufferSource buffers = new IafBufferSource();
-            this.renderLegacy((T) state.entity, state.yRot, state.partialTick, poseStack, buffers, state.lightCoords);
+            this.renderLegacy((T) state.entity, state.yRot, state.partialTick, poseStack, buffers, packedLight);
             buffers.submit(collector);
         }
-        super.submit(state, poseStack, collector, camera);
+        super.render(state, poseStack, collector, packedLight);
     }
 
     /** 1.21.1's {@code render(entity, yaw, partialTicks, poseStack, buffers, light)} */

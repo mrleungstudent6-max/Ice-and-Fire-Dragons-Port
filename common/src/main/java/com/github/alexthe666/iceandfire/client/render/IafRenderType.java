@@ -10,11 +10,10 @@ import com.mojang.blaze3d.platform.SourceFactor;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
+import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.Util;
 
 import java.util.function.Function;
 
@@ -24,9 +23,9 @@ import java.util.function.Function;
  */
 public final class IafRenderType {
 
-    private static final Identifier STONE_TEXTURE = Identifier.parse("textures/block/stone.png");
+    private static final ResourceLocation STONE_TEXTURE = ResourceLocation.parse("textures/block/stone.png");
 
-    /** The vanilla entity pipeline (cutout, no cull, per-face lighting) with the uniforms of vanilla's entity snippet */
+    /** The vanilla entity pipeline (cutout, no cull) with the uniforms of vanilla's entity snippet */
     private static RenderPipeline.Builder entity(String location) {
         return RenderPipeline.builder()
             .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
@@ -40,7 +39,6 @@ public final class IafRenderType {
             .withSampler("Sampler1")
             .withSampler("Sampler2")
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
-            .withShaderDefine("PER_FACE_LIGHTING")
             .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
             .withCull(false);
     }
@@ -69,21 +67,29 @@ public final class IafRenderType {
         .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
         .build();
 
-    private static final RenderType DREADLANDS_PORTAL = RenderType.create("dreadlands_portal", RenderSetup.builder(DREAD_PORTAL_PIPELINE)
-        .withTexture("Sampler0", RenderDreadPortal.DREAD_PORTAL_BACKGROUND)
-        .withTexture("Sampler1", RenderDreadPortal.DREAD_PORTAL)
-        .createRenderSetup());
+    private static final RenderType DREADLANDS_PORTAL = RenderType.create("dreadlands_portal", 1536, false, false, DREAD_PORTAL_PIPELINE,
+        RenderType.CompositeState.builder().setTextureState(RenderStateShard.MultiTextureStateShard.builder()
+            .add(RenderDreadPortal.DREAD_PORTAL_BACKGROUND, false)
+            .add(RenderDreadPortal.DREAD_PORTAL, false)
+            .build()).createCompositeState(false));
 
-    private static final Function<Identifier, RenderType> GHOST = Util.memoize(texture -> RenderType.create("ghost_iaf",
-        RenderSetup.builder(GHOST_PIPELINE).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
-    private static final Function<Identifier, RenderType> STONE_CRACK = Util.memoize(texture -> RenderType.create("stone_entity_type_crack",
-        RenderSetup.builder(STONE_CRACK_PIPELINE).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
+    private static final Function<ResourceLocation, RenderType> GHOST = Util.memoize(texture -> entity("ghost_iaf", GHOST_PIPELINE, texture));
+    private static final Function<ResourceLocation, RenderType> STONE_CRACK = Util.memoize(texture -> entity("stone_entity_type_crack", STONE_CRACK_PIPELINE, texture));
+
+    /** A translucent entity type (texture, lightmap, overlay) on a pipeline of the mod */
+    private static RenderType entity(String name, RenderPipeline pipeline, ResourceLocation texture) {
+        return RenderType.create(name, 1536, false, true, pipeline, RenderType.CompositeState.builder()
+            .setTextureState(new RenderStateShard.TextureStateShard(texture, false))
+            .setLightmapState(RenderStateShard.LIGHTMAP)
+            .setOverlayState(RenderStateShard.OVERLAY)
+            .createCompositeState(false));
+    }
 
     private IafRenderType() {
     }
 
-    private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(IceAndFire.MODID, path);
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, path);
     }
 
     /** Pipelines the loader registers (NeoForge: RegisterRenderPipelinesEvent; Fabric precompiles them on use) */
@@ -91,13 +97,13 @@ public final class IafRenderType {
         return new RenderPipeline[]{GHOST_PIPELINE, STONE_CRACK_PIPELINE, DREAD_PORTAL_PIPELINE};
     }
 
-    public static RenderType getGhost(Identifier locationIn) {
+    public static RenderType getGhost(ResourceLocation locationIn) {
         return GHOST.apply(locationIn);
     }
 
     /** The ghost by day: vanilla's translucent entity (the original: cutout no-cull shader, translucent, no cull) */
-    public static RenderType getGhostDaytime(Identifier locationIn) {
-        return RenderTypes.entityTranslucent(locationIn);
+    public static RenderType getGhostDaytime(ResourceLocation locationIn) {
+        return RenderType.entityTranslucent(locationIn);
     }
 
     public static RenderType getDreadlandsPortal() {
@@ -106,15 +112,15 @@ public final class IafRenderType {
 
     /** A mob turned to stone: the stone texture with the cutout entity shader, culled (the original's state) */
     public static RenderType getStoneMobRenderType(float x, float y) {
-        return RenderTypes.entityCutout(STONE_TEXTURE);
+        return RenderType.entityCutout(STONE_TEXTURE);
     }
 
     /** Ice of a frozen mob: the translucent beacon beam shader (as the original) */
-    public static RenderType getIce(Identifier locationIn) {
-        return RenderTypes.beaconBeam(locationIn, true);
+    public static RenderType getIce(ResourceLocation locationIn) {
+        return RenderType.beaconBeam(locationIn, true);
     }
 
-    public static RenderType getStoneCrackRenderType(Identifier crackTex) {
+    public static RenderType getStoneCrackRenderType(ResourceLocation crackTex) {
         return STONE_CRACK.apply(crackTex);
     }
 }

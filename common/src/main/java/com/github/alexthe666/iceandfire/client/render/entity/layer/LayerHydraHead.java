@@ -1,9 +1,8 @@
 package com.github.alexthe666.iceandfire.client.render.entity.layer;
 
 import net.minecraft.client.renderer.texture.OverlayTexture;import com.github.alexthe666.iceandfire.client.render.IafBufferSource;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.github.alexthe666.iceandfire.client.render.SubmitNodeCollector;
 import com.github.alexthe666.iceandfire.client.render.entity.IafMobRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import dev.vladeezyy.rampart.client.model.AdvancedModelBox;
 import com.github.alexthe666.iceandfire.client.model.ModelHydraBody;
@@ -13,14 +12,14 @@ import com.github.alexthe666.iceandfire.entity.EntityHydra;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class LayerHydraHead extends IafEntityLayer<EntityHydra, IafMobRenderState, ModelHydraBody> {
-    public static final Identifier TEXTURE_STONE = Identifier.parse("iceandfire:textures/models/hydra/stone.png");
+    public static final ResourceLocation TEXTURE_STONE = ResourceLocation.parse("iceandfire:textures/models/hydra/stone.png");
     private static final float[][] TRANSLATE = new float[][]{
         {0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F},// 1 total heads
         {-0.15F, 0.15F, 0F, 0F, 0F, 0F, 0F, 0F, 0F},// 2 total heads
@@ -76,7 +75,7 @@ public class LayerHydraHead extends IafEntityLayer<EntityHydra, IafMobRenderStat
         matrixStackIn.pushPose();
         int heads = hydra.getHeadCount();
         translateToBody(model, matrixStackIn);
-        RenderType type = RenderTypes.entityCutout(stone ? TEXTURE_STONE : getHeadTexture(hydra));
+        RenderType type = RenderType.entityCutout(stone ? TEXTURE_STONE : getHeadTexture(hydra));
         for (int head = 1; head <= heads; head++) {
             matrixStackIn.pushPose();
             float bodyWidth = 0.5F;
@@ -90,7 +89,7 @@ public class LayerHydraHead extends IafEntityLayer<EntityHydra, IafMobRenderStat
     }
 
 
-    public static Identifier getHeadTexture(EntityHydra gorgon) {
+    public static ResourceLocation getHeadTexture(EntityHydra gorgon) {
         switch (gorgon.getVariant()) {
             default:
                 return RenderHydra.TEXUTURE_0;
@@ -101,7 +100,7 @@ public class LayerHydraHead extends IafEntityLayer<EntityHydra, IafMobRenderStat
         }
     }
 
-    public @NotNull Identifier getTextureLocation(EntityHydra gorgon) {
+    public @NotNull ResourceLocation getTextureLocation(EntityHydra gorgon) {
         switch (gorgon.getVariant()) {
             default:
                 return RenderHydra.TEXUTURE_0;

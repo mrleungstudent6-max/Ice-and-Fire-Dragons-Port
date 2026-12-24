@@ -205,11 +205,11 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements World
     }
 
     @Override
-    public void startOpen(@NotNull net.minecraft.world.entity.ContainerUser user) {
+    public void startOpen(@NotNull net.minecraft.world.entity.player.Player user) {
     }
 
     @Override
-    public void stopOpen(@NotNull net.minecraft.world.entity.ContainerUser user) {
+    public void stopOpen(@NotNull net.minecraft.world.entity.player.Player user) {
     }
 
     @Override

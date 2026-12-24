@@ -6,7 +6,7 @@ import com.github.alexthe666.iceandfire.entity.EntityDragonPart;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -194,7 +194,7 @@ public class StressTest {
         List<EntityType<?>> dragons = List.of(IafEntityRegistry.FIRE_DRAGON.get(), IafEntityRegistry.ICE_DRAGON.get(), IafEntityRegistry.LIGHTNING_DRAGON.get());
         List<EntityType<?>> others = new ArrayList<>();
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             String path = id.getPath();
             if (id.getNamespace().equals(IceAndFire.MODID) && !path.contains("dragon") && !path.contains("multipart") && type.getCategory() != net.minecraft.world.entity.MobCategory.MISC) {
                 others.add(type);

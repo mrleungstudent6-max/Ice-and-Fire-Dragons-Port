@@ -1,6 +1,5 @@
 package dev.vladeezyy.iceandfire.neoforge;
 
-import com.github.alexthe666.iceandfire.client.particle.IafAppearanceParticle;
 import com.github.alexthe666.iceandfire.client.render.IafItemModels;
 import com.github.alexthe666.iceandfire.client.render.IafItemSpecialRenderer;
 import com.github.alexthe666.iceandfire.client.render.IafRenderType;
@@ -10,11 +9,10 @@ import dev.vladeezyy.iceandfire.platform.ClientRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
@@ -66,7 +64,6 @@ public final class IceAndFireNeoForgeClient {
         modBus.addListener((RegisterRangeSelectItemModelPropertyEvent event) -> event.register(IafItemModels.ICE_OR_FIRE, IafItemModels.IceOrFire.MAP_CODEC));
         modBus.addListener((RegisterConditionalItemModelPropertyEvent event) -> event.register(IafItemModels.HAS_DRAGON, IafItemModels.HasDragon.MAP_CODEC));
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) -> NeoForgeClientPlatform.KEYS.forEach(event::register));
-        modBus.addListener((RegisterParticleGroupsEvent event) -> event.register(IafAppearanceParticle.GROUP, IafAppearanceParticle.Group::new));
         modBus.addListener((RegisterMenuScreensEvent event) -> IafGuiRegistry.register(new IafGuiRegistry.ScreenSink() {
             @Override
             public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor) {
@@ -110,7 +107,7 @@ public final class IceAndFireNeoForgeClient {
             }
 
             @Override
-            public @NotNull Identifier getArmorTexture(@NotNull ItemStack stack, EquipmentClientInfo.@NotNull LayerType type, EquipmentClientInfo.@NotNull Layer layer, @NotNull Identifier _default) {
+            public @NotNull ResourceLocation getArmorTexture(@NotNull ItemStack stack, EquipmentClientInfo.@NotNull LayerType type, EquipmentClientInfo.@NotNull Layer layer, @NotNull ResourceLocation _default) {
                 return IafItemRenderers.armorTexture(stack, _default);
             }
         };

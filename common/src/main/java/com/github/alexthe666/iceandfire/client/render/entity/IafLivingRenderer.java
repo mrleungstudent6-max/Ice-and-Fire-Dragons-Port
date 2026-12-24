@@ -3,7 +3,7 @@ package com.github.alexthe666.iceandfire.client.render.entity;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 
 /** {@link IafMobRenderer} for living entities that are not mobs (the dragon and myrmex eggs) */
@@ -25,10 +25,10 @@ public abstract class IafLivingRenderer<T extends LivingEntity, M extends Entity
         state.texture = this.getTexture(entity);
     }
 
-    protected abstract Identifier getTexture(T entity);
+    protected abstract ResourceLocation getTexture(T entity);
 
     @Override
-    public Identifier getTextureLocation(IafMobRenderState state) {
+    public ResourceLocation getTextureLocation(IafMobRenderState state) {
         return state.texture;
     }
 }

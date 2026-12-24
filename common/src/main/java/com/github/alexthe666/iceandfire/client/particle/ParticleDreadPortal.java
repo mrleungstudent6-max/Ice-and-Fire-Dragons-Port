@@ -6,18 +6,16 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.state.QuadParticleRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public class ParticleDreadPortal extends SingleQuadParticle {
-    private static final Identifier SNOWFLAKE = Identifier.parse("iceandfire:textures/particles/snowflake_0.png");
-    private static final Identifier SNOWFLAKE_BIG = Identifier.parse("iceandfire:textures/particles/snowflake_1.png");
+public class ParticleDreadPortal extends IafQuadParticle {
+    private static final ResourceLocation SNOWFLAKE = ResourceLocation.parse("iceandfire:textures/particles/snowflake_0.png");
+    private static final ResourceLocation SNOWFLAKE_BIG = ResourceLocation.parse("iceandfire:textures/particles/snowflake_1.png");
 
     private final boolean big;
 
@@ -28,20 +26,16 @@ public class ParticleDreadPortal extends SingleQuadParticle {
     }
 
     @Override
-    public void extract(QuadParticleRenderState iafRenderState, Camera renderInfo, float partialTicks) {
+    public void render(VertexConsumer iafRenderState, Camera renderInfo, float partialTicks) {
         this.setSprite(IafParticleSprites.get(big ? SNOWFLAKE_BIG : SNOWFLAKE));
         quadSize = 0.125F * (this.lifetime - (this.age));
         quadSize = quadSize * 0.09F;
         if (age > this.getLifetime()) {
             this.remove();
         }
-        super.extract(iafRenderState, renderInfo, partialTicks);
+        super.render(iafRenderState, renderInfo, partialTicks);
     }
 
-    @Override
-    protected Layer getLayer() {
-        return Layer.TRANSLUCENT;
-    }
 
 
     @Override

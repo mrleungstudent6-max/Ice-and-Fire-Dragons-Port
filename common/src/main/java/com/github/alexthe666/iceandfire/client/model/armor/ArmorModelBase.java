@@ -41,19 +41,23 @@ public class ArmorModelBase extends HumanoidModel<HumanoidRenderState> {
             super.setupAnim(state);
         }
         if (this.slot != null) {
-            // 1.21.1: HumanoidArmorLayer#setPartVisibility
-            boolean head = this.slot == net.minecraft.world.entity.EquipmentSlot.HEAD;
-            boolean chest = this.slot == net.minecraft.world.entity.EquipmentSlot.CHEST;
-            boolean legs = this.slot == net.minecraft.world.entity.EquipmentSlot.LEGS;
-            boolean feet = this.slot == net.minecraft.world.entity.EquipmentSlot.FEET;
-            this.head.visible = head;
-            this.hat.visible = head;
-            this.body.visible = chest || legs;
-            this.rightArm.visible = chest;
-            this.leftArm.visible = chest;
-            this.rightLeg.visible = legs || feet;
-            this.leftLeg.visible = legs || feet;
+            this.showSlot(this.slot);
         }
+    }
+
+    /** Shows the parts of an armor slot only (HumanoidArmorLayer#setPartVisibility) */
+    public void showSlot(net.minecraft.world.entity.EquipmentSlot slot) {
+        boolean head = slot == net.minecraft.world.entity.EquipmentSlot.HEAD;
+        boolean chest = slot == net.minecraft.world.entity.EquipmentSlot.CHEST;
+        boolean legs = slot == net.minecraft.world.entity.EquipmentSlot.LEGS;
+        boolean feet = slot == net.minecraft.world.entity.EquipmentSlot.FEET;
+        this.head.visible = head;
+        this.hat.visible = head;
+        this.body.visible = chest || legs;
+        this.rightArm.visible = chest;
+        this.leftArm.visible = chest;
+        this.rightLeg.visible = legs || feet;
+        this.leftLeg.visible = legs || feet;
     }
 
     private static void pose(ModelPart part, net.minecraft.core.Rotations rotations) {

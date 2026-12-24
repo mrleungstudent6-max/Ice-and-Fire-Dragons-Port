@@ -13,7 +13,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
@@ -75,7 +75,7 @@ public class EntityStymphalianFeather extends AbstractArrow {
             ItemStack copyBeforeUse = entity.getUseItem().copy();
             int i = 1 + Mth.floor(damage);
             InteractionHand Hand = entity.getUsedItemHand();
-            entity.getUseItem().hurtAndBreak(i, entity, Hand.asEquipmentSlot());
+            entity.getUseItem().hurtAndBreak(i, entity, net.minecraft.world.entity.LivingEntity.getSlotForHand(Hand));
             if (entity.getUseItem().isEmpty()) {
                 if (entity instanceof Player) {
                     dev.vladeezyy.iceandfire.platform.Platform.INSTANCE.onPlayerDestroyItem((Player) entity, copyBeforeUse, Hand);

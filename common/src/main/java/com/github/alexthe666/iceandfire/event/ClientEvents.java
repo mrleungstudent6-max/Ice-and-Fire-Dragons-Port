@@ -19,7 +19,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -40,8 +40,11 @@ import java.util.Random;
 @OnlyIn(Dist.CLIENT)
 public class ClientEvents {
 
-    /** assets/iceandfire/post_effect/siren.json (26.x post effect format; 26.x color_convolve has a fixed saturation) */
-    private static final Identifier SIREN_SHADER = Identifier.parse("iceandfire:siren");
+    /**
+     * assets/iceandfire/post_effect/siren.json (post effect format of 1.21.5 and later). color_convolve has a fixed saturation of 1.8 there: the matrices
+     * (original: 1, 0.4 and 0.6) are brought in by 0.8 / 1.8 to the luma, which gives the original's colors at its saturation of 0.8
+     */
+    private static final ResourceLocation SIREN_SHADER = ResourceLocation.parse("iceandfire:siren");
 
     private final Random rand = new Random();
 
@@ -56,10 +59,7 @@ public class ClientEvents {
     public void renderWorldLastEvent(@NotNull final RenderLevelStageEvent event)
     {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_CUTOUT_MIPPED_BLOCKS_BLOCKS) {
-            // 26.x: vanilla's debug gizmos (shown with the next frame)
-            try (net.minecraft.gizmos.Gizmos.TemporaryCollection ignored = net.minecraft.client.Minecraft.getInstance().levelRenderer.collectPerFrameGizmos()) {
-                com.github.alexthe666.iceandfire.client.render.pathfinding.PathfindingDebugRenderer.render();
-            }
+            com.github.alexthe666.iceandfire.client.render.pathfinding.PathfindingDebugRenderer.render();
         }
     }
 

@@ -5,14 +5,13 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 1.21.1-style drawing on 26.x: a {@link MultiBufferSource} that records what the mod's renderers draw (positions and
+ * 1.21.1-style drawing: a {@link MultiBufferSource} that records what the mod's renderers draw (positions and
  * normals already transformed by their pose stack, as 1.21.1 put them in the buffer) and hands the vertices to the
  * frame's {@link SubmitNodeCollector} as custom geometry with an identity pose, so the result is the same quads in
  * the same order per render type. For the code that draws by hand (projectiles, skulls, beams, overlays); the mobs'
@@ -34,8 +33,8 @@ public final class IafBufferSource implements MultiBufferSource {
         PoseStack.Pose pose = poseStack.last().copy();
         this.later().add(collector -> {
             PoseStack stackAt = new PoseStack();
-            stackAt.last().set(pose);
-            state.submit(stackAt, collector, light, overlay, 0);
+            IafLegacyRender.setPose(stackAt, pose);
+            collector.submitItem(stackAt, state, light, overlay);
         });
     }
 
@@ -44,8 +43,8 @@ public final class IafBufferSource implements MultiBufferSource {
         PoseStack.Pose pose = poseStack.last().copy();
         this.later().add(collector -> {
             PoseStack stackAt = new PoseStack();
-            stackAt.last().set(pose);
-            collector.submitBlock(stackAt, blockState, light, overlay, 0);
+            IafLegacyRender.setPose(stackAt, pose);
+            collector.submitBlock(stackAt, blockState, light, overlay);
         });
     }
 
@@ -64,7 +63,12 @@ public final class IafBufferSource implements MultiBufferSource {
         return this.later;
     }
 
-    /** Submits everything recorded and clears it */
+    /** Draws everything recorded and clears it */
+    public void submit(MultiBufferSource target) {
+        this.submit(new SubmitNodeCollector(target));
+    }
+
+    /** Draws everything recorded and clears it */
     public void submit(SubmitNodeCollector collector) {
         if (this.buffers == null && this.later == null) {
             return;
@@ -156,10 +160,6 @@ public final class IafBufferSource implements MultiBufferSource {
             return this;
         }
 
-        @Override
-        public VertexConsumer setLineWidth(float width) {
-            return this;
-        }
 
         void replay(VertexConsumer consumer) {
             for (int v = 0; v < this.count; v++) {

@@ -4,7 +4,7 @@ import com.github.alexthe666.iceandfire.entity.tile.IafTileEntityRegistry;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityGhostChest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
@@ -22,7 +22,7 @@ public class BlockGhostChest extends ChestBlock {
 
     public BlockGhostChest() {
         super(
-            IafTileEntityRegistry.GHOST_CHEST::get, net.minecraft.sounds.SoundEvents.CHEST_OPEN, net.minecraft.sounds.SoundEvents.CHEST_CLOSE,
+            IafTileEntityRegistry.GHOST_CHEST::get,
             dev.vladeezyy.iceandfire.platform.Registrar.blockProps()
                 .mapColor(MapColor.WOOD)
                 .instrument(NoteBlockInstrument.BASS)
@@ -38,7 +38,7 @@ public class BlockGhostChest extends ChestBlock {
     }
 
     @Override
-    protected @NotNull Stat<Identifier> getOpenChestStat() {
+    protected @NotNull Stat<ResourceLocation> getOpenChestStat() {
         return Stats.CUSTOM.get(Stats.TRIGGER_TRAPPED_CHEST);
     }
 

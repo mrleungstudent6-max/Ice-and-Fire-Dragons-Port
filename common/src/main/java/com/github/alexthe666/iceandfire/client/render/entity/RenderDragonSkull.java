@@ -1,5 +1,4 @@
 package com.github.alexthe666.iceandfire.client.render.entity;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import dev.vladeezyy.rampart.client.model.TabulaModel;
 import dev.vladeezyy.rampart.client.model.basic.BasicModelPart;
@@ -9,11 +8,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class RenderDragonSkull extends IafEntityRenderer<EntityDragonSkull> {
@@ -52,7 +51,7 @@ public class RenderDragonSkull extends IafEntityRenderer<EntityDragonSkull> {
         } else {
             model = fireDragonModel;
         }
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityTranslucent(getTextureLocation(entity)));
+        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity)));
         matrixStackIn.pushPose();
         matrixStackIn.mulPose(Axis.XP.rotationDegrees(-180.0F));
         matrixStackIn.mulPose(Axis.YN.rotationDegrees(-180.0F - entity.getYaw()));
@@ -67,7 +66,7 @@ public class RenderDragonSkull extends IafEntityRenderer<EntityDragonSkull> {
         matrixStackIn.popPose();
     }
 
-    public @NotNull Identifier getTextureLocation(EntityDragonSkull entity) {
+    public @NotNull ResourceLocation getTextureLocation(EntityDragonSkull entity) {
         if (entity.getDragonType() == 2) {
             return EnumDragonTextures.getLightningDragonSkullTextures(entity);
         }

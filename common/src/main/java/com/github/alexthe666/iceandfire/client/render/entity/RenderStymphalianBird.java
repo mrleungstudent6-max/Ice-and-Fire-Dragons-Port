@@ -5,12 +5,12 @@ import com.github.alexthe666.iceandfire.entity.EntityStymphalianBird;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class RenderStymphalianBird extends IafMobRenderer<EntityStymphalianBird, ModelStymphalianBird> {
 
-    public static final Identifier TEXTURE = Identifier.parse("iceandfire:textures/models/stymphalianbird/stymphalian_bird.png");
+    public static final ResourceLocation TEXTURE = ResourceLocation.parse("iceandfire:textures/models/stymphalianbird/stymphalian_bird.png");
 
     public RenderStymphalianBird(EntityRendererProvider.Context context) {
         super(context, new ModelStymphalianBird(), 0.6F);
@@ -24,7 +24,7 @@ public class RenderStymphalianBird extends IafMobRenderer<EntityStymphalianBird,
     }
 
     @Override
-    protected Identifier getTexture(EntityStymphalianBird cyclops) {
+    protected ResourceLocation getTexture(EntityStymphalianBird cyclops) {
         return TEXTURE;
     }
 

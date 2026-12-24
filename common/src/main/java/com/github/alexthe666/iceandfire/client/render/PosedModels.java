@@ -4,8 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.vladeezyy.rampart.client.model.basic.BasicEntityModel;
 import dev.vladeezyy.rampart.client.model.basic.BasicModelPart;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 
 /**
  * Models posed by hand (a trap's hinge, a trash can's lid, a bell's swing): 26.x draws the frame's models after all
@@ -22,7 +21,7 @@ public final class PosedModels {
 		collector.submitCustomGeometry(stack, type, (pose, consumer) -> {
 			poser.run();
 			PoseStack drawStack = new PoseStack();
-			drawStack.last().set(pose);
+			IafLegacyRender.setPose(drawStack, pose);
 			for (BasicModelPart part : model.parts()) {
 				part.render(drawStack, consumer, light, overlay, color);
 			}
@@ -34,7 +33,7 @@ public final class PosedModels {
 		collector.submitCustomGeometry(stack, type, (pose, consumer) -> {
 			poser.run();
 			PoseStack drawStack = new PoseStack();
-			drawStack.last().set(pose);
+			IafLegacyRender.setPose(drawStack, pose);
 			part.render(drawStack, consumer, light, overlay, color);
 		});
 	}

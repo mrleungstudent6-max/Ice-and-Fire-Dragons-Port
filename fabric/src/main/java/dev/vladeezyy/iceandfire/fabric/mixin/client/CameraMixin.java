@@ -16,16 +16,16 @@ public abstract class CameraMixin {
     protected abstract void setRotation(float yRot, float xRot);
 
     @Shadow
-    public abstract float yRot();
+    public abstract float getYRot();
 
     @Shadow
-    public abstract float xRot();
+    public abstract float getXRot();
 
     @Inject(method = "setup", at = @At("TAIL"))
-    private void iceandfire$angles(net.minecraft.world.level.Level level, net.minecraft.world.entity.Entity entity, boolean detached, boolean thirdPersonReverse, float partialTick, CallbackInfo ci) {
-        ViewportEvent.ComputeCameraAngles event = new ViewportEvent.ComputeCameraAngles((Camera) (Object) this, partialTick, this.yRot(), this.xRot(), 0);
+    private void iceandfire$angles(net.minecraft.world.level.BlockGetter level, net.minecraft.world.entity.Entity entity, boolean detached, boolean thirdPersonReverse, float partialTick, CallbackInfo ci) {
+        ViewportEvent.ComputeCameraAngles event = new ViewportEvent.ComputeCameraAngles((Camera) (Object) this, partialTick, this.getYRot(), this.getXRot(), 0);
         IafBus.post(event);
-        if (event.getYaw() != this.yRot() || event.getPitch() != this.xRot()) {
+        if (event.getYaw() != this.getYRot() || event.getPitch() != this.getXRot()) {
             this.setRotation(event.getYaw(), event.getPitch());
         }
     }

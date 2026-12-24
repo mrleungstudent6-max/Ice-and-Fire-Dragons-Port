@@ -3,7 +3,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import com.github.alexthe666.iceandfire.client.model.armor.ModelDragonsteelFireArmor;
 import com.github.alexthe666.iceandfire.client.model.armor.ModelDragonsteelIceArmor;
 import com.github.alexthe666.iceandfire.client.model.armor.ModelDragonsteelLightningArmor;
@@ -44,7 +44,7 @@ public class ItemDragonsteelArmor extends IafArmorItem implements IProtectAgains
     @Override
     public @NotNull ItemAttributeModifiers getDefaultAttributeModifiers(@NotNull ItemStack stack) {
         EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(this.type.getSlot());
-        Identifier id = Identifier.withDefaultNamespace("armor." + this.type.getName());
+        ResourceLocation id = ResourceLocation.withDefaultNamespace("armor." + this.type.getName());
         return ItemAttributeModifiers.builder()
                 .add(Attributes.ARMOR, new AttributeModifier(id, material.getDefenseForType(this.type), AttributeModifier.Operation.ADD_VALUE), group)
                 .add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, material.getToughness(), AttributeModifier.Operation.ADD_VALUE), group)
@@ -69,13 +69,13 @@ public class ItemDragonsteelArmor extends IafArmorItem implements IProtectAgains
     }
 
     @Override
-    public Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot) {
+    public ResourceLocation getArmorTexture(ItemStack stack, EquipmentSlot slot) {
         if (material == DRAGONSTEEL_FIRE_ARMOR_MATERIAL) {
-            return Identifier.parse("iceandfire:textures/models/armor/armor_dragonsteel_fire" + (slot == EquipmentSlot.LEGS ? "_legs.png" : ".png"));
+            return ResourceLocation.parse("iceandfire:textures/models/armor/armor_dragonsteel_fire" + (slot == EquipmentSlot.LEGS ? "_legs.png" : ".png"));
         } else if (material == DRAGONSTEEL_ICE_ARMOR_MATERIAL) {
-            return Identifier.parse("iceandfire:textures/models/armor/armor_dragonsteel_ice" + (slot == EquipmentSlot.LEGS ? "_legs.png" : ".png"));
+            return ResourceLocation.parse("iceandfire:textures/models/armor/armor_dragonsteel_ice" + (slot == EquipmentSlot.LEGS ? "_legs.png" : ".png"));
         } else {
-            return Identifier.parse("iceandfire:textures/models/armor/armor_dragonsteel_lightning" + (slot == EquipmentSlot.LEGS ? "_legs.png" : ".png"));
+            return ResourceLocation.parse("iceandfire:textures/models/armor/armor_dragonsteel_lightning" + (slot == EquipmentSlot.LEGS ? "_legs.png" : ".png"));
         }
     }
 }

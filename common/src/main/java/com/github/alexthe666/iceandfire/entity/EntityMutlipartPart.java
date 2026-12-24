@@ -118,7 +118,7 @@ public abstract class EntityMutlipartPart extends Entity {
     }
 
     public void setParentId(@Nullable UUID uniqueId) {
-        this.entityData.set(PARENT_UUID, (Optional.ofNullable(uniqueId)).map(EntityReference::of));
+        this.entityData.set(PARENT_UUID, (Optional.ofNullable(uniqueId)).map(EntityReference::new));
         this.cachedParent = null;
     }
 

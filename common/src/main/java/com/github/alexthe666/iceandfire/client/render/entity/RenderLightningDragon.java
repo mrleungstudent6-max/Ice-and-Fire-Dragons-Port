@@ -1,8 +1,6 @@
 package com.github.alexthe666.iceandfire.client.render.entity;
 
 import com.github.alexthe666.iceandfire.client.render.IafBufferSource;
-import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.ARGB;
 import dev.vladeezyy.rampart.client.model.AdvancedEntityModel;
 import com.github.alexthe666.iceandfire.client.particle.LightningBoltData;
@@ -42,8 +40,8 @@ public class RenderLightningDragon extends RenderDragonBase {
     }
 
     @Override
-    public void submit(@NotNull IafMobRenderState state, @NotNull PoseStack matrixStackIn, @NotNull SubmitNodeCollector collector, @NotNull CameraRenderState camera) {
-        super.submit(state, matrixStackIn, collector, camera);
+    public void render(@NotNull IafMobRenderState state, @NotNull PoseStack matrixStackIn, @NotNull MultiBufferSource collector, int packedLight) {
+        super.render(state, matrixStackIn, collector, packedLight);
         if (!(state.pose.entity instanceof EntityLightningDragon lightningDragon)) {
             return;
         }

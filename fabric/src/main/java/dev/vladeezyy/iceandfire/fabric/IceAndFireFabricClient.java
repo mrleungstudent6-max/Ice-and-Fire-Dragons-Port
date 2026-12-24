@@ -2,21 +2,19 @@ package dev.vladeezyy.iceandfire.fabric;
 
 import java.util.List;
 import java.util.ArrayList;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.Minecraft;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent;
+import com.github.alexthe666.iceandfire.client.model.armor.ArmorModelBase;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import dev.vladeezyy.iceandfire.platform.ClientRecipes;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.github.alexthe666.iceandfire.recipe.IafRecipeRegistry;
 import com.github.alexthe666.iceandfire.client.render.IafItemSpecialRenderer;
 import com.github.alexthe666.iceandfire.client.render.IafItemModels;
 import com.github.alexthe666.iceandfire.CommonProxy;
@@ -70,14 +68,11 @@ public final class IceAndFireFabricClient implements ClientModInitializer {
         RangeSelectItemModelProperties.ID_MAPPER.put(IafItemModels.ICE_OR_FIRE, IafItemModels.IceOrFire.MAP_CODEC);
         ConditionalItemModelProperties.ID_MAPPER.put(IafItemModels.HAS_DRAGON, IafItemModels.HasDragon.MAP_CODEC);
         registerArmorRenderers();
-        // the appearance particles (ghost, siren) draw as a group of their own (NeoForge: RegisterParticleGroupsEvent)
-        net.fabricmc.fabric.api.client.particle.v1.ParticleRendererRegistry.register(com.github.alexthe666.iceandfire.client.particle.IafAppearanceParticle.GROUP, com.github.alexthe666.iceandfire.client.particle.IafAppearanceParticle.Group::new);
         // the pathfinding debug lines (NeoForge: RenderLevelStageEvent after the opaque blocks)
         WorldRenderEvents.BEFORE_ENTITIES.register(context -> IafBus.post(new RenderLevelStageEvent(
             RenderLevelStageEvent.Stage.AFTER_CUTOUT_MIPPED_BLOCKS_BLOCKS, new PoseStack(), Minecraft.getInstance().getDeltaTracker())));
-        // the dragon forge recipes for JEI (26.x clients only get the recipe serializers the server syncs)
-        ClientRecipeSynchronizedEvent.EVENT.register((client, recipes) -> ClientRecipes.setDragonForge(
-            recipes.getAllOfType(IafRecipeRegistry.DRAGON_FORGE_TYPE.get()).stream().map(RecipeHolder::value).toList()));
+        // the dragon forge recipes for the forge screen and JEI
+        ClientPlayNetworking.registerGlobalReceiver(DragonForgeRecipesPayload.TYPE, (payload, context) -> ClientRecipes.setDragonForge(payload.recipes()));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -111,14 +106,15 @@ public final class IceAndFireFabricClient implements ClientModInitializer {
                 armor.add(entry.get());
             }
         }
-        ArmorRenderer.register((poseStack, collector, stack, state, slot, light, contextModel) -> {
-            @SuppressWarnings("unchecked")
-            Model<HumanoidRenderState> model = (Model<HumanoidRenderState>) IafItemRenderers.armorModel(stack, contextModel);
-            Identifier texture = IafItemRenderers.armorTexture(stack, MissingTextureAtlasSprite.getLocation());
-            collector.submitModel(model, state, poseStack, RenderTypes.armorCutoutNoCull(texture), light, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor, null);
-            if (stack.hasFoil()) {
-                collector.order(1).submitModel(model, state, poseStack, RenderTypes.armorEntityGlint(), light, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor, null);
+        ArmorRenderer.register((poseStack, buffers, stack, state, slot, light, contextModel) -> {
+            Model model = IafItemRenderers.armorModel(stack, contextModel);
+            if (model instanceof ArmorModelBase armorModel) {
+                // the wearer's pose (players, armor stands and mobs), then the parts of the slot (HumanoidArmorLayer)
+                contextModel.copyPropertiesTo(armorModel);
+                armorModel.showSlot(slot);
             }
+            ResourceLocation texture = IafItemRenderers.armorTexture(stack, MissingTextureAtlasSprite.getLocation());
+            model.renderToBuffer(poseStack, ItemRenderer.getArmorFoilBuffer(buffers, RenderType.armorCutoutNoCull(texture), stack.hasFoil()), light, OverlayTexture.NO_OVERLAY);
         }, armor.toArray(Item[]::new));
     }
 }

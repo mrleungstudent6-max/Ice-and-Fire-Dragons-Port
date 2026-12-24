@@ -7,9 +7,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.state.QuadParticleRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -18,9 +16,9 @@ import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 
-public class ParticleDragonFlame extends SingleQuadParticle {
+public class ParticleDragonFlame extends IafQuadParticle {
 
-    private static final Identifier DRAGONFLAME = Identifier.parse("iceandfire:textures/particles/dragon_flame.png");
+    private static final ResourceLocation DRAGONFLAME = ResourceLocation.parse("iceandfire:textures/particles/dragon_flame.png");
     private final float dragonSize;
     private final double initialX;
     private final double initialY;
@@ -65,12 +63,12 @@ public class ParticleDragonFlame extends SingleQuadParticle {
     }
 
     @Override
-    public void extract(QuadParticleRenderState iafRenderState, Camera renderInfo, float partialTicks) {
+    public void render(VertexConsumer iafRenderState, Camera renderInfo, float partialTicks) {
         //TODO: use buffer stuff
         if (age > this.getLifetime()) {
             this.remove();
         }
-        super.extract(iafRenderState, renderInfo, partialTicks);
+        super.render(iafRenderState, renderInfo, partialTicks);
     }
 
     @Override
@@ -103,8 +101,4 @@ public class ParticleDragonFlame extends SingleQuadParticle {
         }
     }
 
-    @Override
-    protected Layer getLayer() {
-        return Layer.TRANSLUCENT;
-    }
 }

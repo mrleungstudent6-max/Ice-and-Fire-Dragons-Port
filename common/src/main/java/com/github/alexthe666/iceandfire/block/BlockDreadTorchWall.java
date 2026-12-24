@@ -26,7 +26,7 @@ public class BlockDreadTorchWall extends WallTorchBlock implements IDreadBlock {
                 .sound(SoundType.STONE)
                 .noOcclusion()
                 .dynamicShape()
-                .noCollision()
+                .noCollission()
                 .overrideLootTable(IafBlockRegistry.DREAD_TORCH.get().getLootTable()));
     }
 

@@ -13,7 +13,7 @@ public final class IafTicketTypes {
     public static final long SUMMON_TIMEOUT = 2_000L;
 
     /** Keeps the chunk of a summoned dragon loaded and ticking until it arrived; not saved, expires if the dragon never comes */
-    public static final RegistryEntry<TicketType, TicketType> SUMMONING_CRYSTAL = TICKET_TYPES.register("summoning_crystal", () -> new TicketType(SUMMON_TIMEOUT, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION));
+    public static final RegistryEntry<TicketType, TicketType> SUMMONING_CRYSTAL = TICKET_TYPES.register("summoning_crystal", () -> new TicketType(SUMMON_TIMEOUT, false, TicketType.TicketUse.LOADING_AND_SIMULATION));
 
     private IafTicketTypes() {}
 }
