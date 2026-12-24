@@ -10,7 +10,7 @@
 2026-12-22 用 Rampart `98e7eae` build 同測試（Minecraft 1.21.1）：
 
 - `./gradlew build`：NeoForge 同 Fabric 都成功。
-- Server self-test：NeoForge 96/96，Fabric 95/95（包括下面全部 config 選項嘅測試）。
+- Server self-test：NeoForge 97/97，Fabric 96/96（2026-12-24 重跑，包括下面全部 config 選項嘅測試）。
 - Client 場景（軟件渲染）：NeoForge 50/50（之前一次「mod particles drawn」fail，重跑通過）。
   Fabric 跑咗兩次，每次 49/50：第一次係 gorgon 整出嘅石像 0 個，第二次係「mod particles drawn」；兩項喺另一次都通過，睇落係測試時機問題，未查到根本原因。
 - 未測試：聲音、真人長時間遊玩、多人連線、由 1.20.1 升級真實存檔。
