@@ -18,7 +18,8 @@ public class RenderDreadHorse extends AbstractHorseRenderer<EntityDreadHorse, Eq
     private static final RenderType EYES = RenderType.eyes(TEXTURE_EYES);
 
     public RenderDreadHorse(EntityRendererProvider.Context context) {
-        super(context, new HorseModel(context.bakeLayer(ModelLayers.HORSE)), new HorseModel(context.bakeLayer(ModelLayers.HORSE_BABY)));
+        // the skeleton horse's layer: the same model without the 1.1 scale vanilla's horse layer has since 1.21.4 (1.21.1 drew it unscaled)
+        super(context, new HorseModel(context.bakeLayer(ModelLayers.SKELETON_HORSE)), new HorseModel(context.bakeLayer(ModelLayers.HORSE_BABY)));
         this.addLayer(new EyesLayer<>(this) {
             @Override
             public RenderType renderType() {
