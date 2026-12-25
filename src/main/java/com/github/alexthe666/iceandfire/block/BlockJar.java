@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.block;
 
+import com.mojang.serialization.MapCodec;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityJar;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
@@ -34,6 +35,11 @@ import org.jetbrains.annotations.Nullable;
 import static com.github.alexthe666.iceandfire.entity.tile.IafTileEntityRegistry.PIXIE_JAR;
 
 public class BlockJar extends BaseEntityBlock {
+
+    @Override
+    protected @NotNull MapCodec<? extends BlockJar> codec() {
+        return MapCodec.unit(this);
+    }
     protected static final VoxelShape AABB = Block.box(3, 0, 3, 13, 16, 13);
     public Item itemBlock;
     private final boolean empty;

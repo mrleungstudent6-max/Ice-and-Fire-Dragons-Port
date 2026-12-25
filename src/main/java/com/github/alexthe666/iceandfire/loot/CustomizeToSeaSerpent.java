@@ -1,11 +1,11 @@
 package com.github.alexthe666.iceandfire.loot;
 
+import java.util.List;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
 import com.github.alexthe666.iceandfire.entity.EntitySeaSerpent;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.item.ItemSeaSerpentScales;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
@@ -16,7 +16,9 @@ import org.jetbrains.annotations.NotNull;
 
 public class CustomizeToSeaSerpent extends LootItemConditionalFunction {
 
-    public CustomizeToSeaSerpent(LootItemCondition[] conditionsIn) {
+    public static final Codec<CustomizeToSeaSerpent> CODEC = RecordCodecBuilder.create(instance -> commonFields(instance).apply(instance, CustomizeToSeaSerpent::new));
+
+    public CustomizeToSeaSerpent(List<LootItemCondition> conditionsIn) {
         super(conditionsIn);
     }
 
@@ -39,20 +41,5 @@ public class CustomizeToSeaSerpent extends LootItemConditionalFunction {
     @Override
     public @NotNull LootItemFunctionType getType() {
         return IafLootRegistry.CUSTOMIZE_TO_SERPENT;
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<CustomizeToSeaSerpent> {
-        public Serializer() {
-            super();
-        }
-
-        @Override
-        public void serialize(@NotNull JsonObject object, @NotNull CustomizeToSeaSerpent functionClazz, @NotNull JsonSerializationContext serializationContext) {
-        }
-
-        @Override
-        public @NotNull CustomizeToSeaSerpent deserialize(@NotNull JsonObject object, @NotNull JsonDeserializationContext deserializationContext, LootItemCondition @NotNull [] conditionsIn) {
-            return new CustomizeToSeaSerpent(conditionsIn);
-        }
     }
 }

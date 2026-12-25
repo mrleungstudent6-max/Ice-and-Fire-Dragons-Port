@@ -1,5 +1,7 @@
 package paulevs.edenring.wood;
 
+import org.joml.Vector3f;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -73,8 +75,9 @@ public class EntityChair extends Entity {
 	public void push(Entity entity) {}
 
 	@Override
-	public double getPassengersRidingOffset() {
-		return 0.0;
+	protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+		// a player sits 0.6 under this point, it was 0.35 until 1.20.1
+		return new Vector3f(0, 0.25F, 0);
 	}
 
 	@Override

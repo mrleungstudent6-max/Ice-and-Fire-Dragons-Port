@@ -26,6 +26,7 @@ public class IafWorldData extends SavedData {
     }
 
     private static final String IDENTIFIER = IceAndFire.MODID + "_general";
+    private static final SavedData.Factory<IafWorldData> FACTORY = new SavedData.Factory<>(IafWorldData::new, IafWorldData::new, null);
     private static final EnumMap<FeatureType, ArrayList<Map.Entry<String, BlockPos>>> LAST_GENERATED = new EnumMap<>(FeatureType.class);
     static {
         LAST_GENERATED.put(FeatureType.SURFACE, new ArrayList<>());
@@ -43,7 +44,7 @@ public class IafWorldData extends SavedData {
         if (world instanceof ServerLevel) {
             ServerLevel overworld = world.getServer().getLevel(world.dimension());
             DimensionDataStorage storage = overworld.getDataStorage();
-            IafWorldData data = storage.computeIfAbsent(IafWorldData::new, IafWorldData::new, IDENTIFIER);
+            IafWorldData data = storage.computeIfAbsent(FACTORY, IDENTIFIER);
             data.setDirty();
 
             return data;

@@ -49,7 +49,7 @@ public class LimphiumBlock extends OverlayPlantBlock {
 	}
 	
 	@Override
-	public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state, boolean client) {
+	public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state) {
 		return false;
 	}
 	

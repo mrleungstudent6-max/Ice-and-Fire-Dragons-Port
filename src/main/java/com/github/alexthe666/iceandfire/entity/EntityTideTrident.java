@@ -26,14 +26,14 @@ public class EntityTideTrident extends ThrownTrident {
 
     public EntityTideTrident(EntityType<? extends ThrownTrident> type, Level worldIn) {
         super(type, worldIn);
-        tridentItem = new ItemStack(IafItemRegistry.TIDE_TRIDENT.get());
+        pickupItemStack = new ItemStack(IafItemRegistry.TIDE_TRIDENT.get());
     }
 
     public EntityTideTrident(Level worldIn, LivingEntity thrower, ItemStack thrownStackIn) {
         this(IafEntityRegistry.TIDE_TRIDENT.get(), worldIn);
         this.setPos(thrower.getX(), thrower.getEyeY() - 0.1F, thrower.getZ());
         this.setOwner(thrower);
-        tridentItem = thrownStackIn;
+        pickupItemStack = thrownStackIn;
         this.entityData.set(ID_LOYALTY, (byte) EnchantmentHelper.getLoyalty(thrownStackIn));
         this.entityData.set(ID_FOIL, thrownStackIn.hasFoil());
         int piercingLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PIERCING, thrownStackIn);
@@ -46,7 +46,7 @@ public class EntityTideTrident extends ThrownTrident {
         float f = 12.0F;
         if (entity instanceof LivingEntity) {
             LivingEntity livingentity = (LivingEntity) entity;
-            f += EnchantmentHelper.getDamageBonus(this.tridentItem, livingentity.getMobType());
+            f += EnchantmentHelper.getDamageBonus(this.pickupItemStack, livingentity.getMobType());
         }
 
         Entity entity1 = this.getOwner();
@@ -72,7 +72,7 @@ public class EntityTideTrident extends ThrownTrident {
         }
 
         float f1 = 1.0F;
-        if (this.level()instanceof ServerLevel && this.level().isThundering() && EnchantmentHelper.hasChanneling(this.tridentItem)) {
+        if (this.level()instanceof ServerLevel && this.level().isThundering() && EnchantmentHelper.hasChanneling(this.pickupItemStack)) {
             BlockPos blockpos = entity.blockPosition();
             if (this.level().canSeeSky(blockpos)) {
                 LightningBolt lightningboltentity = EntityType.LIGHTNING_BOLT.create(this.level());

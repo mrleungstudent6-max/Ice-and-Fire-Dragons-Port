@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.forge.common;
 
 import net.minecraft.core.Direction;
-import net.minecraft.core.BlockSource;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -19,16 +19,16 @@ public class ForgeSpawnEggItem extends SpawnEggItem {
     private static final DefaultDispenseItemBehavior DISPENSE = new DefaultDispenseItemBehavior() {
         @Override
         public ItemStack execute(BlockSource source, ItemStack stack) {
-            Direction face = source.getBlockState().getValue(DispenserBlock.FACING);
+            Direction face = source.state().getValue(DispenserBlock.FACING);
             EntityType<?> type = ((SpawnEggItem) stack.getItem()).getType(stack.getTag());
             try {
-                type.spawn(source.getLevel(), stack, null, source.getPos().relative(face), MobSpawnType.DISPENSER, face != Direction.UP, false);
+                type.spawn(source.level(), stack, null, source.pos().relative(face), MobSpawnType.DISPENSER, face != Direction.UP, false);
             } catch (Exception e) {
-                LOGGER.error("Error while dispensing spawn egg from dispenser at {}", source.getPos(), e);
+                LOGGER.error("Error while dispensing spawn egg from dispenser at {}", source.pos(), e);
                 return ItemStack.EMPTY;
             }
             stack.shrink(1);
-            source.getLevel().gameEvent(null, GameEvent.ENTITY_PLACE, source.getPos());
+            source.level().gameEvent(null, GameEvent.ENTITY_PLACE, source.pos());
             return stack;
         }
     };

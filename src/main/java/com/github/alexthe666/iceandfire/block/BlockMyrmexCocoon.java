@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.block;
 
+import com.mojang.serialization.MapCodec;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityMyrmexCocoon;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class BlockMyrmexCocoon extends BaseEntityBlock {
+    public static final MapCodec<BlockMyrmexCocoon> CODEC = simpleCodec(properties -> new BlockMyrmexCocoon());
+
+    @Override
+    protected @NotNull MapCodec<? extends BlockMyrmexCocoon> codec() {
+        return CODEC;
+    }
+
 
 
     public BlockMyrmexCocoon() {

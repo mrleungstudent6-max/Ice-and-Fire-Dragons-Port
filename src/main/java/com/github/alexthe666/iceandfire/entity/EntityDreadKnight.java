@@ -204,8 +204,8 @@ public class EntityDreadKnight extends EntityDreadMob implements IAnimatedEntity
     }
 
     @Override
-    public double getMyRidingOffset() {
-        return -0.6D;
+    protected float ridingOffset(@NotNull Entity vehicle) {
+        return -0.6F;
     }
 
     @Override

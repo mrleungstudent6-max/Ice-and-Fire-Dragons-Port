@@ -204,7 +204,6 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
 
     @Override
     public void render(@NotNull GuiGraphics ms, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(ms);
         super.render(ms, mouseX, mouseY, partialTicks);
         this.renderTooltip(ms, mouseX, mouseY);
         boolean flag = this.minecraft.player.isCreative();

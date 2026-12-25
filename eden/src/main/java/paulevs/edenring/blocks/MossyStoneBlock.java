@@ -45,7 +45,7 @@ public class MossyStoneBlock extends BaseBlock implements BonemealableBlock {
 	}
 
 	@Override
-	public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean client) {
+	public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
 		BlockState up = level.getBlockState(pos.above());
 		return up.isAir() || up.is(Blocks.STONE);
 	}

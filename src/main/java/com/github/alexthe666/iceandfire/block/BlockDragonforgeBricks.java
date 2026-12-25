@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.block;
 
+import com.mojang.serialization.MapCodec;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.DragonType;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforge;
@@ -28,6 +29,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class BlockDragonforgeBricks extends BaseEntityBlock implements IDragonProof {
+
+    @Override
+    protected @NotNull MapCodec<? extends BlockDragonforgeBricks> codec() {
+        return MapCodec.unit(this);
+    }
 
     public static final BooleanProperty GRILL = BooleanProperty.create("grill");
     private final int isFire;

@@ -277,13 +277,14 @@ public final class SelfTest implements ModInitializer {
         // every file of the mod's data must have loaded: counted from the files themselves
         var files = server.getResourceManager();
         long recipeFiles = files.listResources("recipes", id -> id.getNamespace().equals(IceAndFire.MODID) && id.getPath().endsWith(".json")).size();
-        long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.getId().getNamespace().equals(IceAndFire.MODID)).count();
+        long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.id().getNamespace().equals(IceAndFire.MODID)).count();
         check("every recipe file loaded", recipes == recipeFiles && recipes > 300, recipes + " of " + recipeFiles);
         List<String> emptyRecipes = new ArrayList<>();
-        server.getRecipeManager().getRecipes().stream().filter(r -> r.getId().getNamespace().equals(IceAndFire.MODID)).forEach(r -> {
+        server.getRecipeManager().getRecipes().stream().filter(r -> r.id().getNamespace().equals(IceAndFire.MODID)).forEach(holder -> {
+            var r = holder.value();
             if (r.getResultItem(server.registryAccess()).isEmpty() && !r.isSpecial() || r.getIngredients().stream().anyMatch(i -> i != Ingredient.EMPTY && i.getItems().length == 0
                 || Arrays.stream(i.getItems()).anyMatch(s -> s.is(Items.BARRIER)))) {
-                emptyRecipes.add(r.getId().getPath());
+                emptyRecipes.add(holder.id().getPath());
             }
         });
         check("no recipe with an empty ingredient", emptyRecipes.isEmpty(), emptyRecipes);
@@ -292,7 +293,7 @@ public final class SelfTest implements ModInitializer {
         long loot = server.getLootData().getKeys(net.minecraft.world.level.storage.loot.LootDataType.TABLE).stream().filter(id -> id.getNamespace().equals(IceAndFire.MODID)).count();
         check("every loot table file loaded", loot == lootFiles && loot > 80, loot + " of " + lootFiles);
         long advancementFiles = files.listResources("advancements", id -> id.getNamespace().equals(IceAndFire.MODID) && id.getPath().endsWith(".json")).size();
-        long advancements = server.getAdvancements().getAllAdvancements().stream().filter(a -> a.getId().getNamespace().equals(IceAndFire.MODID)).count();
+        long advancements = server.getAdvancements().getAllAdvancements().stream().filter(a -> a.id().getNamespace().equals(IceAndFire.MODID)).count();
         check("every advancement file loaded", advancements == advancementFiles, advancements + " of " + advancementFiles);
 
         List<String> emptyTags = new ArrayList<>();
@@ -941,8 +942,9 @@ public final class SelfTest implements ModInitializer {
         var manager = level.getServer().getRecipeManager();
         int results = 0;
         List<String> broken = new ArrayList<>();
-        for (var recipe : manager.getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
-            if (!recipe.getId().getNamespace().equals(IceAndFire.MODID) || recipe.isSpecial()) {
+        for (var holder : manager.getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
+            var recipe = holder.value();
+            if (!holder.id().getNamespace().equals(IceAndFire.MODID) || recipe.isSpecial()) {
                 continue;
             }
             int width = recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped ? shaped.getWidth() : 3;
@@ -958,7 +960,7 @@ public final class SelfTest implements ModInitializer {
                 results++;
                 recipe.getRemainingItems(grid);
             } else {
-                broken.add(recipe.getId().getPath());
+                broken.add(holder.id().getPath());
             }
         }
         check("every crafting recipe crafts", broken.isEmpty() && results > 280, results + ", broken " + broken);

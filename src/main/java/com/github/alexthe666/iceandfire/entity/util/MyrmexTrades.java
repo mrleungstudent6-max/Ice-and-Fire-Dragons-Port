@@ -317,7 +317,7 @@ public class MyrmexTrades {
         @Nullable
         public MerchantOffer getOffer(@NotNull Entity trader, @NotNull RandomSource rand) {
             ItemStack lvt_3_1_ = new ItemStack(Items.SUSPICIOUS_STEW, 1);
-            SuspiciousStewItem.saveMobEffect(lvt_3_1_, this.effect, this.duration);
+            SuspiciousStewItem.saveMobEffects(lvt_3_1_, java.util.List.of(new net.minecraft.world.level.block.SuspiciousEffectHolder.EffectEntry(this.effect, this.duration)));
             return new MerchantOffer(new ItemStack(IafItemRegistry.MYRMEX_DESERT_RESIN.get(), 1), lvt_3_1_, 12, this.xpValue, this.priceMultiplier);
         }
     }

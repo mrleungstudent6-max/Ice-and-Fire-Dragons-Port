@@ -106,7 +106,7 @@ public class ShadedVineBlock extends BaseBlockNotFull implements BonemealableBlo
 	
 	
 	@Override
-	public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state, boolean client) {
+	public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state) {
 		while (world.getBlockState(pos).getBlock() == this) {
 			pos = pos.below();
 		}

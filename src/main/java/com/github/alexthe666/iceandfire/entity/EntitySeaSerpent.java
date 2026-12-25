@@ -632,11 +632,6 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
         return false;
     }
 
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
     public void breakBlock() {
         if (IafConfig.seaSerpentGriefing) {
             for (int a = (int) Math.round(this.getBoundingBox().minX) - 2; a <= (int) Math.round(this.getBoundingBox().maxX) + 2; a++) {

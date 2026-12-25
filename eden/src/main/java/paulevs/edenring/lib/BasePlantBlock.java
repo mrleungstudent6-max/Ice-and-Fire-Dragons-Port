@@ -43,7 +43,7 @@ public abstract class BasePlantBlock extends BaseBlockNotFull implements Bonemea
 	}
 
 	@Override
-	public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state, boolean client) {
+	public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state) {
 		return true;
 	}
 

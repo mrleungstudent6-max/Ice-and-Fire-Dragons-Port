@@ -17,6 +17,7 @@ import java.util.UUID;
 public class DragonPosWorldData extends SavedData {
 
     private static final String IDENTIFIER = "iceandfire_dragonPositions";
+    private static final SavedData.Factory<DragonPosWorldData> FACTORY = new SavedData.Factory<>(DragonPosWorldData::new, DragonPosWorldData::new, null);
     protected final Map<UUID, BlockPos> lastDragonPositions = new HashMap<>();
     private Level world;
     private int tickCounter;
@@ -38,7 +39,7 @@ public class DragonPosWorldData extends SavedData {
             ServerLevel overworld = world.getServer().getLevel(world.dimension());
 
             DimensionDataStorage storage = overworld.getDataStorage();
-            DragonPosWorldData data = storage.computeIfAbsent(DragonPosWorldData::new, DragonPosWorldData::new, IDENTIFIER);
+            DragonPosWorldData data = storage.computeIfAbsent(FACTORY, IDENTIFIER);
             if (data != null) {
                 data.world = world;
                 data.setDirty();

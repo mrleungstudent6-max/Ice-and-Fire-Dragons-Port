@@ -11,7 +11,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SaplingBlock;
-import net.minecraft.world.level.block.grower.OakTreeGrower;
+import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -31,7 +31,7 @@ public class FeatureSaplingBlock extends SaplingBlock {
 	}
 
 	public FeatureSaplingBlock(Properties properties, FeatureSupplier feature) {
-		super(new OakTreeGrower(), properties);
+		super(TreeGrower.OAK, properties);
 		this.feature = feature;
 	}
 
@@ -41,7 +41,7 @@ public class FeatureSaplingBlock extends SaplingBlock {
 	}
 
 	@Override
-	public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean client) {
+	public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
 		return true;
 	}
 

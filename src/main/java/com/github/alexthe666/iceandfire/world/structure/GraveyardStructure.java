@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.world.structure;
 
+import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.config.BiomeConfig;
 import com.github.alexthe666.iceandfire.datagen.IafBiomeTagGenerator;
@@ -64,7 +65,8 @@ public class GraveyardStructure extends IafStructure {
                         // Here, blockpos's y value is 60 which means the structure spawn 60 blocks above terrain height.
                         // Set this to false for structure to be place only at the passed in blockpos's Y value instead.
                         // Definitely keep this false when placing structures in the nether as otherwise, heightmap placing will put the structure on the Bedrock roof.
-                        this.maxDistanceFromCenter);
+                        this.maxDistanceFromCenter,
+                        PoolAliasLookup.EMPTY);
 
         return structurePiecesGenerator;
     }

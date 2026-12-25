@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.client.gui;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.DragonType;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforge;
@@ -67,7 +68,7 @@ public class GuiDragonForge extends AbstractContainerScreen<ContainerDragonForge
 
         List<DragonForgeRecipe> recipes = this.minecraft.level.getRecipeManager()
                 .getAllRecipesFor(IafRecipeRegistry.DRAGON_FORGE_TYPE.get())
-                .stream().filter(item ->
+                .stream().map(RecipeHolder::value).filter(item ->
                         item.isValidInput(tileFurnace.getSlot(0).getItem()) && item.isValidBlood(tileFurnace.getSlot(1).getItem())).collect(Collectors.toList());
         int maxCookTime = recipes.isEmpty() ? 100 : recipes.get(0).getCookTime();
         if (te instanceof TileEntityDragonforge) {
@@ -78,7 +79,6 @@ public class GuiDragonForge extends AbstractContainerScreen<ContainerDragonForge
 
     @Override
     public void render(GuiGraphics pGuiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(pGuiGraphics);
         super.render(pGuiGraphics, mouseX, mouseY, partialTicks);
         this.renderTooltip(pGuiGraphics, mouseX, mouseY);
     }

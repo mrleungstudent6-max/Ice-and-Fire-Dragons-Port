@@ -188,7 +188,7 @@ public class SixSidePlant extends BaseBlockNotFull implements BonemealableBlock 
 	}
 	
 	@Override
-	public boolean isValidBonemealTarget(LevelReader blockGetter, BlockPos blockPos, BlockState blockState, boolean client) {
+	public boolean isValidBonemealTarget(LevelReader blockGetter, BlockPos blockPos, BlockState blockState) {
 		return true;
 	}
 	

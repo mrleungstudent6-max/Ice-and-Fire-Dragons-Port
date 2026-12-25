@@ -1,29 +1,35 @@
 package paulevs.edenring.lib;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 
 /** "edenring:smelting": a furnace recipe that makes more than one item (AbstractFurnaceBlockEntityMixin puts them into the slot) */
 public final class CountedSmelting implements RecipeSerializer<SmeltingRecipe> {
+	private static final Codec<SmeltingRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+		Codec.STRING.optionalFieldOf("group", "").forGetter(SmeltingRecipe::getGroup),
+		Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.getIngredients().get(0)),
+		ItemStack.ITEM_WITH_COUNT_CODEC.fieldOf("result").forGetter(recipe -> recipe.getResultItem(null)),
+		Codec.FLOAT.optionalFieldOf("experience", 0.0F).forGetter(AbstractCookingRecipe::getExperience),
+		Codec.INT.optionalFieldOf("cookingtime", 200).forGetter(AbstractCookingRecipe::getCookingTime)
+	).apply(instance, (group, ingredient, result, experience, time) ->
+		new SmeltingRecipe(group, CookingBookCategory.MISC, ingredient, result, experience, time)));
+
 	@Override
-	public SmeltingRecipe fromJson(ResourceLocation id, JsonObject json) {
-		return new SmeltingRecipe(id, GsonHelper.getAsString(json, "group", ""), CookingBookCategory.MISC,
-			Ingredient.fromJson(json.get("ingredient")), ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result")),
-			GsonHelper.getAsFloat(json, "experience", 0.0F), GsonHelper.getAsInt(json, "cookingtime", 200));
+	public Codec<SmeltingRecipe> codec() {
+		return CODEC;
 	}
 
 	// the recipe says it is a smelting recipe of the game: that serializer sends it
 	@Override
-	public SmeltingRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
-		return RecipeSerializer.SMELTING_RECIPE.fromNetwork(id, buffer);
+	public SmeltingRecipe fromNetwork(FriendlyByteBuf buffer) {
+		return RecipeSerializer.SMELTING_RECIPE.fromNetwork(buffer);
 	}
 
 	@Override

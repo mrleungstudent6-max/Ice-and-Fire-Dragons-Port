@@ -88,7 +88,7 @@ public class BaseVineBlock extends BaseBlockNotFull implements BonemealableBlock
 	}
 
 	@Override
-	public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean client) {
+	public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
 		return canGrow(level, pos);
 	}
 

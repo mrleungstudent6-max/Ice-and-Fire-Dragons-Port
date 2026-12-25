@@ -23,8 +23,13 @@ final class TestPlayer extends ServerPlayer {
     final List<Packet<?>> sent = new ArrayList<>();
 
     TestPlayer(ServerLevel level, String name) {
-        super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name));
-        this.connection = new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), this) {
+        super(level.getServer(), level, new GameProfile(UUID.randomUUID(), name), net.minecraft.server.level.ClientInformation.createDefault());
+        this.connection = new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND) {
+            @Override
+            public void setListener(net.minecraft.network.PacketListener listener) {
+                // there is no channel to set the protocol of
+            }
+        }, this, net.minecraft.server.network.CommonListenerCookie.createInitial(getGameProfile())) {
             @Override
             public void send(Packet<?> packet) {
                 sent.add(packet);

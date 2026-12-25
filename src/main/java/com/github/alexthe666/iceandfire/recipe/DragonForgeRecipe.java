@@ -1,5 +1,7 @@
 package com.github.alexthe666.iceandfire.recipe;
 
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
 import com.github.alexthe666.iceandfire.citadel.client.model.container.JsonUtils;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforge;
@@ -19,10 +21,8 @@ public class DragonForgeRecipe implements Recipe<TileEntityDragonforge> {
     private final ItemStack result;
     private final String dragonType;
     private final int cookTime;
-    private final ResourceLocation recipeId;
 
-    public DragonForgeRecipe(ResourceLocation recipeId, Ingredient input, Ingredient blood, ItemStack result, String dragonType, int cookTime) {
-        this.recipeId = recipeId;
+    public DragonForgeRecipe(Ingredient input, Ingredient blood, ItemStack result, String dragonType, int cookTime) {
         this.input = input;
         this.blood = blood;
         this.result = result;
@@ -84,11 +84,6 @@ public class DragonForgeRecipe implements Recipe<TileEntityDragonforge> {
     }
 
     @Override
-    public @NotNull ResourceLocation getId() {
-        return this.recipeId;
-    }
-
-    @Override
     public @NotNull ItemStack getToastSymbol() {
         return new ItemStack(IafBlockRegistry.DRAGONFORGE_FIRE_CORE.get());
     }
@@ -104,24 +99,28 @@ public class DragonForgeRecipe implements Recipe<TileEntityDragonforge> {
     }
 
     public static class Serializer implements RecipeSerializer<DragonForgeRecipe> {
+        // the result is written as {"item": ..., "count": ...}, as before
+        private static final Codec<DragonForgeRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Ingredient.CODEC.fieldOf("input").forGetter(recipe -> recipe.input),
+                Ingredient.CODEC.fieldOf("blood").forGetter(recipe -> recipe.blood),
+                ItemStack.ITEM_WITH_COUNT_CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
+                Codec.STRING.fieldOf("dragon_type").forGetter(recipe -> recipe.dragonType),
+                Codec.INT.fieldOf("cook_time").forGetter(recipe -> recipe.cookTime)
+        ).apply(instance, DragonForgeRecipe::new));
+
         @Override
-        public @NotNull DragonForgeRecipe fromJson(@NotNull ResourceLocation recipeId, @NotNull JsonObject json) {
-            String dragonType = JsonUtils.getString(json, "dragon_type");
-            Ingredient input = Ingredient.fromJson(JsonUtils.getJsonObject(json, "input"));
-            Ingredient blood = Ingredient.fromJson(JsonUtils.getJsonObject(json, "blood"));
-            int cookTime = JsonUtils.getInt(json, "cook_time");
-            ItemStack result = ShapedRecipe.itemStackFromJson(JsonUtils.getJsonObject(json, "result"));
-            return new DragonForgeRecipe(recipeId, input, blood, result, dragonType, cookTime);
+        public @NotNull Codec<DragonForgeRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public DragonForgeRecipe fromNetwork(@NotNull ResourceLocation recipeId, FriendlyByteBuf buffer) {
+        public @NotNull DragonForgeRecipe fromNetwork(FriendlyByteBuf buffer) {
             int cookTime = buffer.readInt();
             String dragonType = buffer.readUtf();
             Ingredient input = Ingredient.fromNetwork(buffer);
             Ingredient blood = Ingredient.fromNetwork(buffer);
             ItemStack result = buffer.readItem();
-            return new DragonForgeRecipe(recipeId, input, blood, result, dragonType, cookTime);
+            return new DragonForgeRecipe(input, blood, result, dragonType, cookTime);
         }
 
         @Override

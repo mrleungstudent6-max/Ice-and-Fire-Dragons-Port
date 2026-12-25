@@ -25,7 +25,7 @@ import org.jetbrains.annotations.NotNull;
 public class EntityHydraArrow extends AbstractArrow {
 
     public EntityHydraArrow(EntityType<? extends AbstractArrow> t, Level worldIn) {
-        super(t, worldIn);
+        super(t, worldIn, new ItemStack(IafItemRegistry.HYDRA_ARROW.get()));
         this.setBaseDamage(5F);
     }
 
@@ -43,7 +43,7 @@ public class EntityHydraArrow extends AbstractArrow {
 
 
     public EntityHydraArrow(EntityType t, Level worldIn, LivingEntity shooter) {
-        super(t, shooter, worldIn);
+        super(t, shooter, worldIn, new ItemStack(IafItemRegistry.HYDRA_ARROW.get()));
         this.setBaseDamage(5F);
     }
 

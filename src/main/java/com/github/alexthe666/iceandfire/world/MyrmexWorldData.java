@@ -19,6 +19,7 @@ import java.util.UUID;
 public class MyrmexWorldData extends SavedData {
 
     private static final String IDENTIFIER = "iceandfire_myrmex";
+    private static final SavedData.Factory<MyrmexWorldData> FACTORY = new SavedData.Factory<>(MyrmexWorldData::new, MyrmexWorldData::new, null);
     private final List<BlockPos> villagerPositionsList = Lists.newArrayList();
     private final List<MyrmexHive> hiveList = Lists.newArrayList();
     private Level world;
@@ -41,7 +42,7 @@ public class MyrmexWorldData extends SavedData {
             ServerLevel overworld = world.getServer().getLevel(world.dimension());
 
             DimensionDataStorage storage = overworld.getDataStorage();
-            MyrmexWorldData data = storage.computeIfAbsent(MyrmexWorldData::new, MyrmexWorldData::new, IDENTIFIER);
+            MyrmexWorldData data = storage.computeIfAbsent(FACTORY, IDENTIFIER);
             if (data != null) {
                 data.world = world;
                 data.setDirty();
