@@ -155,6 +155,19 @@ public class IafConfig {
     public static int villagerHouseWeight = 5;
     public static boolean allowAttributeOverriding = true;
 
+    // Where this port behaves differently from 1.20.1: the defaults are the original behaviour
+    public static boolean chainsBindPlayers = true;
+    public static boolean chainsBindOthersPets = true;
+    public static boolean gorgonHeadRespectsProtection = false;
+    public static boolean gorgonHeadBlockedByBlocks = false;
+    public static boolean cockatriceScepterRespectsProtection = false;
+    public static boolean limitWildDragonSearchHeight = false;
+    public static boolean fixDragonChainCheck = false;
+    public static boolean dragonForgeIgnoresWildDragons = false;
+    public static int dragonBreathBlockInterval = 1;
+    public static int animalFearCheckInterval = 1;
+    public static int myrmexForagePause = 0;
+
     public static void bakeClient() {
         try {
             customMainMenu = ConfigHolder.CLIENT.customMainMenu.get();
@@ -319,6 +332,17 @@ public class IafConfig {
             villagerHouseWeight = ConfigHolder.SERVER.villagerHouseWeight.get();
             allowAttributeOverriding = ConfigHolder.SERVER.allowAttributeOverriding.get();
             pathfindingDebug = ConfigHolder.SERVER.pathfindingDebug.get();
+            chainsBindPlayers = ConfigHolder.SERVER.chainsBindPlayers.get();
+            chainsBindOthersPets = ConfigHolder.SERVER.chainsBindOthersPets.get();
+            gorgonHeadRespectsProtection = ConfigHolder.SERVER.gorgonHeadRespectsProtection.get();
+            gorgonHeadBlockedByBlocks = ConfigHolder.SERVER.gorgonHeadBlockedByBlocks.get();
+            cockatriceScepterRespectsProtection = ConfigHolder.SERVER.cockatriceScepterRespectsProtection.get();
+            limitWildDragonSearchHeight = ConfigHolder.SERVER.limitWildDragonSearchHeight.get();
+            fixDragonChainCheck = ConfigHolder.SERVER.fixDragonChainCheck.get();
+            dragonForgeIgnoresWildDragons = ConfigHolder.SERVER.dragonForgeIgnoresWildDragons.get();
+            dragonBreathBlockInterval = ConfigHolder.SERVER.dragonBreathBlockInterval.get();
+            animalFearCheckInterval = ConfigHolder.SERVER.animalFearCheckInterval.get();
+            myrmexForagePause = ConfigHolder.SERVER.myrmexForagePause.get();
             warnAboveHealthLimit();
         } catch (Exception e) {
             IceAndFire.LOGGER.warn("An exception was caused trying to load the common config for Ice and Fire.");

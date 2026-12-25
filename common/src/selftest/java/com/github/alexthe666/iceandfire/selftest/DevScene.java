@@ -53,6 +53,8 @@ public final class DevScene {
     private static final String WORLD = "iaf_scene";
     /** SCENE_ONLY=hydra: only the setup, the stage and the hydra fight */
     private static final boolean HYDRA_ONLY = "hydra".equals(System.getenv("SCENE_ONLY"));
+    /** SCENE_ONLY=tiles: the blocks and items the mod draws itself, a frozen and a chained mob and the siren's screen effect */
+    private static final boolean TILES_ONLY = "tiles".equals(System.getenv("SCENE_ONLY"));
     private static boolean registeringHydra;
     private static final List<Pair<Integer, Consumer<Minecraft>>> STEPS = new ArrayList<>();
     /** The close-ups start at tick 800, one creature every 30 ticks; END leaves room for 40 of them. */
@@ -73,6 +75,9 @@ public final class DevScene {
     static {
         at(40, mc -> server(mc, DevScene::setup));
         at(45, mc -> mc.options.hideGui = true);
+        // the forge screen and JEI: this Minecraft version sends clients no recipes, the mod's packet or the loader does
+        at(58, mc -> check("dragon forge recipes on the client", dev.vladeezyy.iceandfire.platform.ClientRecipes.dragonForge().size() == 3,
+            dev.vladeezyy.iceandfire.platform.ClientRecipes.dragonForge().size()));
         at(60, mc -> server(mc, DevScene::buildStage));
         // Particles in front of a black wall, drawn or not (CurseForge report 2026-11-16, GitHub #6: "all particles in the
         // game are not rendered"): the frame is compared with the same frame before the particles. Vanilla ones in the
@@ -80,14 +85,10 @@ public final class DevScene {
         // as early as the stage allows: on a busy machine the wall was not drawn yet ten ticks later
         at(61, mc -> server(mc, DevScene::particleWall));
         particleCheck(74, "vanilla particles drawn");
-        at(91, mc -> grabPixels(mc, pixels -> DevScene.modParticleReference = pixels));
+        // the mod's are counted at the end of the scene: this early the wall is often not in the reference frame yet
         for (int t = 92; t < 117; t++) {
             at(t, DevScene::spawnModParticles);
         }
-        at(102, mc -> grabPixels(mc, pixels -> {
-            int changed = changedPixels(DevScene.modParticleReference, pixels, false);
-            check("mod particles drawn", changed >= 2000, changed + " pixels changed at the sides");
-        }));
         particleCheck(97, "vanilla particles drawn next to the mod's");
         // the ghost's scare and the siren's charm drawn in front of the camera (models in the particle pass)
         at(104, mc -> server(mc, p -> place(p.level(), IafEntityRegistry.GHOST.get(), particleWallAt().offset(-5, 0, 2), 0)));
@@ -118,6 +119,51 @@ public final class DevScene {
             int end = hydraFight(120);
             registeringHydra = true;
             at(end, mc -> {
+                IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
+                mc.stop();
+            });
+            registeringHydra = false;
+        }
+        if (TILES_ONLY) {
+            registeringHydra = true;
+            at(80, mc -> server(mc, DevScene::tiles));
+            at(139, mc -> {
+                var jar = mc.level.getBlockEntity(stage.offset(2, 0, 2));
+                check("pixie in the jar on the client", jar instanceof com.github.alexthe666.iceandfire.entity.tile.TileEntityJar tile && tile.hasPixie && tile.pixieType == 2, jar);
+            });
+            at(140, mc -> shot(mc, "tiles"));
+            at(142, mc -> server(mc, p -> look(p, stage.offset(-3, 2, 9), stage.offset(-3, 1, 2))));
+            at(170, mc -> shot(mc, "tiles_left"));
+            at(172, mc -> server(mc, p -> look(p, stage.offset(4, 2, 9), stage.offset(4, 1, 2))));
+            at(200, mc -> shot(mc, "tiles_right"));
+            at(202, mc -> server(mc, p -> look(p, stage.offset(0, 3, 2), stage.offset(0, 3, -2))));
+            at(230, mc -> shot(mc, "tiles_frames"));
+            at(232, mc -> server(mc, p -> look(p, stage.offset(-6, 3, 20), stage.offset(0, 1, 16))));
+            at(260, mc -> shot(mc, "tiles_mobs"));
+            String[] held = {"troll_weapon_axe", "tide_trident", "gorgon_head", "deathworm_gauntlet_red", "dragonbone_bow", "dread_portal"};
+            for (int i = 0; i < held.length; i++) {
+                String id = held[i];
+                at(262 + i * 40, mc -> {
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    mc.options.hideGui = false;
+                    server(mc, p -> p.setItemSlot(EquipmentSlot.MAINHAND, item(id)));
+                });
+                at(280 + i * 40, mc -> shot(mc, "held_" + id));
+                at(281 + i * 40, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+                at(300 + i * 40, mc -> shot(mc, "worn_" + id));
+            }
+            at(510, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+            at(520, mc -> grabPixels(mc, pixels -> DevScene.modParticleReference = pixels));
+            at(525, mc -> mc.gameRenderer.setPostEffect(Identifier.fromNamespaceAndPath(IceAndFire.MODID, "siren")));
+            at(535, mc -> shot(mc, "siren_effect"));
+            at(537, mc -> grabPixels(mc, pixels -> {
+                int changed = 0;
+                for (int i = 0; i < pixels.length; i++) {
+                    changed += pixels[i] != DevScene.modParticleReference[i] ? 1 : 0;
+                }
+                check("siren screen effect drawn", changed >= pixels.length / 2, changed + " of " + pixels.length + " pixels changed");
+            }));
+            at(545, mc -> {
                 IceAndFire.LOGGER.info("[scene] DONE, failed checks: {}", failures);
                 mc.stop();
             });
@@ -227,6 +273,15 @@ public final class DevScene {
         at(END + 205, mc -> server(mc, DevScene::checkChain));
         // the same vanilla particles after everything else the scene showed
         at(END + 206, mc -> server(mc, DevScene::particleWall));
+        // the mod's at both sides, in the frames of the check below (its reference has the wall by now)
+        at(END + 212, mc -> grabPixels(mc, pixels -> DevScene.modParticleReference = pixels));
+        for (int t = END + 213; t < END + 228; t++) {
+            at(t, DevScene::spawnModParticles);
+        }
+        at(END + 228, mc -> grabPixels(mc, pixels -> {
+            int changed = changedPixels(DevScene.modParticleReference, pixels, false);
+            check("mod particles drawn", changed >= 300, changed + " pixels changed at the sides");
+        }));
         particleCheck(END + 212, "vanilla particles drawn at the end");
         at(END + 229, mc -> {
             mc.particleEngine.clearParticles();
@@ -335,7 +390,7 @@ public final class DevScene {
         for (EntityType<?> type : List.<EntityType<?>>of(IafEntityRegistry.HYDRA_BREATH.get(), IafEntityRegistry.SEA_SERPENT_BUBBLES.get())) {
             BlockPos pos = top(level, at.offset(x, 0, -12)).below(3);
             x += 8;
-            place(level, EntityType.PIG, pos, 0);
+            place(level, vanilla("pig"), pos, 0);
             // inside the pig: both sides find the hit, whatever motion the client was sent
             Entity shot = place(level, type, pos, 0);
             shot.setPos(pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5);
@@ -366,7 +421,7 @@ public final class DevScene {
         level.setBlock(chainWall, Blocks.COBBLESTONE_WALL.defaultBlockState(), 3);
         BlockPos pigAt = at.offset(-3, 0, 0);
         level.setBlock(pigAt.below(), Blocks.STONE.defaultBlockState(), 3);
-        chainedPig = place(level, EntityType.PIG, pigAt, 0);
+        chainedPig = place(level, vanilla("pig"), pigAt, 0);
         // the first use of the pig's data, as with a player's first chain on a mob: the first tick of fresh data dropped
         // the chain (scene run 2026-11-08, all versions)
         com.github.alexthe666.iceandfire.entity.props.EntityDataProvider.getCapability(chainedPig).ifPresent(data -> data.chainData.attachChain(player));
@@ -820,7 +875,7 @@ public final class DevScene {
     }
 
     private static void at(int t, Consumer<Minecraft> action) {
-        if (HYDRA_ONLY && t > 60 && !registeringHydra) {
+        if ((HYDRA_ONLY || TILES_ONLY) && t > 60 && !registeringHydra) {
             return;
         }
         STEPS.add(Pair.of(t, action));
@@ -938,13 +993,33 @@ public final class DevScene {
         if (mc.screen instanceof CreativeModeInventoryScreen screen) {
             try {
                 // Fabric puts the mods' tabs on further pages, and selectTab does not leave the current page: its
-                // FabricCreativeModeInventoryScreen (on the screen through a mixin) switches the page and selects
+                // FabricCreativeInventoryScreen (on the screen through a mixin) switches the page and selects
                 for (Class<?> api : screen.getClass().getInterfaces()) {
-                    if (api.getName().equals("net.fabricmc.fabric.api.client.creativetab.v1.FabricCreativeModeInventoryScreen")) {
+                    if (api.getName().equals("net.fabricmc.fabric.api.client.itemgroup.v1.FabricCreativeInventoryScreen")) {
                         int page = (int) api.getMethod("getPage", CreativeModeTab.class).invoke(screen, tab);
                         api.getMethod("switchToPage", int.class).invoke(screen, page);
-                        api.getMethod("setSelectedTab", CreativeModeTab.class).invoke(screen, tab);
+                        api.getMethod("setSelectedItemGroup", CreativeModeTab.class).invoke(screen, tab);
+                        var selected = CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");
+                        selected.setAccessible(true);
+                        check("creative tab opened", selected.get(null) == tab, tab.getDisplayName().getString());
                         return;
+                    }
+                }
+                // NeoForge: selectTab stays on the current page too, its page manager is private
+                for (var field : CreativeModeInventoryScreen.class.getDeclaredFields()) {
+                    if (field.getType().getSimpleName().equals("CreativeModeTabPageManager")) {
+                        field.setAccessible(true);
+                        Object manager = field.get(screen);
+                        var pages = manager.getClass().getDeclaredField("pages");
+                        pages.setAccessible(true);
+                        List<?> all = (List<?>) pages.get(manager);
+                        for (int i = 0; i < all.size(); i++) {
+                            if (((List<?>) all.get(i)).contains(tab)) {
+                                var turn = manager.getClass().getDeclaredMethod("setPage", int.class, boolean.class);
+                                turn.setAccessible(true);
+                                turn.invoke(manager, i, true);
+                            }
+                        }
                     }
                 }
                 var select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
@@ -978,6 +1053,63 @@ public final class DevScene {
         List<String> mods = new ArrayList<>();
         mods.addAll(OTHER_MODS.get());
         IceAndFire.LOGGER.info("[scene] other mods: {}", mods);
+    }
+
+    private static ItemStack item(String id) {
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(IceAndFire.MODID, id)));
+    }
+
+    /** From the registry: the constants moved from EntityType to EntityTypes in 26.2 */
+    private static EntityType<?> vanilla(String id) {
+        return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(id));
+    }
+
+    /** Every block entity with a renderer in a row, the items with one in item frames behind it, a frozen and a chained pig */
+    private static void tiles(ServerPlayer player) {
+        ServerLevel level = level(player);
+        String[] blocks = {"podium_oak", "podium_birch", "lectern", "egginice", "pixie_house_oak", "pixie_jar_2", "dread_portal", "dread_spawner", "ghost_chest"};
+        for (int i = 0; i < blocks.length; i++) {
+            BlockPos pos = stage.offset(i * 2 - 8, 0, 2);
+            var block = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(IceAndFire.MODID, blocks[i]));
+            var state = block.defaultBlockState();
+            if (state.hasProperty(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)) {
+                state = state.setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.SOUTH);
+            }
+            level.setBlockAndUpdate(pos, state);
+            var tile = level.getBlockEntity(pos);
+            check("block entity of " + blocks[i], tile != null, tile);
+            if (tile instanceof net.minecraft.world.Container container && i < 3) {
+                container.setItem(0, i == 0 ? item("dragonegg_red") : i == 1 ? item("myrmex_desert_egg") : item("bestiary"));
+            } else if (tile instanceof com.github.alexthe666.iceandfire.entity.tile.TileEntityEggInIce egg) {
+                egg.type = com.github.alexthe666.iceandfire.enums.EnumDragonEgg.BLUE;
+            } else if (tile instanceof com.github.alexthe666.iceandfire.entity.tile.TileEntityPixieHouse house) {
+                house.hasPixie = true;
+                house.pixieType = 1;
+            } else if (tile instanceof com.github.alexthe666.iceandfire.entity.tile.TileEntityJar jar) {
+                jar.hasPixie = true;
+                jar.pixieType = 2;
+            } else if (tile instanceof com.github.alexthe666.iceandfire.entity.tile.TileEntityDreadSpawner spawner) {
+                spawner.getSpawner().setEntityId(IafEntityRegistry.DREAD_THRALL.get(), level, level.getRandom(), pos);
+            }
+            level.sendBlockUpdated(pos, state, state, 3);
+        }
+        List<String> framed = new ArrayList<>(List.of("troll_weapon_axe", "troll_weapon_column", "troll_weapon_column_forest", "troll_weapon_column_frost",
+            "troll_weapon_hammer", "troll_weapon_trunk", "troll_weapon_trunk_frost", "tide_trident", "gorgon_head", "deathworm_gauntlet_red",
+            "deathworm_gauntlet_white", "deathworm_gauntlet_yellow", "pixie_house_oak", "pixie_house_mushroom_red", "pixie_jar_2", "dread_portal",
+            "ghost_chest", "dragon_horn"));
+        for (int i = 0; i < framed.size(); i++) {
+            BlockPos wall = stage.offset(i % 6 - 3, 3 + i / 6, -2);
+            level.setBlockAndUpdate(wall, Blocks.QUARTZ_BLOCK.defaultBlockState());
+            var frame = new net.minecraft.world.entity.decoration.ItemFrame(level, wall.south(), net.minecraft.core.Direction.SOUTH);
+            frame.setItem(item(framed.get(i)));
+            level.addFreshEntity(frame);
+        }
+        var frozen = (net.minecraft.world.entity.LivingEntity) place(level, vanilla("pig"), stage.offset(-2, 0, 16), 0);
+        com.github.alexthe666.iceandfire.entity.props.EntityDataProvider.getCapability(frozen).ifPresent(data -> data.frozenData.setFrozen(frozen, 100000));
+        var one = (net.minecraft.world.entity.LivingEntity) place(level, vanilla("cow"), stage.offset(1, 0, 16), 0);
+        var two = place(level, vanilla("pig"), stage.offset(4, 0, 16), 0);
+        com.github.alexthe666.iceandfire.entity.props.EntityDataProvider.getCapability(one).ifPresent(data -> data.chainData.attachChain(two));
+        look(player, stage.offset(0, 4, 14), stage.offset(0, 2, 0));
     }
 
     /** Flat grass stage 90 x 90 at the spawn. */
