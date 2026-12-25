@@ -78,8 +78,9 @@ public class ItemChain extends Item {
 
     @Override
     public @NotNull InteractionResult interactLivingEntity(@NotNull ItemStack stack, @NotNull Player playerIn, @NotNull LivingEntity target, @NotNull InteractionHand hand) {
-        // Not on players (tied to a wall they could not walk away) nor on other players' pets
-        if (target instanceof Player || com.github.alexthe666.iceandfire.entity.util.IafAttackRules.isForeignPet(target, playerIn)) {
+        // Config: players (tied to a wall they cannot walk away) and other players' pets, both allowed as in 1.20.1
+        if (target instanceof Player && !com.github.alexthe666.iceandfire.IafConfig.chainsBindPlayers
+            || !com.github.alexthe666.iceandfire.IafConfig.chainsBindOthersPets && com.github.alexthe666.iceandfire.entity.util.IafAttackRules.isForeignPet(target, playerIn)) {
             return InteractionResult.PASS;
         }
         EntityDataProvider.getCapability(target).ifPresent(targetData -> {

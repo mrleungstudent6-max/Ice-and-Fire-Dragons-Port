@@ -80,6 +80,12 @@ public class TileEntityJar extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
+    /** Clients of 1.21.6 and later read an empty tag too: a jar just placed lost its pixie there */
+    @Override
+    public @org.jetbrains.annotations.NotNull net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.@org.jetbrains.annotations.NotNull Provider registries) {
+        return this.saveWithoutMetadata(registries);
+    }
+
 
     @Override
     protected void loadAdditional(ValueInput compound) {

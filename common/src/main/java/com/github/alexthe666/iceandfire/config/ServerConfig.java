@@ -4,6 +4,19 @@ import dev.vladeezyy.iceandfire.platform.ConfigSpec;
 
 public class ServerConfig {
 
+    // Where this port behaves differently from 1.20.1: the defaults are the original behaviour
+    public final ConfigSpec.BooleanValue chainsBindPlayers;
+    public final ConfigSpec.BooleanValue chainsBindOthersPets;
+    public final ConfigSpec.BooleanValue gorgonHeadRespectsProtection;
+    public final ConfigSpec.BooleanValue gorgonHeadBlockedByBlocks;
+    public final ConfigSpec.BooleanValue cockatriceScepterRespectsProtection;
+    public final ConfigSpec.BooleanValue limitWildDragonSearchHeight;
+    public final ConfigSpec.BooleanValue fixDragonChainCheck;
+    public final ConfigSpec.BooleanValue dragonForgeIgnoresWildDragons;
+    public final ConfigSpec.IntValue dragonBreathBlockInterval;
+    public final ConfigSpec.IntValue animalFearCheckInterval;
+    public final ConfigSpec.IntValue myrmexForagePause;
+
     public final ConfigSpec.BooleanValue generateDragonSkeletons;
     public final ConfigSpec.IntValue generateDragonSkeletonChance;
     public final ConfigSpec.BooleanValue generateDragonCaves;
@@ -343,6 +356,19 @@ public class ServerConfig {
         this.dragonWeaponFireAbility = buildBoolean(builder, "Dragon Bone Fire Abilities", "all", true, "True if the dragon bone fire sword ignites attackers.");
         this.dragonWeaponIceAbility = buildBoolean(builder, "Dragon Bone Ice Abilities", "all", true, "True if the dragon bone ice sword freezes attackers.");
         this.dragonWeaponLightningAbility = buildBoolean(builder, "Dragon Bone Lightning Abilities", "all", true, "True if the dragon bone lightning sword strikes attackers.");
+        builder.pop();
+        builder.push("Original Behaviour");
+        this.chainsBindPlayers = buildBoolean(builder, "Chains Bind Players", "all", true, "True (as in 1.20.1): a chain can be put on a player. False: chains do nothing on players.");
+        this.chainsBindOthersPets = buildBoolean(builder, "Chains Bind Other Players Pets", "all", true, "True (as in 1.20.1): a chain can be put on a tamed mob of another player.");
+        this.gorgonHeadRespectsProtection = buildBoolean(builder, "Gorgon Head Respects Protection", "all", false, "False (as in 1.20.1): the gorgon head petrifies anyone. True: it spares other players' pets and obeys PvP off and land claims.");
+        this.gorgonHeadBlockedByBlocks = buildBoolean(builder, "Gorgon Head Blocked By Blocks", "all", false, "False (as in 1.20.1): the gorgon head works through walls. True: it stops at the first solid block.");
+        this.cockatriceScepterRespectsProtection = buildBoolean(builder, "Cockatrice Scepter Respects Protection", "all", false, "False (as in 1.20.1): the cockatrice scepter hits anyone, without naming the user as the attacker. True: it spares other players' pets and obeys PvP off and land claims.");
+        this.limitWildDragonSearchHeight = buildBoolean(builder, "Limit Wild Dragon Search Height", "all", false, "False (as in 1.20.1): wild dragons look for mobs over their whole range in height. True: only 32 blocks up and down, which is lighter for the server.");
+        this.fixDragonChainCheck = buildBoolean(builder, "Fix Dragon Chain Check", "all", false, "False (as in 1.20.1): dragons WITHOUT a chain are treated as chained when flying (they want to land after 5 seconds) and when stuck. True: only dragons with a chain are.");
+        this.dragonForgeIgnoresWildDragons = buildBoolean(builder, "Dragon Forge Ignores Wild Dragons", "all", false, "False (as in 1.20.1): the dragon forge lures tamed dragons and wild dragons without a chain. True: only tamed or chained dragons.");
+        this.dragonBreathBlockInterval = buildInt(builder, "Dragon Breath Block Interval", "all", 1, 1, 20, "Dragon breath changes blocks once per this many ticks. 1 as in 1.20.1; 5 is lighter for the server.");
+        this.animalFearCheckInterval = buildInt(builder, "Animal Fear Check Interval", "all", 1, 1, 200, "Animals and villagers look for creatures they fear about once per this many ticks. 1: no extra delay, as in 1.20.1; 20 is lighter for the server.");
+        this.myrmexForagePause = buildInt(builder, "Myrmex Forage Pause", "all", 0, 0, 1200, "Myrmex workers that found no food pause their search for this many ticks, up to twice as long. 0: no pause, as in 1.20.1; 100 is lighter for the server.");
         builder.pop();
         builder.push("Pathfinding");
         this.dragonPathfindingThreads = buildInt(builder, "Dragon Pathfinding Threads", "all", 3, 1, Integer.MAX_VALUE, "Maximum threads to use for dragon/myrmex pathfinding. Increase this number if pathing is slow and you have many cores.");

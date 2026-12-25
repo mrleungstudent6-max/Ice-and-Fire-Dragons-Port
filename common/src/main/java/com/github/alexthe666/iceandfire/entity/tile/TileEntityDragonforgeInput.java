@@ -94,11 +94,12 @@ public class TileEntityDragonforgeInput extends BlockEntity {
             (double) worldPosition.getZ() + LURE_DISTANCE
         );
 
+        // Config: 1.20.1 lures the wild dragons without a chain (its isChained() was inverted), the fix those with one
         boolean dragonSelected = false;
         final int dragonType = getDragonType();
 
         for (EntityDragonBase dragon : level.getEntitiesOfClass(EntityDragonBase.class, searchArea)) {
-            if (!dragonSelected && /* Dragon Checks */ dragonType == dragon.dragonType.getIntFromType() && (dragon.isChained() || dragon.isTame()) && canSeeInput(dragon, targetPosition)) {
+            if (!dragonSelected && /* Dragon Checks */ dragonType == dragon.dragonType.getIntFromType() && (dragon.isTame() || dragon.isChained() == com.github.alexthe666.iceandfire.IafConfig.dragonForgeIgnoresWildDragons) && canSeeInput(dragon, targetPosition)) {
                 dragon.burningTarget = this.worldPosition;
                 dragonSelected = true;
             } else if (dragon.burningTarget == this.worldPosition) {
