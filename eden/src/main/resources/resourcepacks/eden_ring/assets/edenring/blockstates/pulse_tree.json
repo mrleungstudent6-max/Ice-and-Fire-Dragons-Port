@@ -1,0 +1,55 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "shape": "up"
+      },
+      "apply": {
+        "model": "edenring:block/pulse_tree_up"
+      }
+    },
+    {
+      "when": {
+        "shape": "north_south"
+      },
+      "apply": {
+        "model": "edenring:block/pulse_tree_up",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "east_west"
+      },
+      "apply": {
+        "model": "edenring:block/pulse_tree_up",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "shape": "head_big"
+      },
+      "apply": {
+        "model": "edenring:block/pulse_tree_head_big"
+      }
+    },
+    {
+      "when": {
+        "shape": "head_medium"
+      },
+      "apply": {
+        "model": "edenring:block/pulse_tree_head_medium"
+      }
+    },
+    {
+      "when": {
+        "shape": "head_small"
+      },
+      "apply": {
+        "model": "edenring:block/pulse_tree_head_small"
+      }
+    }
+  ]
+}

@@ -10,6 +10,8 @@ kill_runs 'nettest|Netserver|Netclient'
 rm -rf $LOADER/run-netserver build-netserver.log build-netclient.log
 mkdir -p $LOADER/run-netserver
 printf 'eula=true\n' > $LOADER/run-netserver/eula.txt
+# which mods the merged jar plays: IAF_CONTENT=both
+[ -n "$IAF_CONTENT" ] && mkdir -p $LOADER/run-netserver/config && echo "content = \"$IAF_CONTENT\"" > $LOADER/run-netserver/config/iceandfire-common.toml
 # A typical server: simulation distance 6
 # 26.3 servers turn the white list on by default; 26.x pauses an empty server after 60 s
 printf 'online-mode=false\nserver-port=%s\nsimulation-distance=6\nview-distance=10\nlevel-seed=1234\nspawn-protection=0\nmax-tick-time=-1\nwhite-list=false\nenforce-whitelist=false\npause-when-empty-seconds=0\n' "${IAF_NETPORT:-25570}" > $LOADER/run-netserver/server.properties

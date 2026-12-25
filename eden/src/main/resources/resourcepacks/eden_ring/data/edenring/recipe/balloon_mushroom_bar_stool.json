@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "bar_stool",
+  "key": {
+    "#": {
+      "item": "edenring:balloon_mushroom_slab"
+    },
+    "I": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "##",
+    "II",
+    "II"
+  ],
+  "result": {
+    "id": "edenring:balloon_mushroom_bar_stool"
+  }
+}

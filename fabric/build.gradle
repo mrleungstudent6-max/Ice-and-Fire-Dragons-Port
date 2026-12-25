@@ -14,6 +14,10 @@ repositories {
 
 // Tests: the shared checks (common/src/selftest) and the Fabric wiring (src/selftest), a second mod in dev runs only
 sourceSets {
+    main { // Eden Ring (eden/), the second mod of this jar
+        java.srcDir rootProject.file('eden/src/main/java')
+        resources.srcDir rootProject.file('eden/src/main/resources')
+    }
     selftest {
         java.srcDir rootProject.file('common/src/selftest/java')
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
@@ -103,6 +107,15 @@ loom {
             vmArg '-Diceandfire.scene=true'
             runDir('run')
         }
+        // EDEN_SCRIPT=/path/script ./gradlew :fabric:runEdenScene
+        edenScene {
+            client()
+            name 'Eden Scene'
+            source sourceSets.selftest
+            if (System.getenv('EDEN_SCRIPT')) vmArg "-Diceandfire.edenscene=${System.getenv('EDEN_SCRIPT')}"
+            if (System.getenv('EDEN_DUMP')) vmArg "-Diceandfire.edendump=${System.getenv('EDEN_DUMP')}"
+            runDir('run-eden')
+        }
         // tools/nettest.sh LOADER=fabric
         netserver {
             server()
@@ -120,6 +133,23 @@ loom {
             runDir('run')
         }
     }
+}
+
+base { archivesName = 'IceAndFire-EdenRing-fabric' }
+
+processResources {
+    // a pack of the jar (PartData), so that content = "eden_ring" plays without the data of Ice and Fire
+    filesMatching('data/**') { path = "resourcepacks/ice_and_fire/$path" }
+    // and without the item models of items that are not there
+    filesMatching('assets/iceandfire/items/**') { path = "resourcepacks/ice_and_fire/$path" }
+    // the common mixins, switched with it (NeoForge has no second mod: there the file stays as it is)
+    filesMatching('iceandfire.mixins.json') {
+        filter { it.replace('"required": true,', '"required": true,\n  "plugin": "paulevs.edenring.mixin.PartsMixinPlugin",') }
+    }
+}
+
+jar {
+    from(rootProject.file('eden/LICENSE')) { rename { 'LICENSE_edenring' } }
 }
 
 tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '10000'] }

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    [
+      {
+        "item": "edenring:brain_tree_log"
+      },
+      {
+        "item": "edenring:brain_tree_bark"
+      },
+      {
+        "item": "edenring:brain_tree_stripped_log"
+      },
+      {
+        "item": "edenring:brain_tree_stripped_bark"
+      }
+    ]
+  ],
+  "result": {
+    "id": "edenring:brain_tree_planks",
+    "count": 4
+  }
+}

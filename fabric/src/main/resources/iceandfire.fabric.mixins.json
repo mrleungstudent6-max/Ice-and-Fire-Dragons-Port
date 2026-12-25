@@ -1,6 +1,7 @@
 {
   "required": true,
   "package": "dev.vladeezyy.iceandfire.fabric.mixin",
+  "plugin": "paulevs.edenring.mixin.PartsMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "EntityMixin",

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    [
+      {
+        "item": "edenring:pulse_tree_log"
+      },
+      {
+        "item": "edenring:pulse_tree_bark"
+      },
+      {
+        "item": "edenring:pulse_tree_stripped_log"
+      },
+      {
+        "item": "edenring:pulse_tree_stripped_bark"
+      }
+    ]
+  ],
+  "result": {
+    "id": "edenring:pulse_tree_planks",
+    "count": 4
+  }
+}

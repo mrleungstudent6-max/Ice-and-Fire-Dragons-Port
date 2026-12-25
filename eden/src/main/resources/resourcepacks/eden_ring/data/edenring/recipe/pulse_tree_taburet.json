@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "taburet",
+  "key": {
+    "#": {
+      "item": "edenring:pulse_tree_slab"
+    },
+    "I": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "##",
+    "II"
+  ],
+  "result": {
+    "id": "edenring:pulse_tree_taburet"
+  }
+}
