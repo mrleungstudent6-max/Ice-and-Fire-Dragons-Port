@@ -475,8 +475,29 @@ public class SelfTest {
         check("crystal ticket expires", !level.hasChunk(CRYSTAL_CHUNK.x(), CRYSTAL_CHUNK.z()), CRYSTAL_CHUNK);
     }
 
+    /** NeoForge: a kill of a tamed animal is one of its owner, with experience and the loot of a player's kill */
+    private static void checkTamedKill(ServerLevel level, BlockPos pos) {
+        EntityDragonBase dragon = IafEntityRegistry.FIRE_DRAGON.get().create(level, EntitySpawnReason.COMMAND);
+        net.minecraft.world.phys.AABB around = new net.minecraft.world.phys.AABB(pos).inflate(8);
+        int[] orbs = new int[2];
+        for (int i = 0; i < 2; i++) {
+            Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+            zombie.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+            level.addFreshEntity(zombie);
+            zombie.hurtServer(level, level.damageSources().mobAttack(dragon), 1000);
+            List<net.minecraft.world.entity.ExperienceOrb> found = level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, around);
+            orbs[i] = found.size();
+            found.forEach(Entity::discard);
+            zombie.discard();
+            dragon.setTame(true, false);
+            dragon.setOwnerReference(net.minecraft.world.entity.EntityReference.of(UUID.randomUUID()));
+        }
+        check("experience for the kill of a tamed dragon, not of a wild one", orbs[0] == 0 && orbs[1] > 0, orbs[0] + ", " + orbs[1]);
+    }
+
     /** Infinity keeps dragonbone arrows, the macuahuitl disables shields, a hopper takes pixie dust out of a jar */
     private static void checkItemHooks(ServerLevel level, BlockPos pos) {
+        checkTamedKill(level, pos.above(3));
         var skeleton = net.minecraft.world.entity.EntityTypes.SKELETON.create(level, EntitySpawnReason.COMMAND);
         skeleton.snapTo(pos.getX() + 0.5, pos.getY() + 3, pos.getZ() + 0.5, 0, 0);
         ItemStack bow = new ItemStack(net.minecraft.world.item.Items.BOW);
@@ -755,7 +776,10 @@ public class SelfTest {
             // gorgon head: no stone through a wall (it removed tamed dragons and pets behind walls); without the wall it
             // still turns the mob to stone
             BlockPos wall = base.offset(3, 1, 0);
-            for (boolean walled : new boolean[]{true, false}) {
+            // three rounds: a wall with the config on, no wall, a wall with the 1.20.1 default
+            for (int round = 0; round < 3; round++) {
+                boolean walled = round != 1;
+                com.github.alexthe666.iceandfire.IafConfig.gorgonHeadBlockedByBlocks = round != 2;
                 if (walled) {
                     level.setBlockAndUpdate(wall, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
                 } else {
@@ -775,11 +799,13 @@ public class SelfTest {
                 List<com.github.alexthe666.iceandfire.entity.EntityStoneStatue> statues = level.getEntitiesOfClass(com.github.alexthe666.iceandfire.entity.EntityStoneStatue.class, box);
                 made.addAll(statues);
                 boolean stone = mob.isRemoved() && !statues.isEmpty();
-                check(walled ? "gorgon head not through a wall" : "gorgon head turns a mob to stone", walled != stone, "removed " + mob.isRemoved() + ", statues " + statues.size());
+                check(round == 0 ? "gorgon head not through a wall (config)" : round == 1 ? "gorgon head turns a mob to stone" : "gorgon head through a wall (1.20.1 default)", (round != 0) == stone, "removed " + mob.isRemoved() + ", statues " + statues.size());
                 statues.forEach(Entity::discard);
                 // the mob behind the wall stays: at the same spot the next round turned it to stone instead of its own mob
                 mob.discard();
             }
+            com.github.alexthe666.iceandfire.IafConfig.gorgonHeadBlockedByBlocks = false;
+            level.removeBlock(wall, false);
 
             // gorgon temple: the water under its waterloggable blocks goes only inside the chunk being placed (a write into a
             // neighbour that another thread was still generating crashed the server)
@@ -844,11 +870,212 @@ public class SelfTest {
             int expected = Math.max(1, Math.min(com.github.alexthe666.iceandfire.IafConfig.dragonPathfindingThreads, Runtime.getRuntime().availableProcessors()));
             check("pathfinding threads", threads == expected, threads + " of " + expected);
 
+            originalDefaults();
+            data264(level, base);
             auditSecond(level, player, base, y, made);
         } finally {
             made.forEach(Entity::discard);
             level.removeBlock(base.offset(3, 1, 0), false);
         }
+    }
+
+    /**
+     * Dragon breath against a dirt wall, one call a tick with the game time moved on by hand: which ticks change blocks, and
+     * whether the hits since the last change still count when the breath stops.
+     */
+    private static void breathInterval(ServerLevel level, BlockPos at) {
+        var data = (net.minecraft.world.level.storage.ServerLevelData) level.getLevelData();
+        long start = level.getGameTime();
+        BlockPos wall = at.offset(0, 0, 8);
+        try {
+            for (int interval : new int[]{1, 5}) {
+                com.github.alexthe666.iceandfire.IafConfig.dragonBreathBlockInterval = interval;
+                EntityDragonBase dragon = IafEntityRegistry.FIRE_DRAGON.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                dragon.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                dragon.burnProgress = 40;
+                var state = new com.github.alexthe666.iceandfire.entity.IafDragonDestructionManager.BreathState();
+                StringBuilder changed = new StringBuilder();
+                // 13 ticks: with 5 the last change is at tick 10, so the hits of 11 and 12 are still waiting
+                for (int t = 0; t < 13; t++) {
+                    data.setGameTime(start + t);
+                    dragon.tickCount++;
+                    dirtWall(level, wall, true);
+                    com.github.alexthe666.iceandfire.entity.IafDragonDestructionManager.breathServer(dragon, state, wall.getX() + 0.5, wall.getY() + 0.5, wall.getZ() + 6.5);
+                    changed.append(wallChanged(level, wall) ? 'x' : '.');
+                }
+                dirtWall(level, wall, true);
+                dragon.tickCount += 5;
+                com.github.alexthe666.iceandfire.entity.IafDragonDestructionManager.afterDragonTick(dragon, state, null);
+                boolean rest = wallChanged(level, wall);
+                String expected = interval == 1 ? "xxxxxxxxxxxxx" : "x....x....x..";
+                check(interval == 1 ? "dragon breath changes blocks every tick (1.20.1 default)" : "dragon breath changes blocks every 5 ticks (config)",
+                    changed.toString().equals(expected) && rest == (interval == 5), changed + ", waiting hits at the end of the breath " + rest);
+            }
+        } finally {
+            com.github.alexthe666.iceandfire.IafConfig.dragonBreathBlockInterval = 1;
+            dirtWall(level, wall, false);
+            data.setGameTime(start);
+        }
+    }
+
+    private static void dirtWall(ServerLevel level, BlockPos wall, boolean dirt) {
+        // the fires around it too
+        for (BlockPos pos : BlockPos.betweenClosed(wall.offset(-6, -6, -2), wall.offset(6, 6, 4))) {
+            boolean inside = Math.abs(pos.getX() - wall.getX()) <= 4 && Math.abs(pos.getY() - wall.getY()) <= 4 && pos.getZ() >= wall.getZ() && pos.getZ() <= wall.getZ() + 2;
+            level.setBlock(pos, (dirt && inside ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 2);
+        }
+    }
+
+    private static boolean wallChanged(ServerLevel level, BlockPos wall) {
+        for (BlockPos pos : BlockPos.betweenClosed(wall.offset(-4, -4, 0), wall.offset(4, 4, 2))) {
+            if (!level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.DIRT)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A worker finds nothing, then leaves appear next to it: when does it see them (the game time moved on by hand)? */
+    private static void foragePause(ServerLevel level, BlockPos at, List<Entity> made) {
+        var data = (net.minecraft.world.level.storage.ServerLevelData) level.getLevelData();
+        long start = level.getGameTime();
+        boolean ignoreDaytime = com.github.alexthe666.iceandfire.IafConfig.myrmexHiveIgnoreDaytime;
+        com.github.alexthe666.iceandfire.IafConfig.myrmexHiveIgnoreDaytime = true;
+        BlockPos food = at.offset(3, 0, 0);
+        try {
+            for (int pause : new int[]{0, 100}) {
+                com.github.alexthe666.iceandfire.IafConfig.myrmexForagePause = pause;
+                var worker = IafEntityRegistry.MYRMEX_WORKER.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                worker.setGrowthStage(2);
+                worker.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                level.addFreshEntity(worker);
+                made.add(worker);
+                // the chance only decides whether it walks off after an empty search: next to never here
+                var goal = new com.github.alexthe666.iceandfire.entity.ai.MyrmexAIForage(worker, Integer.MAX_VALUE);
+                data.setGameTime(start);
+                boolean empty = !seesFood(worker, goal);
+                level.setBlock(food, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(), 2);
+                data.setGameTime(start + 1);
+                boolean next = seesFood(worker, goal);
+                if (pause == 0) {
+                    check("myrmex worker sees new food on the next tick (1.20.1 default)", empty && next, "empty search " + empty + ", next tick " + next);
+                } else {
+                    data.setGameTime(start + pause - 1);
+                    boolean during = seesFood(worker, goal);
+                    worker.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 6.5);
+                    boolean moved = seesFood(worker, goal);
+                    // a second pause, waited out on the spot
+                    level.setBlock(food, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                    boolean emptyAgain = !seesFood(worker, goal);
+                    level.setBlock(food, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(), 2);
+                    data.setGameTime(start + pause - 1 + 2 * pause + 1);
+                    boolean after = seesFood(worker, goal);
+                    check("myrmex worker pauses 100 to 200 ticks after an empty search (config)", empty && !next && !during && moved && emptyAgain && after,
+                        "empty search " + empty + ", next tick " + next + ", tick 99 " + during + ", walked away " + moved + ", empty again " + emptyAgain + ", after 201 ticks " + after);
+                }
+                level.setBlock(food, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                worker.discard();
+            }
+        } finally {
+            com.github.alexthe666.iceandfire.IafConfig.myrmexForagePause = 0;
+            com.github.alexthe666.iceandfire.IafConfig.myrmexHiveIgnoreDaytime = ignoreDaytime;
+            level.setBlock(food, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            data.setGameTime(start);
+        }
+    }
+
+    /** Runs the search of the goal; a block it found clears keepSearching */
+    private static boolean seesFood(com.github.alexthe666.iceandfire.entity.EntityMyrmexWorker worker, com.github.alexthe666.iceandfire.entity.ai.MyrmexAIForage goal) {
+        worker.getNavigation().stop();
+        worker.setWaitTicks(0);
+        worker.keepSearching = true;
+        goal.canUse();
+        worker.getNavigation().stop();
+        return !worker.keepSearching;
+    }
+
+    /** What a dispenser does with the item: the registered behavior or the one the game picks from its components (spawn eggs) */
+    private static net.minecraft.core.dispenser.DispenseItemBehavior dispenseMethod(ServerLevel level, ItemStack stack) {
+        try {
+            var method = net.minecraft.world.level.block.DispenserBlock.class.getDeclaredMethod("getDispenseMethod", net.minecraft.world.level.Level.class, ItemStack.class);
+            method.setAccessible(true);
+            return (net.minecraft.core.dispenser.DispenseItemBehavior) method.invoke(net.minecraft.world.level.block.Blocks.DISPENSER, level, stack);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Mixin targets, dispenser behaviors, effect immunities and block sounds */
+    private static void data264(ServerLevel level, BlockPos base) {
+        String mixins = "all applied";
+        try {
+            // every target class at once, also those the tests never load
+            org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+        } catch (Throwable t) {
+            mixins = t.toString();
+        }
+        check("mixins fit this version", mixins.equals("all applied"), mixins);
+        BlockPos at = base.offset(-3, 6, -9);
+        level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.DISPENSER.defaultBlockState());
+        var source = new net.minecraft.core.dispenser.BlockSource(level, at, level.getBlockState(at), (net.minecraft.world.level.block.entity.DispenserBlockEntity) level.getBlockEntity(at));
+        StringBuilder wrong = new StringBuilder();
+        java.util.Map<net.minecraft.world.item.Item, net.minecraft.world.entity.EntityType<?>> shots = new java.util.LinkedHashMap<>();
+        shots.put(IafItemRegistry.STYMPHALIAN_ARROW.get(), IafEntityRegistry.STYMPHALIAN_ARROW.get());
+        shots.put(IafItemRegistry.AMPHITHERE_ARROW.get(), IafEntityRegistry.AMPHITHERE_ARROW.get());
+        shots.put(IafItemRegistry.SEA_SERPENT_ARROW.get(), IafEntityRegistry.SEA_SERPENT_ARROW.get());
+        shots.put(IafItemRegistry.DRAGONBONE_ARROW.get(), IafEntityRegistry.DRAGON_ARROW.get());
+        shots.put(IafItemRegistry.HYDRA_ARROW.get(), IafEntityRegistry.HYDRA_ARROW.get());
+        shots.put(IafItemRegistry.HIPPOGRYPH_EGG.get(), IafEntityRegistry.HIPPOGRYPH_EGG.get());
+        shots.put(IafItemRegistry.ROTTEN_EGG.get(), IafEntityRegistry.COCKATRICE_EGG.get());
+        shots.put(IafItemRegistry.DEATHWORM_EGG.get(), IafEntityRegistry.DEATH_WORM_EGG.get());
+        shots.put(IafItemRegistry.DEATHWORM_EGG_GIGANTIC.get(), IafEntityRegistry.DEATH_WORM_EGG.get());
+        int eggs = 0;
+        for (var entry : IafItemRegistry.ITEMS.getEntries()) {
+            if (entry.get() instanceof net.minecraft.world.item.SpawnEggItem) {
+                shots.put(entry.get(), null);
+                eggs++;
+            }
+        }
+        for (var shot : shots.entrySet()) {
+            ItemStack stack = new ItemStack(shot.getKey());
+            var behavior = dispenseMethod(level, stack);
+            var before = new java.util.HashSet<Entity>();
+            level.getAllEntities().forEach(before::add);
+            ItemStack left = behavior == null ? stack : behavior.dispense(source, stack);
+            boolean right = false;
+            for (Entity entity : java.util.List.copyOf(com.google.common.collect.Lists.newArrayList(level.getAllEntities()))) {
+                if (!before.contains(entity)) {
+                    right |= shot.getValue() == null ? !(entity instanceof net.minecraft.world.entity.item.ItemEntity) : entity.getType() == shot.getValue();
+                    entity.discard();
+                }
+            }
+            if (!right || !left.isEmpty()) {
+                wrong.append(' ').append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(shot.getKey()));
+            }
+        }
+        level.removeBlock(at, false);
+        check("dispensers shoot the mod's projectiles and spawn eggs", wrong.isEmpty() && eggs > 0, shots.size() + " items, " + eggs + " eggs, wrong:" + wrong);
+
+        StringBuilder immune = new StringBuilder();
+        for (var type : java.util.List.of(IafEntityRegistry.HYDRA.get(), IafEntityRegistry.GHOST.get(), IafEntityRegistry.DREAD_SCUTTLER.get(), IafEntityRegistry.PIXIE.get())) {
+            var mob = (net.minecraft.world.entity.LivingEntity) type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            for (var effect : java.util.List.of(net.minecraft.world.effect.MobEffects.POISON, net.minecraft.world.effect.MobEffects.WITHER)) {
+                immune.append(mob.canBeAffected(new net.minecraft.world.effect.MobEffectInstance(effect, 20)) ? 'y' : 'n');
+            }
+        }
+        check("poison and wither immunities of 1.20.1", immune.toString().equals("nynnnyyy"), "hydra, ghost, dread scuttler, pixie (poison, wither): " + immune);
+
+        var gold = com.github.alexthe666.iceandfire.block.IafBlockRegistry.GOLD_PILE.get().defaultBlockState().getSoundType();
+        check("gold pile sounds", gold.getBreakSound() == com.github.alexthe666.iceandfire.misc.IafSoundRegistry.GOLD_PILE_BREAK, String.valueOf(gold.getBreakSound().location()));
+    }
+
+    private static void originalDefaults() {
+        var c = com.github.alexthe666.iceandfire.config.ConfigHolder.SERVER;
+        com.github.alexthe666.iceandfire.IafConfig.bakeServer();
+        check("config defaults are the 1.20.1 behaviour", c.chainsBindPlayers.get() && c.chainsBindOthersPets.get() && !c.gorgonHeadRespectsProtection.get()
+            && !c.gorgonHeadBlockedByBlocks.get() && !c.cockatriceScepterRespectsProtection.get() && !c.limitWildDragonSearchHeight.get()
+            && !c.fixDragonChainCheck.get() && !c.dragonForgeIgnoresWildDragons.get() && c.dragonBreathBlockInterval.get() == 1
+            && c.animalFearCheckInterval.get() == 1 && c.myrmexForagePause.get() == 0, "");
     }
 
     /**
@@ -872,8 +1099,52 @@ public class SelfTest {
         boolean askingMadeData = !hadData && EntityDataProvider.getExisting(dragon).isPresent();
         EntityDataProvider.getCapability(dragon).orElseThrow().chainData.attachChain(player);
         boolean tiedChained = dragon.isChained();
+        // 1.20.1 default: the check was inverted, a dragon with a chain is the one that stays up and handles being stuck
+        dragon.flyTicks = 200;
+        dragon.flyProgress = 20;
+        boolean tiedLands = dragon.doesWantToLand(), tiedSkips = dragon.skipsStuckHandling();
+        com.github.alexthe666.iceandfire.IafConfig.fixDragonChainCheck = true;
+        boolean tiedLandsFixed = dragon.doesWantToLand(), tiedSkipsFixed = dragon.skipsStuckHandling();
         EntityDataProvider.getCapability(dragon).orElseThrow().chainData.clearChains();
+        boolean freeLandsFixed = dragon.doesWantToLand(), freeSkipsFixed = dragon.skipsStuckHandling();
+        com.github.alexthe666.iceandfire.IafConfig.fixDragonChainCheck = false;
+        boolean freeLands = dragon.doesWantToLand(), freeSkips = dragon.skipsStuckHandling();
+        dragon.flyTicks = 0;
+        dragon.flyProgress = 0;
+        check("dragon chain check as in 1.20.1 by default", !tiedLands && !tiedSkips && freeLands && freeSkips,
+            "chained lands " + tiedLands + " skips " + tiedSkips + ", free lands " + freeLands + " skips " + freeSkips);
+        check("dragon chain check fixed (config)", tiedLandsFixed && tiedSkipsFixed && !freeLandsFixed && freeSkipsFixed,
+            "chained lands " + tiedLandsFixed + " skips " + tiedSkipsFixed + ", free lands " + freeLandsFixed + " skips " + freeSkipsFixed);
         check("only a chained dragon is chained", !freeChained && tiedChained && !askingMadeData, "free " + freeChained + ", chained " + tiedChained + ", data made by asking " + askingMadeData);
+
+        // the dragon forge: a wild dragon without a chain (1.20.1 default) or with one (config)
+        BlockPos forgeAt = base.offset(2, 1, -6);
+        level.setBlockAndUpdate(forgeAt, com.github.alexthe666.iceandfire.block.IafBlockRegistry.DRAGONFORGE_FIRE_INPUT.get().defaultBlockState());
+        StringBuilder lured = new StringBuilder();
+        try {
+            var forgeInput = level.getBlockEntity(forgeAt);
+            var lure = com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforgeInput.class.getDeclaredMethod("lureDragons");
+            lure.setAccessible(true);
+            for (boolean fixed : new boolean[]{false, true}) {
+                com.github.alexthe666.iceandfire.IafConfig.dragonForgeIgnoresWildDragons = fixed;
+                for (boolean tied : new boolean[]{false, true}) {
+                    if (tied) {
+                        EntityDataProvider.getCapability(dragon).orElseThrow().chainData.attachChain(player);
+                    }
+                    dragon.burningTarget = null;
+                    lure.invoke(forgeInput);
+                    lured.append(dragon.burningTarget != null ? 'y' : 'n');
+                    EntityDataProvider.getCapability(dragon).orElseThrow().chainData.clearChains();
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            lured.append(e);
+        } finally {
+            com.github.alexthe666.iceandfire.IafConfig.dragonForgeIgnoresWildDragons = false;
+            dragon.burningTarget = null;
+            level.removeBlock(forgeAt, false);
+        }
+        check("dragon forge lures wild dragons as in 1.20.1, by config only chained ones", lured.toString().equals("ynny"), "free, chained (default), free, chained (config): " + lured);
 
         // a baby dragon rides its owner's shoulder on the server too (since 1.21.11 the server refuses players as vehicles,
         // only the clients seated it); other mobs still may not ride a player
@@ -944,6 +1215,15 @@ public class SelfTest {
         ownPet.setOwner(player);
         ownPet.setPos(base.getX() + 0.5, y, base.getZ() + 3.5);
         var chain = IafItemRegistry.CHAIN.get();
+        // 1.20.1 default: both may be chained
+        chain.interactLivingEntity(new ItemStack(chain), player, other, net.minecraft.world.InteractionHand.MAIN_HAND);
+        chain.interactLivingEntity(new ItemStack(chain), player, foreignPet, net.minecraft.world.InteractionHand.MAIN_HAND);
+        boolean playerByDefault = chainedTo(other, player), petByDefault = chainedTo(foreignPet, player);
+        EntityDataProvider.getExisting(other).ifPresent(data -> data.chainData.clearChains());
+        EntityDataProvider.getExisting(foreignPet).ifPresent(data -> data.chainData.clearChains());
+        check("chains on players and others' pets (1.20.1 default)", playerByDefault && petByDefault, "player " + playerByDefault + ", other's pet " + petByDefault);
+        com.github.alexthe666.iceandfire.IafConfig.chainsBindPlayers = false;
+        com.github.alexthe666.iceandfire.IafConfig.chainsBindOthersPets = false;
         boolean onPlayer = chain.interactLivingEntity(new ItemStack(chain), player, other, net.minecraft.world.InteractionHand.MAIN_HAND) != net.minecraft.world.InteractionResult.PASS
             || chainedTo(other, player);
         boolean onForeignPet = chain.interactLivingEntity(new ItemStack(chain), player, foreignPet, net.minecraft.world.InteractionHand.MAIN_HAND) != net.minecraft.world.InteractionResult.PASS
@@ -957,7 +1237,9 @@ public class SelfTest {
         made.add(bystander);
         com.github.alexthe666.iceandfire.item.ItemChain.attachToFence(player, level, base.offset(-1, 0, 0));
         boolean bystanderData = EntityDataProvider.getExisting(bystander).isPresent();
-        check("chains not on players or others' pets", !onPlayer && !onForeignPet && onOwnPet && !bystanderData,
+        com.github.alexthe666.iceandfire.IafConfig.chainsBindPlayers = true;
+        com.github.alexthe666.iceandfire.IafConfig.chainsBindOthersPets = true;
+        check("chains not on players or others' pets (config)", !onPlayer && !onForeignPet && onOwnPet && !bystanderData,
             "player " + onPlayer + ", other's pet " + onForeignPet + ", own pet " + onOwnPet + ", wall click made data " + bystanderData);
 
         // gorgon head and cockatrice scepter leave other players' pets alone (no damage, so no PvP or claim rule saw them)
@@ -965,14 +1247,38 @@ public class SelfTest {
         player.setYRot(-90);
         player.setYHeadRot(-90);
         player.setXRot(0);
+        com.github.alexthe666.iceandfire.IafConfig.gorgonHeadRespectsProtection = true;
         IafItemRegistry.GORGON_HEAD.get().releaseUsing(new ItemStack(IafItemRegistry.GORGON_HEAD.get()), level, player, 0);
+        com.github.alexthe666.iceandfire.IafConfig.gorgonHeadRespectsProtection = false;
         List<com.github.alexthe666.iceandfire.entity.EntityStoneStatue> statues = level.getEntitiesOfClass(com.github.alexthe666.iceandfire.entity.EntityStoneStatue.class,
             new net.minecraft.world.phys.AABB(base).inflate(10));
         made.addAll(statues);
         boolean petStone = foreignPet.isRemoved() || !statues.isEmpty();
         boolean scepterPet = com.github.alexthe666.iceandfire.entity.util.IafAttackRules.mayHarm(player, foreignPet);
         boolean scepterCow = com.github.alexthe666.iceandfire.entity.util.IafAttackRules.mayHarm(player, bystander);
-        check("gorgon head and scepter spare others' pets", !petStone && !scepterPet && scepterCow, "pet to stone " + petStone + ", scepter on the pet " + scepterPet + ", on a cow " + scepterCow);
+        check("gorgon head and scepter spare others' pets (config)", !petStone && !scepterPet && scepterCow, "pet to stone " + petStone + ", scepter on the pet " + scepterPet + ", on a cow " + scepterCow);
+
+        // the scepter itself on the pet: refused with the config, hit by default; then the head by default
+        var scepter = (com.github.alexthe666.iceandfire.item.ItemCockatriceScepter) IafItemRegistry.ITEM_COCKATRICE_SCEPTER.get();
+        boolean[] beamed = new boolean[2];
+        for (int i = 0; i < 2; i++) {
+            com.github.alexthe666.iceandfire.IafConfig.cockatriceScepterRespectsProtection = i == 0;
+            foreignPet.removeAllEffects();
+            // level with the pet, so that the beam meets it
+            player.setPos(base.getX() + 0.5, foreignPet.getEyeY() - player.getEyeHeight(), base.getZ() + 0.5);
+            EntityDataProvider.getExisting(player).ifPresent(data -> data.miscData.scepterRefused.clear());
+            scepter.onUseTick(level, player, new ItemStack(scepter), 1);
+            beamed[i] = foreignPet.hasEffect(net.minecraft.world.effect.MobEffects.WITHER);
+            EntityDataProvider.getExisting(player).ifPresent(data -> data.miscData.getTargetedByScepter().clear());
+        }
+        check("scepter spares others' pets by config only", !beamed[0] && beamed[1], "config " + beamed[0] + ", 1.20.1 default " + beamed[1]);
+        player.setPos(base.getX() + 0.5, y, base.getZ() + 0.5);
+        IafItemRegistry.GORGON_HEAD.get().releaseUsing(new ItemStack(IafItemRegistry.GORGON_HEAD.get()), level, player, 0);
+        List<com.github.alexthe666.iceandfire.entity.EntityStoneStatue> petStatues = level.getEntitiesOfClass(com.github.alexthe666.iceandfire.entity.EntityStoneStatue.class,
+            new net.minecraft.world.phys.AABB(base).inflate(10));
+        made.addAll(petStatues);
+        check("gorgon head on others' pets (1.20.1 default)", foreignPet.isRemoved() && !petStatues.isEmpty(), "removed " + foreignPet.isRemoved() + ", statues " + petStatues.size());
+        petStatues.forEach(Entity::discard);
 
         // the deathworm gauntlet and the cockatrice scepter keep no use state in the item (shared by all players)
         List<String> shared = new ArrayList<>();
@@ -1033,10 +1339,17 @@ public class SelfTest {
             return e == feared;
         });
         fear.canUse();
+        int once = asked[0];
+        fear.canUse();
+        check("animals look for feared mobs without a delay (1.20.1 default)", once > 0 && asked[0] == 2 * once, "searched " + once + ", with the second " + asked[0]);
+        asked[0] = 0;
+        com.github.alexthe666.iceandfire.IafConfig.animalFearCheckInterval = 20;
+        fear.canUse();
         int first = asked[0];
         fear.canUse();
         int again = asked[0] - first;
-        check("animals look for feared mobs once a second", first > 0 && again == 0, "searched " + first + ", again in the same tick " + again);
+        com.github.alexthe666.iceandfire.IafConfig.animalFearCheckInterval = 1;
+        check("animals look for feared mobs once a second (config)", first > 0 && again == 0, "searched " + first + ", again in the same tick " + again);
 
         // crystal summon: queued for after the tick, not run inside onTrackingStart (moving the dragon there threw a CME
         // while the level walked an entity section)
@@ -1134,12 +1447,16 @@ public class SelfTest {
                 return this.target;
             }
         };
+        var deepByDefault = goal.search();
+        check("wild dragon searches mobs over its whole range (1.20.1 default)", deepByDefault == below, "below " + deepByDefault);
+        com.github.alexthe666.iceandfire.IafConfig.limitWildDragonSearchHeight = true;
         var deep = goal.search();
         near.setPos(at.getX() + 4.5, at.getY() - 6, at.getZ() + 0.5);
         level.addFreshEntity(near);
         made.add(near);
         var close = goal.search();
-        check("wild dragon searches mobs 32 blocks up and down", deep == null && close == near, "below " + deep + ", near " + close + ", entity ticking " + level.isPositionEntityTicking(at));
+        com.github.alexthe666.iceandfire.IafConfig.limitWildDragonSearchHeight = false;
+        check("wild dragon searches mobs 32 blocks up and down (config)", deep == null && close == near, "below " + deep + ", near " + close + ", entity ticking " + level.isPositionEntityTicking(at));
 
         // myrmex: a target in an unloaded chunk is used as it is (grounding it loaded the chunk on the server thread)
         var worker = IafEntityRegistry.MYRMEX_WORKER.get().create(level, EntitySpawnReason.COMMAND);
@@ -1148,6 +1465,9 @@ public class SelfTest {
         boolean asIs = worker.groundedPos(farRoom).equals(farRoom);
         boolean roomLoaded = level.getChunkSource().getChunkNow(farRoom.getX() >> 4, farRoom.getZ() >> 4) != null;
         check("myrmex goals load no chunk for a far room", asIs && !roomLoaded, "kept " + asIs + ", chunk loaded " + roomLoaded);
+
+        breathInterval(level, at);
+        foragePause(level, at, made);
 
         // hive aggressors: distinct attackers are capped (every member reads the list every other tick)
         var hive = new com.github.alexthe666.iceandfire.entity.util.MyrmexHive();
@@ -1392,7 +1712,7 @@ public class SelfTest {
     private static final ChunkPos HIVE_CHUNK = new ChunkPos(490, 490);
     private static com.github.alexthe666.iceandfire.entity.util.MyrmexHive hive;
     private static com.github.alexthe666.iceandfire.entity.EntityMyrmexQueen queen;
-    private static int hivesBefore;
+    private static long hivesBefore;
 
     private static void hiveArea(ServerLevel level, boolean load) {
         for (int x = -3; x <= 3; x++) {
@@ -1427,10 +1747,10 @@ public class SelfTest {
             .stream().filter(q -> q.getHive() == hive).findFirst().orElse(null);
     }
 
-    /** Only near the test's hive: the world generates hives of its own meanwhile */
-    private static int hivesNear(ServerLevel level) {
-        return (int) com.github.alexthe666.iceandfire.world.MyrmexWorldData.get(level).getHivelist().stream()
-            .filter(h -> h.getCenter().distSqr(hive.getCenter()) < 100 * 100).count();
+    /** Only the hives a queen could dig here: the world generation adds its own far away during the test */
+    private static long hivesNear(ServerLevel level) {
+        return com.github.alexthe666.iceandfire.world.MyrmexWorldData.get(level).getHivelist().stream()
+            .filter(h -> h.getCenter().distSqr(hive.getCenter()) < 200 * 200).count();
     }
 
     private static String queenState(ServerLevel level) {
