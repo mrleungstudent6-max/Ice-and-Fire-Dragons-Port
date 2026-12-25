@@ -12,7 +12,7 @@ import paulevs.edenring.client.environment.EdenWeather;
 
 @Mixin(EnvironmentAttributeSystem.class)
 public class EnvironmentAttributeSystemMixin {
-	@ModifyExpressionValue(method = "addDynamicLayers", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/WeatherAttributes$WeatherAccess;from(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/attribute/WeatherAttributes$WeatherAccess;"))
+	@ModifyExpressionValue(method = "addDefaultLayers", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/WeatherAttributes$WeatherAccess;from(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/attribute/WeatherAttributes$WeatherAccess;"))
 	private static WeatherAttributes.WeatherAccess eden_weather(WeatherAttributes.WeatherAccess access, @Local(argsOnly = true) Level level) {
 		return level.isClientSide() && level.dimension().equals(EdenRing.EDEN_RING_KEY) ? new EdenWeather(access) : access;
 	}
