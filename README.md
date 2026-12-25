@@ -24,6 +24,34 @@
 - **1.20.1**：兩個玩家同時用召喚水晶唔會再互相影響，而且主世界以外都用到
 - 大型生物喺遠處出現嘅距離還原做原版
 
+<!-- merged -->
+# 合併版：Ice and Fire ＋ Eden Ring（Fabric）
+
+一個 JAR 有齊兩個模組。喺 `config/iceandfire-common.toml` 第一個設定揀玩邊個（第一次開遊戲會自動整呢個檔）：
+
+```toml
+content = "ice_and_fire"   # 只玩 Ice and Fire（預設）
+content = "eden_ring"      # 只玩 Eden Ring
+content = "both"           # 兩個都玩
+```
+
+- 只留一行；改完要重開遊戲。Server 同每個玩家要揀同一個
+- 用呢個就唔好再放普通版 Ice and Fire、Eden Ring、BCLib 或 WorldWeaver
+- **世界要先 backup**：熄咗邊個模組，再開世界時嗰個模組嘅方塊同物品就會消失
+
+| Minecraft | JAR | 需要 | Source commit | 測試結果、同原版唔同嘅地方 |
+|---|---|---|---|---|
+| 26.4.1 | [下載](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-EdenRing-fabric-2.1.13-beta.19%2B26.4.1-all.jar) | Loader 0.20.1 或以上、Fabric API 0.170.0+26.4.1、Java 25 | [`6d650c6d0`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/6d650c6d0) | [PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1-eden/PORTING.md) |
+| 26.4 | [下載](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-EdenRing-fabric-2.1.13-beta.19%2B26.4-all.jar) | Loader 0.20.1 或以上、Fabric API 0.169.4+26.4、Java 25 | [`bfe0a3d25`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/bfe0a3d25) | [PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4-eden/PORTING.md) |
+| 26.3 | [下載](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-EdenRing-fabric-2.1.13-beta.19%2B26.3-all.jar) | Loader 0.19.5 或以上、Fabric API 0.165.0+26.3、Java 25 | [`b9d1b4432`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/b9d1b4432) | [PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.3-eden/PORTING.md) |
+| 26.2 | [下載](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-EdenRing-fabric-2.1.13-beta.19%2B26.2-all.jar) | Loader 0.19.5 或以上、Fabric API 0.161.0+26.2、Java 25 | [`f7e8854bd`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/f7e8854bd) | [PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.2-eden/PORTING.md) |
+| 26.1.2 | [下載](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-EdenRing-fabric-2.1.13-beta.19%2B26.1.2-all.jar) | Loader 0.19.5 或以上、Fabric API 0.155.3+26.1.2、Java 25 | [`92bcddc1d`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/92bcddc1d) | [PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.1.2-eden/PORTING.md) |
+| 1.21.11 | [下載](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-EdenRing-fabric-2.1.13-beta.19%2B1.21.11-all.jar) | Loader 0.19.5 或以上、Fabric API 0.141.6+1.21.11、Java 21 | [`682e1a676`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/682e1a676) | [PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.21.11-eden/PORTING.md) |
+| 1.21.8 | [下載](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-EdenRing-fabric-2.1.13-beta.19%2B1.21.8-all.jar) | Loader 0.19.5 或以上、Fabric API 0.136.1+1.21.8、Java 21 | [`fe971ec30`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/fe971ec30) | [PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.21.8-eden/PORTING.md) |
+
+Eden Ring 來源（MIT）：[paulevsGitch/EdenRing](https://github.com/paulevsGitch/EdenRing) 同 [ErzeKawek/EdenRing-Reforked](https://github.com/ErzeKawek/EdenRing-Reforked)。
+<!-- /merged -->
+
 # Minecraft 26.4.1（2.1.13-beta.19）
 
 - **NeoForge**（26.4.1.5-beta 或以上，NeoForge 暫時只有 beta）：[IceAndFire-neoforge-2.1.13-beta.19+26.4.1-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-neoforge-2.1.13-beta.19%2B26.4.1-all.jar)
