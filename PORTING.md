@@ -19,7 +19,7 @@
 
 | 測試 | NeoForge | Fabric |
 |---|---|---|
-| Server self-test（功能、config 選項、mixin、世界生成） | 107/107 | 106/106 |
+| Server self-test（功能、config 選項、mixin、世界生成） | 111/111 | 110/110 |
 | Client 場景（龍、全部生物、盔甲、GUI、圖鑑、石像、鎖鏈、粒子、hydra 戰；軟件渲染） | 54/54 | 56/56 |
 | 方塊同手持物品場景（講台、冰封蛋、精靈罐、傳送門、巨魔武器、冰封、鎖鏈、海妖畫面；`SCENE_ONLY=tiles`） | 12/12 | 12/12 |
 | 真按鍵騎龍飛行：起飛、撞爛樹葉、前進、轉彎、X 下降、落龍，三種龍（`IAF_NETTEST=flight tools/nettest.sh`） | 39/39 | 39/39 |
@@ -45,6 +45,32 @@ Build：喺上面嗰個 Rampart commit 行 `./gradlew publishToMavenLocal`，再
 ## 同 1.20.1 原版對比
 
 冇發現欠缺嘅功能。冇開關嘅上游 bug 修正同效能改寫（例如龍息路徑點樣取樣）仍然同原版唔完全一樣，見 [README](README.md) 同 [PORTLOG](PORTLOG.md)。
+
+### 效能模式
+
+`config/iceandfire-common.toml` 嘅 `["Performance"]` → `Performance Mode = true`（預設 `false`，即係原版行為；舊 config 會自動加返呢項）。多人遊戲以 server 嗰份為準。開咗會：
+
+- **冇事做嘅野生龍同成年 Myrmex（蟻后除外）喺 64 格內冇玩家時休息**：每 79 tick 只醒 20 tick。要企定或者瞓緊、冇目標、冇受傷、冇騎乘先會休息；玩家行近、受傷就會即刻醒。龍嘅年齡同飢餓照常計。代價：遠處嘅龍最多遲 3 秒先會對周圍有反應（例如自己搵獵物）。馴服咗嘅龍唔受影響。
+- `Dragon Breath Block Interval` 最少 5、`Animal Fear Check Interval` 最少 20、`Myrmex Forage Pause` 最少 100、`Limit Wild Dragon Search Height` 開。
+- 鎖鏈、Gorgon head、權杖、dragon forge 嘅規則唔會變。
+
+另外，唔使開任何設定：龍身邊全部係空氣時，唔再逐格問方塊有冇效果（火、蜘蛛網、傳送門等）；有任何方塊就照遊戲原本做法，結果一樣。
+
+每 tick 用幾多毫秒（平均；**改之前 / 而家預設 / 效能模式**）（喺 26.3 量度；呢個版本用同一份 code，冇另外量度）：
+
+| 場景 | NeoForge | Fabric |
+|---|---|---|
+| 12 條成年野生龍瞓緊 | 1.33 / 1.26 / 0.80 | 1.53 / 1.37 / 0.87 |
+| 8 條成年龍醒住飛行（下面有 120 隻洞穴怪） | 2.17 / 1.76 / 1.67 | 2.31 / 2.05 / 1.97 |
+| 3 條成年龍不停噴火拆牆 | 0.84 / 0.78 / 0.69 | 0.99 / 0.93 / 0.81 |
+| 200 隻農場動物加一條龍 | 2.71 / 2.83 / 2.85 | 2.79 / 2.59 / 2.59 |
+| 40 隻 Myrmex 工蟻 | 1.54 / 1.54 / 1.53 | 1.39 / 1.42 / 1.39 |
+| 冇生物嘅底線 | 0.31 / 0.31 / 0.31 | 0.40 / 0.42 / 0.42 |
+
+三種做法喺同一個 server 輪流行。數字係整個 server 嘅 tick，包括底線；重跑時會有 0.1 至 0.4 ms 上落（農場最大），所以農場、Myrmex 工蟻同噴火**冇可靠嘅改善**。醒住飛行嘅龍，預設已經快咗少少。穩定見到嘅係冇玩家喺附近嘅龍。你部機嘅毫秒會唔同。冇同其他移植版比較過。
+順帶修正（1.20.1 原版都有）：Hydra 喺兩個 tick 之間俾 `/data` 之類改咗頭數、而新頭正噴毒，會令 server crash。
+
+重做測量：`IAF_BENCH=1 sh tools/stresstest.sh`（`LOADER=fabric` 或 `neoforge`）。
 
 ### 可以喺 config 揀嘅行為（預設係原版）
 
