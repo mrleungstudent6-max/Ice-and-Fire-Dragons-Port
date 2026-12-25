@@ -13,6 +13,7 @@ public class ServerConfig {
     public final ConfigSpec.BooleanValue limitWildDragonSearchHeight;
     public final ConfigSpec.BooleanValue fixDragonChainCheck;
     public final ConfigSpec.BooleanValue dragonForgeIgnoresWildDragons;
+    public final ConfigSpec.BooleanValue performanceMode;
     public final ConfigSpec.IntValue dragonBreathBlockInterval;
     public final ConfigSpec.IntValue animalFearCheckInterval;
     public final ConfigSpec.IntValue myrmexForagePause;
@@ -356,6 +357,9 @@ public class ServerConfig {
         this.dragonWeaponFireAbility = buildBoolean(builder, "Dragon Bone Fire Abilities", "all", true, "True if the dragon bone fire sword ignites attackers.");
         this.dragonWeaponIceAbility = buildBoolean(builder, "Dragon Bone Ice Abilities", "all", true, "True if the dragon bone ice sword freezes attackers.");
         this.dragonWeaponLightningAbility = buildBoolean(builder, "Dragon Bone Lightning Abilities", "all", true, "True if the dragon bone lightning sword strikes attackers.");
+        builder.pop();
+        builder.push("Performance");
+        this.performanceMode = buildBoolean(builder, "Performance Mode", "all", false, "One switch for less server lag. True: Dragon Breath Block Interval is at least 5, Animal Fear Check Interval at least 20, Myrmex Forage Pause at least 100 and Limit Wild Dragon Search Height is on, whatever is written below; wild dragons and adult myrmex (not the queen) that stand or sleep with nothing to do and no player within 64 blocks are awake only 20 ticks out of 79 (dragons grow and get hungry as fast as ever). False: the settings below count as written (their defaults are the behaviour of 1.20.1).");
         builder.pop();
         builder.push("Original Behaviour");
         this.chainsBindPlayers = buildBoolean(builder, "Chains Bind Players", "all", true, "True (as in 1.20.1): a chain can be put on a player. False: chains do nothing on players.");

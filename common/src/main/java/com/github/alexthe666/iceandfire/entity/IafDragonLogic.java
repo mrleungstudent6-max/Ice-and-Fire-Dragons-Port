@@ -228,18 +228,7 @@ public class IafDragonLogic {
                 ticksAfterClearingTarget = dragon.level().getGameTime();
             }
         }
-        if (!dragon.isAgingDisabled()) {
-            dragon.setAgeInTicks(dragon.getAgeInTicks() + 1);
-            if (dragon.getAgeInTicks() % 24000 == 0) {
-                dragon.updateAttributes();
-                dragon.growDragon(0);
-            }
-        }
-        if (dragon.tickCount % IafConfig.dragonHungerTickRate == 0 && IafConfig.dragonHungerTickRate > 0) {
-            if (dragon.getHunger() > 0) {
-                dragon.setHunger(dragon.getHunger() - 1);
-            }
-        }
+        this.growAndHunger();
         if ((dragon.groundAttack == IafDragonAttacks.Ground.FIRE) && dragon.getDragonStage() < 2) {
             dragon.usingGroundAttack = true;
             dragon.randomizeAttacks();
@@ -279,6 +268,22 @@ public class IafDragonLogic {
             }
             if (dragon.airAttack == IafDragonAttacks.Air.TACKLE && dragon.getTarget() != null && dragon.isTargetBlocked(dragon.getTarget().position())) {
                 dragon.randomizeAttacks();
+            }
+        }
+    }
+
+    /** Also runs while the dragon rests: it grows and gets hungry as fast as ever */
+    public void growAndHunger() {
+        if (!dragon.isAgingDisabled()) {
+            dragon.setAgeInTicks(dragon.getAgeInTicks() + 1);
+            if (dragon.getAgeInTicks() % 24000 == 0) {
+                dragon.updateAttributes();
+                dragon.growDragon(0);
+            }
+        }
+        if (dragon.tickCount % IafConfig.dragonHungerTickRate == 0 && IafConfig.dragonHungerTickRate > 0) {
+            if (dragon.getHunger() > 0) {
+                dragon.setHunger(dragon.getHunger() - 1);
             }
         }
     }

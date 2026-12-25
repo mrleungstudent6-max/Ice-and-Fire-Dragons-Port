@@ -1748,8 +1748,21 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         return Math.max(1.2F, 1.2F + (Math.min(this.getAgeInDays(), 125) - 25) * 1.8F / 100F);
     }
 
+    private boolean resting;
+
+    /** Performance mode only, server side */
+    public boolean isResting() {
+        return this.resting;
+    }
+
     @Override
     public void tick() {
+        this.resting = IafConfig.farCreaturesRest && !this.isTame() && !this.isModelDead() && !this.isFlying() && !this.isHovering()
+            && com.github.alexthe666.iceandfire.entity.util.FarRest.rests(this);
+        if (this.resting) {
+            this.logic.growAndHunger();
+            return;
+        }
         this.syncBabyAge();
         super.tick();
         refreshDimensions();
@@ -2464,6 +2477,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
 
     @Override
     public void move(@NotNull MoverType pType, @NotNull Vec3 pPos) {
+        this.passed(this.position());
         if (this.isOrderedToSit() && !this.isVehicle()) {
             pPos = new Vec3(0, pPos.y(), 0);
         }
@@ -2489,6 +2503,72 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
             this.setNoGravity(false);
             super.move(pType, pPos);
         }
+        this.passed(this.position());
+    }
+
+    /** Off only to compare in tests */
+    public static boolean skipAirChecks = true;
+    /** Above this many blocks (a teleport) the check of the game runs as it is */
+    private static final int MAX_AIR_CHECK = 8192;
+    /** The positions of the moves since the last {@link #onlyAirAround} */
+    @Nullable
+    private net.minecraft.world.phys.AABB passedPositions;
+
+    private void passed(Vec3 position) {
+        this.passedPositions = this.passedPositions == null ? new net.minecraft.world.phys.AABB(position, position) : this.passedPositions.minmax(new net.minecraft.world.phys.AABB(position, position));
+    }
+
+    /**
+     * Every tick the game asks each block the body moved through for its effect (fire, lava, webs, portals...): hundreds
+     * of blocks for a dragon, nearly always air. True if all of them are air, read from the chunk sections at once: then
+     * there is nothing to ask. Any other block (or a chunk that is not loaded): false, the game checks as usual.
+     */
+    public boolean onlyAirAround() {
+        if (!skipAirChecks) {
+            return false;
+        }
+        this.passed(this.position());
+        this.passed(this.oldPosition());
+        final net.minecraft.world.phys.AABB moved = this.passedPositions;
+        this.passedPositions = null;
+        final net.minecraft.world.phys.AABB box = this.getBoundingBox();
+        final int minX = Mth.floor(moved.minX + box.minX - this.getX());
+        final int minY = Mth.floor(moved.minY + box.minY - this.getY());
+        final int minZ = Mth.floor(moved.minZ + box.minZ - this.getZ());
+        final int maxX = Mth.floor(moved.maxX + box.maxX - this.getX());
+        final int maxY = Mth.floor(moved.maxY + box.maxY - this.getY());
+        final int maxZ = Mth.floor(moved.maxZ + box.maxZ - this.getZ());
+        if ((maxX - minX + 1L) * (maxY - minY + 1L) * (maxZ - minZ + 1L) > MAX_AIR_CHECK) {
+            return false;
+        }
+        for (int chunkX = minX >> 4; chunkX <= maxX >> 4; chunkX++) {
+            for (int chunkZ = minZ >> 4; chunkZ <= maxZ >> 4; chunkZ++) {
+                final net.minecraft.world.level.chunk.LevelChunk chunk = this.level().getChunkSource().getChunkNow(chunkX, chunkZ);
+                if (chunk == null) {
+                    return false;
+                }
+                for (int sectionY = minY >> 4; sectionY <= maxY >> 4; sectionY++) {
+                    final int index = chunk.getSectionIndexFromSectionY(sectionY);
+                    if (index < 0 || index >= chunk.getSectionsCount()) {
+                        continue;
+                    }
+                    final net.minecraft.world.level.chunk.LevelChunkSection section = chunk.getSection(index);
+                    if (section.hasOnlyAir()) {
+                        continue;
+                    }
+                    for (int y = Math.max(minY, sectionY << 4); y <= Math.min(maxY, (sectionY << 4) + 15); y++) {
+                        for (int z = Math.max(minZ, chunkZ << 4); z <= Math.min(maxZ, (chunkZ << 4) + 15); z++) {
+                            for (int x = Math.max(minX, chunkX << 4); x <= Math.min(maxX, (chunkX << 4) + 15); x++) {
+                                if (!section.getBlockState(x & 15, y & 15, z & 15).isAir()) {
+                                    return false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     public void updateCheckPlayer() {

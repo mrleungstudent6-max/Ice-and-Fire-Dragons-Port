@@ -172,6 +172,9 @@ public abstract class EntityMutlipartPart extends Entity {
         }
         if (this.tickCount > 10) {
             Entity parent = getParent();
+            if (parent instanceof EntityDragonBase dragon && dragon.isResting() && !parent.isRemoved()) {
+                return;
+            }
             float scaleX = getScaleX();
             float scaleY = getScaleY();
             // The scale is set once per part: refreshing every tick only cost a bounding box, a position reapply and,
