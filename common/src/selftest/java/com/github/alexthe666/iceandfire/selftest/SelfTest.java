@@ -1004,6 +1004,12 @@ public class SelfTest {
             mixins = t.toString();
         }
         check("mixins fit this version", mixins.equals("all applied"), mixins);
+        // tag files whose name the game does not know are skipped in silence (26.4: immune_to_freezing)
+        StringBuilder freeze = new StringBuilder();
+        for (var type : List.of(IafEntityRegistry.ICE_DRAGON.get(), IafEntityRegistry.DREAD_LICH.get(), IafEntityRegistry.FIRE_DRAGON.get())) {
+            freeze.append(type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND).canFreeze() ? 'y' : 'n');
+        }
+        check("ice dragons and dread mobs do not freeze in powder snow", freeze.toString().equals("nny"), "ice dragon, dread lich, fire dragon: " + freeze);
         BlockPos at = base.offset(-3, 6, -9);
         level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.DISPENSER.defaultBlockState());
         var source = new net.minecraft.core.dispenser.BlockSource(level, at, level.getBlockState(at), (net.minecraft.world.level.block.entity.DispenserBlockEntity) level.getBlockEntity(at));
