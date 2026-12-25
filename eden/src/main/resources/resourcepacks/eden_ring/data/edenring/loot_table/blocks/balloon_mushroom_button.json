@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "edenring:balloon_mushroom_button"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "edenring:blocks/balloon_mushroom_button"
+}

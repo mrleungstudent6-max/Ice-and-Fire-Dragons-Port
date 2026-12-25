@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "edenring:auritis_chair",
+        "state": {
+          "top": "false"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "edenring:auritis_chair"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "edenring:blocks/auritis_chair"
+}

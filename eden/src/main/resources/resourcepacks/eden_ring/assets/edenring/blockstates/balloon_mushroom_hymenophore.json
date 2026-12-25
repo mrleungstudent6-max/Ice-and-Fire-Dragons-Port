@@ -1,0 +1,36 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "shape": "small"
+      },
+      "apply": {
+        "model": "edenring:block/balloon_mushroom_hymenophore_small"
+      }
+    },
+    {
+      "when": {
+        "shape": "top"
+      },
+      "apply": {
+        "model": "edenring:block/balloon_mushroom_hymenophore_top"
+      }
+    },
+    {
+      "when": {
+        "shape": "middle"
+      },
+      "apply": {
+        "model": "edenring:block/balloon_mushroom_hymenophore_mid"
+      }
+    },
+    {
+      "when": {
+        "shape": "bottom"
+      },
+      "apply": {
+        "model": "edenring:block/balloon_mushroom_hymenophore_bottom"
+      }
+    }
+  ]
+}

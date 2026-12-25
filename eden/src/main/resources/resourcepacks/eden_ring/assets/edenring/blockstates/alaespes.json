@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "rotation=0,top=true": {
+      "model": "edenring:block/alaespes_gen0"
+    },
+    "rotation=0,top=false": {
+      "model": "edenring:block/alaespes_gen1"
+    },
+    "rotation=1,top=true": {
+      "model": "edenring:block/alaespes_gen2"
+    },
+    "rotation=1,top=false": {
+      "model": "edenring:block/alaespes_gen3"
+    },
+    "rotation=2,top=true": {
+      "model": "edenring:block/alaespes_gen4"
+    },
+    "rotation=2,top=false": {
+      "model": "edenring:block/alaespes_gen5"
+    },
+    "rotation=3,top=true": {
+      "model": "edenring:block/alaespes_gen6"
+    },
+    "rotation=3,top=false": {
+      "model": "edenring:block/alaespes_gen7"
+    }
+  }
+}

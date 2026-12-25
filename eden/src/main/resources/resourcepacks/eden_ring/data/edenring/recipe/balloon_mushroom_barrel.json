@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "barrel",
+  "key": {
+    "#": "edenring:balloon_mushroom_planks",
+    "S": "edenring:balloon_mushroom_slab"
+  },
+  "pattern": [
+    "#S#",
+    "# #",
+    "#S#"
+  ],
+  "result": {
+    "id": "edenring:balloon_mushroom_barrel"
+  }
+}

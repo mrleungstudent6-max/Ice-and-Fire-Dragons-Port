@@ -1,0 +1,182 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": [
+        {
+          "model": "edenring:block/parignum_no_flowers_down",
+          "weight": 2
+        },
+        {
+          "model": "edenring:block/parignum_flowers_1_down"
+        },
+        {
+          "model": "edenring:block/parignum_flowers_2_down"
+        },
+        {
+          "model": "edenring:block/parignum_flowers_3_down"
+        },
+        {
+          "model": "edenring:block/parignum_flowers_4_down"
+        }
+      ]
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": [
+        {
+          "model": "edenring:block/parignum_no_flowers_up",
+          "weight": 2,
+          "x": 180
+        },
+        {
+          "model": "edenring:block/parignum_flowers_1_up",
+          "x": 180
+        },
+        {
+          "model": "edenring:block/parignum_flowers_2_up",
+          "x": 180
+        },
+        {
+          "model": "edenring:block/parignum_flowers_3_up",
+          "x": 180
+        },
+        {
+          "model": "edenring:block/parignum_flowers_4_up",
+          "x": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "edenring:block/parignum_no_flowers_north",
+          "weight": 2,
+          "x": 270
+        },
+        {
+          "model": "edenring:block/parignum_flowers_1_north",
+          "x": 270
+        },
+        {
+          "model": "edenring:block/parignum_flowers_2_north",
+          "x": 270
+        },
+        {
+          "model": "edenring:block/parignum_flowers_3_north",
+          "x": 270
+        },
+        {
+          "model": "edenring:block/parignum_flowers_4_north",
+          "x": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "edenring:block/parignum_no_flowers_south",
+          "weight": 2,
+          "x": 270,
+          "y": 180
+        },
+        {
+          "model": "edenring:block/parignum_flowers_1_south",
+          "x": 270,
+          "y": 180
+        },
+        {
+          "model": "edenring:block/parignum_flowers_2_south",
+          "x": 270,
+          "y": 180
+        },
+        {
+          "model": "edenring:block/parignum_flowers_3_south",
+          "x": 270,
+          "y": 180
+        },
+        {
+          "model": "edenring:block/parignum_flowers_4_south",
+          "x": 270,
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "edenring:block/parignum_no_flowers_west",
+          "weight": 2,
+          "x": 270,
+          "y": 270
+        },
+        {
+          "model": "edenring:block/parignum_flowers_1_west",
+          "x": 270,
+          "y": 270
+        },
+        {
+          "model": "edenring:block/parignum_flowers_2_west",
+          "x": 270,
+          "y": 270
+        },
+        {
+          "model": "edenring:block/parignum_flowers_3_west",
+          "x": 270,
+          "y": 270
+        },
+        {
+          "model": "edenring:block/parignum_flowers_4_west",
+          "x": 270,
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "edenring:block/parignum_no_flowers_east",
+          "weight": 2,
+          "x": 270,
+          "y": 90
+        },
+        {
+          "model": "edenring:block/parignum_flowers_1_east",
+          "x": 270,
+          "y": 90
+        },
+        {
+          "model": "edenring:block/parignum_flowers_2_east",
+          "x": 270,
+          "y": 90
+        },
+        {
+          "model": "edenring:block/parignum_flowers_3_east",
+          "x": 270,
+          "y": 90
+        },
+        {
+          "model": "edenring:block/parignum_flowers_4_east",
+          "x": 270,
+          "y": 90
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "fence",
+  "key": {
+    "#": "edenring:balloon_mushroom_planks",
+    "I": "minecraft:stick"
+  },
+  "pattern": [
+    "#I#",
+    "#I#"
+  ],
+  "result": {
+    "id": "edenring:balloon_mushroom_fence",
+    "count": 3
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "composter",
+  "key": {
+    "#": "edenring:balloon_mushroom_slab"
+  },
+  "pattern": [
+    "# #",
+    "# #",
+    "###"
+  ],
+  "result": {
+    "id": "edenring:balloon_mushroom_composter"
+  }
+}
