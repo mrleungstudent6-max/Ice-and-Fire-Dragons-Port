@@ -535,12 +535,10 @@ public final class DevScene {
 
     /** The pixels of the next frame (ARGB), handed over when the GPU copy is read back. */
     private static void grabPixels(Minecraft mc, Consumer<int[]> sink) {
-        Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
-            try (image) {
-                particleWidth = image.getWidth();
-                sink.accept(image.getPixels());
-            }
-        });
+        try (com.mojang.blaze3d.platform.NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            particleWidth = image.getWidth();
+            sink.accept(image.getPixels());
+        }
     }
 
     /** Pixels of the middle third (across) or of the outer thirds, rows 15-85 %, dark in the reference frame (the wall) and at least 48 brighter in a channel now. */
@@ -1123,7 +1121,7 @@ public final class DevScene {
 
     private static Entity place(ServerLevel level, EntityType<?> type, BlockPos pos, float yaw) {
         Entity entity = type.create(level, EntitySpawnReason.COMMAND);
-        entity.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0);
+        entity.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0);
         if (entity instanceof Mob mob) {
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.COMMAND, null);
             mob.setNoAi(true);
@@ -1206,9 +1204,9 @@ public final class DevScene {
         int count = 0;
         for (net.minecraft.world.entity.LivingEntity source : sources) {
             BlockPos pos = statueField().offset(x, 0, z);
-            source.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
+            source.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
             com.github.alexthe666.iceandfire.entity.EntityStoneStatue statue = com.github.alexthe666.iceandfire.entity.EntityStoneStatue.buildStatueEntity(source);
-            statue.absSnapTo(source.getX(), source.getY(), source.getZ(), 180, 0);
+            statue.absMoveTo(source.getX(), source.getY(), source.getZ(), 180, 0);
             statue.yBodyRot = 180;
             statue.yHeadRot = 180;
             if (level.addFreshEntity(statue)) {

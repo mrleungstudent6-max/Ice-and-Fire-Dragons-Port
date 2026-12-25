@@ -11,12 +11,12 @@ import dev.vladeezyy.iceandfire.bus.LivingIncomingDamageEvent;
 import dev.vladeezyy.iceandfire.fabric.DropCapture;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
+import com.github.alexthe666.iceandfire.item.ItemAmphithereMacuahuitl;
 import com.github.alexthe666.iceandfire.item.ItemTrollWeapon;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
@@ -28,23 +28,19 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
-import java.util.UUID;
 
-/** NeoForge's living entity events: tick, incoming damage, fall, item use tick and death drops */
+/** NeoForge's living entity events: tick, incoming damage, fall, item use tick and death drops; item hooks canDisableShield and onEntitySwing */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
     @Shadow
     protected int useItemRemaining;
 
     @Shadow
-    protected int lastHurtByPlayerMemoryTime;
+    protected int lastHurtByPlayerTime;
 
     @Shadow
     @Nullable
-    protected EntityReference<Player> lastHurtByPlayer;
-
-    @Shadow
-    public abstract void setLastHurtByPlayer(UUID player, int time);
+    protected Player lastHurtByPlayer;
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void iceandfire$tick(CallbackInfo ci) {
@@ -55,12 +51,8 @@ public abstract class LivingEntityMixin {
     @Inject(method = "resolvePlayerResponsibleForDamage", at = @At("HEAD"))
     private void iceandfire$hurtByTamed(DamageSource source, CallbackInfoReturnable<Player> cir) {
         if (source.getEntity() instanceof TamableAnimal animal && animal.isTame()) {
-            if (animal.getOwnerReference() != null) {
-                this.setLastHurtByPlayer(animal.getOwnerReference().getUUID(), 100);
-            } else {
-                this.lastHurtByPlayer = null;
-                this.lastHurtByPlayerMemoryTime = 0;
-            }
+            this.lastHurtByPlayerTime = 100;
+            this.lastHurtByPlayer = animal.getOwner() instanceof Player owner ? owner : null;
         }
     }
 
@@ -78,12 +70,12 @@ public abstract class LivingEntityMixin {
     }
 
     @WrapMethod(method = "causeFallDamage")
-    private boolean iceandfire$fall(double distance, float multiplier, DamageSource source, Operation<Boolean> original) {
-        LivingFallEvent event = new LivingFallEvent((LivingEntity) (Object) this, (float) distance, multiplier);
+    private boolean iceandfire$fall(float distance, float multiplier, DamageSource source, Operation<Boolean> original) {
+        LivingFallEvent event = new LivingFallEvent((LivingEntity) (Object) this, distance, multiplier);
         if (IafBus.post(event)) {
             return false;
         }
-        return original.call((double) event.getDistance(), event.getDamageMultiplier(), source);
+        return original.call(event.getDistance(), event.getDamageMultiplier(), source);
     }
 
     @Inject(method = "updateUsingItem", at = @At("HEAD"), cancellable = true)
@@ -111,13 +103,21 @@ public abstract class LivingEntityMixin {
         } finally {
             drops = DropCapture.stop(self);
         }
-        if (drops != null && !IafBus.post(new LivingDropsEvent(self, source, drops, this.lastHurtByPlayerMemoryTime > 0))) {
+        if (drops != null && !IafBus.post(new LivingDropsEvent(self, source, drops, this.lastHurtByPlayerTime > 0))) {
             drops.forEach(level::addFreshEntity);
         }
     }
 
     @Shadow
     public abstract ItemStack getItemInHand(InteractionHand hand);
+
+    // NeoForge's IItemExtension#canDisableShield: vanilla disables shields only for axes
+    @Inject(method = "canDisableShield", at = @At("HEAD"), cancellable = true)
+    private void iceandfire$disableShield(CallbackInfoReturnable<Boolean> cir) {
+        if (((LivingEntity) (Object) this).getWeaponItem().getItem() instanceof ItemAmphithereMacuahuitl) {
+            cir.setReturnValue(true);
+        }
+    }
 
     // NeoForge's IItemExtension#onEntitySwing: the troll weapon swings only when charged
     @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Z)V", at = @At("HEAD"), cancellable = true)

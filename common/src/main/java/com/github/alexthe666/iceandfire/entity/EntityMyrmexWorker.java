@@ -131,7 +131,7 @@ public class EntityMyrmexWorker extends EntityMyrmexBase {
                 CompoundTag tag = ItemNbt.getTag(this.getItemInHand(InteractionHand.MAIN_HAND));
                 int metadata = 0;
                 if (tag != null) {
-                    metadata = tag.getIntOr("EggOrdinal", 0);
+                    metadata = tag.getInt("EggOrdinal");
                 }
                 EntityMyrmexEgg egg = new EntityMyrmexEgg(IafEntityRegistry.MYRMEX_EGG.get(), level());
                 egg.copyPosition(this);
@@ -215,7 +215,7 @@ public class EntityMyrmexWorker extends EntityMyrmexBase {
 
     @Override
     public boolean shouldEnterHive() {
-        return holdingSomething() || (!level().isBrightOutside() && !IafConfig.myrmexHiveIgnoreDaytime);
+        return holdingSomething() || (!level().isDay() && !IafConfig.myrmexHiveIgnoreDaytime);
     }
 
     @Override

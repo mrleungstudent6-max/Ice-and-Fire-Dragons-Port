@@ -86,7 +86,7 @@ public class NetTest {
             }
         }
         worm = IafEntityRegistry.DEATH_WORM.get().create(level, EntitySpawnReason.COMMAND);
-        worm.snapTo(sandCenter.getX() + 0.5, top + 1, sandCenter.getZ() + 0.5, 0, 0);
+        worm.moveTo(sandCenter.getX() + 0.5, top + 1, sandCenter.getZ() + 0.5, 0, 0);
         worm.finalizeSpawn(level, level.getCurrentDifficultyAt(sandCenter), EntitySpawnReason.COMMAND, null);
         worm.setWormAge(5);
         worm.setDeathWormScale(1.0F);
@@ -123,7 +123,7 @@ public class NetTest {
             BlockPos pos = rider.blockPosition().offset(4, 0, 0);
             int y = rider.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
             dragon = IafEntityRegistry.FIRE_DRAGON.get().create(rider.serverLevel(), EntitySpawnReason.COMMAND);
-            dragon.snapTo(pos.getX() + 0.5, y, pos.getZ() + 0.5, 0, 0);
+            dragon.moveTo(pos.getX() + 0.5, y, pos.getZ() + 0.5, 0, 0);
             dragon.finalizeSpawn(rider.serverLevel(), rider.serverLevel().getCurrentDifficultyAt(pos), EntitySpawnReason.COMMAND, null);
             dragon.setAgeInDays(75);
             dragon.tame(rider);

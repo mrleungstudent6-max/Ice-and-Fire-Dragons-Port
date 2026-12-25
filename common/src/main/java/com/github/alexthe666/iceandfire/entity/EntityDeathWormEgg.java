@@ -80,7 +80,7 @@ public class EntityDeathWormEgg extends ThrowableItemProjectile {
             deathworm.setWormHome(blockPosition());
             deathworm.setWormAge(1);
             deathworm.setDeathWormScale(isGiant() ? (wormSize * 4) : wormSize);
-            deathworm.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+            deathworm.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
             if (thrower instanceof Player) {
                 Owners.set(deathworm, thrower.getUUID());
             }

@@ -37,7 +37,7 @@ public class SpawnStymphalianBird extends Feature<NoneFeatureConfiguration> {
                 pos = worldIn.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, pos);
                 if (worldIn.getBlockState(pos.below()).canOcclude()) {
                     EntityStymphalianBird bird = IafEntityRegistry.STYMPHALIAN_BIRD.get().create(worldIn.getLevel(), EntitySpawnReason.STRUCTURE);
-                    bird.snapTo(pos.getX() + 0.5F, pos.getY() + 1.5F, pos.getZ() + 0.5F, 0, 0);
+                    bird.moveTo(pos.getX() + 0.5F, pos.getY() + 1.5F, pos.getZ() + 0.5F, 0, 0);
                     worldIn.addFreshEntity(bird);
 
                 }

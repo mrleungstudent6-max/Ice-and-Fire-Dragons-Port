@@ -137,11 +137,11 @@ public class ItemStackHandler implements ModifiableItemHandler {
     }
 
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
-        this.setSize(tag.getIntOr("Size", this.stacks.size()));
-        ListTag items = tag.getListOrEmpty("Items");
+        this.setSize((tag.contains("Size") ? tag.getInt("Size") : this.stacks.size()));
+        ListTag items = tag.getList("Items", 10);
         for (int i = 0; i < items.size(); i++) {
-            CompoundTag item = items.getCompoundOrEmpty(i);
-            int slot = item.getIntOr("Slot", 0);
+            CompoundTag item = items.getCompound(i);
+            int slot = item.getInt("Slot");
             if (slot >= 0 && slot < this.stacks.size()) {
                 ItemStack.CODEC.parse(provider.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), item).result().ifPresent(stack -> this.stacks.set(slot, stack));
             }

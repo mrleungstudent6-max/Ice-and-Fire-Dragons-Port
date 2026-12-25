@@ -275,7 +275,7 @@ public class EntityGhost extends Monster implements IAnimatedEntity, IVillagerFe
 
     // not isSunBurnTick: vanilla Mob has a private one, and a mod that widens it (Fabric access widener) makes it final, so the same name fails class loading
     private boolean isGhostSunBurnTick() {
-        if (this.level().isBrightOutside() && !this.level().isClientSide()) {
+        if (this.level().isDay() && !this.level().isClientSide()) {
             float f = this.level().getBrightness(LightLayer.BLOCK, this.blockPosition());
             BlockPos blockpos = this.getVehicle() instanceof net.minecraft.world.entity.vehicle.AbstractBoat ? (new BlockPos(this.getBlockX(), this.getBlockY(), this.getBlockZ())).above() : new BlockPos(this.getBlockX(), this.getBlockY() + 4, this.getBlockZ());
             return f > 0.5F && this.level().canSeeSky(blockpos);
@@ -355,10 +355,10 @@ public class EntityGhost extends Monster implements IAnimatedEntity, IVillagerFe
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setColor(compound.getIntOr("Color", 0));
-        this.setDaytimeMode(compound.getBooleanOr("DaytimeMode", false));
-        this.setDaytimeCounter(compound.getIntOr("DaytimeCounter", 0));
-        this.setFromChest(compound.getBooleanOr("FromChest", false));
+        this.setColor(compound.getInt("Color"));
+        this.setDaytimeMode(compound.getBoolean("DaytimeMode"));
+        this.setDaytimeCounter(compound.getInt("DaytimeCounter"));
+        this.setFromChest(compound.getBoolean("FromChest"));
 
         this.setConfigurableAttributes();
     }

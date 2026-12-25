@@ -189,11 +189,11 @@ public class EntityDreadThrall extends EntityDreadMob implements IAnimatedEntity
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        setBodyArmorVariant(compound.getIntOr("ArmorVariant", 0));
-        setCustomArmorHead(compound.getBooleanOr("HasCustomHelmet", false));
-        setCustomArmorChest(compound.getBooleanOr("HasCustomChestplate", false));
-        setCustomArmorLegs(compound.getBooleanOr("HasCustomLeggings", false));
-        setCustomArmorFeet(compound.getBooleanOr("HasCustomBoots", false));
+        setBodyArmorVariant(compound.getInt("ArmorVariant"));
+        setCustomArmorHead(compound.getBoolean("HasCustomHelmet"));
+        setCustomArmorChest(compound.getBoolean("HasCustomChestplate"));
+        setCustomArmorLegs(compound.getBoolean("HasCustomLeggings"));
+        setCustomArmorFeet(compound.getBoolean("HasCustomBoots"));
     }
 
     @Override

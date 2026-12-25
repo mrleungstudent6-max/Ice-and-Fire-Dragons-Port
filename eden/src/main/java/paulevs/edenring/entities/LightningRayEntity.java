@@ -58,13 +58,13 @@ public class LightningRayEntity extends Entity {
 	
 	@Override
 	protected void readAdditionalSaveData(CompoundTag input) {
-		input.read("direction", Vec3.CODEC).ifPresent(this::setDir);
-		age = input.getIntOr("age", MAX_AGE);
+		if (input.contains("direction")) Vec3.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, input.get("direction")).result().ifPresent(this::setDir);
+		age = (input.contains("age") ? input.getInt("age") : MAX_AGE);
 	}
 	
 	@Override
 	protected void addAdditionalSaveData(CompoundTag output) {
-		output.store("direction", Vec3.CODEC, getDir());
+		Vec3.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, getDir()).result().ifPresent(tag -> output.put("direction", tag));
 		output.putInt("age", age);
 	}
 	

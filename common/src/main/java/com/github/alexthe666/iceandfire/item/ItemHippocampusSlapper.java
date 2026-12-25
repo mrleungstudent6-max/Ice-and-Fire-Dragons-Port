@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 import dev.vladeezyy.rampart.server.item.CustomToolMaterial;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -18,29 +17,29 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class ItemHippocampusSlapper extends Item implements IafTieredItem {
+public class ItemHippocampusSlapper extends net.minecraft.world.item.SwordItem implements IafTieredItem {
 
     private final CustomToolMaterial tier;
 
     public ItemHippocampusSlapper() {
-        super(IafToolMaterials.properties(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().sword(IafToolMaterials.vanilla(IafItemRegistry.HIPPOCAMPUS_SWORD_TOOL_MATERIAL), 3, -2.4F), IafItemRegistry.HIPPOCAMPUS_SWORD_TOOL_MATERIAL));
+        super(IafToolMaterials.vanilla(IafItemRegistry.HIPPOCAMPUS_SWORD_TOOL_MATERIAL), 3, -2.4F, IafToolMaterials.properties(IafItemRegistry.HIPPOCAMPUS_SWORD_TOOL_MATERIAL));
         this.tier = IafItemRegistry.HIPPOCAMPUS_SWORD_TOOL_MATERIAL;
     }
 
     @Override
-    public void hurtEnemy(@NotNull ItemStack stack, LivingEntity targetEntity, @NotNull LivingEntity attacker) {
-        targetEntity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 2));
-        targetEntity.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 2));
+    public boolean hurtEnemy(@NotNull ItemStack stack, LivingEntity targetEntity, @NotNull LivingEntity attacker) {
+        targetEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
+        targetEntity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 2));
         targetEntity.playSound(SoundEvents.GUARDIAN_FLOP, 3, 1);
 
-        super.hurtEnemy(stack, targetEntity, attacker);
+        return super.hurtEnemy(stack, targetEntity, attacker);
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.accept(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.iceandfire.hippocampus_slapper.desc_0").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.iceandfire.hippocampus_slapper.desc_1").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        tooltip.add(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.iceandfire.hippocampus_slapper.desc_0").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.iceandfire.hippocampus_slapper.desc_1").withStyle(ChatFormatting.GRAY));
     }
 
     @Override

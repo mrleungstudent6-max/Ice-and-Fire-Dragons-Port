@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.resources.ResourceLocation;
@@ -61,8 +60,9 @@ public class ItemSeaSerpentArmor extends IafArmorItem implements IafArmorTexture
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot) {
-        super.inventoryTick(stack, world, entity, slot);
+    public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level anyLevel, Entity entity, int inventorySlot, boolean selected) {
+        if (!(anyLevel instanceof ServerLevel world)) return;
+        super.inventoryTick(stack, world, entity, inventorySlot, selected);
         if (!(entity instanceof Player player) || player.getItemBySlot(this.getEquipmentSlot()) != stack) {
             return;
         }
@@ -73,15 +73,15 @@ public class ItemSeaSerpentArmor extends IafArmorItem implements IafArmorTexture
             int chestMod = player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ItemSeaSerpentArmor ? 1 : 0;
             int legMod = player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof ItemSeaSerpentArmor ? 1 : 0;
             int footMod = player.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof ItemSeaSerpentArmor ? 1 : 0;
-            player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 50, headMod + chestMod + legMod + footMod - 1, false, false));
+            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 50, headMod + chestMod + legMod + footMod - 1, false, false));
         }
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
 
-        tooltip.accept(Component.translatable("sea_serpent." + armor_type.resourceName).withStyle(armor_type.color));
-        tooltip.accept(Component.translatable("item.iceandfire.sea_serpent_armor.desc_0").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.iceandfire.sea_serpent_armor.desc_1").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("sea_serpent." + armor_type.resourceName).withStyle(armor_type.color));
+        tooltip.add(Component.translatable("item.iceandfire.sea_serpent_armor.desc_0").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.iceandfire.sea_serpent_armor.desc_1").withStyle(ChatFormatting.GRAY));
     }
 }

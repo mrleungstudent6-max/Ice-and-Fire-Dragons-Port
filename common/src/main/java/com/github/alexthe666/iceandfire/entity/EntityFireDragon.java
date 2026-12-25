@@ -284,7 +284,7 @@ public class EntityFireDragon extends EntityDragonBase {
                     vertical = 0.8f;
                 } else if (isGoingDown() && !isGoingUp()) {
                     vertical = -0.8f;
-                } else if (isGoingUp() && isGoingDown() && isLocalInstanceAuthoritative()) {
+                } else if (isGoingUp() && isGoingDown() && isControlledByLocalInstance()) {
                     // Try floating
                     this.setDeltaMovement(this.getDeltaMovement().multiply(1.0f, 0.3f, 1.0f));
                 }
@@ -294,7 +294,7 @@ public class EntityFireDragon extends EntityDragonBase {
                         vertical,
                         rider.zza
                 );
-                if (this.isLocalInstanceAuthoritative()) {
+                if (this.isControlledByLocalInstance()) {
                     this.setSpeed(speed);
 
                     this.moveRelative(this.getSpeed(), travelVector);
@@ -337,7 +337,7 @@ public class EntityFireDragon extends EntityDragonBase {
             // Slower going sideway
             strafing *= 0.05f;
 
-            if (this.isLocalInstanceAuthoritative()) {
+            if (this.isControlledByLocalInstance()) {
                 flyingSpeed = speed * 0.1F;
                 this.setSpeed(speed);
 

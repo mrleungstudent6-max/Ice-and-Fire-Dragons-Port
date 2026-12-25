@@ -44,7 +44,7 @@ public class RenderGhostChest implements BlockEntityRenderer<TileEntityGhostChes
     }
 
     @Override
-    public void render(@NotNull TileEntityGhostChest blockEntity, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffers, int light, int overlay, @NotNull Vec3 cameraPosition) {
+    public void render(@NotNull TileEntityGhostChest blockEntity, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffers, int light, int overlay) {
         BlockState blockState = blockEntity.getBlockState();
         ChestType type = blockState.hasProperty(ChestBlock.TYPE) ? blockState.getValue(ChestBlock.TYPE) : ChestType.SINGLE;
         DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combineResult;

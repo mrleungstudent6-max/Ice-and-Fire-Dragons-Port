@@ -111,7 +111,7 @@ public class ModelDeathWormGauntlet extends ModelDragonBase {
         this.resetToDefaultPose();
         CompoundTag tag = ItemNbt.view(stack);
         // items also render without a world (menus, screens of other mods)
-        Entity holder = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(tag.getIntOr("HolderID", 0));
+        Entity holder = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(tag.getInt("HolderID"));
 
         if (!(holder instanceof LivingEntity)) {
             return;

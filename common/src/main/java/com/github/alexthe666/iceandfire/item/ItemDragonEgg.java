@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.item;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.core.component.DataComponents;
 import com.github.alexthe666.iceandfire.util.ItemNbt;
@@ -40,13 +39,13 @@ public class ItemDragonEgg extends Item {
     }
 
     @Override
-    public void onCraftedBy(ItemStack itemStack, Player player) {
+    public void onCraftedBy(ItemStack itemStack, net.minecraft.world.level.Level level, Player player) {
         ItemNbt.setTag(itemStack, new CompoundTag());
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.accept(Component.translatable("dragon." + type.toString().toLowerCase()).withStyle(type.color));
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        tooltip.add(Component.translatable("dragon." + type.toString().toLowerCase()).withStyle(type.color));
     }
 
     @Override
@@ -55,7 +54,7 @@ public class ItemDragonEgg extends Item {
         BlockPos offset = context.getClickedPos().relative(context.getClickedFace());
         EntityDragonEgg egg = new EntityDragonEgg(IafEntityRegistry.DRAGON_EGG.get(), context.getLevel());
         egg.setEggType(type);
-        egg.snapTo(offset.getX() + 0.5, offset.getY(), offset.getZ() + 0.5, 0, 0);
+        egg.moveTo(offset.getX() + 0.5, offset.getY(), offset.getZ() + 0.5, 0, 0);
         egg.onPlayerPlace(context.getPlayer());
         if (itemstack.has(DataComponents.CUSTOM_NAME)) {
             egg.setCustomName(itemstack.getHoverName());

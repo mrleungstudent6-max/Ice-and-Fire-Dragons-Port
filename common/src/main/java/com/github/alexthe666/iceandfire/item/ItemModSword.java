@@ -2,7 +2,6 @@ package com.github.alexthe666.iceandfire.item;
 import net.minecraft.core.component.DataComponents;
 import dev.vladeezyy.rampart.server.item.CustomToolMaterial;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -20,7 +19,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class ItemModSword extends Item implements DragonSteelOverrides<ItemModSword>, IafStackStatsItem, IafTieredItem {
+public class ItemModSword extends net.minecraft.world.item.SwordItem implements DragonSteelOverrides<ItemModSword>, IafStackStatsItem, IafTieredItem {
 
     private final CustomToolMaterial tier;
 
@@ -28,7 +27,7 @@ public class ItemModSword extends Item implements DragonSteelOverrides<ItemModSw
     private double dragonsteelDamage;
 
     public ItemModSword(CustomToolMaterial toolmaterial) {
-        super(IafToolMaterials.properties(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().sword(IafToolMaterials.vanilla(toolmaterial), 3, -2.4F), toolmaterial));
+        super(IafToolMaterials.vanilla(toolmaterial), 3, -2.4F, IafToolMaterials.properties(toolmaterial));
         this.tier = toolmaterial;
     }
 
@@ -57,14 +56,14 @@ public class ItemModSword extends Item implements DragonSteelOverrides<ItemModSw
     }
 
     @Override
-    public void hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
+    public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
         hurtEnemy(this, stack, target, attacker);
-        super.hurtEnemy(stack, target, attacker);
+        return super.hurtEnemy(stack, target, attacker);
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, worldIn, display, tooltip, flagIn);
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        super.appendHoverText(stack, worldIn, tooltip, flagIn);
         appendHoverText(getTier(), stack, worldIn, tooltip, flagIn);
     }
 

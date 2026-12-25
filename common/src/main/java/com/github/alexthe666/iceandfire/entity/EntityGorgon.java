@@ -192,9 +192,9 @@ public class EntityGorgon extends Monster implements IAnimatedEntity, IVillagerF
             }
         }
         if (this.deathTime >= 200) {
-            if (!this.level().isClientSide() && (this.isAlwaysExperienceDropper() || this.lastHurtByPlayerMemoryTime > 0 && this.shouldDropExperience() && ((net.minecraft.server.level.ServerLevel) this.level()).getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS))) {
+            if (!this.level().isClientSide() && (this.isAlwaysExperienceDropper() || this.lastHurtByPlayerTime > 0 && this.shouldDropExperience() && ((net.minecraft.server.level.ServerLevel) this.level()).getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS))) {
                 int i = this.getBaseExperienceReward((net.minecraft.server.level.ServerLevel) this.level());
-                i = dev.vladeezyy.iceandfire.platform.Platform.INSTANCE.experienceDrop(this, this.getLastHurtByPlayer(), i);
+                i = dev.vladeezyy.iceandfire.platform.Platform.INSTANCE.experienceDrop(this, this.lastHurtByPlayer, i);
                 while (i > 0) {
                     int j = ExperienceOrb.getExperienceValue(i);
                     i -= j;
@@ -242,7 +242,7 @@ public class EntityGorgon extends Monster implements IAnimatedEntity, IVillagerF
                         if (!level().isClientSide()) {
                             if (playerStatueCooldown == 0) {
                                 EntityStoneStatue statue = EntityStoneStatue.buildStatueEntity(attackTarget);
-                                statue.absSnapTo(attackTarget.getX(), attackTarget.getY(), attackTarget.getZ(), attackTarget.getYRot(), attackTarget.getXRot());
+                                statue.absMoveTo(attackTarget.getX(), attackTarget.getY(), attackTarget.getZ(), attackTarget.getYRot(), attackTarget.getXRot());
                                 if (!level().isClientSide()) {
                                     level().addFreshEntity(statue);
                                 }

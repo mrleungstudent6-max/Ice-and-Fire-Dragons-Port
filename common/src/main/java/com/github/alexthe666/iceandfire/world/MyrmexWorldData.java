@@ -1,5 +1,4 @@
 package com.github.alexthe666.iceandfire.world;
-import net.minecraft.world.level.saveddata.SavedDataType;
 
 import net.minecraft.core.HolderLookup;
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -11,7 +10,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Iterator;
@@ -21,7 +19,7 @@ import java.util.UUID;
 public class MyrmexWorldData extends SavedData {
 
     private static final String IDENTIFIER = "iceandfire_myrmex";
-    private static final SavedDataType<MyrmexWorldData> TYPE = IafSavedData.type(IDENTIFIER, MyrmexWorldData::new, MyrmexWorldData::new, (data, tag) -> data.save(tag, null));
+    private static final SavedData.Factory<MyrmexWorldData> FACTORY = new SavedData.Factory<>(MyrmexWorldData::new, (tag, registries) -> new MyrmexWorldData(tag), null);
     private final List<BlockPos> villagerPositionsList = Lists.newArrayList();
     // Worldgen threads add hives while the server thread goes through them (myrmex AI); hives are added rarely
     private final List<MyrmexHive> hiveList = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -45,7 +43,7 @@ public class MyrmexWorldData extends SavedData {
     public static MyrmexWorldData get(Level world) {
         if (world instanceof ServerLevel level) {
             // the level's cached data: also asked by the worldgen threads (IafSavedData)
-            MyrmexWorldData data = IafSavedData.get(level, TYPE, IDENTIFIER);
+            MyrmexWorldData data = IafSavedData.get(level, FACTORY, IDENTIFIER);
             data.world = world;
             // hives change in place (AI) without telling: saved every autosave, as in the original
             data.setDirty();
@@ -129,18 +127,18 @@ public class MyrmexWorldData extends SavedData {
     }
 
     public void load(CompoundTag nbt) {
-        this.tickCounter = nbt.getIntOr("Tick", 0);
-        ListTag nbttaglist = nbt.getListOrEmpty("Hives");
+        this.tickCounter = nbt.getInt("Tick");
+        ListTag nbttaglist = nbt.getList("Hives", 10);
 
         for (int i = 0; i < nbttaglist.size(); ++i) {
-            CompoundTag CompoundNBT = nbttaglist.getCompoundOrEmpty(i);
+            CompoundTag CompoundNBT = nbttaglist.getCompound(i);
             MyrmexHive village = new MyrmexHive();
             village.readVillageDataFromNBT(CompoundNBT);
             this.hiveList.add(village);
         }
     }
 
-    // 26.x: through IafSavedData (the 1.21.1 NBT)
+    @Override
     public @NotNull CompoundTag save(CompoundTag compound, @NotNull HolderLookup.Provider registries) {
         // before the copy of the list below: a hive added after it sets the flag again
         this.hiveAdded = false;

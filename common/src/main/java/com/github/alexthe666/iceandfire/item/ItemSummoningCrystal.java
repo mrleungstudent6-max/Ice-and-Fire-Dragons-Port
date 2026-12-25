@@ -1,7 +1,5 @@
 package com.github.alexthe666.iceandfire.item;
-import net.minecraft.core.UUIDUtil;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import com.github.alexthe666.iceandfire.util.ItemNbt;
 import com.github.alexthe666.iceandfire.IafConfig;
@@ -48,9 +46,9 @@ public class ItemSummoningCrystal extends Item {
 
     private static CompoundTag getDragonTag(ItemStack stack) {
         if (stack.getItem() instanceof ItemSummoningCrystal && ItemNbt.hasTag(stack)) {
-            for (String tagInfo : ItemNbt.view(stack).keySet()) {
+            for (String tagInfo : ItemNbt.view(stack).getAllKeys()) {
                 if (tagInfo.contains("Dragon")) {
-                    return ItemNbt.view(stack).getCompoundOrEmpty(tagInfo);
+                    return ItemNbt.view(stack).getCompound(tagInfo);
                 }
             }
         }
@@ -62,7 +60,7 @@ public class ItemSummoningCrystal extends Item {
     }
 
     @Override
-    public void onCraftedBy(ItemStack itemStack, Player player) {
+    public void onCraftedBy(ItemStack itemStack, net.minecraft.world.level.Level level, Player player) {
         ItemNbt.setTag(itemStack, new CompoundTag());
     }
 
@@ -71,7 +69,7 @@ public class ItemSummoningCrystal extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
 
         boolean flag = false;
         String desc = "entity.iceandfire.fire_dragon";
@@ -82,21 +80,21 @@ public class ItemSummoningCrystal extends Item {
             desc = "entity.iceandfire.lightning_dragon";
         }
         if (ItemNbt.hasTag(stack)) {
-            for (String tagInfo : ItemNbt.view(stack).keySet()) {
+            for (String tagInfo : ItemNbt.view(stack).getAllKeys()) {
                 if (tagInfo.contains("Dragon")) {
-                    CompoundTag dragonTag = ItemNbt.view(stack).getCompoundOrEmpty(tagInfo);
+                    CompoundTag dragonTag = ItemNbt.view(stack).getCompound(tagInfo);
                     Component dragonName = Component.translatable(desc);
-                    if (!dragonTag.getStringOr("CustomName", "").isEmpty()) {
-                        dragonName = Component.literal(dragonTag.getStringOr("CustomName", ""));
+                    if (!dragonTag.getString("CustomName").isEmpty()) {
+                        dragonName = Component.literal(dragonTag.getString("CustomName"));
                     }
-                    tooltip.accept(Component.translatable("item.iceandfire.summoning_crystal.bound", dragonName).withStyle(ChatFormatting.GRAY));
+                    tooltip.add(Component.translatable("item.iceandfire.summoning_crystal.bound", dragonName).withStyle(ChatFormatting.GRAY));
                     flag = true;
                 }
             }
         }
         if (!flag) {
-            tooltip.accept(Component.translatable("item.iceandfire.summoning_crystal.desc_0").withStyle(ChatFormatting.GRAY));
-            tooltip.accept(Component.translatable("item.iceandfire.summoning_crystal.desc_1").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("item.iceandfire.summoning_crystal.desc_0").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("item.iceandfire.summoning_crystal.desc_1").withStyle(ChatFormatting.GRAY));
 
         }
 
@@ -127,7 +125,7 @@ public class ItemSummoningCrystal extends Item {
             return InteractionResult.PASS;
         }
 
-        UUID dragonUuid = dragonTag.read("DragonUUID", UUIDUtil.CODEC).orElse(null);
+        UUID dragonUuid = (dragonTag.hasUUID("DragonUUID") ? dragonTag.getUUID("DragonUUID") : null);
         if (dragonUuid == null) {
             displayClientError(summoningPlayer);
             return InteractionResult.PASS;
@@ -167,7 +165,7 @@ public class ItemSummoningCrystal extends Item {
         IceAndFire.LOGGER.info("Dragon entity not loaded, loading chunk {}", pos);
 
         // try to load the chunk, and mark the entity to be summoned as soon as it gets added to the world
-        serverWorld.getChunkSource().addTicketWithRadius(com.github.alexthe666.iceandfire.world.IafTicketTypes.SUMMONING_CRYSTAL.get(), pos, 2);
+        serverWorld.getChunkSource().addRegionTicket(com.github.alexthe666.iceandfire.world.IafTicketTypes.SUMMONING_CRYSTAL, pos, 2, pos);
         // A dragon that never arrived leaves its summon here (its ticket expires by itself)
         DELAYED_SUMMONS.values().removeIf(ItemSummoningCrystal::isExpired);
         DELAYED_SUMMONS.put(dragonUuid, new PendingSummon(this, dragonUuid, dragonTargetPosition, dragonTargetYaw, summoningPlayer, summoningHand, serverWorld, dragonOriginPosition, stack, serverWorld.getGameTime()));
@@ -182,7 +180,7 @@ public class ItemSummoningCrystal extends Item {
             displayClientError(summoningPlayer);
             return;
         }
-        entity.snapTo(offsetPos.getX() + 0.5D, offsetPos.getY() + 0.5D, offsetPos.getZ() + 0.5D, yaw, 0);
+        entity.moveTo(offsetPos.getX() + 0.5D, offsetPos.getY() + 0.5D, offsetPos.getZ() + 0.5D, yaw, 0);
         dragon.setCrystalBound(false);
         if (IafConfig.chunkLoadSummonCrystal) {
             DragonPosWorldData data = DragonPosWorldData.get(worldIn);
@@ -223,7 +221,7 @@ public class ItemSummoningCrystal extends Item {
             }
         }
 
-        summon.serverWorld().getChunkSource().removeTicketWithRadius(com.github.alexthe666.iceandfire.world.IafTicketTypes.SUMMONING_CRYSTAL.get(), pos, 2);
+        summon.serverWorld().getChunkSource().removeRegionTicket(com.github.alexthe666.iceandfire.world.IafTicketTypes.SUMMONING_CRYSTAL, pos, 2, pos);
     }
 
     public record PendingSummon(ItemSummoningCrystal item, UUID dragonUuid, BlockPos dragonTargetPosition, float dragonTargetYaw, Player summoningPlayer,

@@ -57,6 +57,6 @@ public abstract class EntityMixin implements EdenPortable {
 
 	@Inject(method = "load", at = @At("HEAD"))
 	private void eden_loadEntity(CompoundTag input, CallbackInfo info) {
-		setPortalTimeout(input.getIntOr("edenPortalTimeout", getPortalTimeout()));
+		setPortalTimeout((input.contains("edenPortalTimeout") ? input.getInt("edenPortalTimeout") : getPortalTimeout()));
 	}
 }

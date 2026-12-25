@@ -6,7 +6,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
-import net.minecraft.world.level.block.VegetationBlock;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -58,7 +58,7 @@ public class BlocksHelper {
 
 	public static boolean replaceableOrPlant(BlockState state) {
 		Block block = state.getBlock();
-		return state.canBeReplaced() || block instanceof VegetationBlock || block instanceof BushBlock || block instanceof BasePlantBlock
+		return state.canBeReplaced() || block instanceof BushBlock || block instanceof BushBlock || block instanceof BasePlantBlock
 			|| block instanceof BaseDoublePlantBlock || block instanceof BaseVineBlock
 			|| PLANT_SOUNDS.contains(state.getSoundType());
 	}

@@ -87,7 +87,7 @@ final class NetTestHydra {
 
     private static void setUp(ServerLevel level) {
         player.setGameMode(GameType.SURVIVAL);
-        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20000, 4, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20000, 4, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 20000, 0, false, false));
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
         // a flat stone yard, cleared above, 300 blocks from the spawn: no other mob on it
@@ -109,7 +109,7 @@ final class NetTestHydra {
     private static void spawnHydra(ServerLevel level) {
         hydra = IafEntityRegistry.HYDRA.get().create(level, EntitySpawnReason.COMMAND);
         // facing west, at the player: the heads are on that side
-        hydra.snapTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 90, 0);
+        hydra.moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 90, 0);
         hydra.finalizeSpawn(level, level.getCurrentDifficultyAt(stand), EntitySpawnReason.COMMAND, null);
         hydra.setHeadCount(EntityHydra.HEADS);
         hydra.setYBodyRot(90);

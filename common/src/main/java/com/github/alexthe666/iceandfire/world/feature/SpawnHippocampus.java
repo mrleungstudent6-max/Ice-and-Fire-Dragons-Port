@@ -38,7 +38,7 @@ public class SpawnHippocampus extends Feature<NoneFeatureConfiguration> {
                 if (worldIn.getFluidState(pos).getType() == Fluids.WATER) {
                     EntityHippocampus campus = IafEntityRegistry.HIPPOCAMPUS.get().create(worldIn.getLevel(), EntitySpawnReason.STRUCTURE);
                     campus.setVariant(rand.nextInt(6));
-                    campus.snapTo(pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, 0, 0);
+                    campus.moveTo(pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, 0, 0);
                     worldIn.addFreshEntity(campus);
                 }
             }

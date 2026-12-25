@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 import com.github.alexthe666.iceandfire.entity.util.Values;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import com.github.alexthe666.iceandfire.util.ItemNbt;
 import com.github.alexthe666.iceandfire.entity.EntityStoneStatue;
@@ -32,20 +31,20 @@ public class ItemStoneStatue extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
         if (ItemNbt.hasTag(stack)) {
-            boolean isPlayer = ItemNbt.view(stack).getBooleanOr("IAFStoneStatuePlayerEntity", false);
-            String id = ItemNbt.view(stack).getStringOr("IAFStoneStatueEntityID", "");
+            boolean isPlayer = ItemNbt.view(stack).getBoolean("IAFStoneStatuePlayerEntity");
+            String id = ItemNbt.view(stack).getString("IAFStoneStatueEntityID");
             if (EntityType.byString(id).orElse(null) != null) {
                 EntityType type = EntityType.byString(id).orElse(null);
                 MutableComponent untranslated = isPlayer ? Component.translatable("entity.minecraft.player") : Component.translatable(type.getDescriptionId());
-                tooltip.accept(untranslated.withStyle(ChatFormatting.GRAY));
+                tooltip.add(untranslated.withStyle(ChatFormatting.GRAY));
             }
         }
     }
 
     @Override
-    public void onCraftedBy(ItemStack itemStack, Player player) {
+    public void onCraftedBy(ItemStack itemStack, net.minecraft.world.level.Level level, Player player) {
         ItemNbt.setTag(itemStack, new CompoundTag());
         ItemNbt.update(itemStack, tag -> tag.putBoolean("IAFStoneStatuePlayerEntity", true));
     }
@@ -57,8 +56,8 @@ public class ItemStoneStatue extends Item {
         } else {
             ItemStack stack = context.getPlayer().getItemInHand(context.getHand());
             if (ItemNbt.hasTag(stack)) {
-                String id = ItemNbt.view(stack).getStringOr("IAFStoneStatueEntityID", "");
-                CompoundTag statueNBT = ItemNbt.view(stack).getCompoundOrEmpty("IAFStoneStatueNBT");
+                String id = ItemNbt.view(stack).getString("IAFStoneStatueEntityID");
+                CompoundTag statueNBT = ItemNbt.view(stack).getCompound("IAFStoneStatueNBT");
                 EntityStoneStatue statue = new EntityStoneStatue(IafEntityRegistry.STONE_STATUE.get(),
                     context.getLevel());
                 statue.readAdditionalSaveData(Values.input(context.getLevel().registryAccess(), statueNBT));
@@ -71,7 +70,7 @@ public class ItemStoneStatue extends Item {
                 statue.yHeadRot = yaw;
                 statue.yBodyRot = yaw;
                 statue.yBodyRotO = yaw;
-                statue.absSnapTo(context.getClickedPos().getX() + 0.5, context.getClickedPos().getY() + 1, context.getClickedPos().getZ() + 0.5, yaw, 0);
+                statue.absMoveTo(context.getClickedPos().getX() + 0.5, context.getClickedPos().getY() + 1, context.getClickedPos().getZ() + 0.5, yaw, 0);
                 if (!context.getLevel().isClientSide()) {
                     context.getLevel().addFreshEntity(statue);
                     statue.readAdditionalSaveData(Values.input(context.getLevel().registryAccess(), ItemNbt.getTag(stack)));

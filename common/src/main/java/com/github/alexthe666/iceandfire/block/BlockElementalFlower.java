@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
-public class BlockElementalFlower extends net.minecraft.world.level.block.VegetationBlock {
+public class BlockElementalFlower extends net.minecraft.world.level.block.BushBlock {
     public static final MapCodec<BlockElementalFlower> CODEC = simpleCodec(properties -> new BlockElementalFlower());
 
     @Override

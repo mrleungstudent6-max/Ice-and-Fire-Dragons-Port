@@ -121,8 +121,8 @@ public class EntityMyrmexQueen extends EntityMyrmexBase {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.eggTicks = tag.getIntOr("EggTicks", 0);
-        this.setMadeHome(tag.getBooleanOr("MadeHome", false));
+        this.eggTicks = tag.getInt("EggTicks");
+        this.setMadeHome(tag.getBoolean("MadeHome"));
     }
 
     public boolean hasMadeHome() {
@@ -158,7 +158,7 @@ public class EntityMyrmexQueen extends EntityMyrmexBase {
                         hiveGen.placeSmallGen((ServerLevel) level(), this.getRandom(), genPos);
                     }
                     this.setMadeHome(true);
-                    this.snapTo(genPos.getX(), down, genPos.getZ(), 0, 0);
+                    this.moveTo(genPos.getX(), down, genPos.getZ(), 0, 0);
                     this.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30));
                     this.setHive(hiveGen.hive);
                     for (int i = 0; i < 3; i++) {
@@ -188,7 +188,7 @@ public class EntityMyrmexQueen extends EntityMyrmexBase {
                     egg.setJungle(this.isJungle());
                     int caste = getRandomCaste(level(), this.getRandom(), getHive() == null || getHive().reproduces);
                     egg.setMyrmexCaste(caste);
-                    egg.snapTo(this.getX() + extraX, this.getY() + 0.75F, this.getZ() + extraZ, 0, 0);
+                    egg.moveTo(this.getX() + extraX, this.getY() + 0.75F, this.getZ() + extraZ, 0, 0);
                     if (getHive() != null) {
                         egg.hiveUUID = this.getHive().hiveUUID;
                     }

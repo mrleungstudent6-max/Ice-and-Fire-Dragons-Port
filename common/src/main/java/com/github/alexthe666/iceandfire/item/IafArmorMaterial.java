@@ -59,7 +59,7 @@ public class IafArmorMaterial {
 
     /** Properties of an armor piece of this material: durability, attributes, repair items, equippable */
     public Item.Properties properties(ArmorType type) {
-        return dev.vladeezyy.iceandfire.platform.Registrar.itemProps().humanoidArmor(vanilla(), type).durability(getDurabilityForType(type));
+        return vanilla().humanoidProperties(dev.vladeezyy.iceandfire.platform.Registrar.itemProps(), type).durability(getDurabilityForType(type));
     }
 
     public TagKey<Item> repairItems() {

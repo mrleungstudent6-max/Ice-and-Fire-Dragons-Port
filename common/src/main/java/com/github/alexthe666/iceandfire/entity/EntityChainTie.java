@@ -99,7 +99,7 @@ public class EntityChainTie extends BlockAttachedEntity {
 
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
-        this.pos = new BlockPos(compound.getIntOr("TileX", 0), compound.getIntOr("TileY", 0), compound.getIntOr("TileZ", 0));
+        this.pos = new BlockPos(compound.getInt("TileX"), compound.getInt("TileY"), compound.getInt("TileZ"));
     }
 
     @Override

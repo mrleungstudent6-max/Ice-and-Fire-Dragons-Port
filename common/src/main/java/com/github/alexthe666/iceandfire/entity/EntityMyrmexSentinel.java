@@ -244,8 +244,8 @@ public class EntityMyrmexSentinel extends EntityMyrmexBase {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.setHiding(tag.getBooleanOr("Hiding", false));
-        this.daylightTicks = tag.getIntOr("DaylightTicks", 0);
+        this.setHiding(tag.getBoolean("Hiding"));
+        this.daylightTicks = tag.getInt("DaylightTicks");
     }
 
     @Override

@@ -2,7 +2,6 @@ package com.github.alexthe666.iceandfire.item;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import com.github.alexthe666.iceandfire.util.ItemNbt;
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -32,7 +31,7 @@ public class ItemBestiary extends Item {
     }
 
     @Override
-    public void onCraftedBy(ItemStack stack, Player playerIn) {
+    public void onCraftedBy(ItemStack stack, net.minecraft.world.level.Level level, Player playerIn) {
         ItemNbt.setTag(stack, new CompoundTag());
         ItemNbt.update(stack, tag -> tag.putIntArray("Pages", new int[]{0}));
 
@@ -63,7 +62,8 @@ public class ItemBestiary extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel worldIn, Entity entityIn, @Nullable EquipmentSlot slot) {
+    public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level anyLevel, Entity entityIn, int inventorySlot, boolean selected) {
+        if (!(anyLevel instanceof ServerLevel worldIn)) return;
         if (!ItemNbt.hasTag(stack)) {
             ItemNbt.setTag(stack, new CompoundTag());
             ItemNbt.update(stack, tag -> tag.putIntArray("Pages", new int[]{EnumBestiaryPages.INTRODUCTION.ordinal()}));
@@ -72,17 +72,17 @@ public class ItemBestiary extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
         if (ItemNbt.hasTag(stack)) {
             if (IceAndFire.PROXY.shouldSeeBestiaryContents()) {
-                tooltip.accept(Component.translatable("bestiary.contains").withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("bestiary.contains").withStyle(ChatFormatting.GRAY));
                 final Set<EnumBestiaryPages> pages = EnumBestiaryPages
-                    .containedPages(Ints.asList(ItemNbt.view(stack).getIntArray("Pages").orElse(new int[0])));
+                    .containedPages(Ints.asList(ItemNbt.view(stack).getIntArray("Pages")));
                 for (EnumBestiaryPages page : pages) {
-                    tooltip.accept(Component.literal(ChatFormatting.WHITE + "-").append(Component.translatable("bestiary." + EnumBestiaryPages.values()[page.ordinal()].toString().toLowerCase())).withStyle(ChatFormatting.GRAY));
+                    tooltip.add(Component.literal(ChatFormatting.WHITE + "-").append(Component.translatable("bestiary." + EnumBestiaryPages.values()[page.ordinal()].toString().toLowerCase())).withStyle(ChatFormatting.GRAY));
                 }
             } else {
-                tooltip.accept(Component.translatable("bestiary.hold_shift").withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("bestiary.hold_shift").withStyle(ChatFormatting.GRAY));
             }
 
         }

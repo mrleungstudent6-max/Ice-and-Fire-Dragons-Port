@@ -61,9 +61,9 @@ public class ArmorModelBase extends HumanoidModel<HumanoidRenderState> {
     }
 
     private static void pose(ModelPart part, net.minecraft.core.Rotations rotations) {
-        part.xRot = ((float) Math.PI / 180F) * rotations.x();
-        part.yRot = ((float) Math.PI / 180F) * rotations.y();
-        part.zRot = ((float) Math.PI / 180F) * rotations.z();
+        part.xRot = ((float) Math.PI / 180F) * rotations.getX();
+        part.yRot = ((float) Math.PI / 180F) * rotations.getY();
+        part.zRot = ((float) Math.PI / 180F) * rotations.getZ();
     }
 
     //this.(?<name>.*).addChild\(this.(?<name2>.*)\);

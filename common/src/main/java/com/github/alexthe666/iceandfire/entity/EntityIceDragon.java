@@ -131,8 +131,8 @@ public class EntityIceDragon extends EntityDragonBase {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setSwimming(compound.getBooleanOr("Swimming", false));
-        this.ticksSwiming = compound.getIntOr("SwimmingTicks", 0);
+        this.setSwimming(compound.getBoolean("Swimming"));
+        this.ticksSwiming = compound.getInt("SwimmingTicks");
     }
 
 /*    @Override
@@ -302,10 +302,10 @@ public class EntityIceDragon extends EntityDragonBase {
     }
 
     @Override
-    public void onAboveBubbleColumn(boolean pDownwards, BlockPos bubblePos) {
+    public void onAboveBubbleCol(boolean pDownwards) {
         // Disable bubble column drag for elder dragons
         if (this.getDragonStage() < 2) {
-            super.onAboveBubbleColumn(pDownwards, bubblePos);
+            super.onAboveBubbleCol(pDownwards);
         }
     }
 
@@ -336,7 +336,7 @@ public class EntityIceDragon extends EntityDragonBase {
                     vertical = 1f;
                 } else if (isGoingDown() && !isGoingUp()) {
                     vertical = -1f;
-                } else if (isGoingUp() && isGoingDown() && isLocalInstanceAuthoritative()) {
+                } else if (isGoingUp() && isGoingDown() && isControlledByLocalInstance()) {
                     // Try floating
                     this.setDeltaMovement(this.getDeltaMovement().multiply(1.0f, 0.5f, 1.0f));
                 }
@@ -346,7 +346,7 @@ public class EntityIceDragon extends EntityDragonBase {
                         vertical,
                         rider.zza
                 );
-                if (this.isLocalInstanceAuthoritative()) {
+                if (this.isControlledByLocalInstance()) {
                     this.setSpeed(speed);
 
                     this.moveRelative(this.getSpeed(), travelVector);
@@ -391,7 +391,7 @@ public class EntityIceDragon extends EntityDragonBase {
             // Slower going sideway
             strafing *= 0.05f;
 
-            if (this.isLocalInstanceAuthoritative()) {
+            if (this.isControlledByLocalInstance()) {
                 flyingSpeed = speed * 0.1F;
                 this.setSpeed(speed);
 

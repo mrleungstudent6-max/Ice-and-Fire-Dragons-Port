@@ -17,7 +17,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import org.jetbrains.annotations.NotNull;
 
-public class BlockMyrmexBiolight extends net.minecraft.world.level.block.VegetationBlock {
+public class BlockMyrmexBiolight extends net.minecraft.world.level.block.BushBlock {
     public static final MapCodec<BlockMyrmexBiolight> CODEC = simpleCodec(properties -> new BlockMyrmexBiolight());
 
     @Override

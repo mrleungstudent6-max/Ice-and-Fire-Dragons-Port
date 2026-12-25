@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 import dev.vladeezyy.rampart.server.item.CustomToolMaterial;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -20,17 +19,17 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class ItemHippogryphSword extends Item implements IafTieredItem {
+public class ItemHippogryphSword extends net.minecraft.world.item.SwordItem implements IafTieredItem {
 
     private final CustomToolMaterial tier;
 
     public ItemHippogryphSword() {
-        super(IafToolMaterials.properties(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().sword(IafToolMaterials.vanilla(IafItemRegistry.HIPPOGRYPH_SWORD_TOOL_MATERIAL), 3, -2.4F), IafItemRegistry.HIPPOGRYPH_SWORD_TOOL_MATERIAL));
+        super(IafToolMaterials.vanilla(IafItemRegistry.HIPPOGRYPH_SWORD_TOOL_MATERIAL), 3, -2.4F, IafToolMaterials.properties(IafItemRegistry.HIPPOGRYPH_SWORD_TOOL_MATERIAL));
         this.tier = IafItemRegistry.HIPPOGRYPH_SWORD_TOOL_MATERIAL;
     }
 
     @Override
-    public void hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity targetEntity, LivingEntity attacker) {
+    public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity targetEntity, LivingEntity attacker) {
         float f = (float) attacker.getAttribute(Attributes.ATTACK_DAMAGE).getValue();
         float f3 = 1.0F + (float) attacker.getAttributeValue(Attributes.SWEEPING_DAMAGE_RATIO) * f;
         if (attacker instanceof Player) {
@@ -49,14 +48,14 @@ public class ItemHippogryphSword extends Item implements IafTieredItem {
                 serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, player.getX() + d0, player.getY(0.5D), player.getZ() + d1, 0, d0, 0.0D, d1, 0.0D);
             }
         }
-        super.hurtEnemy(stack, targetEntity, attacker);
+        return super.hurtEnemy(stack, targetEntity, attacker);
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.accept(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.iceandfire.hippogryph_sword.desc_0").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.iceandfire.hippogryph_sword.desc_1").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        tooltip.add(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.iceandfire.hippogryph_sword.desc_0").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.iceandfire.hippogryph_sword.desc_1").withStyle(ChatFormatting.GRAY));
     }
 
     @Override

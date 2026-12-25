@@ -173,7 +173,7 @@ public class EntityDreadKnight extends EntityDreadMob implements IAnimatedEntity
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        setArmorVariant(compound.getIntOr("ArmorVariant", 0));
+        setArmorVariant(compound.getInt("ArmorVariant"));
     }
 
     @Override

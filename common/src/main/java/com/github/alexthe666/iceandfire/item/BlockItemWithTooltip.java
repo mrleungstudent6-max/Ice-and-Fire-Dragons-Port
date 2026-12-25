@@ -5,7 +5,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,7 +14,7 @@ import java.util.function.Consumer;
 public class BlockItemWithTooltip extends BlockItem {
     /** A block that names its variant in the tooltip */
     public interface Tooltip {
-        void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag);
+        void appendHoverText(ItemStack stack, Item.TooltipContext context, java.util.List<Component> tooltip, TooltipFlag flag);
     }
 
     public BlockItemWithTooltip(Block block, Properties properties) {
@@ -24,8 +23,8 @@ public class BlockItemWithTooltip extends BlockItem {
 
     @Override
     @Deprecated
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltip, @NotNull TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, tooltip, flag);
-        ((Tooltip) this.getBlock()).appendHoverText(stack, context, display, tooltip, flag);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull java.util.List<Component> tooltip, @NotNull TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        ((Tooltip) this.getBlock()).appendHoverText(stack, context, tooltip, flag);
     }
 }

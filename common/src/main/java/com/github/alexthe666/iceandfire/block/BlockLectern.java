@@ -80,10 +80,15 @@ public class BlockLectern extends BaseEntityBlock {
     }
 
 
-    // 26.x: the block entity drops its contents itself (BlockEntity.preRemoveSideEffects, as onRemove did here)
     @Override
-    protected void affectNeighborsAfterRemoval(@NotNull BlockState state, @NotNull net.minecraft.server.level.ServerLevel level, @NotNull BlockPos pos, boolean movedByPiston) {
-        Containers.updateNeighboursAfterDestroy(state, level, pos);
+    public void onRemove(@NotNull BlockState state, Level worldIn, @NotNull BlockPos pos, @NotNull BlockState newState, boolean isMoving) {
+        BlockEntity tileentity = worldIn.getBlockEntity(pos);
+
+        if (tileentity instanceof TileEntityLectern) {
+            Containers.dropContents(worldIn, pos, (TileEntityLectern) tileentity);
+            worldIn.updateNeighbourForOutputSignal(pos, this);
+        }
+        super.onRemove(state, worldIn, pos, newState, isMoving);
     }
 
     @Nullable

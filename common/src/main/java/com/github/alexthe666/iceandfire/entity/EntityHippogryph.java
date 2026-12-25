@@ -484,31 +484,31 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(compound.getIntOr("Variant", 0));
-        this.setChested(compound.getBooleanOr("Chested", false));
-        this.setSaddled(compound.getBooleanOr("Saddled", false));
-        this.setHovering(compound.getBooleanOr("Hovering", false));
-        this.setFlying(compound.getBooleanOr("Flying", false));
+        this.setVariant(compound.getInt("Variant"));
+        this.setChested(compound.getBoolean("Chested"));
+        this.setSaddled(compound.getBoolean("Saddled"));
+        this.setHovering(compound.getBoolean("Hovering"));
+        this.setFlying(compound.getBoolean("Flying"));
         if (!this.isFlying() && !this.isHovering()) {
             // Stuck in the air by #5064 in a 1.20.1 world
             this.setNoGravity(false);
         }
-        this.setArmor(compound.getIntOr("Armor", 0));
-        feedings = compound.getIntOr("Feedings", 0);
+        this.setArmor(compound.getInt("Armor"));
+        feedings = compound.getInt("Feedings");
         if (hippogryphInventory != null) {
             ListTag nbttaglist = Values.list(compound, "Items");
             this.initHippogryphInv();
             for (int i = 0; i < nbttaglist.size(); ++i) {
-                CompoundTag CompoundNBT = nbttaglist.getCompoundOrEmpty(i);
-                int j = CompoundNBT.getByteOr("Slot", (byte) 0) & 255;
+                CompoundTag CompoundNBT = nbttaglist.getCompound(i);
+                int j = CompoundNBT.getByte("Slot") & 255;
                 this.hippogryphInventory.setItem(j, Values.parseItem(this.registryAccess(), CompoundNBT));
             }
         } else {
             ListTag nbttaglist = Values.list(compound, "Items");
             this.initHippogryphInv();
             for (int i = 0; i < nbttaglist.size(); ++i) {
-                CompoundTag CompoundNBT = nbttaglist.getCompoundOrEmpty(i);
-                int j = CompoundNBT.getByteOr("Slot", (byte) 0) & 255;
+                CompoundTag CompoundNBT = nbttaglist.getCompound(i);
+                int j = CompoundNBT.getByte("Slot") & 255;
                 this.initHippogryphInv();
                 this.hippogryphInventory.setItem(j, Values.parseItem(this.registryAccess(), CompoundNBT));
                 //this.setArmorInSlot(j, this.getIntFromArmor(ItemStack.loadItemStackFromNBT(CompoundNBT)));
@@ -521,11 +521,11 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
                 }
             }
         }
-        this.hasHomePosition = compound.getBooleanOr("HasHomePosition", false);
-        if (hasHomePosition && compound.getIntOr("HomeAreaX", 0) != 0 && compound.getIntOr("HomeAreaY", 0) != 0 && compound.getIntOr("HomeAreaZ", 0) != 0) {
-            homePos = new BlockPos(compound.getIntOr("HomeAreaX", 0), compound.getIntOr("HomeAreaY", 0), compound.getIntOr("HomeAreaZ", 0));
+        this.hasHomePosition = compound.getBoolean("HasHomePosition");
+        if (hasHomePosition && compound.getInt("HomeAreaX") != 0 && compound.getInt("HomeAreaY") != 0 && compound.getInt("HomeAreaZ") != 0) {
+            homePos = new BlockPos(compound.getInt("HomeAreaX"), compound.getInt("HomeAreaY"), compound.getInt("HomeAreaZ"));
         }
-        this.setCommand(compound.getIntOr("Command", 0));
+        this.setCommand(compound.getInt("Command"));
 
         if (this.isOrderedToSit()) {
             this.sitProgress = 20.0F;
@@ -743,7 +743,7 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
 
     @Override
     public void travel(@NotNull Vec3 pTravelVector) {
-        if (this.isLocalInstanceAuthoritative()) {
+        if (this.isControlledByLocalInstance()) {
             if (this.isInWater()) {
                 this.moveRelative(0.02F, pTravelVector);
                 this.move(MoverType.SELF, this.getDeltaMovement());
@@ -770,7 +770,7 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
         Vec2 vec2 = this.getRiddenRotation(player);
         this.setRot(vec2.y, vec2.x);
         this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
-        if (this.isLocalInstanceAuthoritative()) {
+        if (this.isControlledByLocalInstance()) {
             Vec3 vec3 = this.getDeltaMovement();
             float vertical = this.isGoingUp() ? 0.2F : this.isGoingDown() ? -0.2F : 0F;
             if (!this.isFlying() && !this.isHovering()) {

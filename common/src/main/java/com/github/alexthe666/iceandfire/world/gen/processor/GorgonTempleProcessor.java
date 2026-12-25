@@ -47,7 +47,7 @@ public class GorgonTempleProcessor extends StructureProcessor {
         }
         net.minecraft.world.level.levelgen.structure.BoundingBox box = settings.getBoundingBox();
         if ((box == null || box.isInside(info.pos())) && worldReader.getFluidState(info.pos()).is(FluidTags.WATER)) {
-            worldReader.getChunk(info.pos()).setBlockState(info.pos(), Blocks.AIR.defaultBlockState(), 0);
+            worldReader.getChunk(info.pos()).setBlockState(info.pos(), Blocks.AIR.defaultBlockState(), false);
         }
     }
 

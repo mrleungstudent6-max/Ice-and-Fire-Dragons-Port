@@ -22,7 +22,7 @@ public final class IafLoot {
             .withParameter(LootContextParams.DAMAGE_SOURCE, source)
             .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, source.getEntity())
             .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, source.getDirectEntity());
-        Player player = entity.getLastHurtByPlayer();
+        Player player = entity.getKillCredit() instanceof Player killer ? killer : null;
         if (playerKilled && player != null) {
             params = params.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player).withLuck(player.getLuck());
         }

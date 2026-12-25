@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 import net.minecraft.world.item.equipment.ArmorType;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -55,14 +54,14 @@ public class ItemDragonArmor extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
         String words = switch (dragonSlot) {
             case 1 -> "dragon.armor_neck";
             case 2 -> "dragon.armor_body";
             case 3 -> "dragon.armor_tail";
             default -> "dragon.armor_head";
         };
-        tooltip.accept(Component.translatable(words).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(words).withStyle(ChatFormatting.GRAY));
     }
 
     public enum DragonArmorType {

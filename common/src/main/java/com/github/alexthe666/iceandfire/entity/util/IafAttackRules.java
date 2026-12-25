@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.entity.util;
 
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
@@ -19,8 +18,8 @@ public final class IafAttackRules {
         if (!(target instanceof OwnableEntity ownable)) {
             return false;
         }
-        EntityReference<LivingEntity> owner = ownable.getOwnerReference();
-        return owner != null && !owner.getUUID().equals(player.getUUID());
+        java.util.UUID owner = ownable.getOwnerUUID();
+        return owner != null && !owner.equals(player.getUUID());
     }
 
     /**

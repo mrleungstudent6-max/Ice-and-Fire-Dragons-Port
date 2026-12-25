@@ -1,5 +1,4 @@
 package com.github.alexthe666.iceandfire.client.gui.bestiary;
-import net.minecraft.client.renderer.RenderPipelines;
 
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;

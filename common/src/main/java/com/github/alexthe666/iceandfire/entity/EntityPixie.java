@@ -66,9 +66,9 @@ public class EntityPixie extends TamableAnimal {
     public static final int STEAL_COOLDOWN = 3000;
 
     @SuppressWarnings("unchecked")
-    public Holder<MobEffect>[] positivePotions = new Holder[]{MobEffects.STRENGTH, MobEffects.JUMP_BOOST, MobEffects.SPEED, MobEffects.LUCK, MobEffects.HASTE};
+    public Holder<MobEffect>[] positivePotions = new Holder[]{MobEffects.DAMAGE_BOOST, MobEffects.JUMP, MobEffects.MOVEMENT_SPEED, MobEffects.LUCK, MobEffects.DIG_SPEED};
     @SuppressWarnings("unchecked")
-    public Holder<MobEffect>[] negativePotions = new Holder[]{MobEffects.WEAKNESS, MobEffects.NAUSEA, MobEffects.SLOWNESS, MobEffects.UNLUCK, MobEffects.MINING_FATIGUE};
+    public Holder<MobEffect>[] negativePotions = new Holder[]{MobEffects.WEAKNESS, MobEffects.CONFUSION, MobEffects.MOVEMENT_SLOWDOWN, MobEffects.UNLUCK, MobEffects.DIG_SLOWDOWN};
     public boolean slowSpeed = false;
     public int ticksUntilHouseAI;
     public int ticksHeldItemFor;
@@ -381,13 +381,13 @@ public class EntityPixie extends TamableAnimal {
 
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
-        this.setColor(compound.getIntOr("Color", 0));
+        this.setColor(compound.getInt("Color"));
 
-        this.stealCooldown = compound.getIntOr("StealCooldown", 0);
-        this.ticksHeldItemFor = compound.getIntOr("HoldingTicks", 0);
+        this.stealCooldown = compound.getInt("StealCooldown");
+        this.ticksHeldItemFor = compound.getInt("HoldingTicks");
 
-        this.setPixieSitting(compound.getBooleanOr("PixieSitting", false));
-        this.setCommand(compound.getIntOr("Command", 0));
+        this.setPixieSitting(compound.getBoolean("PixieSitting"));
+        this.setCommand(compound.getInt("Command"));
 
         super.readAdditionalSaveData(compound);
     }

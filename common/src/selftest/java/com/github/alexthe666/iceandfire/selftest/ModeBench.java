@@ -321,7 +321,7 @@ public class ModeBench {
 
     private static Entity place(ServerLevel level, EntityType<?> type, BlockPos pos) {
         Entity entity = type.create(level, EntitySpawnReason.COMMAND);
-        entity.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        entity.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
         if (entity instanceof Mob mob) {
             mob.setPersistenceRequired();
         }

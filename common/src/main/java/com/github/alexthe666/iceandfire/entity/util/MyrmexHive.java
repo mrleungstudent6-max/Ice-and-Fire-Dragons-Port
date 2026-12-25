@@ -320,71 +320,71 @@ public class MyrmexHive {
      * Read this village's data from NBT.
      */
     public void readVillageDataFromNBT(CompoundTag compound) {
-        this.numMyrmex = compound.getIntOr("PopSize", 0);
-        this.reproduces = compound.getBooleanOr("Reproduces", false);
-        this.hasOwner = compound.getBooleanOr("HasOwner", false);
-        if (compound.read("OwnerUUID", UUIDUtil.CODEC).isPresent()) {
-            this.ownerUUID = compound.read("OwnerUUID", UUIDUtil.CODEC).orElse(null);
+        this.numMyrmex = compound.getInt("PopSize");
+        this.reproduces = compound.getBoolean("Reproduces");
+        this.hasOwner = compound.getBoolean("HasOwner");
+        if (compound.hasUUID("OwnerUUID")) {
+            this.ownerUUID = (compound.hasUUID("OwnerUUID") ? compound.getUUID("OwnerUUID") : null);
         }
-        this.colonyName = compound.getStringOr("ColonyName", "");
-        this.villageRadius = compound.getIntOr("Radius", 0);
+        this.colonyName = compound.getString("ColonyName");
+        this.villageRadius = compound.getInt("Radius");
         // an int (it was tested with the UUID codec and never loaded: 16 after every restart)
-        compound.getInt("WanderRadius").ifPresent(radius -> this.wanderRadius = radius);
-        this.lastAddDoorTimestamp = compound.getIntOr("Stable", 0);
-        this.tickCounter = compound.getIntOr("Tick", 0);
-        this.noBreedTicks = compound.getIntOr("MTick", 0);
-        this.center = new BlockPos(compound.getIntOr("CX", 0), compound.getIntOr("CY", 0), compound.getIntOr("CZ", 0));
-        this.centerHelper = new BlockPos(compound.getIntOr("ACX", 0), compound.getIntOr("ACY", 0), compound.getIntOr("ACZ", 0));
-        ListTag hiveMembers = compound.getListOrEmpty("HiveMembers");
+        if (compound.contains("WanderRadius", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC)) this.wanderRadius = compound.getInt("WanderRadius");
+        this.lastAddDoorTimestamp = compound.getInt("Stable");
+        this.tickCounter = compound.getInt("Tick");
+        this.noBreedTicks = compound.getInt("MTick");
+        this.center = new BlockPos(compound.getInt("CX"), compound.getInt("CY"), compound.getInt("CZ"));
+        this.centerHelper = new BlockPos(compound.getInt("ACX"), compound.getInt("ACY"), compound.getInt("ACZ"));
+        ListTag hiveMembers = compound.getList("HiveMembers", 10);
         this.myrmexList.clear();
         for (int i = 0; i < hiveMembers.size(); ++i) {
-            CompoundTag CompoundNBT = hiveMembers.getCompoundOrEmpty(i);
+            CompoundTag CompoundNBT = hiveMembers.getCompound(i);
             // a member without its UUID is dropped: a null threw on every autosave
-            CompoundNBT.read("MyrmexUUID", UUIDUtil.CODEC).ifPresent(this.myrmexList::add);
+            if (CompoundNBT.hasUUID("MyrmexUUID")) this.myrmexList.add(CompoundNBT.getUUID("MyrmexUUID"));
         }
-        ListTag foodRoomList = compound.getListOrEmpty("FoodRooms");
+        ListTag foodRoomList = compound.getList("FoodRooms", 10);
         this.foodRooms.clear();
         for (int i = 0; i < foodRoomList.size(); ++i) {
-            CompoundTag CompoundNBT = foodRoomList.getCompoundOrEmpty(i);
-            this.foodRooms.add(new BlockPos(CompoundNBT.getIntOr("X", 0), CompoundNBT.getIntOr("Y", 0), CompoundNBT.getIntOr("Z", 0)));
+            CompoundTag CompoundNBT = foodRoomList.getCompound(i);
+            this.foodRooms.add(new BlockPos(CompoundNBT.getInt("X"), CompoundNBT.getInt("Y"), CompoundNBT.getInt("Z")));
         }
-        ListTag babyRoomList = compound.getListOrEmpty("BabyRooms");
+        ListTag babyRoomList = compound.getList("BabyRooms", 10);
         this.babyRooms.clear();
         for (int i = 0; i < babyRoomList.size(); ++i) {
-            CompoundTag CompoundNBT = babyRoomList.getCompoundOrEmpty(i);
-            this.babyRooms.add(new BlockPos(CompoundNBT.getIntOr("X", 0), CompoundNBT.getIntOr("Y", 0), CompoundNBT.getIntOr("Z", 0)));
+            CompoundTag CompoundNBT = babyRoomList.getCompound(i);
+            this.babyRooms.add(new BlockPos(CompoundNBT.getInt("X"), CompoundNBT.getInt("Y"), CompoundNBT.getInt("Z")));
         }
-        ListTag miscRoomList = compound.getListOrEmpty("MiscRooms");
+        ListTag miscRoomList = compound.getList("MiscRooms", 10);
         this.miscRooms.clear();
         for (int i = 0; i < miscRoomList.size(); ++i) {
-            CompoundTag CompoundNBT = miscRoomList.getCompoundOrEmpty(i);
-            this.miscRooms.add(new BlockPos(CompoundNBT.getIntOr("X", 0), CompoundNBT.getIntOr("Y", 0), CompoundNBT.getIntOr("Z", 0)));
+            CompoundTag CompoundNBT = miscRoomList.getCompound(i);
+            this.miscRooms.add(new BlockPos(CompoundNBT.getInt("X"), CompoundNBT.getInt("Y"), CompoundNBT.getInt("Z")));
         }
-        ListTag entrancesList = compound.getListOrEmpty("Entrances");
+        ListTag entrancesList = compound.getList("Entrances", 10);
         this.entrances.clear();
         for (int i = 0; i < entrancesList.size(); ++i) {
-            CompoundTag CompoundNBT = entrancesList.getCompoundOrEmpty(i);
-            this.entrances.put(new BlockPos(CompoundNBT.getIntOr("X", 0), CompoundNBT.getIntOr("Y", 0), CompoundNBT.getIntOr("Z", 0)), Direction.from2DDataValue(CompoundNBT.getIntOr("Facing", 0)));
+            CompoundTag CompoundNBT = entrancesList.getCompound(i);
+            this.entrances.put(new BlockPos(CompoundNBT.getInt("X"), CompoundNBT.getInt("Y"), CompoundNBT.getInt("Z")), Direction.from2DDataValue(CompoundNBT.getInt("Facing")));
         }
 
-        ListTag entranceBottomsList = compound.getListOrEmpty("EntranceBottoms");
+        ListTag entranceBottomsList = compound.getList("EntranceBottoms", 10);
         this.entranceBottoms.clear();
         for (int i = 0; i < entranceBottomsList.size(); ++i) {
-            CompoundTag CompoundNBT = entranceBottomsList.getCompoundOrEmpty(i);
-            this.entranceBottoms.put(new BlockPos(CompoundNBT.getIntOr("X", 0), CompoundNBT.getIntOr("Y", 0), CompoundNBT.getIntOr("Z", 0)), Direction.from2DDataValue(CompoundNBT.getIntOr("Facing", 0)));
+            CompoundTag CompoundNBT = entranceBottomsList.getCompound(i);
+            this.entranceBottoms.put(new BlockPos(CompoundNBT.getInt("X"), CompoundNBT.getInt("Y"), CompoundNBT.getInt("Z")), Direction.from2DDataValue(CompoundNBT.getInt("Facing")));
         }
         // without one the hive keeps its own (a null threw on every autosave)
-        compound.read("HiveUUID", UUIDUtil.CODEC).ifPresent(uuid -> this.hiveUUID = uuid);
-        ListTag nbttaglist1 = compound.getListOrEmpty("Players");
+        if (compound.hasUUID("HiveUUID")) this.hiveUUID = compound.getUUID("HiveUUID");
+        ListTag nbttaglist1 = compound.getList("Players", 10);
         this.playerReputation.clear();
         for (int j = 0; j < nbttaglist1.size(); ++j) {
-            CompoundTag CompoundNBT1 = nbttaglist1.getCompoundOrEmpty(j);
+            CompoundTag CompoundNBT1 = nbttaglist1.getCompound(j);
 
-            if (CompoundNBT1.read("UUID", UUIDUtil.CODEC).isPresent()) {
-                this.playerReputation.put(CompoundNBT1.read("UUID", UUIDUtil.CODEC).orElse(null), CompoundNBT1.getIntOr("S", 0));
+            if (CompoundNBT1.hasUUID("UUID")) {
+                this.playerReputation.put((CompoundNBT1.hasUUID("UUID") ? CompoundNBT1.getUUID("UUID") : null), CompoundNBT1.getInt("S"));
             } else {
                 //World is never set here, so this will always be offline UUIDs, sadly there is no way to convert this.
-                this.playerReputation.put(findUUID(CompoundNBT1.getStringOr("Name", "")), CompoundNBT1.getIntOr("S", 0));
+                this.playerReputation.put(findUUID(CompoundNBT1.getString("Name")), CompoundNBT1.getInt("S"));
             }
         }
     }
@@ -397,7 +397,7 @@ public class MyrmexHive {
         compound.putBoolean("Reproduces", this.reproduces);
         compound.putBoolean("HasOwner", this.hasOwner);
         if (this.ownerUUID != null) {
-            compound.store("OwnerUUID", UUIDUtil.CODEC, this.ownerUUID);
+            compound.putUUID("OwnerUUID", this.ownerUUID);
         }
         compound.putString("ColonyName", this.colonyName);
         compound.putInt("Radius", this.villageRadius);
@@ -417,7 +417,7 @@ public class MyrmexHive {
                 continue;
             }
             CompoundTag CompoundNBT = new CompoundTag();
-            CompoundNBT.store("MyrmexUUID", UUIDUtil.CODEC, memberUUID);
+            CompoundNBT.putUUID("MyrmexUUID", memberUUID);
             hiveMembers.add(CompoundNBT);
         }
         compound.put("HiveMembers", hiveMembers);
@@ -471,7 +471,7 @@ public class MyrmexHive {
         compound.put("EntranceBottoms", entranceBottomsList);
         // a hive saved without its id (an old or edited save) threw here on every autosave
         if (this.hiveUUID != null) {
-            compound.store("HiveUUID", UUIDUtil.CODEC, this.hiveUUID);
+            compound.putUUID("HiveUUID", this.hiveUUID);
         }
         ListTag nbttaglist1 = new ListTag();
 
@@ -480,7 +480,7 @@ public class MyrmexHive {
 
             try {
                 {
-                    CompoundNBT1.store("UUID", UUIDUtil.CODEC, s);
+                    CompoundNBT1.putUUID("UUID", s);
                     CompoundNBT1.putInt("S", this.playerReputation.get(s).intValue());
                     nbttaglist1.add(CompoundNBT1);
                 }

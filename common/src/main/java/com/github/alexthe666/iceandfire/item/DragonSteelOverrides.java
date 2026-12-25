@@ -84,7 +84,7 @@ public interface DragonSteelOverrides<T extends Item & IafTieredItem> {
         }
         if (isDragonsteelIce(item.getTier()) && IafConfig.dragonWeaponIceAbility) {
             EntityDataProvider.getCapability(target).ifPresent(data -> data.frozenData.setFrozen(target, 300));
-            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 300, 2));
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 300, 2));
             target.knockback(1F, attacker.getX() - target.getX(), attacker.getZ() - target.getZ());
         }
         if (isDragonsteelLightning(item.getTier()) && IafConfig.dragonWeaponLightningAbility) {
@@ -98,7 +98,7 @@ public interface DragonSteelOverrides<T extends Item & IafTieredItem> {
                 LightningBolt lightningboltentity = EntityType.LIGHTNING_BOLT.create(target.level(), EntitySpawnReason.MOB_SUMMONED);
                 lightningboltentity.getTags().add(ServerEvents.BOLT_DONT_DESTROY_LOOT);
                 lightningboltentity.getTags().add(attacker.getStringUUID());
-                lightningboltentity.snapTo(target.position());
+                lightningboltentity.moveTo(target.position());
                 if (!target.level().isClientSide()) {
                     target.level().addFreshEntity(lightningboltentity);
                 }
@@ -108,21 +108,21 @@ public interface DragonSteelOverrides<T extends Item & IafTieredItem> {
 
     }
 
-    default void appendHoverText(CustomToolMaterial tier, ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.function.Consumer<Component> tooltip, TooltipFlag flagIn) {
+    default void appendHoverText(CustomToolMaterial tier, ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, TooltipFlag flagIn) {
         if (tier == IafItemRegistry.SILVER_TOOL_MATERIAL) {
-            tooltip.accept(Component.translatable("silvertools.hurt").withStyle(ChatFormatting.GREEN));
+            tooltip.add(Component.translatable("silvertools.hurt").withStyle(ChatFormatting.GREEN));
         }
         if (tier == IafItemRegistry.MYRMEX_CHITIN_TOOL_MATERIAL) {
-            tooltip.accept(Component.translatable("myrmextools.hurt").withStyle(ChatFormatting.GREEN));
+            tooltip.add(Component.translatable("myrmextools.hurt").withStyle(ChatFormatting.GREEN));
         }
         if (isDragonsteelFire(tier) && IafConfig.dragonWeaponFireAbility) {
-            tooltip.accept(Component.translatable("dragon_sword_fire.hurt2").withStyle(ChatFormatting.DARK_RED));
+            tooltip.add(Component.translatable("dragon_sword_fire.hurt2").withStyle(ChatFormatting.DARK_RED));
         }
         if (isDragonsteelIce(tier) && IafConfig.dragonWeaponIceAbility) {
-            tooltip.accept(Component.translatable("dragon_sword_ice.hurt2").withStyle(ChatFormatting.AQUA));
+            tooltip.add(Component.translatable("dragon_sword_ice.hurt2").withStyle(ChatFormatting.AQUA));
         }
         if (isDragonsteelLightning(tier) && IafConfig.dragonWeaponLightningAbility) {
-            tooltip.accept(Component.translatable("dragon_sword_lightning.hurt2").withStyle(ChatFormatting.DARK_PURPLE));
+            tooltip.add(Component.translatable("dragon_sword_lightning.hurt2").withStyle(ChatFormatting.DARK_PURPLE));
         }
     }
 }

@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.core.UUIDUtil;
 import com.github.alexthe666.iceandfire.entity.util.IafScaled;
 import com.github.alexthe666.iceandfire.entity.util.ListenedContainer;
 import com.github.alexthe666.iceandfire.entity.util.Values;
@@ -762,38 +761,38 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setHunger(compound.getIntOr("Hunger", 0));
-        this.setAgeInTicks(compound.getIntOr("AgeTicks", 0));
-        this.setGender(compound.getBooleanOr("Gender", false));
-        this.setVariant(compound.getIntOr("Variant", 0));
-        this.setInSittingPose(compound.getBooleanOr("Sleeping", false));
-        this.setTame(compound.getBooleanOr("TamedDragon", false), false);
-        this.setBreathingFire(compound.getBooleanOr("FireBreathing", false));
-        this.usingGroundAttack = compound.getBooleanOr("AttackDecision", false);
-        this.setHovering(compound.getBooleanOr("Hovering", false));
-        this.setFlying(compound.getBooleanOr("Flying", false));
-        this.setDeathStage(compound.getIntOr("DeathStage", 0));
-        this.setModelDead(compound.getBooleanOr("ModelDead", false));
-        this.modelDeadProgress = compound.getFloatOr("DeadProg", 0.0F);
-        this.setCustomPose(compound.getStringOr("CustomPose", ""));
-        this.hasHomePosition = compound.getBooleanOr("HasHomePosition", false);
-        if (hasHomePosition && compound.getIntOr("HomeAreaX", 0) != 0 && compound.getIntOr("HomeAreaY", 0) != 0 && compound.getIntOr("HomeAreaZ", 0) != 0) {
+        this.setHunger(compound.getInt("Hunger"));
+        this.setAgeInTicks(compound.getInt("AgeTicks"));
+        this.setGender(compound.getBoolean("Gender"));
+        this.setVariant(compound.getInt("Variant"));
+        this.setInSittingPose(compound.getBoolean("Sleeping"));
+        this.setTame(compound.getBoolean("TamedDragon"), false);
+        this.setBreathingFire(compound.getBoolean("FireBreathing"));
+        this.usingGroundAttack = compound.getBoolean("AttackDecision");
+        this.setHovering(compound.getBoolean("Hovering"));
+        this.setFlying(compound.getBoolean("Flying"));
+        this.setDeathStage(compound.getInt("DeathStage"));
+        this.setModelDead(compound.getBoolean("ModelDead"));
+        this.modelDeadProgress = compound.getFloat("DeadProg");
+        this.setCustomPose(compound.getString("CustomPose"));
+        this.hasHomePosition = compound.getBoolean("HasHomePosition");
+        if (hasHomePosition && compound.getInt("HomeAreaX") != 0 && compound.getInt("HomeAreaY") != 0 && compound.getInt("HomeAreaZ") != 0) {
             homePos = new HomePosition(compound, this.level());
         }
-        this.setTackling(compound.getBooleanOr("Tackle", false));
-        this.setAgingDisabled(compound.getBooleanOr("AgingDisabled", false));
-        this.setCommand(compound.getIntOr("Command", 0));
+        this.setTackling(compound.getBoolean("Tackle"));
+        this.setAgingDisabled(compound.getBoolean("AgingDisabled"));
+        this.setCommand(compound.getInt("Command"));
         boolean keepAll = dragonInventory == null;
         this.createInventory();
         for (net.minecraft.nbt.Tag each : Values.list(compound, "Items")) {
             if (each instanceof CompoundTag item) {
-                int slot = item.getByteOr("Slot", (byte) 0) & 255;
+                int slot = item.getByte("Slot") & 255;
                 if (keepAll || slot <= 4) {
                     dragonInventory.setItem(slot, Values.parseItem(this.registryAccess(), item));
                 }
             }
         }
-        this.setCrystalBound(compound.getBooleanOr("CrystalBound", false));
+        this.setCrystalBound(compound.getBoolean("CrystalBound"));
 
         this.setConfigurableAttributes();
 
@@ -1176,7 +1175,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                     this.setCrystalBound(true);
                     CompoundTag compound = ItemNbt.getOrEmpty(stack);
                     CompoundTag dragonTag = new CompoundTag();
-                    dragonTag.store("DragonUUID", UUIDUtil.CODEC, this.getUUID());
+                    dragonTag.putUUID("DragonUUID", this.getUUID());
                     if (this.getCustomName() != null) {
                         dragonTag.putString("CustomName", this.getCustomName().getString());
                     }
@@ -1387,7 +1386,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     public boolean isTimeToWake() {
-        return this.level().isBrightOutside() || this.getCommand() == 2;
+        return this.level().isDay() || this.getCommand() == 2;
     }
 
     /**
@@ -1783,7 +1782,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         }
         net.minecraft.util.profiling.Profiler.get().pop();
         net.minecraft.util.profiling.Profiler.get().push("dragonFlight");
-        if (useFlyingPathFinder() && !level().isClientSide() /*&& isLocalInstanceAuthoritative()*/) {
+        if (useFlyingPathFinder() && !level().isClientSide() /*&& isControlledByLocalInstance()*/) {
             this.flightManager.update();
         }
         net.minecraft.util.profiling.Profiler.get().pop();
@@ -2117,7 +2116,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                         vertical = -1f;
                     }
                     // Damp the vertical motion so the dragon's head is more responsive to the control
-                    else if (isLocalInstanceAuthoritative()) {
+                    else if (isControlledByLocalInstance()) {
 //                        this.setDeltaMovement(this.getDeltaMovement().multiply(1.0f, 0.8f, 1.0f));
                     }
                 } else {
@@ -2144,14 +2143,14 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                         vertical *= 1;
                     } else if (this.getXRot() > 0) {
                         vertical *= -1;
-                    } else if (isLocalInstanceAuthoritative()) {
+                    } else if (isControlledByLocalInstance()) {
 //                        this.setDeltaMovement(this.getDeltaMovement().multiply(1.0f, 0.8f, 1.0f));
                     }
                 }
                 // Speed bonus damping
                 glidingSpeedBonus -= (float) (glidingSpeedBonus * 0.01d);
 
-                if (this.isLocalInstanceAuthoritative()) {
+                if (this.isControlledByLocalInstance()) {
                     // Vanilla friction on Y axis is smaller, which will influence terminal speed for climbing and diving
                     // use same friction coefficient on all axis simplifies how travel vector is computed
                     flyingSpeed = speed * 0.1F;
@@ -2217,7 +2216,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                 // Slower going back
                 forward *= rider.zza > 0 ? 1.0f : 0.2f;
 
-                if (this.isLocalInstanceAuthoritative()) {
+                if (this.isControlledByLocalInstance()) {
                     this.setSpeed(speed);
                     // Vanilla walking behavior includes going up steps
                     super.travel(new Vec3(strafing, vertical, forward));
@@ -2472,7 +2471,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         if (this.isVehicle()) {
             // When riding, the server side movement check is performed in ServerGamePacketListenerImpl#handleMoveVehicle
             // verticalCollide tag might get inconsistent due to dragon's large bounding box and causes move wrongly msg
-            if (isLocalInstanceAuthoritative()) {
+            if (isControlledByLocalInstance()) {
                 // This is how EntityDragonBase#breakBlock handles movement when breaking blocks
                 // it's done by server, however client does not fire server side events, so breakBlock() here won't work
                 if (horizontalCollision) {
@@ -2609,7 +2608,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                     final boolean isStrongerDragon = entity instanceof EntityDragonBase && ((EntityDragonBase) entity).getDragonStage() >= this.getDragonStage();
                     if (entity instanceof LivingEntity living && !isStrongerDragon) {
                         if (this.isOwnedBy(living) || this.isOwnersPet(living)) {
-                            living.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 50 * size));
+                            living.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 50 * size));
                         } else {
                             if (living.getItemBySlot(EquipmentSlot.HEAD).getItem() != IafItemRegistry.EARPLUGS.get()) {
                                 living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 50 * size));
@@ -2630,7 +2629,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
                     final boolean isStrongerDragon = entity instanceof EntityDragonBase && ((EntityDragonBase) entity).getDragonStage() >= this.getDragonStage();
                     if (entity instanceof LivingEntity living && !isStrongerDragon) {
                         if (this.isOwnedBy(living) || this.isOwnersPet(living)) {
-                            living.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 30 * size));
+                            living.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 30 * size));
                         } else {
                             living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30 * size));
                         }

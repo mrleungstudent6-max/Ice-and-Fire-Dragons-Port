@@ -391,14 +391,14 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(compound.getIntOr("Variant", 0));
-        ticksSinceRoar = compound.getIntOr("TicksSinceRoar", 0);
-        jumpCooldown = compound.getIntOr("JumpCooldown", 0);
-        this.setSeaSerpentScale(compound.getFloatOr("Scale", 0.0F));
-        this.setJumpingOutOfWater(compound.getBooleanOr("JumpingOutOfWater", false));
-        attackDecision = compound.getBooleanOr("AttackDecision", false);
-        this.setBreathing(compound.getBooleanOr("Breathing", false));
-        this.setAncient(compound.getBooleanOr("Ancient", false));
+        this.setVariant(compound.getInt("Variant"));
+        ticksSinceRoar = compound.getInt("TicksSinceRoar");
+        jumpCooldown = compound.getInt("JumpCooldown");
+        this.setSeaSerpentScale(compound.getFloat("Scale"));
+        this.setJumpingOutOfWater(compound.getBoolean("JumpingOutOfWater"));
+        attackDecision = compound.getBoolean("AttackDecision");
+        this.setBreathing(compound.getBoolean("Breathing"));
+        this.setAncient(compound.getBoolean("Ancient"));
         this.setConfigurableAttributes();
     }
 

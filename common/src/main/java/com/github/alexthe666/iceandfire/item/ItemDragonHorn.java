@@ -1,9 +1,7 @@
 package com.github.alexthe666.iceandfire.item;
 import com.github.alexthe666.iceandfire.entity.util.Values;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.core.UUIDUtil;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import com.github.alexthe666.iceandfire.util.ItemNbt;
 import net.minecraft.core.component.DataComponents;
@@ -43,7 +41,7 @@ public class ItemDragonHorn extends Item {
 
     public static int getDragonType(ItemStack stack) {
         if (ItemNbt.hasTag(stack)) {
-            String id = ItemNbt.view(stack).getStringOr("DragonHornEntityID", "");
+            String id = ItemNbt.view(stack).getString("DragonHornEntityID");
             if (EntityType.byString(id).isPresent()) {
                 EntityType entityType = EntityType.byString(id).get();
                 if (entityType == IafEntityRegistry.FIRE_DRAGON.get())
@@ -62,7 +60,7 @@ public class ItemDragonHorn extends Item {
 
 
     @Override
-    public void onCraftedBy(ItemStack itemStack, Player player) {
+    public void onCraftedBy(ItemStack itemStack, net.minecraft.world.level.Level level, Player player) {
         ItemNbt.setTag(itemStack, null);
     }
 
@@ -99,9 +97,9 @@ public class ItemDragonHorn extends Item {
         }
         ItemStack stack = context.getItemInHand();
         CompoundTag stackTag = ItemNbt.getOrEmpty(stack);
-        if (!stackTag.getStringOr("DragonHornEntityID", "").isEmpty()) {
+        if (!stackTag.getString("DragonHornEntityID").isEmpty()) {
             Level world = context.getLevel();
-            String id = stackTag.getStringOr("DragonHornEntityID", "");
+            String id = stackTag.getString("DragonHornEntityID");
             EntityType type = EntityType.byString(id).orElse(null);
             if (type != null) {
                 Entity entity = type.create(world, EntitySpawnReason.MOB_SUMMONED);
@@ -114,9 +112,9 @@ public class ItemDragonHorn extends Item {
                     Values.load(dragon, getEntityTag(stack));
                 }
                 //Still needed to allow for intercompatibility
-                stackTag.read("EntityUUID", UUIDUtil.CODEC).ifPresent(entity::setUUID);
+                if (stackTag.hasUUID("EntityUUID")) entity.setUUID(stackTag.getUUID("EntityUUID"));
 
-                entity.absSnapTo(context.getClickedPos().getX() + 0.5D, (context.getClickedPos().getY() + 1), context.getClickedPos().getZ() + 0.5D, 180 + (context.getHorizontalDirection()).toYRot(), 0.0F);
+                entity.absMoveTo(context.getClickedPos().getX() + 0.5D, (context.getClickedPos().getY() + 1), context.getClickedPos().getZ() + 0.5D, 180 + (context.getHorizontalDirection()).toYRot(), 0.0F);
                 if (world.addFreshEntity(entity)) {
                     stackTag.remove("DragonHornEntityID");
                     stackTag.remove("EntityTag");
@@ -130,26 +128,25 @@ public class ItemDragonHorn extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
         if (ItemNbt.hasTag(stack)) {
             CompoundTag entityTag = getEntityTag(stack);
             if (!entityTag.isEmpty()) {
-                String id = ItemNbt.view(stack).getStringOr("DragonHornEntityID", "");
+                String id = ItemNbt.view(stack).getString("DragonHornEntityID");
                 if (EntityType.byString(id).isPresent()) {
                     EntityType type = EntityType.byString(id).get();
-                    tooltip.accept((Component.translatable(type.getDescriptionId())).withStyle(getTextColorForEntityType(type)));
+                    tooltip.add((Component.translatable(type.getDescriptionId())).withStyle(getTextColorForEntityType(type)));
                     String name = (Component.translatable("dragon.unnamed")).getString();
                     if (worldIn.registries() != null) {
-                        // 26.x saves the name as a component (1.21.1: a JSON string)
-                        Component component = entityTag.read("CustomName", net.minecraft.network.chat.ComponentSerialization.CODEC, worldIn.registries().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE)).orElse(null);
+                        Component component = entityTag.contains("CustomName", net.minecraft.nbt.Tag.TAG_STRING) ? Component.Serializer.fromJson(entityTag.getString("CustomName"), worldIn.registries()) : null;
                         if (component != null)
                             name = component.getString();
                     }
 
-                    tooltip.accept((Component.literal(name)).withStyle(ChatFormatting.GRAY));
-                    String gender = (Component.translatable("dragon.gender")).getString() + " " + (Component.translatable(entityTag.getBooleanOr("Gender", false) ? "dragon.gender.male" : "dragon.gender.female")).getString();
-                    tooltip.accept((Component.literal(gender)).withStyle(ChatFormatting.GRAY));
-                    int stagenumber = entityTag.getIntOr("AgeTicks", 0) / 24000;
+                    tooltip.add((Component.literal(name)).withStyle(ChatFormatting.GRAY));
+                    String gender = (Component.translatable("dragon.gender")).getString() + " " + (Component.translatable(entityTag.getBoolean("Gender") ? "dragon.gender.male" : "dragon.gender.female")).getString();
+                    tooltip.add((Component.literal(gender)).withStyle(ChatFormatting.GRAY));
+                    int stagenumber = entityTag.getInt("AgeTicks") / 24000;
                     int stage1 = 0;
                     if (stagenumber >= 100) {
                         stage1 = 5;
@@ -163,7 +160,7 @@ public class ItemDragonHorn extends Item {
                         stage1 = 1;
                     }
                     String stage = (Component.translatable("dragon.stage")).getString() + " " + stage1 + " " + (Component.translatable("dragon.days.front")).getString() + stagenumber + " " + (Component.translatable("dragon.days.back")).getString();
-                    tooltip.accept((Component.literal(stage)).withStyle(ChatFormatting.GRAY));
+                    tooltip.add((Component.literal(stage)).withStyle(ChatFormatting.GRAY));
                 }
             }
 
@@ -174,7 +171,7 @@ public class ItemDragonHorn extends Item {
      * The stored dragon. Horns of 1.20.1 worlds have it in minecraft:entity_data after the world upgrade.
      */
     private static CompoundTag getEntityTag(ItemStack stack) {
-        CompoundTag tag = ItemNbt.view(stack).getCompoundOrEmpty("EntityTag");
+        CompoundTag tag = ItemNbt.view(stack).getCompound("EntityTag");
         if (tag.isEmpty()) {
             net.minecraft.world.item.component.CustomData entityData = stack.get(DataComponents.ENTITY_DATA);
             if (entityData != null) {

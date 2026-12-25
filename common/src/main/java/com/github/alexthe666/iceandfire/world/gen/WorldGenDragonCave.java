@@ -240,7 +240,7 @@ public abstract class WorldGenDragonCave extends Feature<NoneFeatureConfiguratio
         dragon.setAgingDisabled(true);
         dragon.setHealth(dragon.getMaxHealth());
         dragon.setVariant(random.nextInt(4));
-        dragon.absSnapTo(position.getX() + 0.5, position.getY() + 0.5, position.getZ() + 0.5, random.nextFloat() * 360, 0);
+        dragon.absMoveTo(position.getX() + 0.5, position.getY() + 0.5, position.getZ() + 0.5, random.nextFloat() * 360, 0);
         dragon.setInSittingPose(true);
         dragon.homePos = new HomePosition(position, worldGen.getLevel());
         dragon.setHunger(50);

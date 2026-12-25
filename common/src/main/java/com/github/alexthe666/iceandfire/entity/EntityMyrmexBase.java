@@ -7,7 +7,6 @@ import com.github.alexthe666.iceandfire.entity.util.Values;
 import com.github.alexthe666.iceandfire.entity.util.MyrmexTrades;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.github.alexthe666.iceandfire.entity.util.Owners;
-import net.minecraft.core.UUIDUtil;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -308,7 +307,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
         tag.putInt("GrowthTicks", growthTicks);
         tag.putBoolean("Variant", this.isJungle());
         if (this.getHive() != null) {
-            tag.store("HiveUUID", UUIDUtil.CODEC, this.getHive().hiveUUID);
+            tag.putUUID("HiveUUID", this.getHive().hiveUUID);
         }
         MerchantOffers merchantoffers = this.getOffers();
         if (!merchantoffers.isEmpty()) {
@@ -329,11 +328,11 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.setGrowthStage(tag.getIntOr("GrowthStage", 0));
-        this.growthTicks = tag.getIntOr("GrowthTicks", 0);
-        this.setJungleVariant(tag.getBooleanOr("Variant", false));
-        if (tag.read("HiveUUID", UUIDUtil.CODEC).isPresent()) {
-            this.setHive(MyrmexWorldData.get(level()).getHiveFromUUID(tag.read("HiveUUID", UUIDUtil.CODEC).orElseThrow()));
+        this.setGrowthStage(tag.getInt("GrowthStage"));
+        this.growthTicks = tag.getInt("GrowthTicks");
+        this.setJungleVariant(tag.getBoolean("Variant"));
+        if (tag.hasUUID("HiveUUID")) {
+            this.setHive(MyrmexWorldData.get(level()).getHiveFromUUID(tag.getUUID("HiveUUID")));
         }
         if (Values.contains(tag, "Offers")) {
             this.offers = MerchantOffers.CODEC.parse(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), Values.get(tag, "Offers")).resultOrPartial(IceAndFire.LOGGER::warn).orElse(null);
@@ -342,7 +341,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
         ListTag listnbt = Values.list(tag, "Inventory");
 
         for (int i = 0; i < listnbt.size(); ++i) {
-            ItemStack itemstack = Values.parseItem(this.registryAccess(), listnbt.getCompoundOrEmpty(i));
+            ItemStack itemstack = Values.parseItem(this.registryAccess(), listnbt.getCompound(i));
             if (!itemstack.isEmpty()) {
                 this.villagerInventory.addItem(itemstack);
             }
@@ -516,7 +515,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
         if (!ItemNbt.hasTag(itemstack)) {
             return;
         }
-        UUID staffUUID = ItemNbt.view(itemstack).read("HiveUUID", UUIDUtil.CODEC).isPresent() ? ItemNbt.view(itemstack).read("HiveUUID", UUIDUtil.CODEC).orElse(null) : null;
+        UUID staffUUID = ItemNbt.view(itemstack).hasUUID("HiveUUID") ? (ItemNbt.view(itemstack).hasUUID("HiveUUID") ? ItemNbt.view(itemstack).getUUID("HiveUUID") : null) : null;
         if (level().isClientSide()) {
             return;
         }
@@ -540,7 +539,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
                 } else {
                     player.displayClientMessage(Component.translatable("myrmex.message.staff_set_unnamed", center.getX(), center.getY(), center.getZ()), true);
                 }
-                ItemNbt.update(itemstack, tag -> tag.store("HiveUUID", UUIDUtil.CODEC, this.getHive().hiveUUID));
+                ItemNbt.update(itemstack, tag -> tag.putUUID("HiveUUID", this.getHive().hiveUUID));
             }
 
         }

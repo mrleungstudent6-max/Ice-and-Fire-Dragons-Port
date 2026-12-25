@@ -62,12 +62,12 @@ public class EntityHippogryphEgg extends ThrownEgg {
         if (!this.level().isClientSide()) {
             EntityHippogryph hippogryph = new EntityHippogryph(IafEntityRegistry.HIPPOGRYPH.get(), this.level());
             hippogryph.setAge(-24000);
-            hippogryph.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+            hippogryph.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
             if (itemstack != null) {
                 int variant = 0;
                 CompoundTag tag = ItemNbt.getTag(itemstack);
                 if (tag != null) {
-                    variant = tag.getIntOr("EggOrdinal", 0);
+                    variant = tag.getInt("EggOrdinal");
                 }
                 hippogryph.setVariant(variant);
             }

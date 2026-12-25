@@ -1,8 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.core.UUIDUtil;
 
 import com.github.alexthe666.iceandfire.entity.util.IDreadMob;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +23,7 @@ import java.util.UUID;
 
 public class EntityDreadHorse extends SkeletonHorse implements IDreadMob {
 
-    protected static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> COMMANDER_UNIQUE_ID = SynchedEntityData.defineId(EntityDreadHorse.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
+    protected static final EntityDataAccessor<Optional<java.util.UUID>> COMMANDER_UNIQUE_ID = SynchedEntityData.defineId(EntityDreadHorse.class, EntityDataSerializers.OPTIONAL_UUID);
 
     public EntityDreadHorse(EntityType type, Level worldIn) {
         super(type, worldIn);
@@ -53,7 +51,7 @@ public class EntityDreadHorse extends SkeletonHorse implements IDreadMob {
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         if (this.getCommanderId() != null) {
-            compound.store("CommanderUUID", UUIDUtil.CODEC, this.getCommanderId());
+            compound.putUUID("CommanderUUID", this.getCommanderId());
         }
     }
 
@@ -61,10 +59,10 @@ public class EntityDreadHorse extends SkeletonHorse implements IDreadMob {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         UUID uuid;
-        if (compound.read("CommanderUUID", UUIDUtil.CODEC).isPresent()) {
-            uuid = compound.read("CommanderUUID", UUIDUtil.CODEC).orElseThrow();
+        if (compound.hasUUID("CommanderUUID")) {
+            uuid = compound.getUUID("CommanderUUID");
         } else {
-            String s = compound.getStringOr("CommanderUUID", "");
+            String s = compound.getString("CommanderUUID");
             uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.level().getServer(), s);
         }
 
@@ -92,11 +90,11 @@ public class EntityDreadHorse extends SkeletonHorse implements IDreadMob {
 
     @Nullable
     public UUID getCommanderId() {
-        return this.entityData.get(COMMANDER_UNIQUE_ID).map(EntityReference::getUUID).orElse(null);
+        return this.entityData.get(COMMANDER_UNIQUE_ID).orElse(null);
     }
 
     public void setCommanderId(@Nullable UUID uuid) {
-        this.entityData.set(COMMANDER_UNIQUE_ID, (Optional.ofNullable(uuid)).map(EntityReference::new));
+        this.entityData.set(COMMANDER_UNIQUE_ID, Optional.ofNullable(uuid));
     }
 
     @Override

@@ -92,7 +92,7 @@ public class EdenPainting extends HangingEntity {
 	}
 
 	@Override
-	public void snapTo(double x, double y, double z, float yRot, float xRot) {
+	public void moveTo(double x, double y, double z, float yRot, float xRot) {
 		setPos(x, y, z);
 	}
 
@@ -118,10 +118,10 @@ public class EdenPainting extends HangingEntity {
 	@Override
 	public void readAdditionalSaveData(CompoundTag input) {
 		super.readAdditionalSaveData(input);
-		ResourceLocation id = ResourceLocation.tryParse(input.getStringOr("PaintingInfo", ""));
+		ResourceLocation id = ResourceLocation.tryParse(input.getString("PaintingInfo"));
 		PaintingInfo info = id == null ? null : EdenPaintings.getPainting(id);
 		if (info != null) getEntityData().set(DATA_RAW_ID, info.getRawID());
-		setDirection(Direction.from2DDataValue(input.getIntOr("Facing", 0)));
+		setDirection(Direction.from2DDataValue(input.getInt("Facing")));
 	}
 
 	@Override

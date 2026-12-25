@@ -1,8 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
 
 import dev.vladeezyy.rampart.animation.Animation;
@@ -58,7 +56,7 @@ public class EntityStymphalianBird extends Monster implements IAnimatedEntity, E
         }
     };
     private static final int FLIGHT_CHANCE_PER_TICK = 100;
-    private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> VICTOR_ENTITY = SynchedEntityData.defineId(EntityStymphalianBird.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
+    private static final EntityDataAccessor<Optional<java.util.UUID>> VICTOR_ENTITY = SynchedEntityData.defineId(EntityStymphalianBird.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(EntityStymphalianBird.class, EntityDataSerializers.BOOLEAN);
     public static Animation ANIMATION_PECK = Animation.create(20);
     public static Animation ANIMATION_SHOOT_ARROWS = Animation.create(30);
@@ -134,7 +132,7 @@ public class EntityStymphalianBird extends Monster implements IAnimatedEntity, E
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         if (this.getVictorId() != null) {
-            tag.store("VictorUUID", UUIDUtil.CODEC, this.getVictorId());
+            tag.putUUID("VictorUUID", this.getVictorId());
         }
         tag.putBoolean("Flying", this.isFlying());
     }
@@ -144,10 +142,10 @@ public class EntityStymphalianBird extends Monster implements IAnimatedEntity, E
         super.readAdditionalSaveData(tag);
         UUID s;
 
-        if (tag.read("VictorUUID", UUIDUtil.CODEC).isPresent()) {
-            s = tag.read("VictorUUID", UUIDUtil.CODEC).orElseThrow();
+        if (tag.hasUUID("VictorUUID")) {
+            s = tag.getUUID("VictorUUID");
         } else {
-            String s1 = tag.getStringOr("VictorUUID", "");
+            String s1 = tag.getString("VictorUUID");
             s = OldUsersConverter.convertMobOwnerIfNecessary(this.level().getServer(), s1);
         }
 
@@ -157,7 +155,7 @@ public class EntityStymphalianBird extends Monster implements IAnimatedEntity, E
             } catch (Throwable var4) {
             }
         }
-        this.setFlying(tag.getBooleanOr("Flying", false));
+        this.setFlying(tag.getBoolean("Flying"));
     }
 
     public boolean isFlying() {
@@ -192,11 +190,11 @@ public class EntityStymphalianBird extends Monster implements IAnimatedEntity, E
 
     @Nullable
     public UUID getVictorId() {
-        return this.entityData.get(VICTOR_ENTITY).map(EntityReference::getUUID).orElse(null);
+        return this.entityData.get(VICTOR_ENTITY).orElse(null);
     }
 
     public void setVictorId(@Nullable UUID uuid) {
-        this.entityData.set(VICTOR_ENTITY, (Optional.ofNullable(uuid)).map(EntityReference::new));
+        this.entityData.set(VICTOR_ENTITY, Optional.ofNullable(uuid));
     }
 
     @Nullable

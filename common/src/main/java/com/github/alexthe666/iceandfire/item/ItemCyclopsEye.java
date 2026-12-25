@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 import net.minecraft.world.entity.EquipmentSlot;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import com.github.alexthe666.iceandfire.util.ItemNbt;
 import net.minecraft.ChatFormatting;
@@ -36,7 +35,8 @@ public class ItemCyclopsEye extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot) {
+    public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level anyLevel, Entity entity, int inventorySlot, boolean selected) {
+        if (!(anyLevel instanceof ServerLevel world)) return;
         if (!ItemNbt.hasTag(stack)) {
             ItemNbt.setTag(stack, new CompoundTag());
         } else {
@@ -52,10 +52,10 @@ public class ItemCyclopsEye extends Item {
                         }
                     }
                     if (inflictedDamage) {
-                        ItemNbt.update(stack, tag -> tag.putInt("HurtingTicks", ItemNbt.view(stack).getIntOr("HurtingTicks", 0) + 1));
+                        ItemNbt.update(stack, tag -> tag.putInt("HurtingTicks", ItemNbt.view(stack).getInt("HurtingTicks") + 1));
                     }
                 }
-                if (ItemNbt.view(stack).getIntOr("HurtingTicks", 0) > 120) {
+                if (ItemNbt.view(stack).getInt("HurtingTicks") > 120) {
                     if (world instanceof ServerLevel serverLevel) {
                         stack.hurtAndBreak(1, serverLevel, entity instanceof net.minecraft.server.level.ServerPlayer player ? player : null, item -> {
                         });
@@ -68,9 +68,9 @@ public class ItemCyclopsEye extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.accept(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.iceandfire.cyclops_eye.desc_0").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.iceandfire.cyclops_eye.desc_1").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        tooltip.add(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.iceandfire.cyclops_eye.desc_0").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.iceandfire.cyclops_eye.desc_1").withStyle(ChatFormatting.GRAY));
     }
 }

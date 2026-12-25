@@ -21,7 +21,7 @@ public class RenderDreadSpawner<T extends TileEntityDreadSpawner> implements Blo
     }
 
     @Override
-    public void render(@NotNull T blockEntity, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffers, int light, int overlay, @NotNull Vec3 cameraPosition) {
+    public void render(@NotNull T blockEntity, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffers, int light, int overlay) {
         if (blockEntity.getLevel() == null) {
             return;
         }

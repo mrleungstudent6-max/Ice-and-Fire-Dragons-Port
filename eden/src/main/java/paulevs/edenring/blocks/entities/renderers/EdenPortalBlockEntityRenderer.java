@@ -21,7 +21,7 @@ public class EdenPortalBlockEntityRenderer implements BlockEntityRenderer<EdenPo
 	public EdenPortalBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
 
 	@Override
-	public void render(EdenPortalBlockEntity portal, float partialTicks, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay, Vec3 cameraPosition) {
+	public void render(EdenPortalBlockEntity portal, float partialTicks, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
 		SubmitNodeCollector collector = new SubmitNodeCollector(buffers);
 		double time = (double) portal.getTicks() + partialTicks;
 		float time1 = (float) ((time * 0.025) % 1.0);

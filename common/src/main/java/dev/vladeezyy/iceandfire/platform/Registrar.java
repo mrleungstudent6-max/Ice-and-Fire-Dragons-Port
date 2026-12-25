@@ -58,7 +58,12 @@ public class Registrar<R> {
 
     /** New item properties with the id of the item being registered */
     public static net.minecraft.world.item.Item.Properties itemProps() {
-        return new net.minecraft.world.item.Item.Properties().setId(current(net.minecraft.core.registries.Registries.ITEM));
+        return itemProps(new net.minecraft.world.item.Item.Properties());
+    }
+
+    /** These item properties with the id of the item being registered */
+    public static net.minecraft.world.item.Item.Properties itemProps(net.minecraft.world.item.Item.Properties properties) {
+        return properties.setId(current(net.minecraft.core.registries.Registries.ITEM));
     }
 
     /** New block properties with the id of the block being registered */

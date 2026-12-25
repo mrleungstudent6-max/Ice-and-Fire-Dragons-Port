@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntityReference;
 import com.github.alexthe666.iceandfire.entity.util.Owners;
 import net.minecraft.world.entity.EntitySpawnReason;
 import com.github.alexthe666.iceandfire.entity.util.Values;
@@ -43,7 +42,7 @@ import java.util.UUID;
 
 public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromStatues, IDeadMob {
 
-    protected static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> OWNER_UNIQUE_ID = SynchedEntityData.defineId(EntityDragonEgg.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
+    protected static final EntityDataAccessor<Optional<java.util.UUID>> OWNER_UNIQUE_ID = SynchedEntityData.defineId(EntityDragonEgg.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> DRAGON_TYPE = SynchedEntityData.defineId(EntityDragonEgg.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DRAGON_AGE = SynchedEntityData.defineId(EntityDragonEgg.class, EntityDataSerializers.INT);
 
@@ -78,14 +77,14 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.setEggType(EnumDragonEgg.values()[Math.clamp(tag.getIntOr("Color", 0), 0, EnumDragonEgg.values().length - 1)]);
-        this.setDragonAge(tag.getIntOr("DragonAge", 0));
+        this.setEggType(EnumDragonEgg.values()[Math.clamp(tag.getInt("Color"), 0, EnumDragonEgg.values().length - 1)]);
+        this.setDragonAge(tag.getInt("DragonAge"));
         String s;
 
         if (Values.contains(tag, "OwnerUUID")) {
-            s = tag.getStringOr("OwnerUUID", "");
+            s = tag.getString("OwnerUUID");
         } else {
-            String s1 = tag.getStringOr("Owner", "");
+            String s1 = tag.getString("Owner");
             UUID converedUUID = OldUsersConverter.convertMobOwnerIfNecessary(this.level().getServer(), s1);
             s = converedUUID == null ? s1 : converedUUID.toString();
         }
@@ -104,11 +103,11 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
 
     @Nullable
     public UUID getOwnerId() {
-        return this.entityData.get(OWNER_UNIQUE_ID).map(EntityReference::getUUID).orElse(null);
+        return this.entityData.get(OWNER_UNIQUE_ID).orElse(null);
     }
 
     public void setOwnerId(@Nullable UUID p_184754_1_) {
-        this.entityData.set(OWNER_UNIQUE_ID, (java.util.Optional.ofNullable(p_184754_1_)).map(EntityReference::new));
+        this.entityData.set(OWNER_UNIQUE_ID, Optional.ofNullable(p_184754_1_));
     }
 
     public EnumDragonEgg getEggType() {

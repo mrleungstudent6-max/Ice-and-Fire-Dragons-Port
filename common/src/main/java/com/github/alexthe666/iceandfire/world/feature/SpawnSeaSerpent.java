@@ -38,7 +38,7 @@ public class SpawnSeaSerpent extends Feature<NoneFeatureConfiguration> {
             if (worldIn.getFluidState(pos).getType() == Fluids.WATER) {
                 EntitySeaSerpent serpent = IafEntityRegistry.SEA_SERPENT.get().create(worldIn.getLevel(), EntitySpawnReason.STRUCTURE);
                 serpent.onWorldSpawn(rand);
-                serpent.snapTo(pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, 0, 0);
+                serpent.moveTo(pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, 0, 0);
                 worldIn.addFreshEntity(serpent);
             }
         }

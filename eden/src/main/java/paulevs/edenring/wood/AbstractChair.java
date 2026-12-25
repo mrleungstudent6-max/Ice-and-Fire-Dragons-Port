@@ -60,7 +60,7 @@ public abstract class AbstractChair extends BaseBlockNotFull {
 	private EntityChair createEntity(BlockState state, Level world, BlockPos pos) {
 		float yaw = state.getValue(FACING).getOpposite().toYRot();
 		EntityChair entity = EdenEntities.CHAIR.create(world, EntitySpawnReason.TRIGGERED);
-		entity.snapTo(pos.getX() + 0.5, pos.getY() + height, pos.getZ() + 0.5, yaw, 0);
+		entity.moveTo(pos.getX() + 0.5, pos.getY() + height, pos.getZ() + 0.5, yaw, 0);
 		entity.setNoGravity(true);
 		entity.setSilent(true);
 		entity.setInvisible(true);

@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 import dev.vladeezyy.rampart.server.item.CustomToolMaterial;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import com.github.alexthe666.iceandfire.entity.EntityGhostSword;
@@ -25,12 +24,12 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class ItemGhostSword extends Item implements IafTieredItem {
+public class ItemGhostSword extends net.minecraft.world.item.SwordItem implements IafTieredItem {
 
     private final CustomToolMaterial tier;
 
     public ItemGhostSword() {
-        super(IafToolMaterials.properties(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().sword(IafToolMaterials.vanilla(IafItemRegistry.GHOST_SWORD_TOOL_MATERIAL), 5, -1.0F), IafItemRegistry.GHOST_SWORD_TOOL_MATERIAL));
+        super(IafToolMaterials.vanilla(IafItemRegistry.GHOST_SWORD_TOOL_MATERIAL), 5, -1.0F, IafToolMaterials.properties(IafItemRegistry.GHOST_SWORD_TOOL_MATERIAL));
         this.tier = IafItemRegistry.GHOST_SWORD_TOOL_MATERIAL;
     }
 
@@ -54,14 +53,14 @@ public class ItemGhostSword extends Item implements IafTieredItem {
     }
 
     @Override
-    public void hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity targetEntity, @NotNull LivingEntity attacker) {
-        super.hurtEnemy(stack, targetEntity, attacker);
+    public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity targetEntity, @NotNull LivingEntity attacker) {
+        return super.hurtEnemy(stack, targetEntity, attacker);
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.accept(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.iceandfire.ghost_sword.desc_0").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        tooltip.add(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.iceandfire.ghost_sword.desc_0").withStyle(ChatFormatting.GRAY));
     }
 
     @Override

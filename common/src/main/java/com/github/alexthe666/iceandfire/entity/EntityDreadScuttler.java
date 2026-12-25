@@ -123,7 +123,7 @@ public class EntityDreadScuttler extends EntityDreadMob implements IAnimatedEnti
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setSize(compound.getFloatOr("Scale", 0.0F));
+        this.setSize(compound.getFloat("Scale"));
     }
 
     @Override

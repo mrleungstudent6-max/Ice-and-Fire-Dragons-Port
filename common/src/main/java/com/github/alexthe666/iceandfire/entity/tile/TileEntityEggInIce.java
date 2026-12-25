@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 import com.github.alexthe666.iceandfire.entity.util.Owners;
-import net.minecraft.core.UUIDUtil;
 
 import net.minecraft.core.HolderLookup;
 import com.github.alexthe666.iceandfire.IafConfig;
@@ -66,22 +65,22 @@ public class TileEntityEggInIce extends BlockEntity {
         }
         tag.putInt("Age", age);
         if (ownerUUID != null) {
-            tag.store("OwnerUUID", UUIDUtil.CODEC, ownerUUID);
+            tag.putUUID("OwnerUUID", ownerUUID);
         }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        type = EnumDragonEgg.values()[Math.clamp(tag.getByteOr("Color", (byte) 0), 0, EnumDragonEgg.values().length - 1)];
-        age = tag.getIntOr("Age", 0);
+        type = EnumDragonEgg.values()[Math.clamp(tag.getByte("Color"), 0, EnumDragonEgg.values().length - 1)];
+        age = tag.getInt("Age");
         UUID s = null;
 
-        if (tag.read("OwnerUUID", UUIDUtil.CODEC).isPresent()) {
-            s = tag.read("OwnerUUID", UUIDUtil.CODEC).orElseThrow();
+        if (tag.hasUUID("OwnerUUID")) {
+            s = tag.getUUID("OwnerUUID");
         } else {
             try {
-                String s1 = tag.getStringOr("OwnerUUID", "");
+                String s1 = tag.getString("OwnerUUID");
                 s = OldUsersConverter.convertMobOwnerIfNecessary(this.level.getServer(), s1);
             } catch (Exception ignored) {
             }

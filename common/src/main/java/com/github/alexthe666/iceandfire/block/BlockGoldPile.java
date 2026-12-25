@@ -118,7 +118,7 @@ public class BlockGoldPile extends Block {
 
     @Override
     protected @NotNull InteractionResult useItemOn(@NotNull ItemStack heldStack, @NotNull BlockState state, @NotNull Level worldIn, @NotNull BlockPos pos, Player playerIn, @NotNull InteractionHand handIn, @NotNull BlockHitResult resultIn) {
-        ItemStack item = playerIn.getInventory().getSelectedItem();
+        ItemStack item = playerIn.getInventory().getSelected();
 
         if (!item.isEmpty()) {
             if (item.getItem() != null) {
@@ -130,9 +130,9 @@ public class BlockGoldPile extends Block {
                                 item.shrink(1);
 
                                 if (item.isEmpty()) {
-                                    playerIn.getInventory().setItem(playerIn.getInventory().getSelectedSlot(), ItemStack.EMPTY);
+                                    playerIn.getInventory().setItem(playerIn.getInventory().selected, ItemStack.EMPTY);
                                 } else {
-                                    playerIn.getInventory().setItem(playerIn.getInventory().getSelectedSlot(), item);
+                                    playerIn.getInventory().setItem(playerIn.getInventory().selected, item);
                                 }
                             }
                             return InteractionResult.SUCCESS;

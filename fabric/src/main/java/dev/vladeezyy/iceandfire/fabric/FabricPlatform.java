@@ -129,8 +129,8 @@ public final class FabricPlatform implements Platform {
 
     @Override
     public void registerDataSerializer(ResourceLocation id, net.minecraft.network.syncher.EntityDataSerializer<?> serializer) {
-        // Fabric refuses registerSerializer (unsynced ids): its own registry syncs them
-        net.fabricmc.fabric.api.object.builder.v1.entity.FabricTrackedDataRegistry.register(id, serializer);
+        // the registry Fabric syncs these with came with 1.21.5; both sides register them in the same order
+        net.minecraft.network.syncher.EntityDataSerializers.registerSerializer(serializer);
     }
 
     @Override

@@ -48,7 +48,7 @@ public class TestHive {
         queen.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), EntitySpawnReason.CHUNK_GENERATION, null);
         queen.setHive(gen.hive);
         queen.setPersistenceRequired();
-        queen.snapTo(ground.getX() + 0.5D, ground.getY() + 1D, ground.getZ() + 0.5D, 0, 0);
+        queen.moveTo(ground.getX() + 0.5D, ground.getY() + 1D, ground.getZ() + 0.5D, 0, 0);
         level.addFreshEntity(queen);
         return new TestHive(gen.hive, queen, MyrmexWorldData.get(level).getHivelist().size());
     }
@@ -64,7 +64,7 @@ public class TestHive {
             myrmex.setHive(hive);
             myrmex.setJungleVariant(queen.isJungle());
             myrmex.setPersistenceRequired();
-            myrmex.snapTo(ground.getX() + 0.5D, ground.getY() + 1D, ground.getZ() + 0.5D, 0, 0);
+            myrmex.moveTo(ground.getX() + 0.5D, ground.getY() + 1D, ground.getZ() + 0.5D, 0, 0);
             if (level.addFreshEntity(myrmex)) {
                 added++;
             }

@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.item;
 import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.resources.ResourceLocation;
@@ -64,8 +63,8 @@ public class ItemScaleArmor extends IafArmorItem implements IProtectAgainstDrago
 
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.accept(Component.translatable("dragon." + eggType.toString().toLowerCase()).withStyle(eggType.color));
-        tooltip.accept(Component.translatable("item.dragonscales_armor.desc").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        tooltip.add(Component.translatable("dragon." + eggType.toString().toLowerCase()).withStyle(eggType.color));
+        tooltip.add(Component.translatable("item.dragonscales_armor.desc").withStyle(ChatFormatting.GRAY));
     }
 }

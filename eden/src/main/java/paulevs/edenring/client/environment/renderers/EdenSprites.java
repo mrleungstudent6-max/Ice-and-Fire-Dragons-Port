@@ -1,9 +1,6 @@
 package paulevs.edenring.client.environment.renderers;
 
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry;
@@ -40,21 +37,13 @@ public final class EdenSprites {
 
 		private Layer(String name) {
 			ResourceLocation texture = EdenRing.makeID("textures/environment/" + name + ".png");
-			RenderPipeline pipeline = RenderPipeline.builder()
-				.withLocation(EdenRing.makeID("pipeline/" + name))
-			.withUniform("ProjMat", UniformType.MATRIX4X4)
-			.withUniform("ModelViewMat", UniformType.MATRIX4X4)
-			.withUniform("ColorModulator", UniformType.VEC4)
-				.withSampler("Sampler0")
-				.withVertexShader("core/position_tex_color")
-				.withFragmentShader("core/position_tex_color")
-				.withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-				.withCull(false)
-				.withDepthWrite(false)
-				.withBlend(BlendFunction.TRANSLUCENT)
-				.build();
-			plain = RenderType.create("edenring_" + name, 1536, false, true, pipeline, RenderType.CompositeState.builder()
-				.setTextureState(new RenderStateShard.TextureStateShard(texture, net.minecraft.util.TriState.FALSE, false)).createCompositeState(false));
+			plain = RenderType.create("edenring_" + name, DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1536, false, true, RenderType.CompositeState.builder()
+				.setShaderState(new RenderStateShard.ShaderStateShard(net.minecraft.client.renderer.CoreShaders.POSITION_TEX_COLOR))
+				.setTextureState(new RenderStateShard.TextureStateShard(texture, net.minecraft.util.TriState.FALSE, false))
+				.setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+				.setCullState(RenderStateShard.NO_CULL)
+				.setWriteMaskState(RenderStateShard.COLOR_WRITE)
+				.createCompositeState(false));
 			ordered = RenderType.entityTranslucentEmissive(texture);
 		}
 

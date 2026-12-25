@@ -89,7 +89,7 @@ public class HippogryphAIMate extends Goal {
         this.targetMate.setAge(6000);
         this.hippo.resetLove();
         this.targetMate.resetLove();
-        egg.snapTo(this.hippo.getX(), this.hippo.getY(), this.hippo.getZ(), 0.0F, 0.0F);
+        egg.moveTo(this.hippo.getX(), this.hippo.getY(), this.hippo.getZ(), 0.0F, 0.0F);
         if (!world.isClientSide()) {
             this.world.addFreshEntity(egg);
         }

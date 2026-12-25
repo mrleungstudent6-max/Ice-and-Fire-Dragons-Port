@@ -44,7 +44,7 @@ public class StoneLayer extends EdenFeature {
 				for (int y = 0; y < maxY; y++) {
 					pos.setY(y);
 					if (noise.eval(wx * 0.01, y * 0.1 + offset, wz * 0.01) > 0.45F && chunk.getBlockState(pos).is(Blocks.STONE)) {
-						chunk.setBlockState(pos, block.defaultBlockState());
+						chunk.setBlockState(pos, block.defaultBlockState(), false);
 					}
 				}
 			}

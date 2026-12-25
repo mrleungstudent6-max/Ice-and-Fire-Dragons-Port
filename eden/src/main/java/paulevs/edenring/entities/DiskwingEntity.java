@@ -94,9 +94,9 @@ public class DiskwingEntity extends Animal {
 	@Override
 	public void readAdditionalSaveData(CompoundTag input) {
 		super.readAdditionalSaveData(input);
-		int variant = input.getIntOr("Variant", this.entityData.get(VARIANT));
+		int variant = (input.contains("Variant") ? input.getInt("Variant") : this.entityData.get(VARIANT));
 		this.entityData.set(VARIANT, variant < 0 || variant >= DiskwingType.VALUES.length ? 0 : variant);
-		this.entityData.set(SIZE, input.getIntOr("Size", this.entityData.get(SIZE)));
+		this.entityData.set(SIZE, (input.contains("Size") ? input.getInt("Size") : this.entityData.get(SIZE)));
 	}
 	
 	@Nullable
@@ -124,7 +124,7 @@ public class DiskwingEntity extends Animal {
 	}
 	
 	@Override
-	public boolean causeFallDamage(double fallDistance, float damageMultiplier, DamageSource damageSource) {
+	public boolean causeFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
 		return false;
 	}
 	

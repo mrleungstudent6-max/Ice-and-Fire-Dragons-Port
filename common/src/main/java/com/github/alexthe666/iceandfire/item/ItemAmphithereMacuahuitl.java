@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 import dev.vladeezyy.rampart.server.item.CustomToolMaterial;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
 import net.minecraft.ChatFormatting;
@@ -20,20 +19,19 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
-public class ItemAmphithereMacuahuitl extends Item implements IafTieredItem {
+public class ItemAmphithereMacuahuitl extends net.minecraft.world.item.SwordItem implements IafTieredItem {
 
     private final CustomToolMaterial tier;
 
     public ItemAmphithereMacuahuitl() {
-        super(IafToolMaterials.properties(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().sword(IafToolMaterials.vanilla(IafItemRegistry.AMPHITHERE_SWORD_TOOL_MATERIAL), 3, -2.4F)
-            .component(net.minecraft.core.component.DataComponents.WEAPON, new net.minecraft.world.item.component.Weapon(1, net.minecraft.world.item.component.Weapon.AXE_DISABLES_BLOCKING_FOR_SECONDS)), IafItemRegistry.AMPHITHERE_SWORD_TOOL_MATERIAL));
+        super(IafToolMaterials.vanilla(IafItemRegistry.AMPHITHERE_SWORD_TOOL_MATERIAL), 3, -2.4F, IafToolMaterials.properties(IafItemRegistry.AMPHITHERE_SWORD_TOOL_MATERIAL));
         this.tier = IafItemRegistry.AMPHITHERE_SWORD_TOOL_MATERIAL;
     }
 
     @Override
-    public void hurtEnemy(@NotNull ItemStack stack, LivingEntity targetEntity, LivingEntity attacker) {
+    public boolean hurtEnemy(@NotNull ItemStack stack, LivingEntity targetEntity, LivingEntity attacker) {
         targetEntity.playSound(IafSoundRegistry.AMPHITHERE_GUST, 1, 1);
-        targetEntity.playSound(SoundEvents.SHIELD_BLOCK.value(), 1, 1);
+        targetEntity.playSound(SoundEvents.SHIELD_BLOCK, 1, 1);
         targetEntity.hasImpulse = true;
         double xRatio = -Mth.sin(attacker.getYRot() * 0.017453292F);
         double zRatio = Mth.cos(attacker.getYRot() * 0.017453292F);
@@ -48,7 +46,7 @@ public class ItemAmphithereMacuahuitl extends Item implements IafTieredItem {
             double d3 = 10.0D;
             targetEntity.level().addParticle(ParticleTypes.CLOUD, targetEntity.getX() + (double) (rand.nextFloat() * targetEntity.getBbWidth() * 5.0F) - (double) targetEntity.getBbWidth() - d0 * 10.0D, targetEntity.getY() + (double) (rand.nextFloat() * targetEntity.getBbHeight()) - d1 * 10.0D, targetEntity.getZ() + (double) (rand.nextFloat() * targetEntity.getBbWidth() * 5.0F) - (double) targetEntity.getBbWidth() - d2 * 10.0D, d0, d1, d2);
         }
-        super.hurtEnemy(stack, targetEntity, attacker);
+        return super.hurtEnemy(stack, targetEntity, attacker);
     }
 
     // NeoForge extension method (no vanilla override)
@@ -57,10 +55,10 @@ public class ItemAmphithereMacuahuitl extends Item implements IafTieredItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.accept(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.iceandfire.amphithere_macuahuitl.desc_0").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.iceandfire.amphithere_macuahuitl.desc_1").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        tooltip.add(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.iceandfire.amphithere_macuahuitl.desc_0").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.iceandfire.amphithere_macuahuitl.desc_1").withStyle(ChatFormatting.GRAY));
     }
 
     @Override

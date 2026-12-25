@@ -64,7 +64,7 @@ public class EntityCockatriceEgg extends ThrowableItemProjectile {
                     EntityCockatrice cockatrice = new EntityCockatrice(IafEntityRegistry.COCKATRICE.get(), this.level());
                     cockatrice.setAge(-24000);
                     cockatrice.setHen(this.random.nextBoolean());
-                    cockatrice.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+                    cockatrice.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                     if (thrower instanceof Player) {
                         cockatrice.tame((Player) thrower);
                     }

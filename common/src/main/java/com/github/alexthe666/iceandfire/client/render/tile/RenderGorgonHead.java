@@ -32,7 +32,7 @@ public class RenderGorgonHead implements com.github.alexthe666.iceandfire.client
         boolean active = false;
         if (stack.getItem() == IafItemRegistry.GORGON_HEAD.get()) {
             if (ItemNbt.hasTag(stack)) {
-                if (ItemNbt.view(stack).getBooleanOr("Active", false))
+                if (ItemNbt.view(stack).getBoolean("Active"))
                     active = true;
             }
         }

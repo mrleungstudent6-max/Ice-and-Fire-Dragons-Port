@@ -202,7 +202,7 @@ public class SelfTest {
                 failed.add(id.toString());
                 continue;
             }
-            entity.snapTo(pos.getX() + 0.5, y, pos.getZ() + 0.5, 0, 0);
+            entity.moveTo(pos.getX() + 0.5, y, pos.getZ() + 0.5, 0, 0);
             if (entity instanceof Mob mob) {
                 mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.COMMAND, null);
                 mob.setPersistenceRequired();
@@ -230,7 +230,7 @@ public class SelfTest {
         var worm = IafEntityRegistry.DEATH_WORM.get().create(level, EntitySpawnReason.COMMAND);
         worm.setDeathWormScale(1F);
         worm.refreshDimensions();
-        worm.snapTo(origin.getX() + 0.5, origin.getY() + 1, origin.getZ() + 0.5, 0, 0);
+        worm.moveTo(origin.getX() + 0.5, origin.getY() + 1, origin.getZ() + 0.5, 0, 0);
         worm.setOnGround(true);
         // A real search first: only after one the evaluator has a size (and no mob any more), as in the crash.
         // Its result is not used: it gives a worm this tall nothing here (OPEN costs more than WALKABLE for it), so a path by hand
@@ -306,7 +306,7 @@ public class SelfTest {
 
     /** What a save, loaded and saved again, does not have as it was (1.21.5 reads a value of a wrong type as the default, without a word) */
     private static void differences(String what, CompoundTag first, CompoundTag second, java.util.List<String> problems) {
-        for (String key : first.keySet()) {
+        for (String key : first.getAllKeys()) {
             // these are set anew on loading: the health from the attributes and the dragon's progress from its state
             boolean own = key.equals("attributes") || key.equals("Health") || key.equals("DeadProg");
             if (own ? !second.contains(key) || first.get(key).getId() != second.get(key).getId() : !first.get(key).equals(second.get(key))) {
@@ -364,10 +364,10 @@ public class SelfTest {
             level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
         }
         var worm = IafEntityRegistry.DEATH_WORM.get().create(level, EntitySpawnReason.COMMAND);
-        worm.snapTo(center.getX() + 0.5, center.getY() + 5, center.getZ() + 0.5, 0, 0);
+        worm.moveTo(center.getX() + 0.5, center.getY() + 5, center.getZ() + 0.5, 0, 0);
         // from the registry: the vanilla constants are EntityType.PIG on 26.1 and EntityType.PIG from 26.2
         var pig = (net.minecraft.world.entity.LivingEntity) BuiltInRegistries.ENTITY_TYPE.getValue(ResourceLocation.withDefaultNamespace("pig")).create(level, EntitySpawnReason.COMMAND);
-        pig.snapTo(center.getX() + 2.0, center.getY(), center.getZ() + 0.5, 0, 0);
+        pig.moveTo(center.getX() + 2.0, center.getY(), center.getZ() + 0.5, 0, 0);
         level.addFreshEntity(pig);
         try {
             com.github.alexthe666.iceandfire.entity.util.BlockLaunchExplosion.explode(level, worm, null, center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 3F, mode);
@@ -432,7 +432,7 @@ public class SelfTest {
     /** Right-click with a myrmex staff: a queen without a hive (a spawn egg far from any hive) anywhere in the dimension threw. */
     private static void hiveQueenLookup(ServerLevel level) {
         var lone = IafEntityRegistry.MYRMEX_QUEEN.get().create(level, EntitySpawnReason.COMMAND);
-        lone.snapTo(hive.getCenter().getX() + 0.5D, hive.getCenter().getY(), hive.getCenter().getZ() + 0.5D, 0, 0);
+        lone.moveTo(hive.getCenter().getX() + 0.5D, hive.getCenter().getY(), hive.getCenter().getZ() + 0.5D, 0, 0);
         level.addFreshEntity(lone);
         try {
             var found = hive.getQueen();
@@ -448,7 +448,7 @@ public class SelfTest {
     private static void crystalDragonGone(ServerLevel level) {
         BlockPos top = HIVE_CHUNK.getMiddleBlockPosition(0);
         EntityDragonBase dragon = IafEntityRegistry.FIRE_DRAGON.get().create(level, EntitySpawnReason.COMMAND);
-        dragon.snapTo(top.getX() + 0.5D, level.getHeight(Heightmap.Types.MOTION_BLOCKING, top.getX(), top.getZ()) + 2, top.getZ() + 0.5D, 0, 0);
+        dragon.moveTo(top.getX() + 0.5D, level.getHeight(Heightmap.Types.MOTION_BLOCKING, top.getX(), top.getZ()) + 2, top.getZ() + 0.5D, 0, 0);
         dragon.setCrystalBound(true);
         dragon.setNoAi(true);
         level.addFreshEntity(dragon);
@@ -463,7 +463,7 @@ public class SelfTest {
     /** A summon whose dragon never arrives (it moved, or a stale position): the chunk must not stay loaded until the restart. */
     private static void crystalTicketAdd(ServerLevel level) {
         level.getChunk(CRYSTAL_CHUNK.x, CRYSTAL_CHUNK.z);
-        level.getChunkSource().addTicketWithRadius(com.github.alexthe666.iceandfire.world.IafTicketTypes.SUMMONING_CRYSTAL.get(), CRYSTAL_CHUNK, 2);
+        level.getChunkSource().addRegionTicket(com.github.alexthe666.iceandfire.world.IafTicketTypes.SUMMONING_CRYSTAL, CRYSTAL_CHUNK, 2, CRYSTAL_CHUNK);
         check("crystal ticket loads the chunk", level.hasChunk(CRYSTAL_CHUNK.x, CRYSTAL_CHUNK.z), CRYSTAL_CHUNK);
     }
 
@@ -482,7 +482,7 @@ public class SelfTest {
         int[] orbs = new int[2];
         for (int i = 0; i < 2; i++) {
             Zombie zombie = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
-            zombie.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+            zombie.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
             level.addFreshEntity(zombie);
             zombie.hurtServer(level, level.damageSources().mobAttack(dragon), 1000);
             List<net.minecraft.world.entity.ExperienceOrb> found = level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, around);
@@ -490,7 +490,7 @@ public class SelfTest {
             found.forEach(Entity::discard);
             zombie.discard();
             dragon.setTame(true, false);
-            dragon.setOwnerReference(new net.minecraft.world.entity.EntityReference<>(UUID.randomUUID()));
+            dragon.setOwnerUUID(UUID.randomUUID());
         }
         check("experience for the kill of a tamed dragon, not of a wild one", orbs[0] == 0 && orbs[1] > 0, orbs[0] + ", " + orbs[1]);
     }
@@ -499,7 +499,7 @@ public class SelfTest {
     private static void checkItemHooks(ServerLevel level, BlockPos pos) {
         checkTamedKill(level, pos.above(3));
         var skeleton = EntityType.SKELETON.create(level, EntitySpawnReason.COMMAND);
-        skeleton.snapTo(pos.getX() + 0.5, pos.getY() + 3, pos.getZ() + 0.5, 0, 0);
+        skeleton.moveTo(pos.getX() + 0.5, pos.getY() + 3, pos.getZ() + 0.5, 0, 0);
         ItemStack bow = new ItemStack(net.minecraft.world.item.Items.BOW);
         ItemStack plainBow = bow.copy();
         bow.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.INFINITY), 1);
@@ -520,10 +520,10 @@ public class SelfTest {
         }
         check("Infinity keeps dragonbone arrows", kept == 5 && used == 4, "with Infinity 5 -> " + kept + ", without 5 -> " + used);
 
-        var weapon = new ItemStack(IafItemRegistry.AMPHITHERE_MACUAHUITL.get()).get(DataComponents.WEAPON);
-        var sword = new ItemStack(net.minecraft.world.item.Items.IRON_SWORD).get(DataComponents.WEAPON);
-        boolean macuahuitl = weapon != null && weapon.disableBlockingForSeconds() > 0;
-        boolean plainSword = sword != null && sword.disableBlockingForSeconds() > 0;
+        skeleton.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(IafItemRegistry.AMPHITHERE_MACUAHUITL.get()));
+        boolean macuahuitl = skeleton.canDisableShield();
+        skeleton.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        boolean plainSword = skeleton.canDisableShield();
         check("amphithere macuahuitl disables shields", macuahuitl && !plainSword, "macuahuitl " + macuahuitl + ", iron sword " + plainSword);
 
         // since 1.21.5 blocks have no tooltip of their own
@@ -637,7 +637,7 @@ public class SelfTest {
 
         // Entity data attachment survives saving (frozen state)
         Zombie zombie = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
-        zombie.snapTo(0, 100, 0);
+        zombie.moveTo(0, 100, 0);
         EntityDataProvider.getCapability(zombie).ifPresent(data -> data.frozenData.setFrozen(zombie, 120));
         CompoundTag saved = com.github.alexthe666.iceandfire.entity.util.Values.save(zombie);
         Zombie loaded = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
@@ -671,10 +671,10 @@ public class SelfTest {
         old.putBoolean("IAFStoneStatuePlayerEntity", false);
         old.putString("IAFStoneStatueEntityID", "minecraft:zombie");
         statue.set(DataComponents.CUSTOM_DATA, CustomData.of(old));
-        check("old item data readable", "minecraft:zombie".equals(ItemNbt.view(statue).getStringOr("IAFStoneStatueEntityID", "")), ItemNbt.view(statue));
+        check("old item data readable", "minecraft:zombie".equals(ItemNbt.view(statue).getString("IAFStoneStatueEntityID")), ItemNbt.view(statue));
 
         ItemNbt.update(statue, tag -> tag.putInt("Test", 3));
-        check("item data update", ItemNbt.view(statue).getIntOr("Test", 0) == 3 && ItemNbt.view(statue).contains("IAFStoneStatueEntityID"), ItemNbt.view(statue));
+        check("item data update", ItemNbt.view(statue).getInt("Test") == 3 && ItemNbt.view(statue).contains("IAFStoneStatueEntityID"), ItemNbt.view(statue));
 
         ItemStack copy = com.github.alexthe666.iceandfire.entity.util.Values.parseItem(level.registryAccess(), (CompoundTag) com.github.alexthe666.iceandfire.entity.util.Values.saveItem(level.registryAccess(), statue, new CompoundTag()));
         check("item data saved", ItemStack.isSameItemSameComponents(copy, statue), copy);
@@ -755,7 +755,7 @@ public class SelfTest {
             misc.addScepterTarget((net.minecraft.world.entity.LivingEntity) vanilla(level, "pig"));
             CompoundTag miscTag = new CompoundTag();
             misc.serialize(miscTag);
-            check("scepter targets in the synced data", miscTag.getCompoundOrEmpty("miscData").getIntArray("targetedByScepterIds").map(ids -> ids.length == 1).orElse(false), miscTag);
+            check("scepter targets in the synced data", miscTag.getCompound("miscData").getIntArray("targetedByScepterIds").length == 1, miscTag);
 
             // a mob that attacks gets no entity data of the mod (it was made, saved and ticked for every attacker)
             var attacked = (net.minecraft.world.entity.LivingEntity) vanilla(level, "pig");
@@ -1299,7 +1299,7 @@ public class SelfTest {
         // a baby dragon rides its owner's shoulder on the server too (since 1.21.11 the server refuses players as vehicles,
         // only the clients seated it); other mobs still may not ride a player
         dragon.setTame(true, false);
-        dragon.setOwner(player);
+        dragon.setOwnerUUID(player.getUUID());
         boolean seated = dragon.startRiding(player, true) && dragon.getVehicle() == player;
         var pig = (net.minecraft.world.entity.LivingEntity) vanilla(level, "pig");
         pig.setPos(base.getX() + 1.5, y, base.getZ() + 0.5);
@@ -1356,13 +1356,13 @@ public class SelfTest {
         // chains: not on players nor on other players' pets; a click at a wall gives the mobs around no mod data
         var foreignPet = (net.minecraft.world.entity.TamableAnimal) vanilla(level, "wolf");
         foreignPet.setTame(true, false);
-        foreignPet.setOwnerReference(new net.minecraft.world.entity.EntityReference<>(UUID.randomUUID()));
+        foreignPet.setOwnerUUID(UUID.randomUUID());
         foreignPet.setPos(base.getX() + 6.5, y + 1, base.getZ() + 0.5);
         level.addFreshEntity(foreignPet);
         made.add(foreignPet);
         var ownPet = (net.minecraft.world.entity.TamableAnimal) vanilla(level, "wolf");
         ownPet.setTame(true, false);
-        ownPet.setOwner(player);
+        ownPet.setOwnerUUID(player.getUUID());
         ownPet.setPos(base.getX() + 0.5, y, base.getZ() + 3.5);
         var chain = IafItemRegistry.CHAIN.get();
         // 1.20.1 default: both may be chained
@@ -1681,8 +1681,8 @@ public class SelfTest {
     }
 
     /** Not in the registry: only saved tickets need a name */
-    private static final net.minecraft.server.level.TicketType GEN_TICKETS =
-        new net.minecraft.server.level.TicketType(net.minecraft.server.level.TicketType.NO_TIMEOUT, false, net.minecraft.server.level.TicketType.TicketUse.LOADING);
+    private static final net.minecraft.server.level.TicketType<ChunkPos> GEN_TICKETS =
+        net.minecraft.server.level.TicketType.create("iceandfire_selftest", java.util.Comparator.comparingLong(ChunkPos::toLong));
     /** Chunks ordered ahead of the one waited for */
     private static final int GEN_AHEAD = 48;
     private static final long GEN_LIMIT_NANOS = 420_000_000_000L;
@@ -1705,14 +1705,14 @@ public class SelfTest {
         }
         for (; genOrdered < total && genOrdered < genIndex + GEN_AHEAD; genOrdered++) {
             ChunkPos pos = genChunk(genOrdered);
-            level.getChunkSource().addTicketWithRadius(GEN_TICKETS, pos, 0);
+            level.getChunkSource().addRegionTicket(GEN_TICKETS, pos, 0, pos);
         }
         while (genIndex < total) {
             ChunkPos pos = genChunk(genIndex);
             if (level.getChunkSource().getChunkNow(pos.x, pos.z) == null) {
                 break;
             }
-            level.getChunkSource().removeTicketWithRadius(GEN_TICKETS, pos, 0);
+            level.getChunkSource().removeRegionTicket(GEN_TICKETS, pos, 0, pos);
             genIndex++;
             if (genIndex % 200 == 0 || genIndex == 1) {
                 // a growing log tells the hang watchdog of the script that the run is alive
@@ -1723,7 +1723,7 @@ public class SelfTest {
         if (genIndex >= total || nanos > GEN_LIMIT_NANOS) {
             check("world generation " + total + " chunks", genIndex >= total, genIndex + " chunks in " + nanos / 1_000_000_000L + " s");
             for (int i = genIndex; i < genOrdered; i++) {
-                level.getChunkSource().removeTicketWithRadius(GEN_TICKETS, genChunk(i), 0);
+                level.getChunkSource().removeRegionTicket(GEN_TICKETS, genChunk(i), 0, genChunk(i));
             }
             genIndex = -1;
         }
@@ -1768,7 +1768,7 @@ public class SelfTest {
         check("parts chunk entity ticking", level.isPositionEntityTicking(pos), PARTS_CHUNK);
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) + 2;
         EntityDragonBase dragon = IafEntityRegistry.FIRE_DRAGON.get().create(level, EntitySpawnReason.COMMAND);
-        dragon.snapTo(pos.getX() + 0.5, y, pos.getZ() + 0.5, 0, 0);
+        dragon.moveTo(pos.getX() + 0.5, y, pos.getZ() + 0.5, 0, 0);
         dragon.setAgeInDays(75);
         dragon.setNoAi(true);
         dragon.setPersistenceRequired();
@@ -1778,7 +1778,7 @@ public class SelfTest {
 
         // A part saved with the chunk by 1.20.1: loaded without its owner
         oldWorldPart = IafEntityRegistry.DRAGON_MULTIPART.get().create(level, EntitySpawnReason.COMMAND);
-        oldWorldPart.snapTo(pos.getX() + 0.5, y, pos.getZ() + 0.5, 0, 0);
+        oldWorldPart.moveTo(pos.getX() + 0.5, y, pos.getZ() + 0.5, 0, 0);
         level.addFreshEntity(oldWorldPart);
 
         // Stone statues saved with the chunk and loaded again (CurseForge report 2026-11-01: a world with statues
@@ -1787,9 +1787,9 @@ public class SelfTest {
         int k = 0;
         for (EntityType<?> type : List.of(net.minecraft.world.entity.EntityType.ZOMBIE, net.minecraft.world.entity.EntityType.VILLAGER, IafEntityRegistry.TROLL.get(), IafEntityRegistry.GORGON.get())) {
             Entity source = type.create(level, EntitySpawnReason.COMMAND);
-            source.snapTo(pos.getX() + 0.5 - 6 + k++ * 3, y, pos.getZ() + 4.5, 0, 0);
+            source.moveTo(pos.getX() + 0.5 - 6 + k++ * 3, y, pos.getZ() + 4.5, 0, 0);
             com.github.alexthe666.iceandfire.entity.EntityStoneStatue statue = com.github.alexthe666.iceandfire.entity.EntityStoneStatue.buildStatueEntity((net.minecraft.world.entity.LivingEntity) source);
-            statue.absSnapTo(source.getX(), source.getY(), source.getZ(), 0, 0);
+            statue.absMoveTo(source.getX(), source.getY(), source.getZ(), 0, 0);
             level.addFreshEntity(statue);
             STATUES.put(statue.getUUID(), statue.getTrappedEntityTypeString());
         }
@@ -1864,7 +1864,7 @@ public class SelfTest {
         BlockPos ground = com.github.alexthe666.iceandfire.entity.util.MyrmexHive.getGroundedPos(level, center);
         newQueen.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), EntitySpawnReason.CHUNK_GENERATION, null);
         newQueen.setHive(hive);
-        newQueen.snapTo(ground.getX() + 0.5D, ground.getY() + 1D, ground.getZ() + 0.5D, 0, 0);
+        newQueen.moveTo(ground.getX() + 0.5D, ground.getY() + 1D, ground.getZ() + 0.5D, 0, 0);
         level.addFreshEntity(newQueen);
         hivesBefore = hivesNear(level);
         IceAndFire.LOGGER.info("[selftest] hive at {} (surface {})", center, surface);

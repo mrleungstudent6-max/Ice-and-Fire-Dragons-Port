@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 import com.github.alexthe666.iceandfire.entity.util.Owners;
-import net.minecraft.core.UUIDUtil;
 
 import net.minecraft.core.HolderLookup;
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -79,7 +78,7 @@ public class TileEntityPixieHouse extends BlockEntity {
         compound.putInt("PixieType", pixieType);
         compound.putBoolean("TamedPixie", tamedPixie);
         if (pixieOwnerUUID != null) {
-            compound.store("PixieOwnerUUID", UUIDUtil.CODEC, pixieOwnerUUID);
+            compound.putUUID("PixieOwnerUUID", pixieOwnerUUID);
         }
         ContainerHelper.saveAllItems(compound, this.pixieItems, registries);
     }
@@ -97,12 +96,12 @@ public class TileEntityPixieHouse extends BlockEntity {
 
     @Override
     protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
-        houseType = compound.getIntOr("HouseType", 0);
-        hasPixie = compound.getBooleanOr("HasPixie", false);
-        pixieType = Math.clamp(compound.getIntOr("PixieType", 0), 0, EntityPixie.PARTICLE_RGB.length - 1);
-        tamedPixie = compound.getBooleanOr("TamedPixie", false);
-        if (compound.read("PixieOwnerUUID", UUIDUtil.CODEC).isPresent()) {
-            pixieOwnerUUID = compound.read("PixieOwnerUUID", UUIDUtil.CODEC).orElseThrow();
+        houseType = compound.getInt("HouseType");
+        hasPixie = compound.getBoolean("HasPixie");
+        pixieType = Math.clamp(compound.getInt("PixieType"), 0, EntityPixie.PARTICLE_RGB.length - 1);
+        tamedPixie = compound.getBoolean("TamedPixie");
+        if (compound.hasUUID("PixieOwnerUUID")) {
+            pixieOwnerUUID = compound.getUUID("PixieOwnerUUID");
         }
         this.pixieItems = NonNullList.withSize(1, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(compound, pixieItems, registries);
@@ -111,7 +110,7 @@ public class TileEntityPixieHouse extends BlockEntity {
 
     public void releasePixie() {
         EntityPixie pixie = new EntityPixie(IafEntityRegistry.PIXIE.get(), this.level);
-        pixie.absSnapTo(this.worldPosition.getX() + 0.5F, this.worldPosition.getY() + 1F, this.worldPosition.getZ() + 0.5F,
+        pixie.absMoveTo(this.worldPosition.getX() + 0.5F, this.worldPosition.getY() + 1F, this.worldPosition.getZ() + 0.5F,
             ThreadLocalRandom.current().nextInt(360), 0);
         pixie.setItemInHand(InteractionHand.MAIN_HAND, pixieItems.get(0));
         pixie.setColor(this.pixieType);
@@ -126,14 +125,5 @@ public class TileEntityPixieHouse extends BlockEntity {
         if (!level.isClientSide()) {
             IceAndFire.sendMSGToTracking(level, worldPosition, new MessageUpdatePixieHouse(worldPosition.asLong(), false, 0));
         }
-    }
-
-    // 1.21.1's block onRemove: a broken house or jar lets its pixie out
-    @Override
-    public void preRemoveSideEffects(@NotNull BlockPos pos, @NotNull BlockState state) {
-        if (this.hasPixie) {
-            this.releasePixie();
-        }
-        super.preRemoveSideEffects(pos, state);
     }
 }

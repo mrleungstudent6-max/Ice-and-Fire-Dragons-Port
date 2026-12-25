@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.compat.jei.lightningdragonforge;
 
-import net.minecraft.client.renderer.RenderPipelines;
 import mezz.jei.api.gui.drawable.IDrawable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;

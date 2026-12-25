@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.phys.Vec3;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -33,7 +32,7 @@ import java.util.UUID;
 
 public abstract class EntityMutlipartPart extends Entity {
 
-    private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> PARENT_UUID = SynchedEntityData.defineId(EntityMutlipartPart.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
+    private static final EntityDataAccessor<Optional<java.util.UUID>> PARENT_UUID = SynchedEntityData.defineId(EntityMutlipartPart.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Float> SCALE_WIDTH = SynchedEntityData.defineId(EntityMutlipartPart.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SCALE_HEIGHT = SynchedEntityData.defineId(EntityMutlipartPart.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> PART_YAW = SynchedEntityData.defineId(EntityMutlipartPart.class, EntityDataSerializers.FLOAT);
@@ -112,11 +111,11 @@ public abstract class EntityMutlipartPart extends Entity {
 
     @Nullable
     public UUID getParentId() {
-        return this.entityData.get(PARENT_UUID).map(EntityReference::getUUID).orElse(null);
+        return this.entityData.get(PARENT_UUID).orElse(null);
     }
 
     public void setParentId(@Nullable UUID uniqueId) {
-        this.entityData.set(PARENT_UUID, (Optional.ofNullable(uniqueId)).map(EntityReference::new));
+        this.entityData.set(PARENT_UUID, Optional.ofNullable(uniqueId));
         this.cachedParent = null;
     }
 

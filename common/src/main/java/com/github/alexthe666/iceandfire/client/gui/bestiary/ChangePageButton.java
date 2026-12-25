@@ -1,5 +1,4 @@
 package com.github.alexthe666.iceandfire.client.gui.bestiary;
-import net.minecraft.client.renderer.RenderPipelines;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;

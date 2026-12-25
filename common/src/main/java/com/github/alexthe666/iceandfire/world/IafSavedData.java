@@ -1,37 +1,25 @@
 package com.github.alexthe666.iceandfire.world;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BiFunction;
-import java.util.function.Function;
-import java.util.function.Supplier;
 
 /**
- * 1.21.11 saved data: a {@link SavedDataType} with a codec, stored as {@code data/<name>.dat} as on 1.21.1 (the same
- * file and NBT: a pass-through codec over the old load/save), so the hives, dragon positions and structure spacing of
- * old worlds stay. The data fixer type is one without fixes for the mod's keys (the storage always runs one).
+ * The mod's saved data of each level, stored as {@code data/<name>.dat} in the level's own data storage.
  * <p>
  * The worldgen threads use the data too, but the storage's map is a plain HashMap that the autosave walks on the server
- * thread: the data is taken from it on the server thread when the level loads, everyone else reads this cache.
+ * thread (a lock of our own around computeIfAbsent does not stop that walk): the data is taken from it on the server
+ * thread when the level loads, everyone else reads this cache.
  */
 public final class IafSavedData {
-    private static final Map<ServerLevel, Map<SavedDataType<?>, SavedData>> LOADED = new ConcurrentHashMap<>();
+    private static final Map<ServerLevel, Map<String, SavedData>> LOADED = new ConcurrentHashMap<>();
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 
     private IafSavedData() {}
-
-    public static <T extends SavedData> SavedDataType<T> type(String name, Supplier<T> constructor, Function<CompoundTag, T> load, BiFunction<T, CompoundTag, CompoundTag> save) {
-        return new SavedDataType<>(name, constructor,
-                CompoundTag.CODEC.xmap(load, data -> save.apply(data, new CompoundTag())), DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES);
-    }
 
     /** Level load event (server thread), before any chunk of the level generates. */
     public static void onLevelLoad(ServerLevel level) {
@@ -46,8 +34,8 @@ public final class IafSavedData {
         LOADED.remove(level);
     }
 
-    public static <T extends SavedData> T get(ServerLevel level, SavedDataType<T> type, String legacyName) {
-        T data = cached(level, type);
+    public static <T extends SavedData> T get(ServerLevel level, SavedData.Factory<T> factory, String name) {
+        T data = cached(level, name);
         if (data != null) {
             return data;
         }
@@ -55,31 +43,31 @@ public final class IafSavedData {
         ServerLevel listed = level.getServer().getLevel(level.dimension());
         if (listed != null && listed != level) {
             level = listed;
-            data = cached(level, type);
+            data = cached(level, name);
             if (data != null) {
                 return data;
             }
         }
-        if (!level.getServer().isSameThread() && WARNED.add(level.dimension() + " " + type.id())) {
+        if (!level.getServer().isSameThread() && WARNED.add(level.dimension() + " " + name)) {
             // No level load event for this level (or another mod generated chunks in it first): the old way, under a lock
-            IceAndFire.LOGGER.warn("Saved data {} of {} first asked off the server thread, before the level load event", type.id(), level.dimension());
+            IceAndFire.LOGGER.warn("Saved data {} of {} first asked off the server thread, before the level load event", name, level.dimension());
         }
-        return load(level, type);
+        return load(level, factory, name);
     }
 
     @SuppressWarnings("unchecked")
-    private static <T extends SavedData> T cached(ServerLevel level, SavedDataType<T> type) {
-        Map<SavedDataType<?>, SavedData> loaded = LOADED.get(level);
-        return loaded == null ? null : (T) loaded.get(type);
+    private static <T extends SavedData> T cached(ServerLevel level, String name) {
+        Map<String, SavedData> loaded = LOADED.get(level);
+        return loaded == null ? null : (T) loaded.get(name);
     }
 
     @SuppressWarnings("unchecked")
-    private static synchronized <T extends SavedData> T load(ServerLevel level, SavedDataType<T> type) {
-        Map<SavedDataType<?>, SavedData> loaded = LOADED.computeIfAbsent(level, key -> new ConcurrentHashMap<>(4));
-        SavedData data = loaded.get(type);
+    private static synchronized <T extends SavedData> T load(ServerLevel level, SavedData.Factory<T> factory, String name) {
+        Map<String, SavedData> loaded = LOADED.computeIfAbsent(level, key -> new ConcurrentHashMap<>(4));
+        SavedData data = loaded.get(name);
         if (data == null) {
-            data = level.getDataStorage().computeIfAbsent(type);
-            loaded.put(type, data);
+            data = level.getDataStorage().computeIfAbsent(factory, name);
+            loaded.put(name, data);
         }
         return (T) data;
     }

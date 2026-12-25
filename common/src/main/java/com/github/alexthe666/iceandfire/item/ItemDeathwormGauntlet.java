@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import com.github.alexthe666.iceandfire.util.ItemNbt;
 import com.github.alexthe666.iceandfire.client.render.tile.RenderDeathWormGauntlet;
@@ -66,7 +65,7 @@ public class ItemDeathwormGauntlet extends Item {
             }
             CompoundTag tag = ItemNbt.getOrEmpty(stack);
 
-            if (tag.getIntOr("HolderID", 0) != player.getId()) {
+            if (tag.getInt("HolderID") != player.getId()) {
                 tag.putInt("HolderID", player.getId());
                 ItemNbt.setTag(stack, tag);
             }
@@ -91,7 +90,7 @@ public class ItemDeathwormGauntlet extends Item {
 
         CompoundTag tag = ItemNbt.getOrEmpty(stack);
 
-        if (tag.getIntOr("HolderID", 0) != -1) {
+        if (tag.getInt("HolderID") != -1) {
             tag.putInt("HolderID", -1);
             ItemNbt.setTag(stack, tag);
         }
@@ -104,7 +103,8 @@ public class ItemDeathwormGauntlet extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot) {
+    public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level anyLevel, Entity entity, int inventorySlot, boolean selected) {
+        if (!(anyLevel instanceof ServerLevel world)) return;
         if (!(entity instanceof LivingEntity)) {
             return;
         }
@@ -161,9 +161,9 @@ public class ItemDeathwormGauntlet extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.accept(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.iceandfire.deathworm_gauntlet.desc_0").withStyle(ChatFormatting.GRAY));
-        tooltip.accept(Component.translatable("item.iceandfire.deathworm_gauntlet.desc_1").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        tooltip.add(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.iceandfire.deathworm_gauntlet.desc_0").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.iceandfire.deathworm_gauntlet.desc_1").withStyle(ChatFormatting.GRAY));
     }
 }

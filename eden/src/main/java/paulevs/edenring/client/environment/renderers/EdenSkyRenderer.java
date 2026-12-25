@@ -1,43 +1,32 @@
 package paulevs.edenring.client.environment.renderers;
 
+import net.minecraft.client.renderer.CoreShaders;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.platform.GlStateManager;
 import net.minecraft.util.CubicSampler;
 import net.minecraft.world.phys.Vec3;
-import com.mojang.blaze3d.platform.DepthTestFunction;
-import java.util.function.Supplier;
-import java.util.ArrayList;
-import com.mojang.blaze3d.shaders.UniformType;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 import paulevs.edenring.EdenRing;
 import paulevs.edenring.client.EdenRingClient;
 import paulevs.edenring.lib.MHelper;
 import paulevs.edenring.world.EdenTime;
 import paulevs.edenring.world.MoonInfo;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 /** The sky of the Eden Ring: stars, nebulas, the sun, the planet with its rings and eight moons */
@@ -52,82 +41,66 @@ public final class EdenSkyRenderer {
 	private static final ResourceLocation STARS = texture("stars");
 	private static final ResourceLocation SUN_FADE = texture("sun_fade");
 	private static final ResourceLocation SUN = texture("sun");
-	private static final List<ResourceLocation> TEXTURES = List.of(HORIZON, NEBULA1, NEBULA2, STARS, SUN_FADE, SUN, RINGS_SOFT_TEXTURE, RINGS_TEXTURE, PLANET_TEXTURE, MOON_TEXTURE);
 	private static final int MOON_FRAMES = 13;
 
-	private static final RenderPipeline BACKGROUND = pipeline("sky_background", "core/position_color", DefaultVertexFormat.POSITION_COLOR, null);
-	private static final RenderPipeline TRANSLUCENT = pipeline("sky_translucent", "core/position_tex", DefaultVertexFormat.POSITION_TEX, BlendFunction.TRANSLUCENT);
-	private static final RenderPipeline ADDITIVE = pipeline("sky_additive", "core/position_tex", DefaultVertexFormat.POSITION_TEX, BlendFunction.OVERLAY);
-
 	private static final MoonInfo[] MOONS = new MoonInfo[8];
-	private static Buffer background;
-	private static Buffer horizon;
-	private static Buffer nebula1;
-	private static Buffer nebula2;
-	private static Buffer stars;
-	private static Buffer sunFade;
-	private static Buffer sun;
-	private static Buffer rings;
-	private static Buffer ringsFront;
-	private static Buffer planet;
-	private static Buffer moon;
+	private static VertexBuffer background;
+	private static VertexBuffer horizon;
+	private static VertexBuffer nebula1;
+	private static VertexBuffer nebula2;
+	private static VertexBuffer stars;
+	private static VertexBuffer sunFade;
+	private static VertexBuffer sun;
+	private static VertexBuffer rings;
+	private static VertexBuffer ringsFront;
+	private static VertexBuffer planet;
+	private static final VertexBuffer[] moon = new VertexBuffer[MOON_FRAMES];
 
-	private static int maxIndices;
-	private static boolean active;
 	private static double playerY;
 	private static float dayTime;
+	private static Matrix4f projection;
 
 	private EdenSkyRenderer() {}
-
-	private record Buffer(GpuBuffer vertices, int indices) {}
 
 	private static ResourceLocation texture(String name) {
 		return EdenRing.makeID("textures/environment/" + name + ".png");
 	}
 
-	private static RenderPipeline pipeline(String name, String shader, VertexFormat format, BlendFunction blend) {
-		RenderPipeline.Builder builder = RenderPipeline.builder()
-			.withLocation(EdenRing.makeID("pipeline/" + name))
-			.withUniform("ProjMat", UniformType.MATRIX4X4)
-			.withUniform("ModelViewMat", UniformType.MATRIX4X4)
-			.withUniform("ColorModulator", UniformType.VEC4)
-			.withVertexShader(shader)
-			.withFragmentShader(shader)
-			.withVertexFormat(format, VertexFormat.Mode.QUADS)
-			.withCull(false)
-			.withDepthWrite(false)
-			.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST);
-		if (blend != null) builder.withBlend(blend).withSampler("Sampler0");
-		return builder.build();
+	public static boolean isActive() {
+		ClientLevel level = Minecraft.getInstance().level;
+		return level != null && level.dimension().equals(EdenRing.EDEN_RING_KEY);
 	}
 
-	public static void extract(ClientLevel level, float partialTicks) {
-		active = level.dimension().equals(EdenRing.EDEN_RING_KEY);
-		if (!active) return;
+	/** Takes the place of the sky of the game */
+	public static void render() {
+		if (!EdenRingClient.CLIENT_CONFIG.renderSky()) return;
 		Minecraft minecraft = Minecraft.getInstance();
+		ClientLevel level = minecraft.level;
+		if (background == null) init();
+		float partialTicks = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		playerY = minecraft.player == null ? 128 : minecraft.player.position().y;
 		dayTime = EdenTime.getTimeOfDay(level);
-		prepare(minecraft);
-	}
-
-	/** Everything that goes to the GPU, before the render pass of the sky is open: nothing can be uploaded in there */
-	private static void prepare(Minecraft minecraft) {
-		if (!EdenRingClient.CLIENT_CONFIG.renderSky()) return;
-		if (background == null) init();
-		RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS).getBuffer(maxIndices);
-		// also after a resource reload, which drops them
-		for (ResourceLocation texture : TEXTURES) minecraft.getTextureManager().getTexture(texture);
+		projection = RenderSystem.getProjectionMatrix();
+		PoseStack poseStack = new PoseStack();
+		poseStack.mulPose(RenderSystem.getModelViewMatrix());
+		RenderSystem.depthMask(false);
+		RenderSystem.disableDepthTest();
+		RenderSystem.disableCull();
+		collect(getSkyColor(level, partialTicks), poseStack);
+		VertexBuffer.unbind();
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		RenderSystem.defaultBlendFunc();
+		RenderSystem.disableBlend();
+		RenderSystem.enableCull();
+		RenderSystem.enableDepthTest();
+		RenderSystem.depthMask(true);
 	}
 
 	/** The colour of the biome by day and night; rain and thunder do not change it */
-	public static int getSkyColor(ClientLevel level, float partialTicks) {
+	private static Vec3 getSkyColor(ClientLevel level, float partialTicks) {
 		Vec3 pos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(2.0, 2.0, 2.0).scale(0.25);
 		Vec3 color = CubicSampler.gaussianSampleVec3(pos, (x, y, z) -> Vec3.fromRGB24(level.getBiomeManager().getNoiseBiomeAtQuart(x, y, z).value().getSkyColor()));
-		return ARGB.color(color.scale(Math.clamp(Mth.cos(level.getTimeOfDay(partialTicks) * Mth.TWO_PI) * 2.0F + 0.5F, 0.0F, 1.0F)));
-	}
-
-	public static boolean isActive() {
-		return active;
+		return color.scale(Math.clamp(Mth.cos(level.getTimeOfDay(partialTicks) * Mth.TWO_PI) * 2.0F + 0.5F, 0.0F, 1.0F));
 	}
 
 	private static void init() {
@@ -146,12 +119,10 @@ public final class EdenSkyRenderer {
 			buffer.addVertex(-130.0F, 0.001F, 130.0F).setUv(0.0F, 1.0F);
 		});
 		planet = build(buffer -> makeVertical(buffer, 140, 0.0F, 1.0F));
-		moon = build(buffer -> {
-			for (int frame = 0; frame < MOON_FRAMES; frame++) {
-				float v0 = frame / 12F;
-				makeVertical(buffer, 1, v0, v0 + 0.083F);
-			}
-		});
+		for (int frame = 0; frame < MOON_FRAMES; frame++) {
+			float v0 = frame / 12F;
+			moon[frame] = build(buffer -> makeVertical(buffer, 1, v0, v0 + 0.083F));
+		}
 
 		RandomSource random = new XoroshiroRandomSource(0);
 		for (int i = 0; i < MOONS.length; i++) {
@@ -159,19 +130,7 @@ public final class EdenSkyRenderer {
 		}
 	}
 
-	/** Nothing can be uploaded while a pass is open, the transforms neither: first collect, then draw */
-	public static void render(int skyColor, Supplier<RenderPass> open) {
-		DRAWS.clear();
-		collect(skyColor);
-		if (DRAWS.isEmpty()) return;
-		try (RenderPass pass = open.get()) {
-			DRAWS.forEach(draw -> draw(pass, draw));
-		}
-	}
-
-	private static void collect(int skyColor) {
-		if (!EdenRingClient.CLIENT_CONFIG.renderSky() || background == null) return;
-
+	private static void collect(Vec3 skyColor, PoseStack poseStack) {
 		double py = playerY;
 		float angle = Math.clamp((float) (py - 128) * 0.0006F, -0.03F, 0.03F);
 		float skyBlend = Math.clamp((float) Math.abs(py - 128) * 0.006F, 0.0F, 1.0F);
@@ -179,42 +138,41 @@ public final class EdenSkyRenderer {
 		else if (py < 256) py = 0;
 		else py = Math.clamp((py - 256) * 0.05, 0, 1);
 
-		float skyR = Mth.lerp(skyBlend, ARGB.redFloat(skyColor) * 0.5F, 0);
-		float skyG = Mth.lerp(skyBlend, ARGB.greenFloat(skyColor) * 0.5F, 0);
-		float skyB = Mth.lerp(skyBlend, ARGB.blueFloat(skyColor) * 0.5F, 0);
+		float skyR = Mth.lerp(skyBlend, (float) skyColor.x * 0.5F, 0);
+		float skyG = Mth.lerp(skyBlend, (float) skyColor.y * 0.5F, 0);
+		float skyB = Mth.lerp(skyBlend, (float) skyColor.z * 0.5F, 0);
 
-		PoseStack poseStack = new PoseStack();
-		draw(BACKGROUND, null, background, poseStack, skyR, skyG, skyB, 1.0F);
+		draw(Blend.BACKGROUND, null, background, poseStack, skyR, skyG, skyB, 1.0F);
 
 		// Nebulas and stars
 		poseStack.pushPose();
 		poseStack.mulPose(Axis.XP.rotation(-0.4F));
 		poseStack.mulPose(Axis.YP.rotation((float) Math.PI * 0.5F - dayTime * (float) Math.PI * 2.0F));
-		draw(TRANSLUCENT, STARS, stars, poseStack, 1.0F, 1.0F, 1.0F, skyBlend * 0.25F + 0.75F);
+		draw(Blend.TRANSLUCENT, STARS, stars, poseStack, 1.0F, 1.0F, 1.0F, skyBlend * 0.25F + 0.75F);
 		float nebulaBlend = skyBlend * 0.75F + 0.25F;
-		draw(TRANSLUCENT, NEBULA1, nebula1, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend * 0.15F);
-		draw(TRANSLUCENT, NEBULA2, nebula2, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend * 0.15F);
-		draw(TRANSLUCENT, HORIZON, horizon, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend);
+		draw(Blend.TRANSLUCENT, NEBULA1, nebula1, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend * 0.15F);
+		draw(Blend.TRANSLUCENT, NEBULA2, nebula2, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend * 0.15F);
+		draw(Blend.TRANSLUCENT, HORIZON, horizon, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend);
 
 		// Sun
 		poseStack.mulPose(Axis.ZP.rotation((float) Math.PI * 0.5F));
-		draw(TRANSLUCENT, SUN_FADE, sunFade, poseStack, skyR, skyG, skyB, 1.0F);
+		draw(Blend.TRANSLUCENT, SUN_FADE, sunFade, poseStack, skyR, skyG, skyB, 1.0F);
 		float color = Math.clamp((float) Math.cos(dayTime * Math.PI * 2) * 1.1F, 0.3F, 1.0F);
-		draw(ADDITIVE, SUN, sun, poseStack, 1.0F, color, color, 1.0F);
+		draw(Blend.ADDITIVE, SUN, sun, poseStack, 1.0F, color, color, 1.0F);
 		poseStack.popPose();
 
 		// Rings, behind the planet
 		poseStack.pushPose();
 		poseStack.translate(0, 0, -100);
 		poseStack.mulPose(Axis.XP.rotation(angle));
-		draw(TRANSLUCENT, RINGS_SOFT_TEXTURE, rings, poseStack, 1.0F, 1.0F, 1.0F, 1.0F);
+		draw(Blend.TRANSLUCENT, RINGS_SOFT_TEXTURE, rings, poseStack, 1.0F, 1.0F, 1.0F, 1.0F);
 		poseStack.popPose();
 
 		renderMoons(poseStack, false);
 
 		poseStack.pushPose();
 		poseStack.translate(0, 0, -100);
-		draw(TRANSLUCENT, PLANET_TEXTURE, planet, poseStack, 1.0F, 1.0F, 1.0F, 1.0F);
+		draw(Blend.TRANSLUCENT, PLANET_TEXTURE, planet, poseStack, 1.0F, 1.0F, 1.0F, 1.0F);
 		poseStack.popPose();
 
 		renderMoons(poseStack, true);
@@ -224,7 +182,7 @@ public final class EdenSkyRenderer {
 			poseStack.pushPose();
 			poseStack.translate(0, 0, -100);
 			poseStack.mulPose(Axis.XP.rotation(angle));
-			draw(TRANSLUCENT, RINGS_TEXTURE, ringsFront, poseStack, 1.0F, 1.0F, 1.0F, py > 0.5F ? 0.5F : (float) py);
+			draw(Blend.TRANSLUCENT, RINGS_TEXTURE, ringsFront, poseStack, 1.0F, 1.0F, 1.0F, py > 0.5F ? 0.5F : (float) py);
 			poseStack.popPose();
 		}
 	}
@@ -240,56 +198,35 @@ public final class EdenSkyRenderer {
 			poseStack.translate(offset1 * (70 + info.orbitRadius), offset1 * info.orbitAngle, offset2 * info.orbitRadius - 100);
 			poseStack.scale(info.size, info.size, info.size);
 			Vector3f color = info.color;
-			draw(TRANSLUCENT, MOON_TEXTURE, moon, frame * 6, 6, poseStack, color.x(), color.y(), color.z(), 1.0F);
+			draw(Blend.TRANSLUCENT, MOON_TEXTURE, moon[frame], poseStack, color.x(), color.y(), color.z(), 1.0F);
 			poseStack.popPose();
 		}
 	}
 
-	private static void draw(RenderPipeline pipeline, ResourceLocation texture, Buffer buffer, PoseStack poseStack, float r, float g, float b, float a) {
-		draw(pipeline, texture, buffer, 0, buffer.indices, poseStack, r, g, b, a);
+	private enum Blend { BACKGROUND, TRANSLUCENT, ADDITIVE }
+
+	private static void draw(Blend blend, ResourceLocation texture, VertexBuffer buffer, PoseStack poseStack, float r, float g, float b, float a) {
+		if (blend == Blend.BACKGROUND) RenderSystem.disableBlend();
+		else RenderSystem.enableBlend();
+		if (blend == Blend.ADDITIVE) RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+		else RenderSystem.defaultBlendFunc();
+		if (texture != null) RenderSystem.setShaderTexture(0, texture);
+		RenderSystem.setShaderColor(r, g, b, a);
+		buffer.bind();
+		buffer.drawWithShader(poseStack.last().pose(), projection, RenderSystem.setShader(texture == null ? CoreShaders.POSITION_COLOR : CoreShaders.POSITION_TEX));
 	}
 
-	private static void draw(RenderPipeline pipeline, ResourceLocation texture, Buffer buffer, int firstIndex, int indices, PoseStack poseStack, float r, float g, float b, float a) {
-		RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-		GpuBuffer indexBuffer = quads.getBuffer(firstIndex + indices);
-		Matrix4f matrix = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(poseStack.last().pose());
-		DRAWS.add(new Draw(pipeline, matrix, new Vector4f(r, g, b, a), texture, buffer.vertices, indexBuffer, quads.type(), firstIndex, indices));
-	}
-
-	private record Draw(RenderPipeline pipeline, Matrix4f matrix, Vector4f color, ResourceLocation texture, GpuBuffer vertices, GpuBuffer indexBuffer, VertexFormat.IndexType indexType, int firstIndex, int indices) {}
-
-	private static final List<Draw> DRAWS = new ArrayList<>();
-
-	private static void draw(RenderPass pass, Draw draw) {
-		pass.setPipeline(draw.pipeline);
-		// the game sets its own uniforms at each draw, from these
-		RenderSystem.getModelViewStack().pushMatrix();
-		RenderSystem.getModelViewStack().set(draw.matrix);
-		RenderSystem.setShaderColor(draw.color.x, draw.color.y, draw.color.z, draw.color.w);
-		if (draw.texture != null) {
-			AbstractTexture handle = Minecraft.getInstance().getTextureManager().getTexture(draw.texture);
-			pass.bindSampler("Sampler0", handle.getTexture());
-		}
-		pass.setVertexBuffer(0, draw.vertices);
-		pass.setIndexBuffer(draw.indexBuffer, draw.indexType);
-		pass.drawIndexed(draw.firstIndex, draw.indices);
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-		RenderSystem.getModelViewStack().popMatrix();
-	}
-
-	private static Buffer build(Consumer<BufferBuilder> maker) {
+	private static VertexBuffer build(Consumer<BufferBuilder> maker) {
 		return build(DefaultVertexFormat.POSITION_TEX, maker);
 	}
 
-	private static Buffer build(VertexFormat format, Consumer<BufferBuilder> maker) {
-		try (ByteBufferBuilder bytes = new ByteBufferBuilder(4096)) {
-			BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, format);
-			maker.accept(builder);
-			try (MeshData mesh = builder.buildOrThrow()) {
-				maxIndices = Math.max(maxIndices, mesh.drawState().indexCount());
-				return new Buffer(RenderSystem.getDevice().createBuffer(() -> "Eden Ring sky", BufferType.VERTICES, BufferUsage.STATIC_WRITE, mesh.vertexBuffer()), mesh.drawState().indexCount());
-			}
-		}
+	private static VertexBuffer build(VertexFormat format, Consumer<BufferBuilder> maker) {
+		BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, format);
+		maker.accept(builder);
+		VertexBuffer buffer = new VertexBuffer(BufferUsage.STATIC_WRITE);
+		buffer.bind();
+		buffer.upload(builder.buildOrThrow());
+		return buffer;
 	}
 
 	private static void makeCube(BufferBuilder buffer) {

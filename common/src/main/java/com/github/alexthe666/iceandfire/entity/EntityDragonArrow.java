@@ -38,7 +38,7 @@ public class EntityDragonArrow extends AbstractArrow {
     @Override
     public void readAdditionalSaveData(CompoundTag tagCompund) {
         super.readAdditionalSaveData(tagCompund);
-        this.setBaseDamage(tagCompund.getDoubleOr("damage", 0.0D));
+        this.setBaseDamage(tagCompund.getDouble("damage"));
     }
 
     @Override

@@ -22,8 +22,9 @@ public class ItemBlindfold extends IafArmorItem implements IafArmorTextureItem {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot) {
-        super.inventoryTick(stack, world, entity, slot);
+    public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level anyLevel, Entity entity, int inventorySlot, boolean selected) {
+        if (!(anyLevel instanceof ServerLevel world)) return;
+        super.inventoryTick(stack, world, entity, inventorySlot, selected);
         if (!(entity instanceof Player player) || player.getItemBySlot(this.getEquipmentSlot()) != stack) {
             return;
         }

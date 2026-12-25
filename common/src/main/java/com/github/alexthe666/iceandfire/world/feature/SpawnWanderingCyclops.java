@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -42,7 +42,7 @@ public class SpawnWanderingCyclops extends Feature<NoneFeatureConfiguration> {
                 for (int i = 0; i < 3 + rand.nextInt(3); i++) {
                     Sheep sheep = EntityType.SHEEP.create(worldIn.getLevel(), EntitySpawnReason.STRUCTURE);
                     sheep.setPos(position.getX() + 0.5F, position.getY() + 1, position.getZ() + 0.5F);
-                    sheep.setColor(Sheep.getRandomSheepColor(worldIn, sheep.blockPosition()));
+                    sheep.setColor(Sheep.getRandomSheepColor(worldIn.getRandom()));
                     worldIn.addFreshEntity(sheep);
                 }
             }

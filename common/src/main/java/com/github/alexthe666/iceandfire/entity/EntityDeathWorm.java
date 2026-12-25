@@ -329,12 +329,12 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(compound.getIntOr("Variant", 0));
-        this.growthCounter = compound.getIntOr("GrowthCounter", 0);
-        this.setDeathWormScale(compound.getFloatOr("Scale", 0.0F));
-        this.setWormAge(compound.getIntOr("WormAge", 0));
-        this.setWormHome(BlockPos.of(compound.getLongOr("WormHome", 0L)));
-        this.willExplode = compound.getBooleanOr("WillExplode", false);
+        this.setVariant(compound.getInt("Variant"));
+        this.growthCounter = compound.getInt("GrowthCounter");
+        this.setDeathWormScale(compound.getFloat("Scale"));
+        this.setWormAge(compound.getInt("WormAge"));
+        this.setWormHome(BlockPos.of(compound.getLong("WormHome")));
+        this.willExplode = compound.getBoolean("WillExplode");
         this.setConfigurableAttributes();
     }
 
@@ -618,7 +618,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
         }
         // Floats in sand only on the side that moves the worm: under a rider the server toggled this at the sand's surface
         // and sent the motion to the rider's client every tick, wiping out the worm's speed there
-        if (isInSandStrict() && this.canSimulateMovement()) {
+        if (isInSandStrict() && this.isControlledByLocalInstance()) {
             this.setDeltaMovement(this.getDeltaMovement().add(0, 0.08D, 0));
         }
         if (growthCounter > 1000 && this.getWormAge() < 5) {

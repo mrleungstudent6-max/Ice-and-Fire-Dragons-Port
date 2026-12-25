@@ -16,7 +16,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
@@ -164,7 +163,7 @@ public final class Fuzz {
                 level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             }
             player = FakePlayer.get(level);
-            player.snapTo(base.getX() + 8.5, base.getY(), base.getZ() + 0.5, 0, 0);
+            player.moveTo(base.getX() + 8.5, base.getY(), base.getZ() + 0.5, 0, 0);
             for (Item item : BuiltInRegistries.ITEM) {
                 if (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(IceAndFire.MODID)) {
                     ITEMS.add(item);
@@ -274,7 +273,7 @@ public final class Fuzz {
         if (e == null) {
             return;
         }
-        e.snapTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0, 0);
+        e.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0, 0);
         if (e instanceof Mob mob) {
             safe("finalizeSpawn", () -> mob.finalizeSpawn(level, level.getCurrentDifficultyAt(base), EntitySpawnReason.COMMAND, null));
         }
@@ -285,7 +284,7 @@ public final class Fuzz {
             safe("grow", () -> { w.setDeathWormScale(4F); w.setWormAge(5); w.refreshDimensions(); });
         }
         safe("add", () -> level.addFreshEntity(e));
-        player.snapTo(base.getX() + 4.5, base.getY(), base.getZ() + 0.5, 0, 0);
+        player.moveTo(base.getX() + 4.5, base.getY(), base.getZ() + 0.5, 0, 0);
         if (e instanceof Mob mob) {
             mob.setTarget(player);
         }
@@ -387,9 +386,9 @@ public final class Fuzz {
         BlockPos floor = base.below();
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false);
         var zombie = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
-        zombie.snapTo(base.getX() + 2.5, base.getY(), base.getZ() + 0.5, 0, 0);
+        zombie.moveTo(base.getX() + 2.5, base.getY(), base.getZ() + 0.5, 0, 0);
         level.addFreshEntity(zombie);
-        player.snapTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0, 0);
+        player.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0, 0);
         InteractionHand hand = InteractionHand.MAIN_HAND;
         for (int charge : new int[]{1, 25, 100}) {
             ItemStack stack = new ItemStack(item);
@@ -397,7 +396,7 @@ public final class Fuzz {
             safe("use", () -> stack.use(level, player, hand));
             safe("useOn", () -> stack.useOn(new UseOnContext(player, hand, hit)));
             safe("interactLiving", () -> stack.interactLivingEntity(player, zombie, hand));
-            safe("inventoryTick", () -> stack.inventoryTick(level, player, EquipmentSlot.MAINHAND));
+            safe("inventoryTick", () -> stack.inventoryTick(level, player, 0, true));
             safe("hurtEnemy", () -> stack.getItem().hurtEnemy(stack, zombie, player));
             safe("postHurtEnemy", () -> stack.getItem().postHurtEnemy(stack, zombie, player));
             safe("mine", () -> stack.getItem().mineBlock(stack, level, Blocks.STONE.defaultBlockState(), floor, player));
@@ -436,7 +435,7 @@ public final class Fuzz {
         what = String.valueOf(BuiltInRegistries.BLOCK.getKey(block));
         BlockPos pos = base.offset(0, 1, 0);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
-        player.snapTo(pos.getX() + 2.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        player.moveTo(pos.getX() + 2.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
         InteractionHand hand = InteractionHand.MAIN_HAND;
         List<BlockState> states = block.getStateDefinition().getPossibleStates();
         BlockState first = states.get(0);
@@ -454,7 +453,7 @@ public final class Fuzz {
         }
         player.getInventory().clearContent();
         safe("attack", () -> level.getBlockState(pos).attack(level, pos, player));
-        safe("entityInside", () -> level.getBlockState(pos).entityInside(level, pos, player, InsideBlockEffectApplier.NOOP));
+        safe("entityInside", () -> level.getBlockState(pos).entityInside(level, pos, player));
         safe("stepOn", () -> level.getBlockState(pos).getBlock().stepOn(level, pos, level.getBlockState(pos), player));
         safe("fallOn", () -> level.getBlockState(pos).getBlock().fallOn(level, level.getBlockState(pos), pos, player, 5));
         BlockEntity be = level.getBlockEntity(pos);

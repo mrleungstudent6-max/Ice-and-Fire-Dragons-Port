@@ -1,5 +1,4 @@
 package com.github.alexthe666.iceandfire.item;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import com.github.alexthe666.iceandfire.client.render.tile.RenderTrollWeapon;
 import com.github.alexthe666.iceandfire.enums.EnumTroll;
@@ -20,12 +19,12 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class ItemTrollWeapon extends Item implements IafTieredItem {
+public class ItemTrollWeapon extends net.minecraft.world.item.SwordItem implements IafTieredItem {
 
     public EnumTroll.Weapon weapon = EnumTroll.Weapon.AXE;
 
     public ItemTrollWeapon(EnumTroll.Weapon weapon) {
-        super(IafToolMaterials.properties(dev.vladeezyy.iceandfire.platform.Registrar.itemProps().sword(IafToolMaterials.vanilla(IafItemRegistry.TROLL_WEAPON_TOOL_MATERIAL), 15, -3.5F), IafItemRegistry.TROLL_WEAPON_TOOL_MATERIAL));
+        super(IafToolMaterials.vanilla(IafItemRegistry.TROLL_WEAPON_TOOL_MATERIAL), 15, -3.5F, IafToolMaterials.properties(IafItemRegistry.TROLL_WEAPON_TOOL_MATERIAL));
         this.weapon = weapon;
     }
 
@@ -58,8 +57,8 @@ public class ItemTrollWeapon extends Item implements IafTieredItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.accept(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        tooltip.add(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
     }
 
 

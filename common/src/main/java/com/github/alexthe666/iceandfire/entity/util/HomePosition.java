@@ -57,11 +57,11 @@ public class HomePosition {
     }
 
     public HomePosition read(CompoundTag compound) {
-        this.x = compound.getIntOr("HomeAreaX", this.x);
-        this.y = compound.getIntOr("HomeAreaY", this.y);
-        this.z = compound.getIntOr("HomeAreaZ", this.z);
+        this.x = (compound.contains("HomeAreaX") ? compound.getInt("HomeAreaX") : this.x);
+        this.y = (compound.contains("HomeAreaY") ? compound.getInt("HomeAreaY") : this.y);
+        this.z = (compound.contains("HomeAreaZ") ? compound.getInt("HomeAreaZ") : this.z);
         pos = new BlockPos(x, y, z);
-        this.dimension = compound.getString("HomeDimension").orElse(this.dimension);
+        if (compound.contains("HomeDimension", net.minecraft.nbt.Tag.TAG_STRING)) this.dimension = compound.getString("HomeDimension");
         return this;
     }
 }

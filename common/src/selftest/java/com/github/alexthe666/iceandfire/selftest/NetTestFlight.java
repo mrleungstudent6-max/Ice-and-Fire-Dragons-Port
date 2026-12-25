@@ -100,7 +100,7 @@ final class NetTestFlight {
         boolean air = run % 2 == 1;
         dragon = (EntityDragonBase) (run / 2 == 0 ? IafEntityRegistry.FIRE_DRAGON : run / 2 == 1 ? IafEntityRegistry.ICE_DRAGON : IafEntityRegistry.LIGHTNING_DRAGON)
             .get().create(level, EntitySpawnReason.COMMAND);
-        dragon.snapTo(pad.getX() + 0.5, pad.getY() + (air ? 12 : 0), pad.getZ() + 0.5, 0, 0);
+        dragon.moveTo(pad.getX() + 0.5, pad.getY() + (air ? 12 : 0), pad.getZ() + 0.5, 0, 0);
         dragon.finalizeSpawn(level, level.getCurrentDifficultyAt(pad), EntitySpawnReason.COMMAND, null);
         dragon.setAgeInDays(AGE);
         dragon.tame(player);

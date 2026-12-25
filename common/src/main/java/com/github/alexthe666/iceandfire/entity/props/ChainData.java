@@ -114,9 +114,9 @@ public class ChainData {
     }
 
     public void deserialize(final CompoundTag tag) {
-        CompoundTag chainedData = tag.getCompoundOrEmpty("chainedData");
-        int[] loadedChainedToIds = chainedData.getIntArray("chainedToIds").orElse(new int[0]);
-        ListTag uuids = chainedData.getListOrEmpty("chainedToUUIDs");
+        CompoundTag chainedData = tag.getCompound("chainedData");
+        int[] loadedChainedToIds = chainedData.getIntArray("chainedToIds");
+        ListTag uuids = chainedData.getList("chainedToUUIDs", 11);
 
         isInitialized = false;
 

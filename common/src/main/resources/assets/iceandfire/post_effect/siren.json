@@ -4,8 +4,7 @@
   },
   "passes": [
     {
-      "vertex_shader": "minecraft:post/blit",
-      "fragment_shader": "minecraft:post/color_convolve",
+      "program": "minecraft:post/color_convolve",
       "inputs": [
         {
           "sampler_name": "In",
@@ -16,7 +15,6 @@
       "uniforms": [
         {
           "name": "RedMatrix",
-          "type": "vec3",
           "values": [
             0.778889,
             0.778889,
@@ -25,7 +23,6 @@
         },
         {
           "name": "GreenMatrix",
-          "type": "vec3",
           "values": [
             0.512222,
             0.512222,
@@ -34,7 +31,6 @@
         },
         {
           "name": "BlueMatrix",
-          "type": "vec3",
           "values": [
             0.601111,
             0.601111,
@@ -44,8 +40,7 @@
       ]
     },
     {
-      "vertex_shader": "minecraft:post/blit",
-      "fragment_shader": "minecraft:post/blit",
+      "program": "minecraft:post/blit",
       "inputs": [
         {
           "sampler_name": "In",
@@ -56,7 +51,6 @@
       "uniforms": [
         {
           "name": "ColorModulate",
-          "type": "vec4",
           "values": [
             1.0,
             0.8,

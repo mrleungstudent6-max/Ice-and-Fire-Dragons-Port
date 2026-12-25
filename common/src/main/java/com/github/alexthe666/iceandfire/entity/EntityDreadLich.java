@@ -184,8 +184,8 @@ public class EntityDreadLich extends EntityDreadMob implements IAnimatedEntity, 
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(compound.getIntOr("Variant", 0));
-        this.setMinionCount(compound.getIntOr("MinionCount", 0));
+        this.setVariant(compound.getInt("Variant"));
+        this.setMinionCount(compound.getInt("MinionCount"));
         this.setCombatTask();
     }
 
@@ -269,7 +269,7 @@ public class EntityDreadLich extends EntityDreadMob implements IAnimatedEntity, 
             int x = (int) (this.getX()) - 5 + random.nextInt(10);
             int z = (int) (this.getZ()) - 5 + random.nextInt(10);
             double y = getHeightFromXZ(x, z);
-            minion.snapTo(x + 0.5D, y, z + 0.5D, this.getYRot(), this.getXRot());
+            minion.moveTo(x + 0.5D, y, z + 0.5D, this.getYRot(), this.getXRot());
             minion.setTarget(target);
             Level currentLevel = level();
             if (currentLevel instanceof ServerLevelAccessor) {

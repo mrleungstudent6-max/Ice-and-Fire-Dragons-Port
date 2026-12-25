@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.core.UUIDUtil;
 
 import com.github.alexthe666.iceandfire.util.ItemNbt;
 import com.github.alexthe666.iceandfire.IafConfig;
@@ -57,17 +56,17 @@ public class EntityMyrmexEgg extends LivingEntity implements IBlacklistedFromSta
         tag.putBoolean("Jungle", this.isJungle());
         tag.putInt("MyrmexAge", this.getMyrmexAge());
         tag.putInt("MyrmexCaste", this.getMyrmexCaste());
-        tag.store("HiveUUID", UUIDUtil.CODEC, hiveUUID == null ? hiveUUID = UUID.randomUUID() : hiveUUID);
+        tag.putUUID("HiveUUID", hiveUUID == null ? hiveUUID = UUID.randomUUID() : hiveUUID);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.setJungle(tag.getBooleanOr("Jungle", false));
-        this.setMyrmexAge(tag.getIntOr("MyrmexAge", 0));
-        this.setMyrmexCaste(tag.getIntOr("MyrmexCaste", 0));
+        this.setJungle(tag.getBoolean("Jungle"));
+        this.setMyrmexAge(tag.getInt("MyrmexAge"));
+        this.setMyrmexCaste(tag.getInt("MyrmexCaste"));
         // Absent in /summon and spawn egg data: the egg looks for the nearest hive when it hatches
-        hiveUUID = tag.read("HiveUUID", UUIDUtil.CODEC).orElse(null);
+        hiveUUID = (tag.hasUUID("HiveUUID") ? tag.getUUID("HiveUUID") : null);
     }
 
     @Override
@@ -135,7 +134,7 @@ public class EntityMyrmexEgg extends LivingEntity implements IBlacklistedFromSta
             }
             myrmex.setJungleVariant(this.isJungle());
             myrmex.setGrowthStage(0);
-            myrmex.absSnapTo(this.getX(), this.getY(), this.getZ(), 0, 0);
+            myrmex.absMoveTo(this.getX(), this.getY(), this.getZ(), 0, 0);
             if (myrmex instanceof EntityMyrmexQueen) {
                 MyrmexHive hive = new MyrmexHive(level(), this.blockPosition(), 100);
                 Player player = level().getNearestPlayer(this, 30);

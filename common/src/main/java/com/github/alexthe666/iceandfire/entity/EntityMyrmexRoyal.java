@@ -155,9 +155,9 @@ public class EntityMyrmexRoyal extends EntityMyrmexBase {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.hiveTicks = tag.getIntOr("HiveTicks", 0);
-        this.releaseTicks = tag.getIntOr("ReleaseTicks", 0);
-        this.setFlying(tag.getBooleanOr("Flying", false));
+        this.hiveTicks = tag.getInt("HiveTicks");
+        this.releaseTicks = tag.getInt("ReleaseTicks");
+        this.setFlying(tag.getBoolean("Flying"));
     }
 
     @Override

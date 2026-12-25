@@ -1,6 +1,4 @@
 package com.github.alexthe666.iceandfire.world;
-import net.minecraft.world.level.saveddata.SavedDataType;
-import net.minecraft.core.UUIDUtil;
 
 import net.minecraft.core.HolderLookup;
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -10,7 +8,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -20,7 +17,7 @@ import java.util.UUID;
 public class DragonPosWorldData extends SavedData {
 
     private static final String IDENTIFIER = "iceandfire_dragonPositions";
-    private static final SavedDataType<DragonPosWorldData> TYPE = IafSavedData.type(IDENTIFIER, DragonPosWorldData::new, DragonPosWorldData::new, (data, tag) -> data.save(tag, null));
+    private static final SavedData.Factory<DragonPosWorldData> FACTORY = new SavedData.Factory<>(DragonPosWorldData::new, (tag, registries) -> new DragonPosWorldData(tag), null);
     protected final Map<UUID, BlockPos> lastDragonPositions = new HashMap<>();
     private Level world;
     private int tickCounter;
@@ -40,7 +37,7 @@ public class DragonPosWorldData extends SavedData {
     public static DragonPosWorldData get(Level world) {
         if (world instanceof ServerLevel level) {
             // the level's cached data (IafSavedData)
-            DragonPosWorldData data = IafSavedData.get(level, TYPE, IDENTIFIER);
+            DragonPosWorldData data = IafSavedData.get(level, FACTORY, IDENTIFIER);
             data.world = world;
             data.setDirty();
             return data;
@@ -72,23 +69,23 @@ public class DragonPosWorldData extends SavedData {
     }
 
     public DragonPosWorldData load(CompoundTag nbt) {
-        this.tickCounter = nbt.getIntOr("Tick", 0);
-        ListTag nbttaglist = nbt.getListOrEmpty("DragonMap");
+        this.tickCounter = nbt.getInt("Tick");
+        ListTag nbttaglist = nbt.getList("DragonMap", 10);
         this.lastDragonPositions.clear();
         for (int i = 0; i < nbttaglist.size(); ++i) {
-            CompoundTag CompoundNBT = nbttaglist.getCompoundOrEmpty(i);
-            // an entry without its dragon is dropped: a null key threw on every autosave
-            UUID uuid = CompoundNBT.read("DragonUUID", UUIDUtil.CODEC).orElse(null);
-            if (uuid == null) {
+            CompoundTag CompoundNBT = nbttaglist.getCompound(i);
+            // an entry without its dragon is dropped: getUUID threw on load, a null key on every autosave
+            if (!CompoundNBT.hasUUID("DragonUUID")) {
                 continue;
             }
-            BlockPos pos = new BlockPos(CompoundNBT.getIntOr("DragonPosX", 0), CompoundNBT.getIntOr("DragonPosY", 0), CompoundNBT.getIntOr("DragonPosZ", 0));
+            UUID uuid = CompoundNBT.getUUID("DragonUUID");
+            BlockPos pos = new BlockPos(CompoundNBT.getInt("DragonPosX"), CompoundNBT.getInt("DragonPosY"), CompoundNBT.getInt("DragonPosZ"));
             this.lastDragonPositions.put(uuid, pos);
         }
         return this;
     }
 
-    // 26.x: through IafSavedData (the 1.21.1 NBT)
+    @Override
     public @NotNull CompoundTag save(CompoundTag compound, @NotNull HolderLookup.Provider registries) {
         compound.putInt("Tick", this.tickCounter);
         ListTag nbttaglist = new ListTag();
@@ -97,7 +94,7 @@ public class DragonPosWorldData extends SavedData {
                 continue;
             }
             CompoundTag CompoundNBT = new CompoundTag();
-            CompoundNBT.store("DragonUUID", UUIDUtil.CODEC, pair.getKey());
+            CompoundNBT.putUUID("DragonUUID", pair.getKey());
             CompoundNBT.putInt("DragonPosX", pair.getValue().getX());
             CompoundNBT.putInt("DragonPosY", pair.getValue().getY());
             CompoundNBT.putInt("DragonPosZ", pair.getValue().getZ());

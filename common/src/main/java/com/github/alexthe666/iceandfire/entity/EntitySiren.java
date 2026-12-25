@@ -356,12 +356,12 @@ public class EntitySiren extends Monster implements IAnimatedEntity, IVillagerFe
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.setHairColor(tag.getIntOr("HairColor", 0));
-        this.setAggressive(tag.getBooleanOr("Aggressive", false));
-        this.setSingingPose(tag.getIntOr("SingingPose", 0));
-        this.setSinging(tag.getBooleanOr("Singing", false));
-        this.setSwimming(tag.getBooleanOr("Swimming", false));
-        this.setCharmed(tag.getBooleanOr("Passive", false));
+        this.setHairColor(tag.getInt("HairColor"));
+        this.setAggressive(tag.getBoolean("Aggressive"));
+        this.setSingingPose(tag.getInt("SingingPose"));
+        this.setSinging(tag.getBoolean("Singing"));
+        this.setSwimming(tag.getBoolean("Swimming"));
+        this.setCharmed(tag.getBoolean("Passive"));
         this.setConfigurableAttributes();
     }
 

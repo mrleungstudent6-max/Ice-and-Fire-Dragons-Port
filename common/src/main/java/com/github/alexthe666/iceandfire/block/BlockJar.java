@@ -143,4 +143,13 @@ public class BlockJar extends BaseEntityBlock {
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return new TileEntityJar(pos, state, empty);
     }
+
+    /** A broken house or jar lets its pixie out */
+    @Override
+    public void onRemove(@NotNull BlockState state, @NotNull Level worldIn, @NotNull BlockPos pos, @NotNull BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock()) && worldIn.getBlockEntity(pos) instanceof com.github.alexthe666.iceandfire.entity.tile.TileEntityJar tile && tile.hasPixie) {
+            tile.releasePixie();
+        }
+        super.onRemove(state, worldIn, pos, newState, isMoving);
+    }
 }

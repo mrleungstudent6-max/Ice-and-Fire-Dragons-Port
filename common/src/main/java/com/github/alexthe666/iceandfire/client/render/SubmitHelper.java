@@ -53,7 +53,7 @@ public final class SubmitHelper {
 
 	/** Resolves the item's model (for {@link #resolvedIs3d()}); {@link #submitResolved} then draws it */
 	public void resolve(ItemStack stack, ItemDisplayContext display, @Nullable Entity holder) {
-		this.items.updateForTopItem(this.itemState, stack, display, holder == null ? null : holder.level(), holder instanceof LivingEntity living ? living : null, holder == null ? 0 : holder.getId() + display.ordinal());
+		this.items.updateForTopItem(this.itemState, stack, display, false, holder == null ? null : holder.level(), holder instanceof LivingEntity living ? living : null, holder == null ? 0 : holder.getId() + display.ordinal());
 	}
 
 	/** Whether the resolved item is drawn as a 3D (block-lit) model, 1.21.1's {@code BakedModel.isGui3d} */

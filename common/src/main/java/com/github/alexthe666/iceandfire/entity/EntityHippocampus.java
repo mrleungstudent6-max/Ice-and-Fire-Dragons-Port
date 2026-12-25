@@ -322,7 +322,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         Vec2 vec2 = this.getRiddenRotation(player);
         this.setRot(vec2.y, vec2.x);
         this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
-        if (this.isLocalInstanceAuthoritative()) {
+        if (this.isControlledByLocalInstance()) {
             Vec3 vec3 = this.getDeltaMovement();
 
             if (this.isGoingUp()) {
@@ -399,16 +399,16 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(compound.getIntOr("Variant", 0));
-        this.setChested(compound.getBooleanOr("Chested", false));
-        this.setSaddled(compound.getBooleanOr("Saddled", false));
-        this.setArmor(compound.getIntOr("Armor", 0));
+        this.setVariant(compound.getInt("Variant"));
+        this.setChested(compound.getBoolean("Chested"));
+        this.setSaddled(compound.getBoolean("Saddled"));
+        this.setArmor(compound.getInt("Armor"));
         if (inventory != null) {
             ListTag nbttaglist = Values.list(compound, "Items");
             this.createInventory();
             for (int i = 0; i < nbttaglist.size(); ++i) {
-                CompoundTag CompoundNBT = nbttaglist.getCompoundOrEmpty(i);
-                int j = CompoundNBT.getByteOr("Slot", (byte) 0) & 255;
+                CompoundTag CompoundNBT = nbttaglist.getCompound(i);
+                int j = CompoundNBT.getByte("Slot") & 255;
                 // a slot past the storage (a chest item without the chest flag) threw and the mob was lost
                 if (j < this.inventory.getContainerSize()) {
                     this.inventory.setItem(j, Values.parseItem(this.registryAccess(), CompoundNBT));
@@ -557,7 +557,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
 
     @Override
     public void travel(@NotNull Vec3 pTravelVector) {
-        if (this.isLocalInstanceAuthoritative() && this.isInWater()) {
+        if (this.isControlledByLocalInstance() && this.isInWater()) {
             this.moveRelative(0.1F, pTravelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
@@ -733,7 +733,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
             this.createInventory();
         }
         if (this.tickCount > 20 && !flag && this.isSaddled()) {
-            this.playSound(SoundEvents.HORSE_SADDLE.value(), 0.5F, 1.0F);
+            this.playSound(SoundEvents.HORSE_SADDLE, 0.5F, 1.0F);
         }
 
     }

@@ -2,104 +2,67 @@ package com.github.alexthe666.iceandfire.client.render;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.render.tile.RenderDreadPortal;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.DepthTestFunction;
-import com.mojang.blaze3d.platform.DestFactor;
-import com.mojang.blaze3d.platform.SourceFactor;
-import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.client.renderer.ShaderProgram;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.Util;
 
 import java.util.function.Function;
 
 /**
- * The mod's render types on 26.x pipelines (1.21.1 built them from render state shards): the ghost's blending, the
+ * The mod's render types: the ghost's blending, the
  * stone crack overlay and the Dreadlands portal shader; the rest are vanilla types with the same shader and states.
  */
-public final class IafRenderType {
+public final class IafRenderType extends RenderType {
 
     private static final ResourceLocation STONE_TEXTURE = ResourceLocation.parse("textures/block/stone.png");
 
-    /** The vanilla entity pipeline (cutout, no cull) with the uniforms of vanilla's entity snippet */
-    private static RenderPipeline.Builder entity(String location) {
-        return RenderPipeline.builder()
-            .withUniform("ModelViewMat", UniformType.MATRIX4X4)
-            .withUniform("ProjMat", UniformType.MATRIX4X4)
-            .withUniform("ColorModulator", UniformType.VEC4)
-            .withUniform("FogStart", UniformType.FLOAT)
-            .withUniform("FogEnd", UniformType.FLOAT)
-            .withUniform("FogShape", UniformType.INT)
-            .withUniform("FogColor", UniformType.VEC4)
-            .withUniform("Light0_Direction", UniformType.VEC3)
-            .withUniform("Light1_Direction", UniformType.VEC3)
-            .withLocation(id(location))
-            .withVertexShader("core/entity")
-            .withFragmentShader("core/entity")
-            .withSampler("Sampler0")
-            .withSampler("Sampler1")
-            .withSampler("Sampler2")
-            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
-            .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
-            .withCull(false);
-    }
-
-    /** The ghost: premultiplied blending (ONE, ONE_MINUS_SRC_ALPHA) as the original's ghost transparency */
-    private static final RenderPipeline GHOST_PIPELINE = entity("pipeline/ghost")
-        .withBlend(new BlendFunction(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_ALPHA))
-        .build();
-    /** The crack overlay of a stone statue: translucent, only where the statue already is (equal depth) */
-    private static final RenderPipeline STONE_CRACK_PIPELINE = entity("pipeline/stone_crack")
-        .withBlend(BlendFunction.TRANSLUCENT)
-        .withDepthTestFunction(DepthTestFunction.EQUAL_DEPTH_TEST)
-        .withDepthWrite(false)
-        .build();
+    /** The ghost: premultiplied blending (ONE, ONE_MINUS_SRC_ALPHA) */
+    private static final TransparencyStateShard GHOST_TRANSPARENCY = new TransparencyStateShard("translucent_ghost_transparency", () -> {
+        RenderSystem.enableBlend();
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+    }, () -> {
+        RenderSystem.disableBlend();
+        RenderSystem.defaultBlendFunc();
+    });
     /** The Dreadlands portal: assets/iceandfire/shaders/core/rendertype_dread_portal.* (5 layers as the original) */
-    private static final RenderPipeline DREAD_PORTAL_PIPELINE = RenderPipeline.builder()
-        .withUniform("ModelViewMat", UniformType.MATRIX4X4)
-        .withUniform("ProjMat", UniformType.MATRIX4X4)
-        .withUniform("GameTime", UniformType.FLOAT)
-        .withLocation(id("pipeline/dread_portal"))
-        .withVertexShader(id("core/rendertype_dread_portal"))
-        .withFragmentShader(id("core/rendertype_dread_portal"))
-        .withShaderDefine("PORTAL_LAYERS", 5)
-        .withSampler("Sampler0")
-        .withSampler("Sampler1")
-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
-        .build();
+    private static final RenderType DREADLANDS_PORTAL = create("dreadlands_portal", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
+        CompositeState.builder()
+            .setShaderState(new ShaderStateShard(new ShaderProgram(id("core/rendertype_dread_portal"), DefaultVertexFormat.POSITION_COLOR, ShaderDefines.EMPTY)))
+            .setTextureState(MultiTextureStateShard.builder()
+                .add(RenderDreadPortal.DREAD_PORTAL_BACKGROUND, false, false)
+                .add(RenderDreadPortal.DREAD_PORTAL, false, false)
+                .build()).createCompositeState(false));
 
-    private static final RenderType DREADLANDS_PORTAL = RenderType.create("dreadlands_portal", 1536, false, false, DREAD_PORTAL_PIPELINE,
-        RenderType.CompositeState.builder().setTextureState(RenderStateShard.MultiTextureStateShard.builder()
-            .add(RenderDreadPortal.DREAD_PORTAL_BACKGROUND, false, false)
-            .add(RenderDreadPortal.DREAD_PORTAL, false, false)
-            .build()).createCompositeState(false));
+    private static final Function<ResourceLocation, RenderType> GHOST = Util.memoize(texture -> entity("ghost_iaf", GHOST_TRANSPARENCY, LEQUAL_DEPTH_TEST, COLOR_DEPTH_WRITE, texture));
+    /** The crack overlay of a stone statue: translucent, only where the statue already is (equal depth) */
+    private static final Function<ResourceLocation, RenderType> STONE_CRACK = Util.memoize(texture -> entity("stone_entity_type_crack", TRANSLUCENT_TRANSPARENCY, EQUAL_DEPTH_TEST, COLOR_WRITE, texture));
 
-    private static final Function<ResourceLocation, RenderType> GHOST = Util.memoize(texture -> entity("ghost_iaf", GHOST_PIPELINE, texture));
-    private static final Function<ResourceLocation, RenderType> STONE_CRACK = Util.memoize(texture -> entity("stone_entity_type_crack", STONE_CRACK_PIPELINE, texture));
-
-    /** A translucent entity type (texture, lightmap, overlay) on a pipeline of the mod */
-    private static RenderType entity(String name, RenderPipeline pipeline, ResourceLocation texture) {
-        return RenderType.create(name, 1536, false, true, pipeline, RenderType.CompositeState.builder()
-            .setTextureState(new RenderStateShard.TextureStateShard(texture, net.minecraft.util.TriState.FALSE, false))
-            .setLightmapState(RenderStateShard.LIGHTMAP)
-            .setOverlayState(RenderStateShard.OVERLAY)
+    /** Vanilla's entity shader (cutout, no cull) with other blending */
+    private static RenderType entity(String name, TransparencyStateShard blend, DepthTestStateShard depth, WriteMaskStateShard write, ResourceLocation texture) {
+        return create(name, DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true, CompositeState.builder()
+            .setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
+            .setTextureState(new TextureStateShard(texture, net.minecraft.util.TriState.FALSE, false))
+            .setTransparencyState(blend)
+            .setDepthTestState(depth)
+            .setWriteMaskState(write)
+            .setCullState(NO_CULL)
+            .setLightmapState(LIGHTMAP)
+            .setOverlayState(OVERLAY)
             .createCompositeState(false));
     }
 
     private IafRenderType() {
+        super("iceandfire", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, false, () -> {}, () -> {});
     }
 
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, path);
-    }
-
-    /** Pipelines the loader registers (NeoForge: RegisterRenderPipelinesEvent; Fabric precompiles them on use) */
-    public static RenderPipeline[] pipelines() {
-        return new RenderPipeline[]{GHOST_PIPELINE, STONE_CRACK_PIPELINE, DREAD_PORTAL_PIPELINE};
     }
 
     public static RenderType getGhost(ResourceLocation locationIn) {

@@ -137,7 +137,7 @@ public class WoodSet {
 		Block stripped = STRIPPED.get(state.getBlock());
 		if (stripped == null) return InteractionResult.PASS;
 		// as in vanilla: a shield in the other hand is used instead, unless the player sneaks
-		if (hand == InteractionHand.MAIN_HAND && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) && !player.isSecondaryUseActive()) return InteractionResult.PASS;
+		if (hand == InteractionHand.MAIN_HAND && player.getOffhandItem().is(net.minecraft.world.item.Items.SHIELD) && !player.isSecondaryUseActive()) return InteractionResult.PASS;
 		level.playSound(player, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
 		if (!level.isClientSide()) {
 			if (player instanceof ServerPlayer serverPlayer) CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);

@@ -1,8 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.core.UUIDUtil;
 
 import net.minecraft.tags.EntityTypeTags;
 import com.github.alexthe666.iceandfire.entity.util.IDreadMob;
@@ -28,7 +26,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class EntityDreadMob extends Monster implements IDreadMob {
-    protected static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> COMMANDER_UNIQUE_ID = SynchedEntityData.defineId(EntityDreadMob.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
+    protected static final EntityDataAccessor<Optional<java.util.UUID>> COMMANDER_UNIQUE_ID = SynchedEntityData.defineId(EntityDreadMob.class, EntityDataSerializers.OPTIONAL_UUID);
 
     public EntityDreadMob(EntityType<? extends Monster> t, Level worldIn) {
         super(t, worldIn);
@@ -95,7 +93,7 @@ public class EntityDreadMob extends Monster implements IDreadMob {
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         if (this.getCommanderId() != null) {
-            compound.store("CommanderUUID", UUIDUtil.CODEC, this.getCommanderId());
+            compound.putUUID("CommanderUUID", this.getCommanderId());
         }
     }
 
@@ -103,10 +101,10 @@ public class EntityDreadMob extends Monster implements IDreadMob {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         UUID uuid;
-        if (compound.read("CommanderUUID", UUIDUtil.CODEC).isPresent()) {
-            uuid = compound.read("CommanderUUID", UUIDUtil.CODEC).orElseThrow();
+        if (compound.hasUUID("CommanderUUID")) {
+            uuid = compound.getUUID("CommanderUUID");
         } else {
-            String s = compound.getStringOr("CommanderUUID", "");
+            String s = compound.getString("CommanderUUID");
             uuid = OldUsersConverter.convertMobOwnerIfNecessary(this.level().getServer(), s);
         }
 
@@ -127,11 +125,11 @@ public class EntityDreadMob extends Monster implements IDreadMob {
 
     @Nullable
     public UUID getCommanderId() {
-        return (UUID) ((Optional) this.entityData.get(COMMANDER_UNIQUE_ID).map(EntityReference::getUUID)).orElse(null);
+        return (UUID) ((Optional) this.entityData.get(COMMANDER_UNIQUE_ID)).orElse(null);
     }
 
     public void setCommanderId(@Nullable UUID uuid) {
-        this.entityData.set(COMMANDER_UNIQUE_ID, (Optional.ofNullable(uuid)).map(EntityReference::new));
+        this.entityData.set(COMMANDER_UNIQUE_ID, Optional.ofNullable(uuid));
     }
 
     @Override

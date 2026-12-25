@@ -1,5 +1,4 @@
 package com.github.alexthe666.iceandfire.block;
-import net.minecraft.world.entity.InsideBlockEffectApplier;
 
 import com.github.alexthe666.iceandfire.entity.EntityMyrmexBase;
 import net.minecraft.core.BlockPos;
@@ -41,7 +40,7 @@ public class BlockMyrmexResin extends Block {
     }
 
     @Override
-    public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
+    public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entity) {
         if (sticky) {
             if (!(entity instanceof EntityMyrmexBase)) {
                 entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.4D, 0.4D, 0.4D));

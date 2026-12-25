@@ -28,7 +28,7 @@ public final class Values {
 
 	/** The compound under the key, or an empty one */
 	public static CompoundTag compound(CompoundTag input, String key) {
-		return input.getCompoundOrEmpty(key);
+		return input.getCompound(key);
 	}
 
 	/** The list under the key, or an empty one */

@@ -164,7 +164,7 @@ public final class IceAndFireFabric implements ModInitializer {
                 (step, feature) -> context.getGenerationSettings().addFeature(step, feature.unwrapKey().orElseThrow())));
         BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "iaf_mob_spawns")).add(ModificationPhase.ADDITIONS, BiomeSelectors.all(),
             (selection, context) -> IafEntityRegistry.addSpawners(selection.getBiomeRegistryEntry(),
-                (category, spawner, weight) -> context.getSpawnSettings().addSpawn(category, spawner, weight)));
+                (category, spawner) -> context.getSpawnSettings().addSpawn(category, spawner)));
     }
 
     /** Hoppers and pipes: the forge bricks and inputs give the core's slots (NeoForge: IafCapabilities) */
@@ -184,8 +184,8 @@ public final class IceAndFireFabric implements ModInitializer {
 
     /** VillagerTradesEvent per level: the listener fills one map, only the list of the level Fabric asks for is kept */
     private static void registerTrades() {
-        for (var profession : BuiltInRegistries.VILLAGER_PROFESSION.registryKeySet()) {
-            if (!profession.location().getNamespace().equals(IceAndFire.MODID)) {
+        for (var profession : BuiltInRegistries.VILLAGER_PROFESSION) {
+            if (!BuiltInRegistries.VILLAGER_PROFESSION.getKey(profession).getNamespace().equals(IceAndFire.MODID)) {
                 continue;
             }
             for (int level = 1; level <= 5; level++) {
@@ -195,7 +195,7 @@ public final class IceAndFireFabric implements ModInitializer {
                     for (int other = 1; other <= 5; other++) {
                         trades.put(other, other == tradeLevel ? factories : new ArrayList<>());
                     }
-                    IafBus.post(new dev.vladeezyy.iceandfire.bus.VillagerTradesEvent(trades, profession));
+                    IafBus.post(new dev.vladeezyy.iceandfire.bus.VillagerTradesEvent(trades, BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(profession).orElseThrow()));
                 });
             }
         }

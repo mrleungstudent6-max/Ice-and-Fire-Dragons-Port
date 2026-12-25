@@ -624,15 +624,15 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(compound.getIntOr("Variant", 0));
-        this.setFlying(compound.getBooleanOr("Flying", false));
-        flightCooldown = compound.getIntOr("FlightCooldown", 0);
-        ridingTime = compound.getIntOr("RidingTime", 0);
-        this.hasHomePosition = compound.getBooleanOr("HasHomePosition", false);
-        if (hasHomePosition && compound.getIntOr("HomeAreaX", 0) != 0 && compound.getIntOr("HomeAreaY", 0) != 0 && compound.getIntOr("HomeAreaZ", 0) != 0) {
-            homePos = new BlockPos(compound.getIntOr("HomeAreaX", 0), compound.getIntOr("HomeAreaY", 0), compound.getIntOr("HomeAreaZ", 0));
+        this.setVariant(compound.getInt("Variant"));
+        this.setFlying(compound.getBoolean("Flying"));
+        flightCooldown = compound.getInt("FlightCooldown");
+        ridingTime = compound.getInt("RidingTime");
+        this.hasHomePosition = compound.getBoolean("HasHomePosition");
+        if (hasHomePosition && compound.getInt("HomeAreaX") != 0 && compound.getInt("HomeAreaY") != 0 && compound.getInt("HomeAreaZ") != 0) {
+            homePos = new BlockPos(compound.getInt("HomeAreaX"), compound.getInt("HomeAreaY"), compound.getInt("HomeAreaZ"));
         }
-        this.setCommand(compound.getIntOr("Command", 0));
+        this.setCommand(compound.getInt("Command"));
         this.setConfigurableAttributes();
     }
 
@@ -944,7 +944,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
 
     @Override
     public void travel(@NotNull Vec3 travelVector) {
-        if (this.isLocalInstanceAuthoritative()) {
+        if (this.isControlledByLocalInstance()) {
             if (this.isInWater()) {
                 this.moveRelative(0.02F, travelVector);
                 this.move(MoverType.SELF, this.getDeltaMovement());
@@ -971,7 +971,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
         Vec2 vec2 = this.getRiddenRotation(player);
         this.setRot(vec2.y, vec2.x);
         this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
-        if (this.isLocalInstanceAuthoritative()) {
+        if (this.isControlledByLocalInstance()) {
             Vec3 vec3 = this.getDeltaMovement();
             float vertical = this.isGoingUp() ? 0.2F : this.isGoingDown() ? -0.2F : 0F;
             if (!this.isFlying() && !this.isHovering()) {

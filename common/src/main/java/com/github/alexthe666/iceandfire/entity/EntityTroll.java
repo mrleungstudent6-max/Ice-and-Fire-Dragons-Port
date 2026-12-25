@@ -204,9 +204,9 @@ public class EntityTroll extends Monster implements IAnimatedEntity, IVillagerFe
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(compound.getIntOr("Variant", 0));
-        this.setWeapon(compound.getIntOr("Weapon", 0));
-        this.stoneProgress = compound.getFloatOr("StoneProgress", 0.0F);
+        this.setVariant(compound.getInt("Variant"));
+        this.setWeapon(compound.getInt("Weapon"));
+        this.stoneProgress = compound.getFloat("StoneProgress");
         this.setConfigurableAttributes();
     }
 
@@ -335,8 +335,8 @@ public class EntityTroll extends Monster implements IAnimatedEntity, IVillagerFe
         if (!stone && this.getHealth() < this.getMaxHealth() && this.tickCount % 30 == 0) {
             this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 30, 1, false, false));
         }
-        setAvoidSun(this.level().isBrightOutside());
-        if (this.level().isBrightOutside() && !this.level().isClientSide()) {
+        setAvoidSun(this.level().isDay());
+        if (this.level().isDay() && !this.level().isClientSide()) {
             float f = this.level().getBrightness(LightLayer.SKY, this.blockPosition());
             BlockPos blockpos = this.getVehicle() instanceof Boat ? (new BlockPos(this.getBlockX(), this.getBlockY(), this.getBlockZ())).above() : new BlockPos(this.getBlockX(), this.getBlockY(), this.getBlockZ());
             if (f > 0.5F && this.level().canSeeSky(blockpos)) {
@@ -346,7 +346,7 @@ public class EntityTroll extends Monster implements IAnimatedEntity, IVillagerFe
                 this.stoneProgress = 20;
                 EntityStoneStatue statue = EntityStoneStatue.buildStatueEntity(this);
                 statue.getTrappedTag().putFloat("StoneProgress", 20);
-                statue.absSnapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
+                statue.absMoveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
                 if (!level().isClientSide()) {
                     level().addFreshEntity(statue);
                 }

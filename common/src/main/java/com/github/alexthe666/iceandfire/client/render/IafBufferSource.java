@@ -29,7 +29,7 @@ public final class IafBufferSource implements MultiBufferSource {
             return;
         }
         net.minecraft.client.renderer.item.ItemStackRenderState state = new net.minecraft.client.renderer.item.ItemStackRenderState();
-        net.minecraft.client.Minecraft.getInstance().getItemModelResolver().updateForTopItem(state, stack, display, level, holder, seed);
+        net.minecraft.client.Minecraft.getInstance().getItemModelResolver().updateForTopItem(state, stack, display, false, level, holder, seed);
         PoseStack.Pose pose = poseStack.last().copy();
         this.later().add(collector -> {
             PoseStack stackAt = new PoseStack();

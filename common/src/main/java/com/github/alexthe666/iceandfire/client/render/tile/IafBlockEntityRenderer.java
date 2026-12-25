@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 /** The mod's block entity renderers: {@link #renderLegacy} (1.21.1's render) draws into an {@link IafBufferSource} */
 public abstract class IafBlockEntityRenderer<T extends BlockEntity> implements BlockEntityRenderer<T> {
     @Override
-    public void render(@NotNull T blockEntity, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource target, int light, int overlay, @NotNull Vec3 cameraPosition) {
+    public void render(@NotNull T blockEntity, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource target, int light, int overlay) {
         IafBufferSource buffers = new IafBufferSource();
         this.renderLegacy(blockEntity, partialTicks, poseStack, buffers, light, OverlayTexture.NO_OVERLAY);
         buffers.submit(target);

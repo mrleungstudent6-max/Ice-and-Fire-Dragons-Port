@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.block;
 import java.util.function.Consumer;
 import com.github.alexthe666.iceandfire.item.BlockItemWithTooltip;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.ChatFormatting;
@@ -37,7 +36,7 @@ public class BlockSeaSerpentScales extends Block implements BlockItemWithTooltip
 
     // 26.x: blocks have no tooltips, the item asks for it (BlockItemWithTooltip)
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.accept(Component.translatable("sea_serpent." + name).withStyle(color));
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        tooltip.add(Component.translatable("sea_serpent." + name).withStyle(color));
     }
 }

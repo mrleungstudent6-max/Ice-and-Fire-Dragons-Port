@@ -41,7 +41,7 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.PolarBear;
 import net.minecraft.world.entity.animal.WaterAnimal;
-import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -204,8 +204,8 @@ public class EntityCyclops extends Monster implements IAnimatedEntity, IBlacklis
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setBlinded(compound.getBooleanOr("Blind", false));
-        this.setVariant(compound.getIntOr("Variant", 0));
+        this.setBlinded(compound.getBoolean("Blind"));
+        this.setVariant(compound.getInt("Variant"));
         this.setConfigurableAttributes();
     }
 

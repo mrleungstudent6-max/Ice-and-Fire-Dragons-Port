@@ -3,7 +3,6 @@ import net.minecraft.world.entity.animal.Animal;
 import com.github.alexthe666.iceandfire.entity.util.Owners;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.server.level.ServerLevel;
 
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -38,7 +37,7 @@ import java.util.UUID;
 
 public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
 
-    private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> SUMMONER_ID = SynchedEntityData.defineId(EntityMyrmexSwarmer.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
+    private static final EntityDataAccessor<Optional<java.util.UUID>> SUMMONER_ID = SynchedEntityData.defineId(EntityMyrmexSwarmer.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> TICKS_ALIVE = SynchedEntityData.defineId(EntityMyrmexSwarmer.class, EntityDataSerializers.INT);
 
     public EntityMyrmexSwarmer(EntityType type, Level worldIn) {
@@ -135,7 +134,7 @@ public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
     }
 
     public void setSummonerID(@Nullable UUID uuid) {
-        this.entityData.set(SUMMONER_ID, (Optional.ofNullable(uuid)).map(EntityReference::new));
+        this.entityData.set(SUMMONER_ID, Optional.ofNullable(uuid));
     }
 
     @Override
@@ -152,14 +151,14 @@ public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         // a string: the original asked for a binary UUID, which it never is, and the summoner was lost on every reload
-        String s = compound.getStringOr("SummonerUUID", "");
+        String s = compound.getString("SummonerUUID");
         if (!s.isEmpty()) {
             try {
                 this.setSummonerID(UUID.fromString(s));
             } catch (Throwable var4) {
             }
         }
-        this.setTicksAlive(compound.getIntOr("SummonTicks", 0));
+        this.setTicksAlive(compound.getInt("SummonTicks"));
     }
 
     public void setSummonedBy(Player player) {
@@ -168,7 +167,7 @@ public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
 
     @Nullable
     public UUID getSummonerUUID() {
-        return (UUID) ((Optional) this.entityData.get(SUMMONER_ID).map(EntityReference::getUUID)).orElse(null);
+        return (UUID) ((Optional) this.entityData.get(SUMMONER_ID)).orElse(null);
     }
 
     public int getTicksAlive() {

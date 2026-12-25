@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.item;
 import java.util.function.Consumer;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.core.component.DataComponents;
 import com.github.alexthe666.iceandfire.util.ItemNbt;
@@ -45,12 +44,12 @@ public class ItemMyrmexEgg extends Item {
     }*/
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
         String caste;
         CompoundTag tag = ItemNbt.getTag(stack);
         int eggOrdinal = 0;
         if (tag != null) {
-            eggOrdinal = tag.getIntOr("EggOrdinal", 0);
+            eggOrdinal = tag.getInt("EggOrdinal");
         }
         switch (eggOrdinal) {
             default:
@@ -69,9 +68,9 @@ public class ItemMyrmexEgg extends Item {
                 caste = "queen";
         }
         if (eggOrdinal == 4) {
-            tooltip.accept(Component.translatable("myrmex.caste_" + caste + ".name").withStyle(ChatFormatting.LIGHT_PURPLE));
+            tooltip.add(Component.translatable("myrmex.caste_" + caste + ".name").withStyle(ChatFormatting.LIGHT_PURPLE));
         } else {
-            tooltip.accept(Component.translatable("myrmex.caste_" + caste + ".name").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("myrmex.caste_" + caste + ".name").withStyle(ChatFormatting.GRAY));
         }
     }
 
@@ -83,11 +82,11 @@ public class ItemMyrmexEgg extends Item {
         CompoundTag tag = ItemNbt.getTag(itemstack);
         int eggOrdinal = 0;
         if (tag != null) {
-            eggOrdinal = tag.getIntOr("EggOrdinal", 0);
+            eggOrdinal = tag.getInt("EggOrdinal");
         }
         egg.setJungle(isJungle);
         egg.setMyrmexCaste(eggOrdinal);
-        egg.snapTo(offset.getX() + 0.5, offset.getY(), offset.getZ() + 0.5, 0, 0);
+        egg.moveTo(offset.getX() + 0.5, offset.getY(), offset.getZ() + 0.5, 0, 0);
         egg.onPlayerPlace(context.getPlayer());
         if (itemstack.has(DataComponents.CUSTOM_NAME)) {
             egg.setCustomName(itemstack.getHoverName());
@@ -104,7 +103,7 @@ public class ItemMyrmexEgg extends Item {
         CompoundTag tag = ItemNbt.getTag(stack);
         int eggOrdinal = 0;
         if (tag != null) {
-            eggOrdinal = tag.getIntOr("EggOrdinal", 0);
+            eggOrdinal = tag.getInt("EggOrdinal");
         }
         return super.isFoil(stack) || eggOrdinal == 4;
     }

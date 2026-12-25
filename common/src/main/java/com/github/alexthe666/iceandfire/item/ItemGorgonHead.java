@@ -1,5 +1,4 @@
 package com.github.alexthe666.iceandfire.item;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 import com.github.alexthe666.iceandfire.util.ItemNbt;
 import com.github.alexthe666.iceandfire.client.render.tile.RenderGorgonHead;
@@ -42,7 +41,7 @@ public class ItemGorgonHead extends Item {
 
 
     @Override
-    public void onCraftedBy(ItemStack itemStack, Player player) {
+    public void onCraftedBy(ItemStack itemStack, net.minecraft.world.level.Level level, Player player) {
         ItemNbt.setTag(itemStack, new CompoundTag());
     }
 
@@ -127,7 +126,7 @@ public class ItemGorgonHead extends Item {
                 if (wasSuccesful) {
                     pointedEntity.playSound(IafSoundRegistry.TURN_STONE, 1, 1);
                     EntityStoneStatue statue = EntityStoneStatue.buildStatueEntity(livingEntity);
-                    statue.absSnapTo(pointedEntity.getX(), pointedEntity.getY(), pointedEntity.getZ(), pointedEntity.getYRot(), pointedEntity.getXRot());
+                    statue.absMoveTo(pointedEntity.getX(), pointedEntity.getY(), pointedEntity.getZ(), pointedEntity.getYRot(), pointedEntity.getXRot());
                     statue.yBodyRot = pointedEntity.getYRot();
                     if (!worldIn.isClientSide()) {
                         worldIn.addFreshEntity(statue);
@@ -156,7 +155,7 @@ public class ItemGorgonHead extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, TooltipDisplay display, Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.accept(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Item.TooltipContext worldIn, java.util.List<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        tooltip.add(Component.translatable("item.iceandfire.legendary_weapon.desc").withStyle(ChatFormatting.GRAY));
     }
 }

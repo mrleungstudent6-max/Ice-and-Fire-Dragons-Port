@@ -125,8 +125,8 @@ public class EntityMobSkull extends Animal implements IBlacklistedFromStatues, I
 
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
-        this.setYaw(compound.getFloatOr("SkullYaw", 0.0F));
-        this.setEnumOrdinal(compound.getIntOr("SkullType", 0));
+        this.setYaw(compound.getFloat("SkullYaw"));
+        this.setEnumOrdinal(compound.getInt("SkullType"));
         super.readAdditionalSaveData(compound);
     }
 

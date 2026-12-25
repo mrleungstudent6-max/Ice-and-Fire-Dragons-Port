@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BrightnessCombiner;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.AbstractChestBlock;
 import net.minecraft.world.level.block.ChestBlock;
@@ -33,7 +34,7 @@ public class EdenChestRenderer implements BlockEntityRenderer<EdenChestBlockEnti
 	}
 
 	@Override
-	public void render(EdenChestBlockEntity chest, float partialTicks, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay, Vec3 cameraPosition) {
+	public void render(EdenChestBlockEntity chest, float partialTicks, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
 		BlockState state = chest.getBlockState();
 		if (chest.getLevel() == null || !(state.getBlock() instanceof AbstractChestBlock<?> block)) return;
 		DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> both = block.combine(state, chest.getLevel(), chest.getBlockPos(), true);
@@ -47,7 +48,7 @@ public class EdenChestRenderer implements BlockEntityRenderer<EdenChestBlockEnti
 		poseStack.mulPose(Axis.YP.rotationDegrees(-state.getValue(ChestBlock.FACING).toYRot()));
 		poseStack.translate(-0.5F, -0.5F, -0.5F);
 		model.setupAnim(open);
-		model.renderToBuffer(poseStack, Sheets.CHEST_MAPPER.apply(BuiltInRegistries.BLOCK.getKey(state.getBlock()).withSuffix(isLeft ? "_left" : isRight ? "_right" : "")).buffer(buffers, RenderType::entityCutout),
+		model.renderToBuffer(poseStack, new Material(Sheets.CHEST_SHEET, BuiltInRegistries.BLOCK.getKey(state.getBlock()).withPath(path -> "entity/chest/" + path + (isLeft ? "_left" : isRight ? "_right" : ""))).buffer(buffers, RenderType::entityCutout),
 			both.apply(new BrightnessCombiner<>()).applyAsInt(light), overlay);
 		poseStack.popPose();
 	}

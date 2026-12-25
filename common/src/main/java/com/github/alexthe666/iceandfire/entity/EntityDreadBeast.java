@@ -172,8 +172,8 @@ public class EntityDreadBeast extends EntityDreadMob implements IAnimatedEntity,
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(compound.getIntOr("Variant", 0));
-        this.setSize(compound.getFloatOr("DreadScale", 0.0F));
+        this.setVariant(compound.getInt("Variant"));
+        this.setSize(compound.getFloat("DreadScale"));
     }
 
     public int getVariant() {
@@ -243,19 +243,19 @@ public class EntityDreadBeast extends EntityDreadMob implements IAnimatedEntity,
     @Override
     @Nullable
     protected SoundEvent getAmbientSound() {
-        return net.minecraft.sounds.SoundEvents.WOLF_SOUNDS.get(net.minecraft.world.entity.animal.wolf.WolfSoundVariants.SoundSet.CLASSIC).growlSound().value();
+        return net.minecraft.sounds.SoundEvents.WOLF_GROWL;
     }
 
     @Override
     @Nullable
     protected SoundEvent getHurtSound(@NotNull DamageSource source) {
-        return net.minecraft.sounds.SoundEvents.WOLF_SOUNDS.get(net.minecraft.world.entity.animal.wolf.WolfSoundVariants.SoundSet.CLASSIC).hurtSound().value();
+        return net.minecraft.sounds.SoundEvents.WOLF_HURT;
     }
 
     @Override
     @Nullable
     protected SoundEvent getDeathSound() {
-        return net.minecraft.sounds.SoundEvents.WOLF_SOUNDS.get(net.minecraft.world.entity.animal.wolf.WolfSoundVariants.SoundSet.CLASSIC).deathSound().value();
+        return net.minecraft.sounds.SoundEvents.WOLF_DEATH;
     }
 
     @Override
