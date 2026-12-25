@@ -11,11 +11,16 @@ import dev.vladeezyy.iceandfire.bus.LivingIncomingDamageEvent;
 import dev.vladeezyy.iceandfire.fabric.DropCapture;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
 import com.github.alexthe666.iceandfire.item.ItemTrollWeapon;
+import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,6 +28,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
+import java.util.UUID;
 
 /** NeoForge's living entity events: tick, incoming damage, fall, item use tick and death drops */
 @Mixin(LivingEntity.class)
@@ -33,9 +39,29 @@ public abstract class LivingEntityMixin {
     @Shadow
     protected int lastHurtByPlayerMemoryTime;
 
+    @Shadow
+    @Nullable
+    protected EntityReference<Player> lastHurtByPlayer;
+
+    @Shadow
+    public abstract void setLastHurtByPlayer(UUID player, int time);
+
     @Inject(method = "tick", at = @At("HEAD"))
     private void iceandfire$tick(CallbackInfo ci) {
         IafBus.post(new EntityTickEvent.Pre((LivingEntity) (Object) this));
+    }
+
+    // NeoForge counts a hit by any tamed animal as one of its owner, for the experience and the loot; the game only does for wolves
+    @Inject(method = "resolvePlayerResponsibleForDamage", at = @At("HEAD"))
+    private void iceandfire$hurtByTamed(DamageSource source, CallbackInfoReturnable<Player> cir) {
+        if (source.getEntity() instanceof TamableAnimal animal && animal.isTame()) {
+            if (animal.getOwnerReference() != null) {
+                this.setLastHurtByPlayer(animal.getOwnerReference().getUUID(), 100);
+            } else {
+                this.lastHurtByPlayer = null;
+                this.lastHurtByPlayerMemoryTime = 0;
+            }
+        }
     }
 
     @WrapMethod(method = "hurtServer")

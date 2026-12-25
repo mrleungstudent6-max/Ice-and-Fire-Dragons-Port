@@ -7,13 +7,13 @@ Port of [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire
 |---|---|---|---|
 | 1.21.1 | 21.1.197 or newer (tested 21.1.262) | loader 0.16.14+, API 0.116.17+ | `multiloader` |
 | 1.21.11 | 21.11.48+ | API 0.141.6+ | `mc/1.21.11` |
-| 26.1.2 | 26.1.2.121+ | API 0.155.3+ | `mc/26.1.2` |
+| 26.1.2 | 26.1.2.121+ | API 0.155.3+ | `mc/26.1.2`; this fork, see [PORTING.md](PORTING.md): `26.1.2` |
 | 26.2 | 26.2.0.93+ | API 0.161.0+ | `mc/26.2` |
 | 26.3 | 26.3.0.99+ | API 0.165.0+ | `mc/26.3` |
 | 26.4 | 26.4.0.34-beta+ | loader 0.20.1+, API 0.169.4+ | `mc/26.4` |
 
 - One jar per Minecraft version and loader ([releases](../../releases)): `iceandfire-<loader>-<version>+<minecraft>.jar`.
-- Requires [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0+ (Citadel's model and animation classes, ported) for the
+- In this fork Rampart is inside the jar (jar-in-jar), nothing else to install. Upstream: requires [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0+ (Citadel's model and animation classes, ported) for the
   same Minecraft version and loader; [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) is optional. Needed on the
   server and on every client.
 - Worlds and items of the 1.20.1 version are upgraded (item data keeps its keys in `minecraft:custom_data`).

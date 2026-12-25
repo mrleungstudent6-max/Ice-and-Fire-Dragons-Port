@@ -40,7 +40,10 @@ import java.util.Random;
 @OnlyIn(Dist.CLIENT)
 public class ClientEvents {
 
-    /** assets/iceandfire/post_effect/siren.json (26.x post effect format; 26.x color_convolve has a fixed saturation) */
+    /**
+     * assets/iceandfire/post_effect/siren.json. color_convolve has a fixed saturation of 1.8 since 1.21.5: the matrices
+     * (original: 1, 0.4 and 0.6) are brought in by 0.8 / 1.8 to the luma, which gives the original's colors at its saturation of 0.8
+     */
     private static final Identifier SIREN_SHADER = Identifier.parse("iceandfire:siren");
 
     private final Random rand = new Random();
