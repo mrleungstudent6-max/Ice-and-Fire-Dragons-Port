@@ -86,6 +86,13 @@ public final class IceAndFireFabric implements ModInitializer {
         registerBiomeModifications();
         FabricBrewingRecipeRegistryBuilder.BUILD.register(IafRecipeRegistry::registerBrewing);
         registerStorages();
+        // the game gives its dispenser behavior to the spawn eggs that exist when it starts (NeoForge adds the eggs of mods)
+        var eggBehavior = net.minecraft.world.level.block.DispenserBlock.DISPENSER_REGISTRY.get(net.minecraft.world.item.Items.PIG_SPAWN_EGG);
+        for (var item : com.github.alexthe666.iceandfire.item.IafItemRegistry.ITEMS.getEntries()) {
+            if (item.get() instanceof net.minecraft.world.item.SpawnEggItem egg) {
+                net.minecraft.world.level.block.DispenserBlock.registerBehavior(egg, eggBehavior);
+            }
+        }
         registerTrades();
 
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {

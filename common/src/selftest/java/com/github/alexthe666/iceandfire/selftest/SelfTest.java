@@ -482,6 +482,7 @@ public class SelfTest {
             check("pathfinding threads", threads == expected, threads + " of " + expected);
 
             originalDefaults();
+            gameData(level, base);
             auditSecond(level, player, base, y, made);
         } finally {
             made.forEach(Entity::discard);
@@ -611,6 +612,70 @@ public class SelfTest {
             && !c.gorgonHeadBlockedByBlocks.get() && !c.cockatriceScepterRespectsProtection.get() && !c.limitWildDragonSearchHeight.get()
             && !c.fixDragonChainCheck.get() && !c.dragonForgeIgnoresWildDragons.get() && c.dragonBreathBlockInterval.get() == 1
             && c.animalFearCheckInterval.get() == 1 && c.myrmexForagePause.get() == 0, "");
+    }
+
+    /** Mixin targets, dispenser behaviors, effect immunities and block sounds */
+    private static void gameData(ServerLevel level, BlockPos base) {
+        String mixins = "all applied";
+        try {
+            // every target class at once, also those the tests never load
+            org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+        } catch (Throwable t) {
+            mixins = t.toString();
+        }
+        check("mixins fit this version", mixins.equals("all applied"), mixins);
+        BlockPos at = base.offset(-3, 6, -9);
+        level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.DISPENSER.defaultBlockState());
+        var source = new net.minecraft.core.dispenser.BlockSource(level, at, level.getBlockState(at), (net.minecraft.world.level.block.entity.DispenserBlockEntity) level.getBlockEntity(at));
+        StringBuilder wrong = new StringBuilder();
+        java.util.Map<net.minecraft.world.item.Item, net.minecraft.world.entity.EntityType<?>> shots = new java.util.LinkedHashMap<>();
+        shots.put(IafItemRegistry.STYMPHALIAN_ARROW.get(), IafEntityRegistry.STYMPHALIAN_ARROW.get());
+        shots.put(IafItemRegistry.AMPHITHERE_ARROW.get(), IafEntityRegistry.AMPHITHERE_ARROW.get());
+        shots.put(IafItemRegistry.SEA_SERPENT_ARROW.get(), IafEntityRegistry.SEA_SERPENT_ARROW.get());
+        shots.put(IafItemRegistry.DRAGONBONE_ARROW.get(), IafEntityRegistry.DRAGON_ARROW.get());
+        shots.put(IafItemRegistry.HYDRA_ARROW.get(), IafEntityRegistry.HYDRA_ARROW.get());
+        shots.put(IafItemRegistry.HIPPOGRYPH_EGG.get(), IafEntityRegistry.HIPPOGRYPH_EGG.get());
+        shots.put(IafItemRegistry.ROTTEN_EGG.get(), IafEntityRegistry.COCKATRICE_EGG.get());
+        shots.put(IafItemRegistry.DEATHWORM_EGG.get(), IafEntityRegistry.DEATH_WORM_EGG.get());
+        shots.put(IafItemRegistry.DEATHWORM_EGG_GIGANTIC.get(), IafEntityRegistry.DEATH_WORM_EGG.get());
+        int eggs = 0;
+        for (var entry : IafItemRegistry.ITEMS.getEntries()) {
+            if (entry.get() instanceof net.minecraft.world.item.SpawnEggItem) {
+                shots.put(entry.get(), null);
+                eggs++;
+            }
+        }
+        for (var shot : shots.entrySet()) {
+            ItemStack stack = new ItemStack(shot.getKey());
+            var behavior = net.minecraft.world.level.block.DispenserBlock.DISPENSER_REGISTRY.get(shot.getKey());
+            var before = new java.util.HashSet<Entity>();
+            level.getAllEntities().forEach(before::add);
+            ItemStack left = behavior == null ? stack : behavior.dispense(source, stack);
+            boolean right = false;
+            for (Entity entity : java.util.List.copyOf(com.google.common.collect.Lists.newArrayList(level.getAllEntities()))) {
+                if (!before.contains(entity)) {
+                    right |= shot.getValue() == null ? !(entity instanceof net.minecraft.world.entity.item.ItemEntity) : entity.getType() == shot.getValue();
+                    entity.discard();
+                }
+            }
+            if (!right || !left.isEmpty()) {
+                wrong.append(' ').append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(shot.getKey()));
+            }
+        }
+        level.removeBlock(at, false);
+        check("dispensers shoot the mod's projectiles and spawn eggs", wrong.isEmpty() && eggs > 0, shots.size() + " items, " + eggs + " eggs, wrong:" + wrong);
+
+        StringBuilder immune = new StringBuilder();
+        for (var type : java.util.List.of(IafEntityRegistry.HYDRA.get(), IafEntityRegistry.GHOST.get(), IafEntityRegistry.DREAD_SCUTTLER.get(), IafEntityRegistry.PIXIE.get())) {
+            var mob = (net.minecraft.world.entity.LivingEntity) type.create(level);
+            for (var effect : java.util.List.of(net.minecraft.world.effect.MobEffects.POISON, net.minecraft.world.effect.MobEffects.WITHER)) {
+                immune.append(mob.canBeAffected(new net.minecraft.world.effect.MobEffectInstance(effect, 20)) ? 'y' : 'n');
+            }
+        }
+        check("poison and wither immunities of 1.20.1", immune.toString().equals("nynnnyyy"), "hydra, ghost, dread scuttler, pixie (poison, wither): " + immune);
+
+        var gold = com.github.alexthe666.iceandfire.block.IafBlockRegistry.GOLD_PILE.get().defaultBlockState().getSoundType();
+        check("gold pile sounds", gold.getBreakSound() == com.github.alexthe666.iceandfire.misc.IafSoundRegistry.GOLD_PILE_BREAK, String.valueOf(gold.getBreakSound().getLocation()));
     }
 
     /**
