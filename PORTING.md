@@ -41,7 +41,8 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 |---|---|
 | 正式 Fabric server（唔係開發環境），`ice_and_fire`／`eden_ring`／`both` 各開一次 | 三個都正常開關；Eden Ring 維度生成到，生物召喚到 |
 | 自動測試，`ice_and_fire` 同 `both` 各一次 | 112/112、112/112 |
-| 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書、畫 | 同其他版本對圖一致 |
+| 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書 | 同其他版本對圖一致 |
+| Limphium 畫掛牆：10 款逐幅掛，再用物品掛一幅（後補；第一次出 JAR 時漏咗測） | 11 幅全部掛到、見到，server 同 client 數目一致 |
 | 獨立 server ＋ client 用 `both` 騎龍飛行 | 正常 |
 | 舊世界換上呢個 JAR；再轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
 
