@@ -150,8 +150,15 @@ public class EdenPainting extends HangingEntity {
 		playSound(SoundEvents.PAINTING_PLACE, 1.0F, 1.0F);
 	}
 
+	// as the game's own painting: the client gets the block and the side, not the middle of the painting, which is another block when it is 2 wide or high
 	@Override
 	public Packet<?> getAddEntityPacket() {
-		return new ClientboundAddEntityPacket(this, getType(), direction.get3DDataValue(), getPos());
+		return new ClientboundAddEntityPacket(this, getType(), getDirection().get3DDataValue(), getPos());
+	}
+
+	@Override
+	public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+		super.recreateFromPacket(packet);
+		setDirection(Direction.from3DDataValue(packet.getData()));
 	}
 }
