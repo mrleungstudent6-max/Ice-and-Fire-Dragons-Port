@@ -90,6 +90,7 @@ public final class IceAndFireFabric implements ModInitializer {
         net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(com.github.alexthe666.iceandfire.recipe.DragonForgeRecipe.SERIALIZER);
         registerStorages();
 
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(RiderChunks::tick);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             FabricPlatform.server = server;
             IafBus.post(new dev.vladeezyy.iceandfire.bus.ServerAboutToStartEvent(server));
