@@ -72,6 +72,7 @@ final class NetTestClient {
     }
 
     private static void clientTick(Minecraft mc) throws Exception {
+        roar(mc);
         switch (tick) {
             case 75 -> {
                 var cow = nearest(mc, net.minecraft.world.entity.animal.Cow.class);
@@ -115,10 +116,8 @@ final class NetTestClient {
                 mc.options.keyShift.setDown(true);
             }
             case 320 -> mc.options.keyShift.setDown(false);
-            case 350 -> {
-                EntityCyclops cyclops = nearest(mc, EntityCyclops.class);
-                check("animation of the server on the client", cyclops != null && cyclops.getAnimation() == EntityCyclops.ANIMATION_ROAR, cyclops == null ? null : cyclops.getAnimationTick());
-            }
+            // the client's and the server's ticks are some apart: any tick with the roar counts (see roar())
+            case 410 -> check("animation of the server on the client", roarTick >= 0, roarTick);
             case 420 -> {
                 check("the client died", mc.player.isDeadOrDying(), mc.player.getHealth());
                 mc.player.respawn();
@@ -161,5 +160,18 @@ final class NetTestClient {
             }
         }
         check("JEI categories", found.size() == 3 && !found.containsValue(0L), found);
+    }
+
+    private static int roarTick = -1;
+
+    /** The first tick (of this class) the roaring cyclops was seen in */
+    private static void roar(Minecraft mc) {
+        if (tick < 320 || tick > 410) return;
+        EntityCyclops cyclops = nearest(mc, EntityCyclops.class);
+        if (cyclops != null && tick % 3 == 0) {
+            IceAndFire.LOGGER.info("[nettest] client tick {}: cyclops age {} animation {} tick {}", tick, cyclops.tickCount, org.apache.commons.lang3.ArrayUtils.indexOf(cyclops.getAnimations(), cyclops.getAnimation()), cyclops.getAnimationTick());
+        }
+        if (roarTick >= 0) return;
+        if (cyclops != null && cyclops.getAnimation() == EntityCyclops.ANIMATION_ROAR) roarTick = tick;
     }
 }
