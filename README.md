@@ -2,6 +2,10 @@
 
 揀啱你嘅 Minecraft 版本；放入 `mods` 資料夾，server 同每個玩家都要裝。
 
+**2026-12-25 更新（三）：26.4.1、26.4、26.3 請換新 JAR（NeoForge 同 Fabric），世界照用**
+- 舊 JAR 有錯：由 26.3 開始，Minecraft 改用 tag 決定方塊係咪實心，之前漏咗加。112 款 mod 方塊（燒焦／冰封地面、龍骨磚、礦石等）畀遊戲當成唔係實心，影響水流、窒息、生物傳送同地形高度計算；12 款植物、火把同錢幣堆唔會畀水沖走。而家全部正常
+- 舊 JAR 已經生成咗嘅地形唔會改變
+
 **2026-12-25 更新（二）：效能模式**——1.21.1 至 26.4.1 全部有新 JAR，世界同設定照用（1.20.1 同 1.19.2 Fabric 暫時冇呢個模式）：
 - `config/iceandfire-common.toml` 嘅 `["Performance"]` → `Performance Mode = true`。預設係 `false`，即係 1.20.1 原版行為
 - 開咗之後，冇玩家喺 64 格內嘅野生龍同成年 Myrmex，冇事做就會休息。12 條瞓緊嘅成年龍，扣除空世界底線後，每 tick 用時少咗大約 52–59%（26.3）同 61–76%（1.21.1）。農場、Myrmex 工蟻同噴火冇可靠改善。完整數字同代價見各版本嘅 PORTING.md
@@ -28,7 +32,7 @@
 需要 Java 25。用舊世界之前請先 backup。設定、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1/PORTING.md)。
 
 來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；移植到 26.3 嘅係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire)，26.4.1 由呢個 fork 做。
-對應 source commit：[`5f21a5a2e`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/5f21a5a2e)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) 加 [rampart-26.4.1.patch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1/rampart-26.4.1.patch) build。
+對應 source commit：[`2e5022d0a`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/2e5022d0a)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) 加 [rampart-26.4.1.patch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1/rampart-26.4.1.patch) build。
 
 # Minecraft 26.4（2.1.13-beta.19）
 
@@ -38,7 +42,7 @@
 需要 Java 25。用舊世界之前請先 backup。設定、同上游唔同嘅地方、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4/PORTING.md)。
 
 來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；26.4 嘅移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 做（上游都有出呢個版本），呢度加咗原版行為設定同修正。
-對應 source commit：[`4c8659373`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/4c8659373)；入面嘅 Rampart 1.1.0 由 [`662d7bf`](https://github.com/Vladeezyy/rampart/commit/662d7bfe44ec0ace3746e396bc5e06cc4942fe88) build，未改動。
+對應 source commit：[`e501521fc`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/e501521fc)；入面嘅 Rampart 1.1.0 由 [`662d7bf`](https://github.com/Vladeezyy/rampart/commit/662d7bfe44ec0ace3746e396bc5e06cc4942fe88) build，未改動。
 
 # Minecraft 26.3（2.1.13-beta.19）
 
@@ -48,7 +52,7 @@
 需要 Java 25。用舊世界之前請先 backup。設定、同上游唔同嘅地方、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.3/PORTING.md)。
 
 來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；26.3 嘅移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 做（上游都有出呢個版本），呢度加咗原版行為設定同修正。
-對應 source commit：[`1c9afc826`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/1c9afc826)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) build，未改動。
+對應 source commit：[`ada82c5f9`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/ada82c5f9)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) build，未改動。
 
 # Minecraft 26.2（2.1.13-beta.19）
 
