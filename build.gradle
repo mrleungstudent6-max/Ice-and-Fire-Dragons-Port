@@ -129,6 +129,8 @@ tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     if (System.getenv('PROD_JOIN') != null) programArgs.addAll('--server', System.getenv('PROD_JOIN').split(':')[0], '--port', System.getenv('PROD_JOIN').split(':')[1])
 }
+// PROD_JAR=/path/mod.jar: that very file in place of a new build
+if (System.getenv('PROD_JAR')) tasks.withType(net.fabricmc.loom.task.prod.AbstractProductionRunTask).configureEach { mods.setFrom(files(System.getenv('PROD_JAR')), configurations.productionRuntimeMods) }
 dependencies {
     productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     if (project.hasProperty('with_jei')) {
