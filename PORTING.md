@@ -42,11 +42,10 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 | 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書 | 同其他版本對圖一致 |
 | Limphium 畫掛牆：10 款逐幅掛，再用物品掛一幅（後補；第一次出 JAR 時漏咗測） | 11 幅全部掛到、見到，server 同 client 數目一致 |
 | 獨立 server ＋ client 用 `both` 騎龍飛行 | 正常 |
+| 正式 client（唔係開發環境）用出好嘅 JAR ＋ JEI 入正式 server | 入到；龍、Eden Ring 維度、透明方塊正常 |
 | 舊世界換上呢個 JAR；再轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
 
 **未測試**：聲音（測試機冇音效裝置）、真顯示卡、幾個真人一齊玩、同其他 mod（Sodium、Iris 等）一齊用。
-
-**log 入面嘅一句紅字冇影響**：`Couldn't load iceandfire:… pack metadata: Pack declares support for format 75`。Fabric 將每個內置 pack 登記兩次（資源、數據），1.21.11 會對唔啱格式嗰份報錯再跳過；啱嗰份照載入。
 
 ## 同上游唔同嘅地方
 
@@ -57,6 +56,8 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 - 龍、海蛇、Amphithere 等大型生物喺遠處出現嘅距離改返原版數值（實際由 server 視距決定）。
 - 精靈罐：放低之後即刻見到入面嘅精靈。
 - 海妖迷惑畫面：改返原版嘅粉紅色濃度。
+- **透明方塊（2026-12-25 第二次出 JAR 先修正）**：42 種方塊（精靈罐、冰封龍蛋、Myrmex 樹脂玻璃、花、火把、dread spawner 等）重新指定繪圖層。上游 1.21.11 冇咗呢段，玻璃會變實心；第一次出嘅合併 JAR 都有呢個毛病。
+- 內置 pack 加咗 `pack.mcmeta`，開遊戲唔再有「Couldn't load … pack metadata」紅字。
 
 ## 測試（2026-12-25）
 
@@ -69,7 +70,7 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 | 獨立 server + 1 個 client 連線騎龍、騎 deathworm | 2/2 | 2/2 |
 | 正式 server 淨係裝呢個 JAR（Fabric 加 Fabric API），召喚龍同 Myrmex | OK | OK |
 
-**未測試**：聲音（測試機冇音效裝置）、真顯示卡、多個真人長時間遊玩、升級真實存檔、同其他 mod（Sodium、Iris 等）一齊用。JEI 只係喺 NeoForge client 見到有載入，冇逐個配方檢查；Fabric 冇試 JEI。
+**未測試**：聲音（測試機冇音效裝置）、真顯示卡、多個真人長時間遊玩、升級真實存檔、同其他 mod（Sodium、Iris 等）一齊用。JEI 有載入同開到，冇逐個配方檢查。
 
 Build：喺上面嗰個 Rampart commit 行 `./gradlew publishToMavenLocal`，再喺呢度行 `./gradlew build`（Gradle 用 Java 25 行；`org.gradle.java.home` 要指去自己部機嘅 Java 25）。
 

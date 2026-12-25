@@ -10,4 +10,9 @@ public final class FabricClientPlatform implements ClientPlatform {
     public void registerKeyMapping(KeyMapping mapping) {
         KeyBindingHelper.registerKeyBinding(mapping);
     }
+
+    @Override
+    public void setRenderLayer(net.minecraft.world.level.block.Block block, net.minecraft.client.renderer.chunk.ChunkSectionLayer layer) {
+        net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(block, layer);
+    }
 }

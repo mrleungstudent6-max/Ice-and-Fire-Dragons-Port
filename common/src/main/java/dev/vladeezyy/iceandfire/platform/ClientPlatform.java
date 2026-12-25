@@ -28,4 +28,7 @@ public interface ClientPlatform {
 
     /** Adds a key binding to the controls */
     void registerKeyMapping(net.minecraft.client.KeyMapping mapping);
+
+    /** The layer of the chunk a block is drawn in (cutout, translucent) */
+    void setRenderLayer(net.minecraft.world.level.block.Block block, net.minecraft.client.renderer.chunk.ChunkSectionLayer layer);
 }

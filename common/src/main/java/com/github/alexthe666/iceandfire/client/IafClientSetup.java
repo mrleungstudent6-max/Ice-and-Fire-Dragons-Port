@@ -1,5 +1,7 @@
 package com.github.alexthe666.iceandfire.client;
 
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import dev.vladeezyy.iceandfire.platform.ClientPlatform;
 import net.minecraft.world.item.ItemStack;
 import dev.vladeezyy.iceandfire.bus.EventBusSubscriber;
 
@@ -122,6 +124,7 @@ public class IafClientSetup {
     @SubscribeEvent
     public static void setupClient(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            blockLayers();
             EnumSeaSerpentAnimations.initializeSerpentModels();
             DragonAnimationsLibrary.register(EnumDragonPoses.values(), EnumDragonModelTypes.values());
 
@@ -138,4 +141,49 @@ public class IafClientSetup {
         });
     }
 
+    /** The transparent blocks (1.21.1: ItemBlockRenderTypes): without a layer the glass of a jar is black and the ice around an egg solid */
+    private static void blockLayers() {
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.GOLD_PILE.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.SILVER_PILE.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.LECTERN.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PODIUM_OAK.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PODIUM_BIRCH.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PODIUM_SPRUCE.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PODIUM_JUNGLE.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PODIUM_ACACIA.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PODIUM_DARK_OAK.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PODIUM_CRIMSON.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PODIUM_WARPED.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PODIUM_MANGROVE.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PODIUM_CHERRY.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.FIRE_LILY.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.FROST_LILY.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.LIGHTNING_LILY.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.DRAGON_ICE_SPIKES.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.MYRMEX_DESERT_RESIN_BLOCK.get(), ChunkSectionLayer.TRANSLUCENT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.MYRMEX_DESERT_RESIN_GLASS.get(), ChunkSectionLayer.TRANSLUCENT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.MYRMEX_JUNGLE_RESIN_BLOCK.get(), ChunkSectionLayer.TRANSLUCENT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.MYRMEX_JUNGLE_RESIN_GLASS.get(), ChunkSectionLayer.TRANSLUCENT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.MYRMEX_DESERT_BIOLIGHT.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.MYRMEX_JUNGLE_BIOLIGHT.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.DREAD_STONE_FACE.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.DREAD_TORCH.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.BURNT_TORCH.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.EGG_IN_ICE.get(), ChunkSectionLayer.TRANSLUCENT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.JAR_EMPTY.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.JAR_PIXIE_0.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.JAR_PIXIE_1.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.JAR_PIXIE_2.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.JAR_PIXIE_3.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.JAR_PIXIE_4.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PIXIE_HOUSE_MUSHROOM_BROWN.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PIXIE_HOUSE_MUSHROOM_RED.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PIXIE_HOUSE_OAK.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PIXIE_HOUSE_BIRCH.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PIXIE_HOUSE_SPRUCE.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.PIXIE_HOUSE_DARK_OAK.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.DREAD_SPAWNER.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.DREAD_TORCH_WALL.get(), ChunkSectionLayer.CUTOUT);
+        ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.BURNT_TORCH_WALL.get(), ChunkSectionLayer.CUTOUT);
+    }
 }

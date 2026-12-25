@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "description": "Eden Ring",
+    "pack_format": 17,
+    "supported_formats": [17, 94],
+    "min_format": 17,
+    "max_format": 94
+  }
+}
