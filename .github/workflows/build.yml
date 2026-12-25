@@ -4,7 +4,7 @@
 name: Build
 
 on:
-  # manual only in this fork; it needs a Rampart of this Minecraft version (rampart-1.21.8.patch)
+  # manual only in this fork; it needs a Rampart of this Minecraft version (rampart-1.21.6.patch)
   workflow_dispatch:
 
 concurrency:
