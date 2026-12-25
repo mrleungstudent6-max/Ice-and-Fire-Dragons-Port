@@ -866,6 +866,9 @@ public class SelfTest {
 
             originalDefaults();
             gameData(level, base);
+            airShortcut(level, base.offset(0, 40, 0));
+            farRest(level, base.offset(0, 40, 0));
+            hydraHeads(level, base.offset(0, 40, 0));
             auditSecond(level, player, base, y, made);
         } finally {
             made.forEach(Entity::discard);
@@ -1052,13 +1055,177 @@ public class SelfTest {
         check("gold pile sounds", gold.getBreakSound() == com.github.alexthe666.iceandfire.misc.IafSoundRegistry.GOLD_PILE_BREAK, String.valueOf(gold.getBreakSound().location()));
     }
 
+    /** The switch alone, over a lighter setting of the player, and off again; the settings about what is allowed stay. */
+    private static void performanceMode(com.github.alexthe666.iceandfire.config.ServerConfig c) {
+        String off = performanceSettings();
+        c.performanceMode.bind(() -> true);
+        com.github.alexthe666.iceandfire.IafConfig.bakeServer();
+        String on = performanceSettings();
+        c.dragonBreathBlockInterval.bind(() -> 10);
+        com.github.alexthe666.iceandfire.IafConfig.bakeServer();
+        String lighter = performanceSettings();
+        c.dragonBreathBlockInterval.bind(() -> 1);
+        c.performanceMode.bind(() -> false);
+        com.github.alexthe666.iceandfire.IafConfig.bakeServer();
+        String offAgain = performanceSettings();
+        check("performance mode", off.equals("1 1 0 false ttff") && on.equals("5 20 100 true ttff rest") && lighter.equals("10 20 100 true ttff rest") && offAgain.equals(off),
+            "off " + off + ", on " + on + ", on with breath interval 10 " + lighter + ", off again " + offAgain);
+    }
+
+    private static String performanceSettings() {
+        return com.github.alexthe666.iceandfire.IafConfig.dragonBreathBlockInterval + " " + com.github.alexthe666.iceandfire.IafConfig.animalFearCheckInterval
+            + " " + com.github.alexthe666.iceandfire.IafConfig.myrmexForagePause + " " + com.github.alexthe666.iceandfire.IafConfig.limitWildDragonSearchHeight + " "
+            + (com.github.alexthe666.iceandfire.IafConfig.chainsBindPlayers ? 't' : 'f') + (com.github.alexthe666.iceandfire.IafConfig.chainsBindOthersPets ? 't' : 'f')
+            + (com.github.alexthe666.iceandfire.IafConfig.gorgonHeadRespectsProtection ? 't' : 'f') + (com.github.alexthe666.iceandfire.IafConfig.dragonForgeIgnoresWildDragons ? 't' : 'f') + (com.github.alexthe666.iceandfire.IafConfig.farCreaturesRest ? " rest" : "");
+    }
+
+    /** Ticks out of 790 in which a creature on the ground rests; what: one thing that must keep it awake */
+    private static int restTicks(ServerLevel level, BlockPos at, java.util.function.Supplier<? extends net.minecraft.world.entity.Mob> create, java.util.function.Consumer<net.minecraft.world.entity.Mob> what) {
+        net.minecraft.world.entity.Mob mob = create.get();
+        mob.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        int rests = 0;
+        for (int i = 0; i < 790; i++) {
+            mob.tickCount = 100 + i;
+            mob.setOnGround(true);
+            mob.setDeltaMovement(0, -0.0784, 0);
+            what.accept(mob);
+            if (com.github.alexthe666.iceandfire.entity.util.FarRest.rests(mob)) {
+                rests++;
+            }
+        }
+        mob.discard();
+        return rests;
+    }
+
+    /** More heads between two ticks while a new one breathes: no crash */
+    private static void hydraHeads(ServerLevel level, BlockPos at) {
+        com.github.alexthe666.iceandfire.entity.EntityHydra hydra = IafEntityRegistry.HYDRA.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        net.minecraft.world.entity.LivingEntity cow = net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        hydra.setPos(at.getX(), at.getY(), at.getZ());
+        cow.setPos(at.getX() + 8, at.getY(), at.getZ());
+        hydra.tick();
+        hydra.setHeadCount(9);
+        hydra.setTarget(cow);
+        hydra.isBreathing[8] = true;
+        hydra.tickCount = 7;
+        String error = "";
+        try {
+            hydra.aiStep();
+        } catch (RuntimeException e) {
+            error = e.toString();
+        }
+        hydra.discard();
+        level.getEntitiesOfClass(com.github.alexthe666.iceandfire.entity.EntityHydraBreath.class, new net.minecraft.world.phys.AABB(at).inflate(20)).forEach(net.minecraft.world.entity.Entity::discard);
+        check("a hydra that got heads between two ticks breathes with them", error.isEmpty(), error);
+    }
+
+    private static void farRest(ServerLevel level, BlockPos at) {
+        java.util.function.Supplier<EntityDragonBase> dragon = () -> {
+            EntityDragonBase d = IafEntityRegistry.FIRE_DRAGON.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            d.setAgeInDays(80);
+            return d;
+        };
+        int off = restTicks(level, at, dragon, m -> { });
+        com.github.alexthe666.iceandfire.IafConfig.farCreaturesRest = true;
+        try {
+            int on = restTicks(level, at, dragon, m -> { });
+            int worker = restTicks(level, at, () -> IafEntityRegistry.MYRMEX_WORKER.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND), m -> { });
+            net.minecraft.world.entity.LivingEntity other = net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            other.setPos(at.getX() + 3, at.getY(), at.getZ());
+            int target = restTicks(level, at, dragon, m -> m.setTarget(other));
+            int hurt = restTicks(level, at, dragon, m -> m.hurtTime = 1);
+            int moves = restTicks(level, at, dragon, m -> m.setDeltaMovement(0.1, 0, 0));
+            int air = restTicks(level, at, dragon, m -> m.setOnGround(false));
+            int fire = restTicks(level, at, () -> IafEntityRegistry.ICE_DRAGON.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND), m -> m.setRemainingFireTicks(20)); // fire dragons never burn
+            // real ticks: the dragon grows by every tick, a tame one and one hit in its rest are awake
+            EntityDragonBase wild = dragon.get(), tame = dragon.get();
+            tame.setTame(true, false);
+            int age = wild.getAgeInTicks(), wildRests = 0, tameRests = 0;
+            for (EntityDragonBase d : List.of(wild, tame)) {
+                d.setNoAi(true);
+                d.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                for (int i = 0; i < 158; i++) {
+                    d.tickCount = 100 + i;
+                    d.setOnGround(true);
+                    d.tick();
+                    if (d.isResting()) {
+                        if (d == wild) wildRests++;
+                        else tameRests++;
+                    }
+                }
+            }
+            int grown = wild.getAgeInTicks() - age, tameGrown = tame.getAgeInTicks() - age;
+            wild.discard();
+            tame.discard();
+            check("far creatures rest in performance mode only", off == 0 && on == 590 && worker == 590 && target + hurt + moves + air + fire == 0 && wildRests >= 40 && /* a roar keeps it awake */ tameRests == 0
+                && grown == 158 && tameGrown == 158, "off " + off + ", on " + on + ", worker " + worker + " of 790; with target " + target + ", hurt " + hurt + ", moving " + moves + ", in air " + air
+                + ", on fire " + fire + "; real ticks: wild " + wildRests + ", tame " + tameRests + " of 158, grown " + grown + " / " + tameGrown);
+        } finally {
+            com.github.alexthe666.iceandfire.IafConfig.farCreaturesRest = false;
+        }
+    }
+
+    /** A web anywhere in the box of a dragon, or on the way of its last move, is found; with air only the walk is skipped. */
+    private static void airShortcut(ServerLevel level, BlockPos at) {
+        EntityDragonBase dragon = IafEntityRegistry.ICE_DRAGON.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        dragon.setAgeInDays(100);
+        java.util.function.BiConsumer<BlockPos, net.minecraft.world.level.block.Block> set = (pos, block) -> level.setBlock(pos, block.defaultBlockState(), 2);
+        net.minecraft.world.phys.Vec3 from = new net.minecraft.world.phys.Vec3(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        net.minecraft.world.phys.Vec3 to = from.add(6, 2, 0);
+        java.util.function.BooleanSupplier onlyAir = () -> {
+            dragon.setPos(from);
+            dragon.setOldPosAndRot();
+            dragon.setPos(to);
+            return dragon.onlyAirAround();
+        };
+        dragon.setPos(from);
+        net.minecraft.world.phys.AABB start = dragon.getBoundingBox();
+        net.minecraft.world.phys.AABB end = start.move(to.subtract(from));
+        boolean clear = onlyAir.getAsBoolean();
+        int found = 0;
+        List<BlockPos> spots = List.of(BlockPos.containing(start.minX, start.minY, start.minZ), BlockPos.containing(start.maxX, start.maxY, start.maxZ),
+            BlockPos.containing(end.maxX, end.maxY, end.maxZ), BlockPos.containing(end.maxX, end.minY, end.minZ), BlockPos.containing(start.getCenter().lerp(end.getCenter(), 0.5)),
+            BlockPos.containing(end.getCenter()));
+        for (BlockPos spot : spots) {
+            set.accept(spot, net.minecraft.world.level.block.Blocks.COBWEB);
+            if (!onlyAir.getAsBoolean()) {
+                found++;
+            }
+            set.accept(spot, net.minecraft.world.level.block.Blocks.AIR);
+        }
+        BlockPos outside = BlockPos.containing(end.maxX + 1.01, end.maxY, end.maxZ);
+        set.accept(outside, net.minecraft.world.level.block.Blocks.COBWEB);
+        boolean outsideIgnored = onlyAir.getAsBoolean();
+        set.accept(outside, net.minecraft.world.level.block.Blocks.AIR);
+        // the whole way through the game: the box touches lava, the ice dragon burns; without it, it does not
+        boolean[] burns = new boolean[2];
+        for (int i = 0; i < 2; i++) {
+            EntityDragonBase alive = IafEntityRegistry.ICE_DRAGON.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            alive.setAgeInDays(100);
+            alive.setNoAi(true);
+            alive.setPos(from);
+            BlockPos lava = BlockPos.containing(alive.getBoundingBox().maxX - 0.1, from.y + 1, from.z);
+            set.accept(lava, i == 1 ? net.minecraft.world.level.block.Blocks.LAVA : net.minecraft.world.level.block.Blocks.AIR);
+            level.addFreshEntity(alive);
+            for (int t = 0; t < 3; t++) {
+                alive.tick();
+            }
+            burns[i] = alive.isOnFire();
+            alive.discard();
+            set.accept(lava, net.minecraft.world.level.block.Blocks.AIR);
+        }
+        check("a dragon finds every block in its way, air alone is skipped", clear && found == spots.size() && outsideIgnored && !burns[0] && burns[1],
+            "air " + clear + ", webs found " + found + " of " + spots.size() + ", web outside ignored " + outsideIgnored + ", burns without / with lava " + burns[0] + " / " + burns[1]);
+    }
+
     private static void originalDefaults() {
         var c = com.github.alexthe666.iceandfire.config.ConfigHolder.SERVER;
         com.github.alexthe666.iceandfire.IafConfig.bakeServer();
         check("config defaults are the 1.20.1 behaviour", c.chainsBindPlayers.get() && c.chainsBindOthersPets.get() && !c.gorgonHeadRespectsProtection.get()
             && !c.gorgonHeadBlockedByBlocks.get() && !c.cockatriceScepterRespectsProtection.get() && !c.limitWildDragonSearchHeight.get()
             && !c.fixDragonChainCheck.get() && !c.dragonForgeIgnoresWildDragons.get() && c.dragonBreathBlockInterval.get() == 1
-            && c.animalFearCheckInterval.get() == 1 && c.myrmexForagePause.get() == 0, "");
+            && c.animalFearCheckInterval.get() == 1 && c.myrmexForagePause.get() == 0 && !c.performanceMode.get(), "");
+        performanceMode(c);
     }
 
     /**
