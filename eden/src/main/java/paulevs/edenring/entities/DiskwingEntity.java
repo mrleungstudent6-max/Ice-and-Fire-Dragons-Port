@@ -1,10 +1,9 @@
 package paulevs.edenring.entities;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.animal.Animal;
 import paulevs.edenring.lib.MHelper;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -86,14 +85,14 @@ public class DiskwingEntity extends Animal {
 	}
 	
 	@Override
-	public void addAdditionalSaveData(ValueOutput output) {
+	public void addAdditionalSaveData(CompoundTag output) {
 		super.addAdditionalSaveData(output);
 		output.putInt("Variant", this.entityData.get(VARIANT));
 		output.putInt("Size", this.entityData.get(SIZE));
 	}
 	
 	@Override
-	public void readAdditionalSaveData(ValueInput input) {
+	public void readAdditionalSaveData(CompoundTag input) {
 		super.readAdditionalSaveData(input);
 		int variant = input.getIntOr("Variant", this.entityData.get(VARIANT));
 		this.entityData.set(VARIANT, variant < 0 || variant >= DiskwingType.VALUES.length ? 0 : variant);

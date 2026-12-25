@@ -40,7 +40,7 @@ public class GuiPodium extends AbstractContainerScreen<ContainerPodium> {
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int x, int y) {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, PODUIM_TEXTURE, i, j, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
+        pGuiGraphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, PODUIM_TEXTURE, i, j, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
     }
 
 }

@@ -1,6 +1,4 @@
 package com.github.alexthe666.iceandfire.entity.tile;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
@@ -54,14 +52,14 @@ public class TileEntityDreadSpawner extends BlockEntity implements Spawner {
     }
 
     @Override
-    protected void loadAdditional(ValueInput p_155760_) {
-        super.loadAdditional(p_155760_);
+    protected void loadAdditional(CompoundTag p_155760_, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(p_155760_, registries);
         this.spawner.load(this.level, this.worldPosition, p_155760_);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput p_59795_) {
-        super.saveAdditional(p_59795_);
+    protected void saveAdditional(CompoundTag p_59795_, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(p_59795_, registries);
         this.spawner.save(p_59795_);
     }
 

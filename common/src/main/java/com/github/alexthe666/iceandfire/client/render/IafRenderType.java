@@ -28,10 +28,15 @@ public final class IafRenderType {
     /** The vanilla entity pipeline (cutout, no cull) with the uniforms of vanilla's entity snippet */
     private static RenderPipeline.Builder entity(String location) {
         return RenderPipeline.builder()
-            .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
-            .withUniform("Projection", UniformType.UNIFORM_BUFFER)
-            .withUniform("Fog", UniformType.UNIFORM_BUFFER)
-            .withUniform("Lighting", UniformType.UNIFORM_BUFFER)
+            .withUniform("ModelViewMat", UniformType.MATRIX4X4)
+            .withUniform("ProjMat", UniformType.MATRIX4X4)
+            .withUniform("ColorModulator", UniformType.VEC4)
+            .withUniform("FogStart", UniformType.FLOAT)
+            .withUniform("FogEnd", UniformType.FLOAT)
+            .withUniform("FogShape", UniformType.INT)
+            .withUniform("FogColor", UniformType.VEC4)
+            .withUniform("Light0_Direction", UniformType.VEC3)
+            .withUniform("Light1_Direction", UniformType.VEC3)
             .withLocation(id(location))
             .withVertexShader("core/entity")
             .withFragmentShader("core/entity")
@@ -55,9 +60,9 @@ public final class IafRenderType {
         .build();
     /** The Dreadlands portal: assets/iceandfire/shaders/core/rendertype_dread_portal.* (5 layers as the original) */
     private static final RenderPipeline DREAD_PORTAL_PIPELINE = RenderPipeline.builder()
-        .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
-        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
-        .withUniform("Globals", UniformType.UNIFORM_BUFFER)
+        .withUniform("ModelViewMat", UniformType.MATRIX4X4)
+        .withUniform("ProjMat", UniformType.MATRIX4X4)
+        .withUniform("GameTime", UniformType.FLOAT)
         .withLocation(id("pipeline/dread_portal"))
         .withVertexShader(id("core/rendertype_dread_portal"))
         .withFragmentShader(id("core/rendertype_dread_portal"))
@@ -69,8 +74,8 @@ public final class IafRenderType {
 
     private static final RenderType DREADLANDS_PORTAL = RenderType.create("dreadlands_portal", 1536, false, false, DREAD_PORTAL_PIPELINE,
         RenderType.CompositeState.builder().setTextureState(RenderStateShard.MultiTextureStateShard.builder()
-            .add(RenderDreadPortal.DREAD_PORTAL_BACKGROUND, false)
-            .add(RenderDreadPortal.DREAD_PORTAL, false)
+            .add(RenderDreadPortal.DREAD_PORTAL_BACKGROUND, false, false)
+            .add(RenderDreadPortal.DREAD_PORTAL, false, false)
             .build()).createCompositeState(false));
 
     private static final Function<ResourceLocation, RenderType> GHOST = Util.memoize(texture -> entity("ghost_iaf", GHOST_PIPELINE, texture));
@@ -79,7 +84,7 @@ public final class IafRenderType {
     /** A translucent entity type (texture, lightmap, overlay) on a pipeline of the mod */
     private static RenderType entity(String name, RenderPipeline pipeline, ResourceLocation texture) {
         return RenderType.create(name, 1536, false, true, pipeline, RenderType.CompositeState.builder()
-            .setTextureState(new RenderStateShard.TextureStateShard(texture, false))
+            .setTextureState(new RenderStateShard.TextureStateShard(texture, net.minecraft.util.TriState.FALSE, false))
             .setLightmapState(RenderStateShard.LIGHTMAP)
             .setOverlayState(RenderStateShard.OVERLAY)
             .createCompositeState(false));

@@ -1,6 +1,4 @@
 package com.github.alexthe666.iceandfire.entity.tile;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.world.item.crafting.RecipeHolder;
 import com.github.alexthe666.iceandfire.recipe.DragonForgeInput;
@@ -230,17 +228,17 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements W
     }
 
     @Override
-    protected void loadAdditional(ValueInput compound) {
-        super.loadAdditional(compound);
+    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(compound, registries);
         this.forgeItemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(compound, this.forgeItemStacks);
+        ContainerHelper.loadAllItems(compound, this.forgeItemStacks, registries);
         this.cookTime = compound.getIntOr("CookTime", 0);
     }
 
     @Override
-    public void saveAdditional(ValueOutput compound) {
+    public void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
         compound.putInt("CookTime", (short) this.cookTime);
-        ContainerHelper.saveAllItems(compound, this.forgeItemStacks);
+        ContainerHelper.saveAllItems(compound, this.forgeItemStacks, registries);
     }
 
     @Override

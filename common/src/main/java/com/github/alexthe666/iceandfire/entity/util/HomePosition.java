@@ -1,6 +1,4 @@
 package com.github.alexthe666.iceandfire.entity.util;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -14,11 +12,11 @@ public class HomePosition {
     BlockPos pos;
     String dimension;
 
-    public HomePosition(ValueInput compound) {
+    public HomePosition(CompoundTag compound) {
         read(compound);
     }
 
-    public HomePosition(ValueInput compound, Level world) {
+    public HomePosition(CompoundTag compound, Level world) {
         read(compound, world);
     }
 
@@ -42,7 +40,7 @@ public class HomePosition {
         return dimension == null ? "" : dimension;
     }
 
-    public ValueOutput write(ValueOutput compound) {
+    public CompoundTag write(CompoundTag compound) {
         compound.putInt("HomeAreaX", this.x);
         compound.putInt("HomeAreaY", this.y);
         compound.putInt("HomeAreaZ", this.z);
@@ -51,14 +49,14 @@ public class HomePosition {
         return compound;
     }
 
-    public HomePosition read(ValueInput compound, Level world) {
+    public HomePosition read(CompoundTag compound, Level world) {
         read(compound);
         if (this.dimension == null)
             this.dimension = DragonUtils.getDimensionName(world);
         return this;
     }
 
-    public HomePosition read(ValueInput compound) {
+    public HomePosition read(CompoundTag compound) {
         this.x = compound.getIntOr("HomeAreaX", this.x);
         this.y = compound.getIntOr("HomeAreaY", this.y);
         this.z = compound.getIntOr("HomeAreaZ", this.z);

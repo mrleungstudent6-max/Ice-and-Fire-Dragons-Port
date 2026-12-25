@@ -39,15 +39,8 @@ public final class GuiEntityRenderUtil {
         entity.yHeadRot = yHeadRot;
     }
 
-    /**
-     * 1.21.1's InventoryScreen.renderEntityInInventory: the entity's feet at (x, y). 26.x draws an entity's render state
-     * centred in a box (and clips to it): a box around (x, y) big enough for the mounts.
-     */
+    /** The entity's feet at (x, y), not clipped */
     public static void renderEntityInInventory(GuiGraphics guiGraphics, int x, int y, float scale, Vector3f translation, Quaternionf pose, @org.jetbrains.annotations.Nullable Quaternionf cameraOrientation, LivingEntity entity) {
-        net.minecraft.client.renderer.entity.EntityRenderer<? super LivingEntity, ?> renderer = net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
-        net.minecraft.client.renderer.entity.state.EntityRenderState state = renderer.createRenderState(entity, 1.0F);
-        state.hitboxesRenderState = null;
-        int half = 400;
-        guiGraphics.submitEntityRenderState(state, scale, translation, pose, cameraOrientation, x - half, y - half, x + half, y + half);
+        InventoryScreen.renderEntityInInventory(guiGraphics, x, y, scale, translation, pose, cameraOrientation, entity);
     }
 }

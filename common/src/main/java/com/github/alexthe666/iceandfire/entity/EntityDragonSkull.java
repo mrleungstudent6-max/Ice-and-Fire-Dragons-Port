@@ -1,6 +1,4 @@
 package com.github.alexthe666.iceandfire.entity;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import com.github.alexthe666.iceandfire.util.ItemNbt;
 import com.github.alexthe666.iceandfire.entity.util.IBlacklistedFromStatues;
@@ -172,7 +170,7 @@ public class EntityDragonSkull extends Animal implements IBlacklistedFromStatues
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput compound) {
+    public void readAdditionalSaveData(CompoundTag compound) {
         this.setDragonType(compound.getIntOr("Type", 0));
         this.setStage(compound.getIntOr("Stage", 0));
         this.setDragonAge(compound.getIntOr("DragonAge", 0));
@@ -181,7 +179,7 @@ public class EntityDragonSkull extends Animal implements IBlacklistedFromStatues
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput compound) {
+    public void addAdditionalSaveData(CompoundTag compound) {
         compound.putInt("Type", this.getDragonType());
         compound.putInt("Stage", this.getStage());
         compound.putInt("DragonAge", this.getDragonAge());

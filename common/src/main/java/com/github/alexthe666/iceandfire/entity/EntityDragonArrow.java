@@ -1,6 +1,4 @@
 package com.github.alexthe666.iceandfire.entity;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import net.minecraft.nbt.CompoundTag;
@@ -32,13 +30,13 @@ public class EntityDragonArrow extends AbstractArrow {
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput tagCompound) {
+    public void addAdditionalSaveData(CompoundTag tagCompound) {
         super.addAdditionalSaveData(tagCompound);
         tagCompound.putDouble("damage", 10);
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput tagCompund) {
+    public void readAdditionalSaveData(CompoundTag tagCompund) {
         super.readAdditionalSaveData(tagCompund);
         this.setBaseDamage(tagCompund.getDoubleOr("damage", 0.0D));
     }

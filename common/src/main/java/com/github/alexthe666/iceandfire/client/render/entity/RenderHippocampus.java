@@ -133,7 +133,7 @@ public class RenderHippocampus extends IafMobRenderer<EntityHippocampus, ModelHi
                 int k = i % j;
                 int l = (i + 1) % j;
                 float f = ((float) (hippo.tickCount % 25) + partialTicks) / 25.0F;
-                int color = ARGB.lerp(f, net.minecraft.client.color.ColorLerper.Type.SHEEP.getColor(DyeColor.byId(k)), net.minecraft.client.color.ColorLerper.Type.SHEEP.getColor(DyeColor.byId(l)));
+                int color = ARGB.lerp(f, net.minecraft.world.entity.animal.sheep.Sheep.getColor(DyeColor.byId(k)), net.minecraft.world.entity.animal.sheep.Sheep.getColor(DyeColor.byId(l)));
                 com.github.alexthe666.iceandfire.client.render.IafModels.render(this.getParentModel(), matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(iafState, 0.0F), color);
             }
         bufferIn.submit(iafCollector);

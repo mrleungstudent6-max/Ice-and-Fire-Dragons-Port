@@ -3,8 +3,6 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.github.alexthe666.iceandfire.entity.util.Owners;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.Items;
@@ -382,7 +380,7 @@ public class EntityPixie extends TamableAnimal {
 
 
     @Override
-    public void readAdditionalSaveData(ValueInput compound) {
+    public void readAdditionalSaveData(CompoundTag compound) {
         this.setColor(compound.getIntOr("Color", 0));
 
         this.stealCooldown = compound.getIntOr("StealCooldown", 0);
@@ -395,7 +393,7 @@ public class EntityPixie extends TamableAnimal {
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput compound) {
+    public void addAdditionalSaveData(CompoundTag compound) {
         compound.putInt("Color", this.getColor());
         compound.putInt("Command", this.getCommand());
         compound.putInt("StealCooldown", this.stealCooldown);

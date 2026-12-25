@@ -1,8 +1,6 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 import com.github.alexthe666.iceandfire.entity.util.Owners;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import dev.vladeezyy.iceandfire.platform.transfer.ItemHandler;
 import net.minecraft.core.HolderLookup;
@@ -63,7 +61,7 @@ public class TileEntityJar extends BlockEntity {
     }
 
     @Override
-    public void saveAdditional(ValueOutput compound) {
+    public void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
         compound.putBoolean("HasPixie", hasPixie);
         compound.putInt("PixieType", pixieType);
         compound.putBoolean("HasProduced", hasProduced);
@@ -72,7 +70,7 @@ public class TileEntityJar extends BlockEntity {
             compound.store("PixieOwnerUUID", UUIDUtil.CODEC, pixieOwnerUUID);
         }
         compound.putInt("TicksExisted", ticksExisted);
-        ContainerHelper.saveAllItems(compound, this.pixieItems);
+        ContainerHelper.saveAllItems(compound, this.pixieItems, registries);
     }
 
     @Override
@@ -88,7 +86,7 @@ public class TileEntityJar extends BlockEntity {
 
 
     @Override
-    protected void loadAdditional(ValueInput compound) {
+    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
         hasPixie = compound.getBooleanOr("HasPixie", false);
         pixieType = Math.clamp(compound.getIntOr("PixieType", 0), 0, EntityPixie.PARTICLE_RGB.length - 1);
         hasProduced = compound.getBooleanOr("HasProduced", false);
@@ -98,8 +96,8 @@ public class TileEntityJar extends BlockEntity {
             pixieOwnerUUID = compound.read("PixieOwnerUUID", UUIDUtil.CODEC).orElseThrow();
         }
         this.pixieItems = NonNullList.withSize(1, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(compound, pixieItems);
-        super.loadAdditional(compound);
+        ContainerHelper.loadAllItems(compound, pixieItems, registries);
+        super.loadAdditional(compound, registries);
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, TileEntityJar entityJar) {

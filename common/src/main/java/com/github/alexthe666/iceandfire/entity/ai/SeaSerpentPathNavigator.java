@@ -140,10 +140,4 @@ public class SeaSerpentPathNavigator extends PathNavigation {
     @Override
     public void setCanFloat(boolean canSwim) {
     }
-
-    // 1.21.2+: a water navigation
-    @Override
-    public boolean canNavigateGround() {
-        return false;
-    }
 }

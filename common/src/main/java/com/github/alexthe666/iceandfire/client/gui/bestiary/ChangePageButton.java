@@ -34,7 +34,7 @@ public class ChangePageButton extends Button {
             }
             j += color * 23;
 
-            matrixStack.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), (float) (i), (float) (j), width, height, 256, 256);
+            matrixStack.blit(net.minecraft.client.renderer.RenderType::guiTextured, resourceLocation, this.getX(), this.getY(), (float) (i), (float) (j), width, height, 256, 256);
         }
     }
 }

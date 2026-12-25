@@ -62,14 +62,14 @@ public class NetTest {
         }
         if (MODE.equals("server") && player == rider) {
             IceAndFire.LOGGER.info("[nettest] server DONE");
-            rider.level().getServer().halt(false);
+            rider.serverLevel().getServer().halt(false);
         }
     }
 
     /** The sand field of the worm ride: 65 x 65, 6 deep, its top at the ground 40 blocks east of the start (dry land, unlike
      * where the dragon flight may end), built once the player is back there so its chunks are loaded. */
     private static void buildWormField() {
-        net.minecraft.server.level.ServerLevel level = rider.level();
+        net.minecraft.server.level.ServerLevel level = rider.serverLevel();
         BlockPos base = fieldBase;
         // not below the sea, and walled in with stone: a shore or an ocean nearby drowned the worm
         int top = Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING, base.getX(), base.getZ()) - 1, level.getSeaLevel());
@@ -121,14 +121,14 @@ public class NetTest {
             rider.setGameMode(GameType.CREATIVE);
             fieldBase = rider.blockPosition().offset(40, 0, 0);
             BlockPos pos = rider.blockPosition().offset(4, 0, 0);
-            int y = rider.level().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
-            dragon = IafEntityRegistry.FIRE_DRAGON.get().create(rider.level(), EntitySpawnReason.COMMAND);
+            int y = rider.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
+            dragon = IafEntityRegistry.FIRE_DRAGON.get().create(rider.serverLevel(), EntitySpawnReason.COMMAND);
             dragon.snapTo(pos.getX() + 0.5, y, pos.getZ() + 0.5, 0, 0);
-            dragon.finalizeSpawn(rider.level(), rider.level().getCurrentDifficultyAt(pos), EntitySpawnReason.COMMAND, null);
+            dragon.finalizeSpawn(rider.serverLevel(), rider.serverLevel().getCurrentDifficultyAt(pos), EntitySpawnReason.COMMAND, null);
             dragon.setAgeInDays(75);
             dragon.tame(rider);
             dragon.setPersistenceRequired();
-            rider.level().addFreshEntity(dragon);
+            rider.serverLevel().addFreshEntity(dragon);
         }
         // the worm ride: 100 ticks after the player got off the dragon (the client checks the dismount 40 ticks after it lets go of shift)
         if (dragon != null && rider.getVehicle() == dragon) {
@@ -340,7 +340,7 @@ public class NetTest {
             mc.options.keyJump.setDown(up);
             mc.options.keyUp.setDown(forward);
             if (riddenTicks == 450) {
-                Screenshot.grab(new File("."), "nettest_flying.png", mc.getMainRenderTarget(), 1, c -> IceAndFire.LOGGER.info("[nettest] screenshot"));
+                Screenshot.grab(new File("."), "nettest_flying.png", mc.getMainRenderTarget(), c -> IceAndFire.LOGGER.info("[nettest] screenshot"));
             }
             // Where the rider is: feet and eyes against the dragon and its saddle point, and how it looks from behind
             if (riddenTicks % 100 == 50 && mc.player.getVehicle() instanceof EntityDragonBase dragon) {
@@ -353,7 +353,7 @@ public class NetTest {
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             }
             if (riddenTicks == 490) {
-                Screenshot.grab(new File("."), "nettest_flying_third.png", mc.getMainRenderTarget(), 1, c -> IceAndFire.LOGGER.info("[nettest] screenshot"));
+                Screenshot.grab(new File("."), "nettest_flying_third.png", mc.getMainRenderTarget(), c -> IceAndFire.LOGGER.info("[nettest] screenshot"));
             }
             if (riddenTicks == 500) {
                 mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
@@ -430,7 +430,7 @@ public class NetTest {
                 mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             }
             if (wormTicks == 350) {
-                Screenshot.grab(new File("."), "nettest_worm.png", mc.getMainRenderTarget(), 1, c -> IceAndFire.LOGGER.info("[nettest] screenshot"));
+                Screenshot.grab(new File("."), "nettest_worm.png", mc.getMainRenderTarget(), c -> IceAndFire.LOGGER.info("[nettest] screenshot"));
             }
             if (wormTicks == 360) {
                 mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
@@ -454,7 +454,7 @@ public class NetTest {
 
         private static void finish(Minecraft mc) {
             IceAndFire.LOGGER.info("[nettest] client DONE, failed checks: {}", fails);
-            mc.disconnectWithProgressScreen();
+            mc.disconnect();
             mc.stop();
         }
     }

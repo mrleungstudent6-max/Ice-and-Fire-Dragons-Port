@@ -2,13 +2,10 @@ package com.github.alexthe666.iceandfire.entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.core.UUIDUtil;
 import com.github.alexthe666.iceandfire.entity.util.IafScaled;
-import net.minecraft.world.ItemStackWithSlot;
 import com.github.alexthe666.iceandfire.entity.util.ListenedContainer;
 import com.github.alexthe666.iceandfire.entity.util.Values;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.github.alexthe666.iceandfire.entity.util.Owners;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.resources.ResourceKey;
@@ -292,12 +289,12 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     @Override
-    public @NotNull BlockPos getHomePosition() {
-        return this.homePos == null ? super.getHomePosition() : homePos.getPosition();
+    public @NotNull BlockPos getRestrictCenter() {
+        return this.homePos == null ? super.getRestrictCenter() : homePos.getPosition();
     }
 
     @Override
-    public int getHomeRadius() {
+    public float getRestrictRadius() {
         return IafConfig.dragonWanderFromHomeDistance;
     }
 
@@ -306,10 +303,10 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     @Override
-    public boolean hasHome() {
+    public boolean hasRestriction() {
         return this.hasHomePosition &&
                 getHomeDimensionName().equals(DragonUtils.getDimensionName(this.level()))
-                || super.hasHome();
+                || super.hasRestriction();
     }
 
     @Override
@@ -722,7 +719,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput compound) {
+    public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("Hunger", this.getHunger());
         compound.putInt("AgeTicks", this.getAgeInTicks());
@@ -747,20 +744,23 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         compound.putInt("Command", this.getCommand());
         if (dragonInventory != null) {
             // the same NBT as 1.21.1 ({Slot: byte, item...}), so the 1.21.1 port's dragons keep their gear
-            ValueOutput.TypedOutputList<ItemStackWithSlot> items = compound.list("Items", ItemStackWithSlot.CODEC);
+            net.minecraft.nbt.ListTag items = new net.minecraft.nbt.ListTag();
             for (int i = 0; i < dragonInventory.getContainerSize(); ++i) {
                 ItemStack itemstack = dragonInventory.getItem(i);
                 if (!itemstack.isEmpty()) {
-                    items.add(new ItemStackWithSlot(i, itemstack));
+                    CompoundTag slot = new CompoundTag();
+                    slot.putByte("Slot", (byte) i);
+                    items.add(Values.saveItem(this.registryAccess(), itemstack, slot));
                 }
             }
+            compound.put("Items", items);
         }
         compound.putBoolean("CrystalBound", this.isBoundToCrystal());
         // the custom name is saved by the entity itself in 26.x (the original stored it again as JSON)
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput compound) {
+    public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.setHunger(compound.getIntOr("Hunger", 0));
         this.setAgeInTicks(compound.getIntOr("AgeTicks", 0));
@@ -785,9 +785,12 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
         this.setCommand(compound.getIntOr("Command", 0));
         boolean keepAll = dragonInventory == null;
         this.createInventory();
-        for (ItemStackWithSlot item : compound.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
-            if (keepAll || item.slot() <= 4) {
-                dragonInventory.setItem(item.slot(), item.stack());
+        for (net.minecraft.nbt.Tag each : Values.list(compound, "Items")) {
+            if (each instanceof CompoundTag item) {
+                int slot = item.getByteOr("Slot", (byte) 0) & 255;
+                if (keepAll || slot <= 4) {
+                    dragonInventory.setItem(slot, Values.parseItem(this.registryAccess(), item));
+                }
             }
         }
         this.setCrystalBound(compound.getBooleanOr("CrystalBound", false));
@@ -2926,7 +2929,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     @Override
-    public boolean save(@NotNull ValueOutput compound) {
+    public boolean save(@NotNull CompoundTag compound) {
         return this.saveAsPassenger(compound);
     }
 

@@ -289,10 +289,4 @@ public class PathNavigateDeathWormLand extends PathNavigation {
     public void setAvoidSun(boolean avoidSun) {
         this.shouldAvoidSun = avoidSun;
     }
-
-    // 1.21.2+: walks on the sand like a ground navigation
-    @Override
-    public boolean canNavigateGround() {
-        return true;
-    }
 }

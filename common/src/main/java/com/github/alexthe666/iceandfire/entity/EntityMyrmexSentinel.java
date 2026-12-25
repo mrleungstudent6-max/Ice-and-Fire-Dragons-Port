@@ -2,8 +2,6 @@ package com.github.alexthe666.iceandfire.entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import java.util.Optional;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.server.level.ServerLevel;
 
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -237,14 +235,14 @@ public class EntityMyrmexSentinel extends EntityMyrmexBase {
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput tag) {
+    public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Hiding", this.isHiding());
         tag.putInt("DaylightTicks", daylightTicks);
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput tag) {
+    public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.setHiding(tag.getBooleanOr("Hiding", false));
         this.daylightTicks = tag.getIntOr("DaylightTicks", 0);

@@ -1,7 +1,5 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 import com.github.alexthe666.iceandfire.entity.util.Values;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
@@ -23,8 +21,8 @@ public class TileEntityDreadPortal extends BlockEntity {
     }
 
     @Override
-    public void saveAdditional(ValueOutput compound) {
-        super.saveAdditional(compound);
+    public void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(compound, registries);
         compound.putLong("Age", this.age);
 
         if (this.exitPortal != null) {
@@ -37,8 +35,8 @@ public class TileEntityDreadPortal extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput compound) {
-        super.loadAdditional(compound);
+    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(compound, registries);
         this.age = compound.getLongOr("Age", 0L);
 
         if (Values.contains(compound, "ExitPortal")) {

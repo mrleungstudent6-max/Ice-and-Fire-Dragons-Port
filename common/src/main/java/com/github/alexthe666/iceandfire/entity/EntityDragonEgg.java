@@ -5,8 +5,6 @@ import com.github.alexthe666.iceandfire.entity.util.Owners;
 import net.minecraft.world.entity.EntitySpawnReason;
 import com.github.alexthe666.iceandfire.entity.util.Values;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.server.level.ServerLevel;
 
 import com.github.alexthe666.iceandfire.IafConfig;
@@ -62,7 +60,7 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput tag) {
+    public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Color", (byte) this.getEggType().ordinal());
         tag.putInt("DragonAge", this.getDragonAge());
@@ -78,7 +76,7 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput tag) {
+    public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.setEggType(EnumDragonEgg.values()[Math.clamp(tag.getIntOr("Color", 0), 0, EnumDragonEgg.values().length - 1)]);
         this.setDragonAge(tag.getIntOr("DragonAge", 0));

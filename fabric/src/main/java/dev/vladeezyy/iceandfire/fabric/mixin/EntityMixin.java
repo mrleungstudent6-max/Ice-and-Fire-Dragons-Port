@@ -46,7 +46,7 @@ public abstract class EntityMixin {
     }
 
     // WrapOperation, not Redirect: two redirects of one call (other drop-capturing mods) fail the game at start
-    @WrapOperation(method = "spawnAtLocation(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/entity/item/ItemEntity;",
+    @WrapOperation(method = "spawnAtLocation(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;F)Lnet/minecraft/world/entity/item/ItemEntity;",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
     private boolean iceandfire$captureDrop(ServerLevel level, Entity drop, Operation<Boolean> original) {
         return DropCapture.capture((Entity) (Object) this, drop) || original.call(level, drop);

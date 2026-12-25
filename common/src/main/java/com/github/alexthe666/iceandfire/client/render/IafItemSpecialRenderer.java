@@ -13,10 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import org.joml.Vector3f;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Set;
 
 /**
  * The items the mod draws in code (1.21.1: builtin/entity models with a BlockEntityWithoutLevelRenderer): a special
@@ -47,14 +44,6 @@ public class IafItemSpecialRenderer implements SpecialModelRenderer<ItemStack> {
     @Override
     public ItemStack extractArgument(ItemStack stack) {
         return stack.copy();
-    }
-
-    @Override
-    public void getExtents(Set<Vector3f> output) {
-        // a block-sized cube, as the 1.21.1 builtin/entity items were drawn in
-        for (int i = 0; i < 8; i++) {
-            output.add(new Vector3f(i & 1, (i >> 1) & 1, (i >> 2) & 1));
-        }
     }
 
     public enum Kind implements StringRepresentable {

@@ -1,7 +1,6 @@
 package paulevs.edenring.mixin.common;
+import net.minecraft.nbt.CompoundTag;
 
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
@@ -50,14 +49,14 @@ public abstract class EntityMixin implements EdenPortable {
 	}
 
 	@Inject(method = "saveWithoutId", at = @At("HEAD"))
-	private void eden_saveEntity(ValueOutput output, CallbackInfo info) {
+	private void eden_saveEntity(CompoundTag output, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<CompoundTag> info) {
 		if (getPortalTimeout() > 0) {
 			output.putInt("edenPortalTimeout", getPortalTimeout());
 		}
 	}
 
 	@Inject(method = "load", at = @At("HEAD"))
-	private void eden_loadEntity(ValueInput input, CallbackInfo info) {
+	private void eden_loadEntity(CompoundTag input, CallbackInfo info) {
 		setPortalTimeout(input.getIntOr("edenPortalTimeout", getPortalTimeout()));
 	}
 }

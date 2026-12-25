@@ -1,5 +1,4 @@
 package com.github.alexthe666.iceandfire.entity.tile;
-import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.core.HolderLookup;
 import com.github.alexthe666.iceandfire.entity.EntityGhost;
@@ -24,8 +23,8 @@ public class TileEntityGhostChest extends ChestBlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput nbt) {
-        super.loadAdditional(nbt);
+    protected void loadAdditional(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(nbt, registries);
     }
 
     @Override
@@ -44,7 +43,7 @@ public class TileEntityGhostChest extends ChestBlockEntity {
                 level.addFreshEntity(ghost);
             }
             ghost.setAnimation(EntityGhost.ANIMATION_SCARE);
-            ghost.setHomeTo(this.worldPosition, 4);
+            ghost.restrictTo(this.worldPosition, 4);
             ghost.setFromChest(true);
         }
     }

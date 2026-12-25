@@ -162,7 +162,7 @@ public class SelfTest {
 
         int loot = 0;
         int empty = 0;
-        for (ResourceLocation id : server.reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(ResourceKey::location).toList()) {
+        for (ResourceLocation id : server.reloadableRegistries().getKeys(Registries.LOOT_TABLE)) {
             if (id.getNamespace().equals(IceAndFire.MODID)) {
                 loot++;
                 if (server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id)) == LootTable.EMPTY) {
@@ -271,14 +271,10 @@ public class SelfTest {
                 continue;
             }
             count++;
-            try (var collector = new net.minecraft.util.ProblemReporter.ScopedCollector(com.mojang.logging.LogUtils.getLogger())) {
-                var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(collector, registries);
-                saved.saveWithoutId(output);
-                loaded.load(net.minecraft.world.level.storage.TagValueInput.create(collector, registries, output.buildResult()));
-                if (!collector.getReport().isEmpty()) {
-                    problems.add(type + ": " + collector.getReport());
-                }
-            }
+            CompoundTag first = saved.saveWithoutId(new CompoundTag());
+            loaded.load(first.copy());
+            CompoundTag second = loaded.saveWithoutId(new CompoundTag());
+            differences(type.toString(), first, second, problems);
         }
         for (var block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
             if (!(block instanceof net.minecraft.world.level.block.EntityBlock entityBlock)
@@ -293,14 +289,9 @@ public class SelfTest {
             count++;
             saved.setLevel(level);
             loaded.setLevel(level);
-            try (var collector = new net.minecraft.util.ProblemReporter.ScopedCollector(com.mojang.logging.LogUtils.getLogger())) {
-                var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(collector, registries);
-                saved.saveWithoutMetadata(output);
-                loaded.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(collector, registries, output.buildResult()));
-                if (!collector.getReport().isEmpty()) {
-                    problems.add(block + ": " + collector.getReport());
-                }
-            }
+            CompoundTag first = saved.saveWithoutMetadata(registries);
+            loaded.loadWithComponents(first.copy(), registries);
+            differences(block.toString(), first, loaded.saveWithoutMetadata(registries), problems);
         }
         check("everything the mod saves is read as the type it was written", count > 40 && problems.isEmpty(), count + " kinds, problems: " + problems);
 
@@ -309,10 +300,19 @@ public class SelfTest {
         var summonedCopy = new com.github.alexthe666.iceandfire.entity.EntityMyrmexSwarmer(swarmer, level);
         java.util.UUID summoner = java.util.UUID.randomUUID();
         summoned.setSummonerID(summoner);
-        var output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, registries);
-        summoned.saveWithoutId(output);
-        summonedCopy.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, registries, output.buildResult()));
+        summonedCopy.load(summoned.saveWithoutId(new CompoundTag()));
         check("a summoned myrmex swarmer keeps its summoner through NBT", summoner.equals(summonedCopy.getSummonerUUID()), summonedCopy.getSummonerUUID());
+    }
+
+    /** What a save, loaded and saved again, does not have as it was (1.21.5 reads a value of a wrong type as the default, without a word) */
+    private static void differences(String what, CompoundTag first, CompoundTag second, java.util.List<String> problems) {
+        for (String key : first.keySet()) {
+            // these are set anew on loading: the health from the attributes and the dragon's progress from its state
+            boolean own = key.equals("attributes") || key.equals("Health") || key.equals("DeadProg");
+            if (own ? !second.contains(key) || first.get(key).getId() != second.get(key).getId() : !first.get(key).equals(second.get(key))) {
+                problems.add(what + " " + key + ": " + first.get(key) + " -> " + second.get(key));
+            }
+        }
     }
 
     /**

@@ -30,5 +30,5 @@ public interface ClientPlatform {
     void registerKeyMapping(net.minecraft.client.KeyMapping mapping);
 
     /** The layer of the chunk a block is drawn in (cutout, translucent) */
-    void setRenderLayer(net.minecraft.world.level.block.Block block, net.minecraft.client.renderer.chunk.ChunkSectionLayer layer);
+    void setRenderLayer(net.minecraft.world.level.block.Block block, net.minecraft.client.renderer.RenderType layer);
 }

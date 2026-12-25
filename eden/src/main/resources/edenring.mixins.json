@@ -17,7 +17,6 @@
     "common.VexMixin"
   ],
   "client": [
-    "client.AtmosphericFogEnvironmentMixin",
     "client.ClientLevelMixin",
     "client.FogRendererMixin",
     "client.SkyRendererMixin"

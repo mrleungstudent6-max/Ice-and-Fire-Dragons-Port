@@ -1,8 +1,6 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 import com.github.alexthe666.iceandfire.entity.util.Owners;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.core.HolderLookup;
 import com.github.alexthe666.iceandfire.IafConfig;
@@ -60,7 +58,7 @@ public class TileEntityEggInIce extends BlockEntity {
     }
 
     @Override
-    public void saveAdditional(ValueOutput tag) {
+    public void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         if (type != null) {
             tag.putByte("Color", (byte) type.ordinal());
         } else {
@@ -73,8 +71,8 @@ public class TileEntityEggInIce extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput tag) {
-        super.loadAdditional(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         type = EnumDragonEgg.values()[Math.clamp(tag.getByteOr("Color", (byte) 0), 0, EnumDragonEgg.values().length - 1)];
         age = tag.getIntOr("Age", 0);
         UUID s = null;

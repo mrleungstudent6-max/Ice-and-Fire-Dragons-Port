@@ -1,9 +1,8 @@
 package paulevs.edenring.entities;
+import net.minecraft.nbt.CompoundTag;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -58,13 +57,13 @@ public class LightningRayEntity extends Entity {
 	}
 	
 	@Override
-	protected void readAdditionalSaveData(ValueInput input) {
+	protected void readAdditionalSaveData(CompoundTag input) {
 		input.read("direction", Vec3.CODEC).ifPresent(this::setDir);
 		age = input.getIntOr("age", MAX_AGE);
 	}
 	
 	@Override
-	protected void addAdditionalSaveData(ValueOutput output) {
+	protected void addAdditionalSaveData(CompoundTag output) {
 		output.store("direction", Vec3.CODEC, getDir());
 		output.putInt("age", age);
 	}

@@ -10,7 +10,8 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -87,8 +88,9 @@ public final class EdenSkyRenderer {
 	private static RenderPipeline pipeline(String name, String shader, VertexFormat format, BlendFunction blend) {
 		RenderPipeline.Builder builder = RenderPipeline.builder()
 			.withLocation(EdenRing.makeID("pipeline/" + name))
-			.withUniform("Projection", UniformType.UNIFORM_BUFFER)
-			.withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+			.withUniform("ProjMat", UniformType.MATRIX4X4)
+			.withUniform("ModelViewMat", UniformType.MATRIX4X4)
+			.withUniform("ColorModulator", UniformType.VEC4)
 			.withVertexShader(shader)
 			.withFragmentShader(shader)
 			.withVertexFormat(format, VertexFormat.Mode.QUADS)
@@ -238,7 +240,7 @@ public final class EdenSkyRenderer {
 			poseStack.translate(offset1 * (70 + info.orbitRadius), offset1 * info.orbitAngle, offset2 * info.orbitRadius - 100);
 			poseStack.scale(info.size, info.size, info.size);
 			Vector3f color = info.color;
-			draw(TRANSLUCENT, MOON_TEXTURE, moon, frame * 4, 6, poseStack, color.x(), color.y(), color.z(), 1.0F);
+			draw(TRANSLUCENT, MOON_TEXTURE, moon, frame * 6, 6, poseStack, color.x(), color.y(), color.z(), 1.0F);
 			poseStack.popPose();
 		}
 	}
@@ -247,29 +249,32 @@ public final class EdenSkyRenderer {
 		draw(pipeline, texture, buffer, 0, buffer.indices, poseStack, r, g, b, a);
 	}
 
-	private static void draw(RenderPipeline pipeline, ResourceLocation texture, Buffer buffer, int baseVertex, int indices, PoseStack poseStack, float r, float g, float b, float a) {
+	private static void draw(RenderPipeline pipeline, ResourceLocation texture, Buffer buffer, int firstIndex, int indices, PoseStack poseStack, float r, float g, float b, float a) {
 		RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-		GpuBuffer indexBuffer = quads.getBuffer(indices);
+		GpuBuffer indexBuffer = quads.getBuffer(firstIndex + indices);
 		Matrix4f matrix = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(poseStack.last().pose());
-		GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(matrix, new Vector4f(r, g, b, a), new Vector3f(), new Matrix4f(), 0.0F);
-		DRAWS.add(new Draw(pipeline, transforms, texture, buffer.vertices, indexBuffer, quads.type(), baseVertex, indices));
+		DRAWS.add(new Draw(pipeline, matrix, new Vector4f(r, g, b, a), texture, buffer.vertices, indexBuffer, quads.type(), firstIndex, indices));
 	}
 
-	private record Draw(RenderPipeline pipeline, GpuBufferSlice transforms, ResourceLocation texture, GpuBuffer vertices, GpuBuffer indexBuffer, VertexFormat.IndexType indexType, int baseVertex, int indices) {}
+	private record Draw(RenderPipeline pipeline, Matrix4f matrix, Vector4f color, ResourceLocation texture, GpuBuffer vertices, GpuBuffer indexBuffer, VertexFormat.IndexType indexType, int firstIndex, int indices) {}
 
 	private static final List<Draw> DRAWS = new ArrayList<>();
 
 	private static void draw(RenderPass pass, Draw draw) {
 		pass.setPipeline(draw.pipeline);
-		RenderSystem.bindDefaultUniforms(pass);
-		pass.setUniform("DynamicTransforms", draw.transforms);
+		// the game sets its own uniforms at each draw, from these
+		RenderSystem.getModelViewStack().pushMatrix();
+		RenderSystem.getModelViewStack().set(draw.matrix);
+		RenderSystem.setShaderColor(draw.color.x, draw.color.y, draw.color.z, draw.color.w);
 		if (draw.texture != null) {
 			AbstractTexture handle = Minecraft.getInstance().getTextureManager().getTexture(draw.texture);
-			pass.bindSampler("Sampler0", handle.getTextureView());
+			pass.bindSampler("Sampler0", handle.getTexture());
 		}
 		pass.setVertexBuffer(0, draw.vertices);
 		pass.setIndexBuffer(draw.indexBuffer, draw.indexType);
-		pass.drawIndexed(draw.baseVertex, 0, draw.indices, 1);
+		pass.drawIndexed(draw.firstIndex, draw.indices);
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		RenderSystem.getModelViewStack().popMatrix();
 	}
 
 	private static Buffer build(Consumer<BufferBuilder> maker) {
@@ -282,7 +287,7 @@ public final class EdenSkyRenderer {
 			maker.accept(builder);
 			try (MeshData mesh = builder.buildOrThrow()) {
 				maxIndices = Math.max(maxIndices, mesh.drawState().indexCount());
-				return new Buffer(RenderSystem.getDevice().createBuffer(() -> "Eden Ring sky", GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer()), mesh.drawState().indexCount());
+				return new Buffer(RenderSystem.getDevice().createBuffer(() -> "Eden Ring sky", BufferType.VERTICES, BufferUsage.STATIC_WRITE, mesh.vertexBuffer()), mesh.drawState().indexCount());
 			}
 		}
 	}

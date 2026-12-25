@@ -44,7 +44,7 @@ public class GuiDragon extends AbstractContainerScreen<ContainerDragon> {
     protected void renderBg(GuiGraphics matrixStack, float partialTicks, int mouseX, int mouseY) {
         int k = (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
-        matrixStack.blit(RenderPipelines.GUI_TEXTURED, texture, k, l, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
+        matrixStack.blit(net.minecraft.client.renderer.RenderType::guiTextured, texture, k, l, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
         Entity entity = IceAndFire.PROXY.getReferencedMob();
         if (entity instanceof EntityDragonBase) {
             EntityDragonBase dragon = (EntityDragonBase) entity;

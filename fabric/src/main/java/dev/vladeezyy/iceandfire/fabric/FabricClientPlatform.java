@@ -12,7 +12,7 @@ public final class FabricClientPlatform implements ClientPlatform {
     }
 
     @Override
-    public void setRenderLayer(net.minecraft.world.level.block.Block block, net.minecraft.client.renderer.chunk.ChunkSectionLayer layer) {
-        net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(block, layer);
+    public void setRenderLayer(net.minecraft.world.level.block.Block block, net.minecraft.client.renderer.RenderType layer) {
+        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(block, layer);
     }
 }

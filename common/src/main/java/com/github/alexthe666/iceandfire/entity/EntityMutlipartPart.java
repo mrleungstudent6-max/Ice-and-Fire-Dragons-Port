@@ -1,8 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityReference;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.Vec3;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -63,12 +61,12 @@ public abstract class EntityMutlipartPart extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput compound) {
+    protected void readAdditionalSaveData(CompoundTag compound) {
 
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput compound) {
+    protected void addAdditionalSaveData(CompoundTag compound) {
 
     }
 

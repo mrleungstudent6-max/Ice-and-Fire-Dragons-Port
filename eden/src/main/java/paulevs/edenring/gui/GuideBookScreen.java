@@ -211,7 +211,7 @@ public class GuideBookScreen extends Screen {
 	}
 	
 	private void renderImage(GuiGraphics guiGraphics, ResourceLocation texture, int x, int y, int u, int v, int width, int height, int atlasWidth, int atlasHeight) {
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, atlasWidth, atlasHeight);
+		guiGraphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, texture, x, y, u, v, width, height, atlasWidth, atlasHeight);
 	}
 	
 	class BookInfo {
@@ -451,11 +451,11 @@ public class GuideBookScreen extends Screen {
 		int renderAndOffset(GuiGraphics guiGraphics, int posX, int posY, int pageWidth, int pageHeight) {
 			int posSide = posX + (pageWidth - 16) / 2;
 			int posHeight = centered ? posY + (pageHeight) / 2 + 16 : posY + 16;
-			guiGraphics.pose().pushMatrix();
-			guiGraphics.pose().translate(posSide + 8, posHeight + 8);
-			guiGraphics.pose().scale(height / 16.0F);
+			guiGraphics.pose().pushPose();
+			guiGraphics.pose().translate(posSide + 8, posHeight + 8, 0.0F);
+			guiGraphics.pose().scale(height / 16.0F, height / 16.0F, height / 16.0F);
 			guiGraphics.renderFakeItem(item, -8, -8);
-			guiGraphics.pose().popMatrix();
+			guiGraphics.pose().popPose();
 			return posY + height;
 		}
 	}

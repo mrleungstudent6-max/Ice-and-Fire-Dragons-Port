@@ -46,7 +46,7 @@ public class BlockGraveyardSoil extends Block {
                         worldIn.addFreshEntity(ghost);
                     }
                     ghost.setAnimation(EntityGhost.ANIMATION_SCARE);
-                    ghost.setHomeTo(pos, 16);
+                    ghost.restrictTo(pos, 16);
                 }
             }
         }

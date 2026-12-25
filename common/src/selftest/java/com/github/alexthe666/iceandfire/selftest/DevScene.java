@@ -91,7 +91,7 @@ public final class DevScene {
         }
         particleCheck(97, "vanilla particles drawn next to the mod's");
         // the ghost's scare and the siren's charm drawn in front of the camera (models in the particle pass)
-        at(104, mc -> server(mc, p -> place(p.level(), IafEntityRegistry.GHOST.get(), particleWallAt().offset(-5, 0, 2), 0)));
+        at(104, mc -> server(mc, p -> place(p.serverLevel(), IafEntityRegistry.GHOST.get(), particleWallAt().offset(-5, 0, 2), 0)));
         at(112, mc -> {
             for (Entity e : mc.level.entitiesForRendering()) {
                 if (e instanceof com.github.alexthe666.iceandfire.entity.EntityGhost) {
@@ -104,8 +104,8 @@ public final class DevScene {
         at(117, mc -> {
             mc.particleEngine.setLevel(mc.level);
             server(mc, p -> {
-                particleWallRemove(p.level());
-                p.level().getEntities(IafEntityRegistry.GHOST.get(), new net.minecraft.world.phys.AABB(particleWallAt()).inflate(10), e -> true).forEach(Entity::discard);
+                particleWallRemove(p.serverLevel());
+                p.serverLevel().getEntities(IafEntityRegistry.GHOST.get(), new net.minecraft.world.phys.AABB(particleWallAt()).inflate(10), e -> true).forEach(Entity::discard);
             });
         });
         if ("particles".equals(System.getenv("SCENE_ONLY"))) {
@@ -285,7 +285,7 @@ public final class DevScene {
         particleCheck(END + 212, "vanilla particles drawn at the end");
         at(END + 229, mc -> {
             mc.particleEngine.setLevel(mc.level);
-            server(mc, p -> particleWallRemove(p.level()));
+            server(mc, p -> particleWallRemove(p.serverLevel()));
         });
         int hydraEnd = hydraFight(END + 240);
         at(hydraEnd, mc -> {
@@ -463,7 +463,7 @@ public final class DevScene {
 
     /** A black wall 13 x 9 at the far end of the stage, the camera 8 blocks in front of it. */
     private static void particleWall(ServerPlayer player) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         for (int dx = -6; dx <= 6; dx++) {
             for (int dy = 0; dy < 9; dy++) {
                 level.setBlock(particleWallAt().offset(dx, dy, 0), Blocks.COAL_BLOCK.defaultBlockState(), 2);
@@ -846,11 +846,11 @@ public final class DevScene {
     }
 
     private static ServerLevel level(ServerPlayer player) {
-        return player.level();
+        return player.serverLevel();
     }
 
     private static void closeUp(ServerPlayer player, EntityType<?> type) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         if (lastCloseUp != null) {
             lastCloseUp.discard();
         }
@@ -962,7 +962,7 @@ public final class DevScene {
 
     private static void shot(Minecraft mc, String name) {
         mc.getToastManager().clear();
-        Screenshot.grab(mc.gameDirectory, "scene_" + name + ".png", mc.getMainRenderTarget(), 1, message -> IceAndFire.LOGGER.info("[scene] screenshot {}", name));
+        Screenshot.grab(mc.gameDirectory, "scene_" + name + ".png", mc.getMainRenderTarget(), message -> IceAndFire.LOGGER.info("[scene] screenshot {}", name));
     }
 
     /** Opens the staff screen before the hive is there, as a slow server does; 6 rooms make two pages. */
@@ -1035,17 +1035,17 @@ public final class DevScene {
         double dz = target.getZ() - eye.getZ();
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
         float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-        player.teleportTo(player.level(), eye.getX() + 0.5, eye.getY() - 1.62, eye.getZ() + 0.5, java.util.Set.of(), yaw, pitch, true);
+        player.teleportTo(player.serverLevel(), eye.getX() + 0.5, eye.getY() - 1.62, eye.getZ() + 0.5, java.util.Set.of(), yaw, pitch, true);
     }
 
     private static void setup(ServerPlayer player) {
-        MinecraftServer server = player.level().getServer();
+        MinecraftServer server = player.serverLevel().getServer();
         player.setGameMode(GameType.CREATIVE);
-        player.level().getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
-        player.level().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
-        player.level().getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
-        setTime(player.level(), 6000);
-        player.level().getServer().getCommands().performPrefixedCommand(player.level().getServer().createCommandSourceStack().withSuppressedOutput(), "weather clear");
+        player.serverLevel().getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+        player.serverLevel().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+        player.serverLevel().getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
+        setTime(player.serverLevel(), 6000);
+        player.serverLevel().getServer().getCommands().performPrefixedCommand(player.serverLevel().getServer().createCommandSourceStack().withSuppressedOutput(), "weather clear");
         // The other mods of the run (tools/scenetest.sh -Pwith_compat)
         List<String> mods = new ArrayList<>();
         mods.addAll(OTHER_MODS.get());
@@ -1106,7 +1106,7 @@ public final class DevScene {
 
     /** Flat grass stage 90 x 90 at the spawn. */
     private static void buildStage(ServerPlayer player) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         BlockPos spawn = level.getSharedSpawnPos();
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ());
         stage = new BlockPos(spawn.getX(), y, spawn.getZ());
@@ -1137,7 +1137,7 @@ public final class DevScene {
 
     /** The three dragons, adult (100 days), side by side and facing the camera. */
     private static void dragons(ServerPlayer player) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         int i = -1;
         int count = 0;
         for (EntityType<?> type : List.of(IafEntityRegistry.FIRE_DRAGON.get(), IafEntityRegistry.ICE_DRAGON.get(), IafEntityRegistry.LIGHTNING_DRAGON.get())) {
@@ -1153,7 +1153,7 @@ public final class DevScene {
 
     /** Every other living creature of the mod in rows behind the dragons. */
     private static void creatures(ServerPlayer player) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         int x = -36;
         int z = -6;
         int count = 0;
@@ -1185,7 +1185,7 @@ public final class DevScene {
 
     /** A statue of every living entity type (the player's own too) in rows, the creatures themselves removed. */
     private static void statues(ServerPlayer player) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(stage).inflate(64, 30, 64), e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
         setTime(level, 6000);
         List<net.minecraft.world.entity.LivingEntity> sources = new ArrayList<>();
@@ -1244,7 +1244,7 @@ public final class DevScene {
 
     /** A gorgon with its AI among a few mobs it turns to stone (blind mobs and the player in creative are not targets). */
     private static void gorgonVictims(ServerPlayer player) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(stage).inflate(64, 30, 64), e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
         BlockPos center = statueField();
         // At night: the gorgon flees the sun and the undead burn

@@ -109,12 +109,12 @@ public class GuiMyrmexAddRoom extends Screen {
         super.renderBackground(ms, mouseX, mouseY, partialTicks);
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
-        ms.blit(RenderPipelines.GUI_TEXTURED, jungle ? JUNGLE_TEXTURE : DESERT_TEXTURE, i, j, (float) (0), (float) (0), 248, 166, 256, 256);
+        ms.blit(net.minecraft.client.renderer.RenderType::guiTextured, jungle ? JUNGLE_TEXTURE : DESERT_TEXTURE, i, j, (float) (0), (float) (0), 248, 166, 256, 256);
     }
 
     @Override
     public void render(GuiGraphics ms, int mouseX, int mouseY, float partialTicks) {
-        // 26.x: Screen draws the background (extractBackground) before this; a second call blurs twice and throws
+        this.renderBackground(ms, mouseX, mouseY, partialTicks);
         // the original built the buttons anew every frame and never drew them (addWidget)
         if (this.shownHive != ClientProxy.getReferedClientHive()) {
             this.rebuildWidgets();

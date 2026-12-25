@@ -1,4 +1,5 @@
 package paulevs.edenring.wood;
+import net.minecraft.nbt.CompoundTag;
 
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -13,8 +14,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /** The seat of a chair block; mobs that walk into it sit down too, as in BCLib */
@@ -49,10 +48,10 @@ public class EntityChair extends Entity {
 	}
 
 	@Override
-	protected void readAdditionalSaveData(ValueInput input) {}
+	protected void readAdditionalSaveData(CompoundTag input) {}
 
 	@Override
-	protected void addAdditionalSaveData(ValueOutput output) {}
+	protected void addAdditionalSaveData(CompoundTag output) {}
 
 	@Override
 	public boolean isAlive() {

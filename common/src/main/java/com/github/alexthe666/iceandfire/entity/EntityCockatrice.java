@@ -1,8 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.core.particles.ColorParticleOption;
 import dev.vladeezyy.rampart.animation.Animation;
@@ -165,11 +163,11 @@ public class EntityCockatrice extends TamableAnimal implements IAnimatedEntity, 
     }
 
     @Override
-    public boolean hasHome() {
+    public boolean hasRestriction() {
         return this.hasHomePosition &&
             this.getCommand() == 3 &&
             getHomeDimensionName().equals(DragonUtils.getDimensionName(this.level()))
-            || super.hasHome();
+            || super.hasRestriction();
     }
 
     @Override
@@ -178,12 +176,12 @@ public class EntityCockatrice extends TamableAnimal implements IAnimatedEntity, 
     }
 
     @Override
-    public @NotNull BlockPos getHomePosition() {
-        return this.hasHomePosition && this.getCommand() == 3 && homePos != null ? homePos.getPosition() : super.getHomePosition();
+    public @NotNull BlockPos getRestrictCenter() {
+        return this.hasHomePosition && this.getCommand() == 3 && homePos != null ? homePos.getPosition() : super.getRestrictCenter();
     }
 
     @Override
-    public int getHomeRadius() {
+    public float getRestrictRadius() {
         return 30;
     }
 
@@ -350,7 +348,7 @@ public class EntityCockatrice extends TamableAnimal implements IAnimatedEntity, 
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput tag) {
+    public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Hen", this.isHen());
         tag.putBoolean("Staring", this.isStaring());
@@ -364,7 +362,7 @@ public class EntityCockatrice extends TamableAnimal implements IAnimatedEntity, 
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput tag) {
+    public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.setHen(tag.getBooleanOr("Hen", false));
         this.setStaring(tag.getBooleanOr("Staring", false));

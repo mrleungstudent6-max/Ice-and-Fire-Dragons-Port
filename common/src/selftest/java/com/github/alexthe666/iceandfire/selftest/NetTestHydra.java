@@ -77,7 +77,7 @@ final class NetTestHydra {
             check("the client stayed until the end", false, "left at tick " + ticks + ", breath ends " + breathEnds + ", bites " + bites + ", hits " + hits);
         }
         IceAndFire.LOGGER.info("[nettest] server DONE, failed checks: {}", fails);
-        player.level().getServer().halt(false);
+        player.serverLevel().getServer().halt(false);
     }
 
     private static void teleport(double dx) {
@@ -153,7 +153,7 @@ final class NetTestHydra {
             return;
         }
         ticks++;
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         if (ticks == 60) {
             setUp(level);
             teleport(8);
@@ -368,7 +368,7 @@ final class NetTestHydra {
             check("the hydra died on the client", sawDying && removedAt > 0, "seen dying " + sawDying + ", removed " + (removedAt > 0));
             check("stayed connected", mc.getConnection() != null && mc.getConnection().getConnection().isConnected(), "to the end");
             IceAndFire.LOGGER.info("[nettest] client DONE, failed checks: {}", fails);
-            mc.disconnectWithProgressScreen();
+            mc.disconnect();
             mc.stop();
         }
     }

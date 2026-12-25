@@ -42,13 +42,13 @@ public class GuiDragonForge extends AbstractContainerScreen<ContainerDragonForge
             // A long name (ru: "Сердце огненной драконьей кузни") is squeezed into the frame
             int room = this.imageWidth - 12;
             int width = font.width(s);
-            pGuiGraphics.pose().pushMatrix();
-            pGuiGraphics.pose().translate((float) (this.imageWidth / 2F), (float) (6));
+            pGuiGraphics.pose().pushPose();
+            pGuiGraphics.pose().translate((float) (this.imageWidth / 2F), (float) (6), 0.0F);
             if (width > room) {
-                pGuiGraphics.pose().scale((float) ((float) room / width), (float) (1F));
+                pGuiGraphics.pose().scale((float) ((float) room / width), (float) (1F), 1.0F);
             }
             pGuiGraphics.drawString(this.font, s, -width / 2, 0, net.minecraft.util.ARGB.opaque(4210752), false);
-            pGuiGraphics.pose().popMatrix();
+            pGuiGraphics.pose().popPose();
         }
         pGuiGraphics.drawString(this.font, this.playerInventoryTitle, 8, this.imageHeight - 96 + 2, net.minecraft.util.ARGB.opaque(4210752), false);
     }
@@ -66,9 +66,9 @@ public class GuiDragonForge extends AbstractContainerScreen<ContainerDragonForge
 
         int k = (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
-        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, k, l, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
+        pGuiGraphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, texture, k, l, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
         int i1 = this.getCookTime(126);
-        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, k + 12, l + 23, (float) (0), (float) (166), i1, 38, 256, 256);
+        pGuiGraphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, texture, k + 12, l + 23, (float) (0), (float) (166), i1, 38, 256, 256);
     }
 
     private int getCookTime(int p_175381_1_) {

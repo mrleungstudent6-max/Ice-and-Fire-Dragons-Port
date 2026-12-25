@@ -13,37 +13,35 @@
         }
       ],
       "output": "swap",
-      "uniforms": {
-        "ColorConfig": [
-          {
-            "name": "RedMatrix",
-            "type": "vec3",
-            "value": [
-              0.778889,
-              0.778889,
-              0.778889
-            ]
-          },
-          {
-            "name": "GreenMatrix",
-            "type": "vec3",
-            "value": [
-              0.512222,
-              0.512222,
-              0.512222
-            ]
-          },
-          {
-            "name": "BlueMatrix",
-            "type": "vec3",
-            "value": [
-              0.601111,
-              0.601111,
-              0.601111
-            ]
-          }
-        ]
-      }
+      "uniforms": [
+        {
+          "name": "RedMatrix",
+          "type": "vec3",
+          "values": [
+            0.778889,
+            0.778889,
+            0.778889
+          ]
+        },
+        {
+          "name": "GreenMatrix",
+          "type": "vec3",
+          "values": [
+            0.512222,
+            0.512222,
+            0.512222
+          ]
+        },
+        {
+          "name": "BlueMatrix",
+          "type": "vec3",
+          "values": [
+            0.601111,
+            0.601111,
+            0.601111
+          ]
+        }
+      ]
     },
     {
       "vertex_shader": "minecraft:post/blit",
@@ -55,20 +53,18 @@
         }
       ],
       "output": "minecraft:main",
-      "uniforms": {
-        "BlitConfig": [
-          {
-            "name": "ColorModulate",
-            "type": "vec4",
-            "value": [
-              1.0,
-              0.8,
-              0.8,
-              1.0
-            ]
-          }
-        ]
-      }
+      "uniforms": [
+        {
+          "name": "ColorModulate",
+          "type": "vec4",
+          "values": [
+            1.0,
+            0.8,
+            0.8,
+            1.0
+          ]
+        }
+      ]
     }
   ]
 }

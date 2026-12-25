@@ -1,8 +1,6 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 import com.github.alexthe666.iceandfire.entity.util.Owners;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.core.HolderLookup;
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -75,7 +73,7 @@ public class TileEntityPixieHouse extends BlockEntity {
     }
 
     @Override
-    public void saveAdditional(ValueOutput compound) {
+    public void saveAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
         compound.putInt("HouseType", houseType);
         compound.putBoolean("HasPixie", hasPixie);
         compound.putInt("PixieType", pixieType);
@@ -83,7 +81,7 @@ public class TileEntityPixieHouse extends BlockEntity {
         if (pixieOwnerUUID != null) {
             compound.store("PixieOwnerUUID", UUIDUtil.CODEC, pixieOwnerUUID);
         }
-        ContainerHelper.saveAllItems(compound, this.pixieItems);
+        ContainerHelper.saveAllItems(compound, this.pixieItems, registries);
     }
 
     @Override
@@ -98,7 +96,7 @@ public class TileEntityPixieHouse extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput compound) {
+    protected void loadAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider registries) {
         houseType = compound.getIntOr("HouseType", 0);
         hasPixie = compound.getBooleanOr("HasPixie", false);
         pixieType = Math.clamp(compound.getIntOr("PixieType", 0), 0, EntityPixie.PARTICLE_RGB.length - 1);
@@ -107,8 +105,8 @@ public class TileEntityPixieHouse extends BlockEntity {
             pixieOwnerUUID = compound.read("PixieOwnerUUID", UUIDUtil.CODEC).orElseThrow();
         }
         this.pixieItems = NonNullList.withSize(1, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(compound, pixieItems);
-        super.loadAdditional(compound);
+        ContainerHelper.loadAllItems(compound, pixieItems, registries);
+        super.loadAdditional(compound, registries);
     }
 
     public void releasePixie() {

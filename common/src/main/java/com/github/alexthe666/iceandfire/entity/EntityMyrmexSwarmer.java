@@ -4,8 +4,6 @@ import com.github.alexthe666.iceandfire.entity.util.Owners;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityReference;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.server.level.ServerLevel;
 
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -141,7 +139,7 @@ public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput compound) {
+    public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         if (this.getSummonerUUID() != null) {
             compound.putString("SummonerUUID", this.getSummonerUUID().toString());
@@ -151,7 +149,7 @@ public class EntityMyrmexSwarmer extends EntityMyrmexRoyal {
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput compound) {
+    public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         // a string: the original asked for a binary UUID, which it never is, and the summoner was lost on every reload
         String s = compound.getStringOr("SummonerUUID", "");

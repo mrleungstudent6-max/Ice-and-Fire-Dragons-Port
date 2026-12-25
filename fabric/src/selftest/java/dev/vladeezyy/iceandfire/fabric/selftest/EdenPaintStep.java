@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +33,22 @@ final class EdenPaintStep {
 				if (fits && level.addFreshEntity(painting)) hung++;
 				LogUtils.getLogger().info("[eden] painting {} {}x{} fits {}", info.getId(), info.getWidth(), info.getHeight(), fits);
 			}
+			// a wall for each side, high above: the client has to see them on the same wall at the same place
+			int up = 12;
+			for (Direction side : Direction.Plane.HORIZONTAL) {
+				BlockPos wall = start.above(up);
+				up += 8;
+				for (int along = -1; along < 32; along++) {
+					for (int high = -2; high < 4; high++) level.setBlockAndUpdate(wall.relative(side.getClockWise(), along).above(high), Blocks.STONE.defaultBlockState());
+				}
+				i = 0;
+				for (PaintingInfo info : EdenPaintings.getPaintings()) {
+					EdenPainting painting = new EdenPainting(level, wall.relative(side.getClockWise(), i++ * 3).relative(side), side);
+					painting.setPainting(info);
+					if (painting.survives() && level.addFreshEntity(painting)) hung++;
+					else LogUtils.getLogger().info("[eden] painting {} fits false on the {} side", info.getId(), side);
+				}
+			}
 			// the item, as a player uses it on the wall
 			var player = server.getPlayerList().getPlayers().get(0);
 			int count = player.getMainHandItem().getCount();
@@ -44,8 +61,19 @@ final class EdenPaintStep {
 
 	static void check(Minecraft mc) {
 		AABB box = mc.player.getBoundingBox().inflate(64);
-		int server = mc.getSingleplayerServer().getLevel(mc.level.dimension()).getEntitiesOfClass(EdenPainting.class, box).size();
-		int client = mc.level.getEntitiesOfClass(EdenPainting.class, box).size();
+		var paintings = mc.getSingleplayerServer().getLevel(mc.level.dimension()).getEntitiesOfClass(EdenPainting.class, box);
+		int server = paintings.size();
+		int client = 0;
+		for (EdenPainting painting : paintings) {
+			if (!(mc.level.getEntity(painting.getId()) instanceof EdenPainting seen)) {
+				LogUtils.getLogger().info("[eden] painting {} {} is not on the client", painting.getPainting().getId(), painting.getDirection());
+			} else if (seen.getPainting() != painting.getPainting() || seen.getDirection() != painting.getDirection() || seen.getBoundingBox().getCenter().distanceTo(painting.getBoundingBox().getCenter()) > 0.01
+				|| Math.abs(seen.getBoundingBox().getSize() - painting.getBoundingBox().getSize()) > 0.01) {
+				LogUtils.getLogger().info("[eden] painting {} differs: server {} {}, client {} {}", painting.getPainting().getId(), painting.getDirection(), painting.getBoundingBox(), seen.getDirection(), seen.getBoundingBox());
+			} else {
+				client++;
+			}
+		}
 		LogUtils.getLogger().info("[eden] PAINTINGS {}: hung {}, server {}, client {}", hung > 1 && hung == server && hung == client ? "OK" : "FAIL", hung, server, client);
 	}
 }

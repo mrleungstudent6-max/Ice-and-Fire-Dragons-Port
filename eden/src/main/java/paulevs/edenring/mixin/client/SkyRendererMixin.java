@@ -25,7 +25,7 @@ public class SkyRendererMixin {
 		info.cancel();
 		RenderTarget renderTarget = minecraft.getMainRenderTarget();
 		EdenSkyRenderer.render(EdenSkyRenderer.getSkyColor(minecraft.level, partialTicks), () -> RenderSystem.getDevice().createCommandEncoder()
-			.createRenderPass(() -> "Eden Ring sky", renderTarget.getColorTextureView(), OptionalInt.empty(), renderTarget.getDepthTextureView(), OptionalDouble.empty()));
+			.createRenderPass(renderTarget.getColorTexture(), OptionalInt.empty(), renderTarget.getDepthTexture(), OptionalDouble.empty()));
 	}
 
 	@Inject(method = {"renderSunriseAndSunset", "renderSunMoonAndStars", "renderDarkDisc"}, at = @At("HEAD"), cancellable = true)

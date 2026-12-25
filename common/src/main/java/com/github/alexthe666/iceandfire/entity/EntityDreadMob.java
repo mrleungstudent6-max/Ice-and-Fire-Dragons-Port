@@ -3,8 +3,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
 
 import net.minecraft.tags.EntityTypeTags;
 import com.github.alexthe666.iceandfire.entity.util.IDreadMob;
@@ -94,7 +92,7 @@ public class EntityDreadMob extends Monster implements IDreadMob {
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput compound) {
+    public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         if (this.getCommanderId() != null) {
             compound.store("CommanderUUID", UUIDUtil.CODEC, this.getCommanderId());
@@ -102,7 +100,7 @@ public class EntityDreadMob extends Monster implements IDreadMob {
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput compound) {
+    public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         UUID uuid;
         if (compound.read("CommanderUUID", UUIDUtil.CODEC).isPresent()) {

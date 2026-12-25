@@ -98,11 +98,23 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
     protected void renderBg(GuiGraphics ms, float partialTicks, int mouseX, int mouseY) {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, i, j, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
-        // 26.x: the book as the enchanting table draws it (1.21.1 set up its own projection and drew the model)
+        ms.blit(net.minecraft.client.renderer.RenderType::guiTextured, ENCHANTMENT_TABLE_GUI_TEXTURE, i, j, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
+        // the book as the enchanting table draws it
         float open = Mth.lerp(partialTicks, this.oOpen, this.open);
         float flip = Mth.lerp(partialTicks, this.oFlip, this.flip);
-        ms.submitBookModelRenderState(this.bookModel, ENCHANTMENT_TABLE_BOOK_TEXTURE, 40.0F, open, flip, i + 14, j + 14, i + 14 + 38, j + 14 + 31);
+        ms.flush();
+        com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
+        ms.pose().pushPose();
+        ms.pose().translate(i + 33.0F, j + 31.0F, 100.0F);
+        ms.pose().scale(-40.0F, 40.0F, 40.0F);
+        ms.pose().mulPose(com.mojang.math.Axis.XP.rotationDegrees(25.0F));
+        ms.pose().translate((1.0F - open) * 0.2F, (1.0F - open) * 0.1F, (1.0F - open) * 0.25F);
+        ms.pose().mulPose(com.mojang.math.Axis.YP.rotationDegrees(-(1.0F - open) * 90.0F - 90.0F));
+        ms.pose().mulPose(com.mojang.math.Axis.XP.rotationDegrees(180.0F));
+        this.bookModel.setupAnim(0.0F, Mth.clamp(Mth.frac(flip + 0.25F) * 1.6F - 0.3F, 0.0F, 1.0F), Mth.clamp(Mth.frac(flip + 0.75F) * 1.6F - 0.3F, 0.0F, 1.0F), open);
+        ms.drawSpecial(buffers -> this.bookModel.renderToBuffer(ms.pose(), buffers.getBuffer(this.bookModel.renderType(ENCHANTMENT_TABLE_BOOK_TEXTURE)), 15728880, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY));
+        ms.pose().popPose();
+        com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
         this.menu.getManuscriptAmount();
 
         for (int i1 = 0; i1 < 3; ++i1) {
@@ -110,7 +122,7 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
             int k1 = j1 + 20;
             int l1 = this.menu.getPossiblePages()[i1] == null ? -1 : this.menu.getPossiblePages()[i1].ordinal();//enchantment level
             if (l1 == -1) {
-                ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (185), 108, 19, 256, 256);
+                ms.blit(net.minecraft.client.renderer.RenderType::guiTextured, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (185), 108, 19, 256, 256);
             } else {
                 String s = "" + 3;
                 Font fontrenderer = this.minecraft.font;
@@ -131,24 +143,24 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
                         int l2 = mouseY - (j + 14 + 19 * i1);
                         int j3 = 0X9F988C;
                         if (k2 >= 0 && l2 >= 0 && k2 < 108 && l2 < 19) {
-                            ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (204), 108, 19, 256, 256);
+                            ms.blit(net.minecraft.client.renderer.RenderType::guiTextured, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (204), 108, 19, 256, 256);
                             j2 = 16777088;
                             j3 = 16777088;
                         } else {
-                            ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (166), 108, 19, 256, 256);
+                            ms.blit(net.minecraft.client.renderer.RenderType::guiTextured, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (166), 108, 19, 256, 256);
                         }
 
-                        ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1 + 1, j + 15 + 19 * i1, (float) (16 * i1), (float) (223), 16, 16, 256, 256);
-                        ms.pose().pushMatrix();
-                        ms.pose().translate((float) (width / 2F - 10), (float) (height / 2F - 83 + (1.0F - textScale) * 55));
-                        ms.pose().scale((float) (textScale), (float) (textScale));
+                        ms.blit(net.minecraft.client.renderer.RenderType::guiTextured, ENCHANTMENT_TABLE_GUI_TEXTURE, j1 + 1, j + 15 + 19 * i1, (float) (16 * i1), (float) (223), 16, 16, 256, 256);
+                        ms.pose().pushPose();
+                        ms.pose().translate((float) (width / 2F - 10), (float) (height / 2F - 83 + (1.0F - textScale) * 55), 0.0F);
+                        ms.pose().scale((float) (textScale), (float) (textScale), 1.0F);
                         ms.drawString(fontrenderer, s1, (int) (0), (int) (20 + 19 * i1), net.minecraft.util.ARGB.opaque(j2), false);
-                        ms.pose().popMatrix();
+                        ms.pose().popPose();
                         fontrenderer = this.minecraft.font;
                         ms.drawString(fontrenderer, s, (int) (k1 + 84 - fontrenderer.width(s)), (int) (j + 13 + 19 * i1 + 7), net.minecraft.util.ARGB.opaque(j3), true);
                     } else {
-                        ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (185), 108, 19, 256, 256);
-                        ms.blit(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_TABLE_GUI_TEXTURE, j1 + 1, j + 15 + 19 * i1, (float) (16 * i1), (float) (239), 16, 16, 256, 256);
+                        ms.blit(net.minecraft.client.renderer.RenderType::guiTextured, ENCHANTMENT_TABLE_GUI_TEXTURE, j1, j + 14 + 19 * i1, (float) (0), (float) (185), 108, 19, 256, 256);
+                        ms.blit(net.minecraft.client.renderer.RenderType::guiTextured, ENCHANTMENT_TABLE_GUI_TEXTURE, j1 + 1, j + 15 + 19 * i1, (float) (16 * i1), (float) (239), 16, 16, 256, 256);
                     }
                 }
             }
@@ -182,7 +194,7 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
 
                 // the original made this list and never drew it
                 if (!list.isEmpty()) {
-                    ms.setTooltipForNextFrame(this.minecraft.font, list, mouseX, mouseY);
+                    ms.renderTooltip(this.minecraft.font, list, mouseX, mouseY);
                 }
                 break;
             }

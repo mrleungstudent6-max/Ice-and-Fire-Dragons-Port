@@ -340,10 +340,9 @@ public final class Fuzz {
             d.setHovering(false);
         }
         safe("save and load", () -> {
-            var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess());
-            e.saveWithoutId(out);
+            var out = e.saveWithoutId(new net.minecraft.nbt.CompoundTag());
             Entity copy = type.create(level, EntitySpawnReason.LOAD);
-            copy.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+            copy.load(out);
             copy.discard();
         });
         if (e instanceof TamableAnimal t) {

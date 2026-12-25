@@ -1,7 +1,10 @@
 package paulevs.edenring.entities;
+import net.minecraft.nbt.CompoundTag;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -15,8 +18,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -73,7 +74,6 @@ public class EdenPainting extends HangingEntity {
 
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
-		super.defineSynchedData(builder);
 		builder.define(DATA_RAW_ID, 0);
 	}
 
@@ -109,14 +109,14 @@ public class EdenPainting extends HangingEntity {
 	}
 
 	@Override
-	protected void addAdditionalSaveData(ValueOutput output) {
+	public void addAdditionalSaveData(CompoundTag output) {
 		super.addAdditionalSaveData(output);
 		output.putString("PaintingInfo", getPainting().getId().toString());
 		output.putInt("Facing", getDirection().get2DDataValue());
 	}
 
 	@Override
-	protected void readAdditionalSaveData(ValueInput input) {
+	public void readAdditionalSaveData(CompoundTag input) {
 		super.readAdditionalSaveData(input);
 		ResourceLocation id = ResourceLocation.tryParse(input.getStringOr("PaintingInfo", ""));
 		PaintingInfo info = id == null ? null : EdenPaintings.getPainting(id);
@@ -140,5 +140,22 @@ public class EdenPainting extends HangingEntity {
 	@Override
 	public void playPlacementSound() {
 		playSound(SoundEvents.PAINTING_PLACE, 1.0F, 1.0F);
+	}
+
+	// as the game's own painting: the client gets the block and the side, not the middle of the painting, which is another block when it is 2 wide or high
+	@Override
+	public Vec3 trackingPosition() {
+		return Vec3.atLowerCornerOf(getPos());
+	}
+
+	@Override
+	public Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity serverEntity) {
+		return new ClientboundAddEntityPacket(this, getDirection().get3DDataValue(), getPos());
+	}
+
+	@Override
+	public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+		super.recreateFromPacket(packet);
+		setDirection(Direction.from3DDataValue(packet.getData()));
 	}
 }

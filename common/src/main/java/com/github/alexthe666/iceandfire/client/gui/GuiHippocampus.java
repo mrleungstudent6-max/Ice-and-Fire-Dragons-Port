@@ -46,12 +46,12 @@ public class GuiHippocampus extends AbstractContainerScreen<HippocampusContainer
     protected void renderBg(GuiGraphics pGuiGraphics, float partialTicks, int mouseX, int mouseY) {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
+        pGuiGraphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, TEXTURE, i, j, (float) (0), (float) (0), this.imageWidth, this.imageHeight, 256, 256);
         Entity entity = IceAndFire.PROXY.getReferencedMob();
         if (entity instanceof EntityHippocampus) {
             EntityHippocampus hippo = (EntityHippocampus) entity;
             if (hippo.isChested()) {
-                pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i + 79, j + 17, (float) (0), (float) (this.imageHeight), 5 * 18, 54, 256, 256);
+                pGuiGraphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, TEXTURE, i + 79, j + 17, (float) (0), (float) (this.imageHeight), 5 * 18, 54, 256, 256);
             }
             GuiEntityRenderUtil.renderEntityFollowsMouse(pGuiGraphics,i + 51, j + 60, 17, i + 51 - this.mousePosx, j + 75 - 50 - this.mousePosY,
                 hippo);

@@ -78,8 +78,8 @@ final class NetTestFlight {
             check("the client stayed until the end", false, "left at tick " + ticks);
         }
         IceAndFire.LOGGER.info("[nettest] server DONE, failed checks: {}", fails);
-        if (player.level().getServer().isDedicatedServer()) {
-            player.level().getServer().halt(false);
+        if (player.serverLevel().getServer().isDedicatedServer()) {
+            player.serverLevel().getServer().halt(false);
         }
     }
 
@@ -146,7 +146,7 @@ final class NetTestFlight {
             return;
         }
         ticks++;
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         if (ticks == 40) {
             player.setGameMode(GameType.CREATIVE);
             player.getAbilities().flying = true;

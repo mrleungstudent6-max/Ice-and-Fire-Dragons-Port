@@ -6,6 +6,7 @@ import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.CloudStatus;
@@ -41,8 +42,9 @@ public final class EdenSprites {
 			ResourceLocation texture = EdenRing.makeID("textures/environment/" + name + ".png");
 			RenderPipeline pipeline = RenderPipeline.builder()
 				.withLocation(EdenRing.makeID("pipeline/" + name))
-			.withUniform("Projection", UniformType.UNIFORM_BUFFER)
-			.withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+			.withUniform("ProjMat", UniformType.MATRIX4X4)
+			.withUniform("ModelViewMat", UniformType.MATRIX4X4)
+			.withUniform("ColorModulator", UniformType.VEC4)
 				.withSampler("Sampler0")
 				.withVertexShader("core/position_tex_color")
 				.withFragmentShader("core/position_tex_color")
@@ -52,7 +54,7 @@ public final class EdenSprites {
 				.withBlend(BlendFunction.TRANSLUCENT)
 				.build();
 			plain = RenderType.create("edenring_" + name, 1536, false, true, pipeline, RenderType.CompositeState.builder()
-				.setTextureState(new RenderStateShard.TextureStateShard(texture, false)).createCompositeState(false));
+				.setTextureState(new RenderStateShard.TextureStateShard(texture, net.minecraft.util.TriState.FALSE, false)).createCompositeState(false));
 			ordered = RenderType.entityTranslucentEmissive(texture);
 		}
 
@@ -63,6 +65,8 @@ public final class EdenSprites {
 
 	public static void init() {
 		WorldRenderEvents.AFTER_TRANSLUCENT.register(EdenSprites::submit);
+		// not the clouds of the game, these are the islands' own (since 1.21.6 the dimension type says so)
+		DimensionRenderingRegistry.registerCloudRenderer(EdenRing.EDEN_RING_KEY, context -> {});
 	}
 
 	private static void submit(WorldRenderContext context) {
