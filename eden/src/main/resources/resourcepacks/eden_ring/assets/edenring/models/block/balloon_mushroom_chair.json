@@ -1,0 +1,6 @@
+{
+  "parent": "edenring:block/shape/chair",
+  "textures": {
+    "texture": "edenring:block/balloon_mushroom_planks"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "slab",
+  "key": {
+    "#": "edenring:brain_tree_planks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "edenring:brain_tree_slab",
+    "count": 6
+  }
+}

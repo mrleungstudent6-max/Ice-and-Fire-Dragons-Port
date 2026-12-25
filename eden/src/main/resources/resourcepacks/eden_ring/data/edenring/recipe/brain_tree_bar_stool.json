@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "bar_stool",
+  "key": {
+    "#": "edenring:brain_tree_slab",
+    "I": "minecraft:stick"
+  },
+  "pattern": [
+    "##",
+    "II",
+    "II"
+  ],
+  "result": {
+    "id": "edenring:brain_tree_bar_stool"
+  }
+}

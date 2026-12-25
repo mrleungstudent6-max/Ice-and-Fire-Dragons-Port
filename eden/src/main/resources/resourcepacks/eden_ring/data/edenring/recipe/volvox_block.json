@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "edenring:volvox_block_dense"
+  ],
+  "result": {
+    "count": 4,
+    "id": "edenring:volvox_block"
+  }
+}

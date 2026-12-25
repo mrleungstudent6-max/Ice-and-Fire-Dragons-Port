@@ -45,6 +45,9 @@ public final class IceAndFireFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         FabricConfig.load(ConfigHolder.CLIENT_SPEC, "client");
+        if (!paulevs.edenring.ModParts.ICE_AND_FIRE) {
+            return; // content = "eden_ring"
+        }
         CommonProxy.onConfigLoaded(true);
         FabricPlatform.clientSender = ClientPlayNetworking::send;
         registerClientPackets();

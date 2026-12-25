@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    [
+      "edenring:auritis_log",
+      "edenring:auritis_bark",
+      "edenring:auritis_stripped_log",
+      "edenring:auritis_stripped_bark"
+    ]
+  ],
+  "result": {
+    "id": "edenring:auritis_planks",
+    "count": 4
+  }
+}

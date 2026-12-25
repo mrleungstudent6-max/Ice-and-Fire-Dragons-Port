@@ -136,6 +136,9 @@ final class FabricConfig {
     private static List<String> write(ConfigSpec spec) {
         List<String> lines = new ArrayList<>();
         String section = null;
+        if (spec == com.github.alexthe666.iceandfire.config.ConfigHolder.SERVER_SPEC) {
+            lines.addAll(paulevs.edenring.ModParts.configLines());
+        }
         for (ConfigSpec.ConfigValue<?> value : spec.values()) {
             List<String> path = value.path();
             String valueSection = String.join(".", path.subList(0, path.size() - 1).stream().map(FabricConfig::quote).toList());

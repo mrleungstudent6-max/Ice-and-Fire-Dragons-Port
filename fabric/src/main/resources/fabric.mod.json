@@ -2,22 +2,22 @@
   "schemaVersion": 1,
   "id": "${mod_id}",
   "version": "${version}",
-  "name": "${mod_name}",
+  "name": "Ice and Fire + Eden Ring",
   "description": "${mod_description}",
-  "authors": ["Alexthe666", "TheBv", "Vladeezyy"],
+  "authors": ["Alexthe666", "TheBv", "Vladeezyy", "paulevs (Eden Ring)", "Erzekawek (Eden Ring Reforked)"],
   "contact": {
     "sources": "${mod_sources}",
     "issues": "${mod_issues}"
   },
-  "license": "${license}",
+  "license": ["${license}", "MIT"],
   "icon": "assets/iceandfire/textures/logo.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.vladeezyy.iceandfire.fabric.IceAndFireFabric"],
-    "client": ["dev.vladeezyy.iceandfire.fabric.IceAndFireFabricClient"],
+    "main": ["dev.vladeezyy.iceandfire.fabric.IceAndFireFabric", "paulevs.edenring.EdenRing"],
+    "client": ["dev.vladeezyy.iceandfire.fabric.IceAndFireFabricClient", "paulevs.edenring.client.EdenRingClient"],
     "jei_mod_plugin": ["com.github.alexthe666.iceandfire.compat.jei.IceAndFireJEIPlugin"]
   },
-  "mixins": ["iceandfire.fabric.mixins.json", "iceandfire.mixins.json"],
+  "mixins": ["iceandfire.fabric.mixins.json", "iceandfire.mixins.json", "edenring.mixins.json"],
   "accessWidener": "iceandfire.accesswidener",
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
