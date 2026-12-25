@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "edenring:gravilite_block",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    " I ",
+    "I#I",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "edenring:gravilite_lamp"
+  }
+}

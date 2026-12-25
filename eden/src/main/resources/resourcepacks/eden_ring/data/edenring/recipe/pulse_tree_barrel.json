@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "barrel",
+  "key": {
+    "#": "edenring:pulse_tree_planks",
+    "S": "edenring:pulse_tree_slab"
+  },
+  "pattern": [
+    "#S#",
+    "# #",
+    "#S#"
+  ],
+  "result": {
+    "id": "edenring:pulse_tree_barrel"
+  }
+}

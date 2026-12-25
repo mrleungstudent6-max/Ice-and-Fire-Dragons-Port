@@ -1,0 +1,6 @@
+{
+  "parent": "edenring:block/shape/tint_cube",
+  "textures": {
+    "texture": "edenring:block/volvox_block"
+  }
+}

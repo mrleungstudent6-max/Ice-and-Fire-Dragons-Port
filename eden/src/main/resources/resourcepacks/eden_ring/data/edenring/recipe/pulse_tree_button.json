@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "button",
+  "ingredients": [
+    "edenring:pulse_tree_planks"
+  ],
+  "result": {
+    "id": "edenring:pulse_tree_button"
+  }
+}

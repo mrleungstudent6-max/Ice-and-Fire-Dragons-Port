@@ -1,0 +1,20 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "up": "false"
+      },
+      "apply": {
+        "model": "edenring:block/aquatus_roots_down"
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "edenring:block/aquatus_roots_up"
+      }
+    }
+  ]
+}

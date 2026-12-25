@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "sign",
+  "key": {
+    "#": "edenring:auritis_planks",
+    "I": "minecraft:stick"
+  },
+  "pattern": [
+    "###",
+    "###",
+    " I "
+  ],
+  "result": {
+    "id": "edenring:auritis_sign",
+    "count": 3
+  }
+}
