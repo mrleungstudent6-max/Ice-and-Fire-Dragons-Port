@@ -1,5 +1,7 @@
 package paulevs.edenring.client.environment.renderers;
 
+import java.util.function.Supplier;
+import java.util.ArrayList;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -145,7 +147,17 @@ public final class EdenSkyRenderer {
 		}
 	}
 
-	public static void render(int skyColor, RenderPass pass) {
+	/** Nothing can be uploaded while a pass is open, the transforms neither: first collect, then draw */
+	public static void render(int skyColor, Supplier<RenderPass> open) {
+		DRAWS.clear();
+		collect(skyColor);
+		if (DRAWS.isEmpty()) return;
+		try (RenderPass pass = open.get()) {
+			DRAWS.forEach(draw -> draw(pass, draw));
+		}
+	}
+
+	private static void collect(int skyColor) {
 		if (!EdenRingClient.CLIENT_CONFIG.renderSky() || background == null) return;
 
 		double py = playerY;
@@ -160,54 +172,52 @@ public final class EdenSkyRenderer {
 		float skyB = Mth.lerp(skyBlend, ARGB.blueFloat(skyColor) * 0.5F, 0);
 
 		PoseStack poseStack = new PoseStack();
-		pass.pushDebugGroup(() -> "Eden Ring sky");
-		draw(pass, BACKGROUND, null, background, poseStack, skyR, skyG, skyB, 1.0F);
+		draw(BACKGROUND, null, background, poseStack, skyR, skyG, skyB, 1.0F);
 
 		// Nebulas and stars
 		poseStack.pushPose();
 		poseStack.mulPose(Axis.XP.rotation(-0.4F));
 		poseStack.mulPose(Axis.YP.rotation((float) Math.PI * 0.5F - dayTime * (float) Math.PI * 2.0F));
-		draw(pass, TRANSLUCENT, STARS, stars, poseStack, 1.0F, 1.0F, 1.0F, skyBlend * 0.25F + 0.75F);
+		draw(TRANSLUCENT, STARS, stars, poseStack, 1.0F, 1.0F, 1.0F, skyBlend * 0.25F + 0.75F);
 		float nebulaBlend = skyBlend * 0.75F + 0.25F;
-		draw(pass, TRANSLUCENT, NEBULA1, nebula1, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend * 0.15F);
-		draw(pass, TRANSLUCENT, NEBULA2, nebula2, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend * 0.15F);
-		draw(pass, TRANSLUCENT, HORIZON, horizon, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend);
+		draw(TRANSLUCENT, NEBULA1, nebula1, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend * 0.15F);
+		draw(TRANSLUCENT, NEBULA2, nebula2, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend * 0.15F);
+		draw(TRANSLUCENT, HORIZON, horizon, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend);
 
 		// Sun
 		poseStack.mulPose(Axis.ZP.rotation((float) Math.PI * 0.5F));
-		draw(pass, TRANSLUCENT, SUN_FADE, sunFade, poseStack, skyR, skyG, skyB, 1.0F);
+		draw(TRANSLUCENT, SUN_FADE, sunFade, poseStack, skyR, skyG, skyB, 1.0F);
 		float color = Math.clamp((float) Math.cos(dayTime * Math.PI * 2) * 1.1F, 0.3F, 1.0F);
-		draw(pass, ADDITIVE, SUN, sun, poseStack, 1.0F, color, color, 1.0F);
+		draw(ADDITIVE, SUN, sun, poseStack, 1.0F, color, color, 1.0F);
 		poseStack.popPose();
 
 		// Rings, behind the planet
 		poseStack.pushPose();
 		poseStack.translate(0, 0, -100);
 		poseStack.mulPose(Axis.XP.rotation(angle));
-		draw(pass, TRANSLUCENT, RINGS_SOFT_TEXTURE, rings, poseStack, 1.0F, 1.0F, 1.0F, 1.0F);
+		draw(TRANSLUCENT, RINGS_SOFT_TEXTURE, rings, poseStack, 1.0F, 1.0F, 1.0F, 1.0F);
 		poseStack.popPose();
 
-		renderMoons(pass, poseStack, false);
+		renderMoons(poseStack, false);
 
 		poseStack.pushPose();
 		poseStack.translate(0, 0, -100);
-		draw(pass, TRANSLUCENT, PLANET_TEXTURE, planet, poseStack, 1.0F, 1.0F, 1.0F, 1.0F);
+		draw(TRANSLUCENT, PLANET_TEXTURE, planet, poseStack, 1.0F, 1.0F, 1.0F, 1.0F);
 		poseStack.popPose();
 
-		renderMoons(pass, poseStack, true);
+		renderMoons(poseStack, true);
 
 		// Rings, in front of the planet
 		if (py > 0) {
 			poseStack.pushPose();
 			poseStack.translate(0, 0, -100);
 			poseStack.mulPose(Axis.XP.rotation(angle));
-			draw(pass, TRANSLUCENT, RINGS_TEXTURE, ringsFront, poseStack, 1.0F, 1.0F, 1.0F, py > 0.5F ? 0.5F : (float) py);
+			draw(TRANSLUCENT, RINGS_TEXTURE, ringsFront, poseStack, 1.0F, 1.0F, 1.0F, py > 0.5F ? 0.5F : (float) py);
 			poseStack.popPose();
 		}
-		pass.popDebugGroup();
 	}
 
-	private static void renderMoons(RenderPass pass, PoseStack poseStack, boolean front) {
+	private static void renderMoons(PoseStack poseStack, boolean front) {
 		int frame = Math.clamp((int) (dayTime * 12 + 0.5F), 0, MOON_FRAMES - 1);
 		for (MoonInfo info : MOONS) {
 			double position = info.orbitState + dayTime * info.speed;
@@ -218,30 +228,38 @@ public final class EdenSkyRenderer {
 			poseStack.translate(offset1 * (70 + info.orbitRadius), offset1 * info.orbitAngle, offset2 * info.orbitRadius - 100);
 			poseStack.scale(info.size, info.size, info.size);
 			Vector3f color = info.color;
-			draw(pass, TRANSLUCENT, MOON_TEXTURE, moon, frame * 4, 6, poseStack, color.x(), color.y(), color.z(), 1.0F);
+			draw(TRANSLUCENT, MOON_TEXTURE, moon, frame * 4, 6, poseStack, color.x(), color.y(), color.z(), 1.0F);
 			poseStack.popPose();
 		}
 	}
 
-	private static void draw(RenderPass pass, RenderPipeline pipeline, Identifier texture, Buffer buffer, PoseStack poseStack, float r, float g, float b, float a) {
-		draw(pass, pipeline, texture, buffer, 0, buffer.indices, poseStack, r, g, b, a);
+	private static void draw(RenderPipeline pipeline, Identifier texture, Buffer buffer, PoseStack poseStack, float r, float g, float b, float a) {
+		draw(pipeline, texture, buffer, 0, buffer.indices, poseStack, r, g, b, a);
 	}
 
-	private static void draw(RenderPass pass, RenderPipeline pipeline, Identifier texture, Buffer buffer, int baseVertex, int indices, PoseStack poseStack, float r, float g, float b, float a) {
+	private static void draw(RenderPipeline pipeline, Identifier texture, Buffer buffer, int baseVertex, int indices, PoseStack poseStack, float r, float g, float b, float a) {
 		RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
 		GpuBuffer indexBuffer = quads.getBuffer(indices);
 		Matrix4f matrix = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(poseStack.last().pose());
 		GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(matrix, new Vector4f(r, g, b, a), new Vector3f(), new Matrix4f());
-		pass.setPipeline(pipeline);
+		DRAWS.add(new Draw(pipeline, transforms, texture, buffer.vertices, indexBuffer, quads.type(), baseVertex, indices));
+	}
+
+	private record Draw(RenderPipeline pipeline, GpuBufferSlice transforms, Identifier texture, GpuBuffer vertices, GpuBuffer indexBuffer, VertexFormat.IndexType indexType, int baseVertex, int indices) {}
+
+	private static final List<Draw> DRAWS = new ArrayList<>();
+
+	private static void draw(RenderPass pass, Draw draw) {
+		pass.setPipeline(draw.pipeline);
 		RenderSystem.bindDefaultUniforms(pass);
-		pass.setUniform("DynamicTransforms", transforms);
-		if (texture != null) {
-			AbstractTexture handle = Minecraft.getInstance().getTextureManager().getTexture(texture);
+		pass.setUniform("DynamicTransforms", draw.transforms);
+		if (draw.texture != null) {
+			AbstractTexture handle = Minecraft.getInstance().getTextureManager().getTexture(draw.texture);
 			pass.bindTexture("Sampler0", handle.getTextureView(), handle.getSampler());
 		}
-		pass.setVertexBuffer(0, buffer.vertices);
-		pass.setIndexBuffer(indexBuffer, quads.type());
-		pass.drawIndexed(baseVertex, 0, indices, 1);
+		pass.setVertexBuffer(0, draw.vertices);
+		pass.setIndexBuffer(draw.indexBuffer, draw.indexType);
+		pass.drawIndexed(draw.baseVertex, 0, draw.indices, 1);
 	}
 
 	private static Buffer build(Consumer<BufferBuilder> maker) {

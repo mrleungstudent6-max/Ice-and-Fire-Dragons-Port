@@ -2,7 +2,6 @@ package paulevs.edenring.mixin.client;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.RenderPass;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -30,10 +29,8 @@ public class SkyRendererMixin {
 		if (!EdenSkyRenderer.isActive()) return;
 		info.cancel();
 		RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
-		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
-				.createRenderPass(() -> "Eden Ring sky", renderTarget.getColorTextureView(), OptionalInt.empty(), renderTarget.getDepthTextureView(), OptionalDouble.empty())) {
-			EdenSkyRenderer.render(skyColor, pass);
-		}
+		EdenSkyRenderer.render(skyColor, () -> RenderSystem.getDevice().createCommandEncoder()
+			.createRenderPass(() -> "Eden Ring sky", renderTarget.getColorTextureView(), OptionalInt.empty(), renderTarget.getDepthTextureView(), OptionalDouble.empty()));
 	}
 
 	@Inject(method = {"renderSunriseAndSunset", "renderSunMoonAndStars", "renderDarkDisc"}, at = @At("HEAD"), cancellable = true)

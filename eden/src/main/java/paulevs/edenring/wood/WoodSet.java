@@ -1,5 +1,6 @@
 package paulevs.edenring.wood;
 
+import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
 import paulevs.edenring.EdenRing;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -54,7 +55,7 @@ public class WoodSet {
 	public WoodSet(String name, MapColor woodColor, MapColor planksColor, boolean metal) {
 		this.name = name;
 		BlockSetType set = BlockSetType.OAK;
-		this.type = new WoodType(EdenRing.makeID(name).toString(), set);
+		this.type = WoodTypeBuilder.copyOf(WoodType.OAK).register(EdenRing.makeID(name), set);
 
 		Supplier<Properties> bark = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_LOG).explosionResistance(3.0F).mapColor(woodColor);
 		Supplier<Properties> base = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_PLANKS).mapColor(planksColor);
