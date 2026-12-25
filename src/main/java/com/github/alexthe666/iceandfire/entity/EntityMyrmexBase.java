@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.citadel.animation.Animation;
 import com.github.alexthe666.iceandfire.citadel.animation.AnimationHandler;
 import com.github.alexthe666.iceandfire.citadel.animation.IAnimatedEntity;
@@ -32,7 +33,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -114,7 +115,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
         return blockState.is(net.minecraft.tags.TagKey.create(net.minecraft.core.Registry.BLOCK_REGISTRY, IafTagRegistry.MYRMEX_HARVESTABLES));
     }
 
-    public static int getRandomCaste(Level world, RandomSource random, boolean royal) {
+    public static int getRandomCaste(Level world, Random random, boolean royal) {
         float rand = random.nextFloat();
         if (royal) {
             if (rand > 0.9) {
@@ -171,7 +172,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
     }
 
     @Override
-    public int getExperienceReward() {
+    public int getExperienceReward(Player player) {
         return (this.getCasteImportance() * 7) + this.level.random.nextInt(3);
     }
 
@@ -497,19 +498,19 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
             }
         }
         if (this.getHive() == null) {
-            player.displayClientMessage(Component.translatable("myrmex.message.null_hive"), true);
+            player.displayClientMessage(new TranslatableComponent("myrmex.message.null_hive"), true);
 
         } else {
             if (staffUUID != null && staffUUID.equals(this.getHive().hiveUUID)) {
-                player.displayClientMessage(Component.translatable("myrmex.message.staff_already_set"), true);
+                player.displayClientMessage(new TranslatableComponent("myrmex.message.staff_already_set"), true);
             } else {
                 this.getHive().setWorld(this.level);
                 EntityMyrmexQueen queen = this.getHive().getQueen();
                 BlockPos center = this.getHive().getCenterGround();
                 if (queen != null && queen.hasCustomName()) {
-                    player.displayClientMessage(Component.translatable("myrmex.message.staff_set_named", queen.getName(), center.getX(), center.getY(), center.getZ()), true);
+                    player.displayClientMessage(new TranslatableComponent("myrmex.message.staff_set_named", queen.getName(), center.getX(), center.getY(), center.getZ()), true);
                 } else {
-                    player.displayClientMessage(Component.translatable("myrmex.message.staff_set_unnamed", center.getX(), center.getY(), center.getZ()), true);
+                    player.displayClientMessage(new TranslatableComponent("myrmex.message.staff_set_unnamed", center.getX(), center.getY(), center.getZ()), true);
                 }
                 itemstack.getTag().putUUID("HiveUUID", this.getHive().hiveUUID);
             }

@@ -1,7 +1,7 @@
 package paulevs.edenring.blocks;
 import paulevs.edenring.lib.P;
 import paulevs.edenring.lib.BaseBlockNotFull;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 
 import com.google.common.collect.Maps;
 import net.fabricmc.api.EnvType;

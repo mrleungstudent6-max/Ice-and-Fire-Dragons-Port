@@ -15,8 +15,11 @@ import java.util.Optional;
 
 public class SymbioticMoldBlock extends CeilPlantBlock {
 	public SymbioticMoldBlock(int emission) {
-		super(P.copy(Blocks.WARPED_ROOTS).lightLevel(state -> emission).offsetType(OffsetType.NONE));
+		super(P.copy(Blocks.WARPED_ROOTS).lightLevel(state -> emission));
 	}
-	
-	
+
+	@Override
+	public OffsetType getOffsetType() {
+		return OffsetType.NONE;
+	}
 }

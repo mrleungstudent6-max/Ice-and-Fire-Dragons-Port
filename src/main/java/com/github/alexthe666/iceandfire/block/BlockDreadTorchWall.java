@@ -5,7 +5,7 @@ import com.github.alexthe666.iceandfire.enums.EnumParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.WallTorchBlock;
@@ -30,7 +30,7 @@ public class BlockDreadTorchWall extends WallTorchBlock implements IDreadBlock {
     }
 
     @Override
-    public void animateTick(BlockState stateIn, @NotNull Level worldIn, BlockPos pos, @NotNull RandomSource rand) {
+    public void animateTick(BlockState stateIn, @NotNull Level worldIn, BlockPos pos, @NotNull Random rand) {
         Direction direction = stateIn.getValue(FACING);
         double d0 = (double) pos.getX() + 0.5D;
         double d1 = (double) pos.getY() + 0.7D;

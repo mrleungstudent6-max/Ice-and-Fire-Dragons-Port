@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityStoneStatue;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
@@ -35,7 +36,7 @@ public class ItemStoneStatue extends Item {
             String id = stack.getTag().getString("IAFStoneStatueEntityID");
             if (EntityType.byString(id).orElse(null) != null) {
                 EntityType type = EntityType.byString(id).orElse(null);
-                MutableComponent untranslated = isPlayer ? Component.translatable("entity.minecraft.player") : Component.translatable(type.getDescriptionId());
+                MutableComponent untranslated = isPlayer ? new TranslatableComponent("entity.minecraft.player") : new TranslatableComponent(type.getDescriptionId());
                 tooltip.add(untranslated.withStyle(ChatFormatting.GRAY));
             }
         }

@@ -1,31 +1,30 @@
 package com.github.alexthe666.iceandfire.recipe;
 
-import com.github.alexthe666.iceandfire.IceAndFire;
-import net.minecraft.core.Registry;
 import net.minecraft.world.level.block.entity.BannerPattern;
-import com.github.alexthe666.iceandfire.forge.registries.DeferredRegister;
-import com.github.alexthe666.iceandfire.forge.registries.RegistryObject;
 
+/** Banner patterns are an enum in this version: BannerPatternMixin adds the constants, with the names of the original. */
 public class IafBannerPatterns {
-    public static final DeferredRegister<BannerPattern> BANNERS = DeferredRegister.create(Registry.BANNER_PATTERN_REGISTRY, IceAndFire.MODID);
-    public static final RegistryObject<BannerPattern> PATTERN_FIRE = BANNERS.register("fire", () -> new BannerPattern("iaf_fire"));
-    public static final RegistryObject<BannerPattern> PATTERN_ICE = BANNERS.register("ice", () -> new BannerPattern("iaf_ice"));
-    public static final RegistryObject<BannerPattern> PATTERN_LIGHTNING = BANNERS.register("lightning", () -> new BannerPattern("iaf_lightning"));
-    public static final RegistryObject<BannerPattern> PATTERN_FIRE_HEAD = BANNERS.register("fire_head", () -> new BannerPattern("iaf_fire_head"));
-    public static final RegistryObject<BannerPattern> PATTERN_ICE_HEAD = BANNERS.register("ice_head", () -> new BannerPattern("iaf_ice_head"));
-    public static final RegistryObject<BannerPattern> PATTERN_LIGHTNING_HEAD = BANNERS.register("lightning_head", () -> new BannerPattern("iaf_lightning_head"));
-    public static final RegistryObject<BannerPattern> PATTERN_AMPHITHERE = BANNERS.register("amphithere", () -> new BannerPattern("iaf_amphithere"));
-    public static final RegistryObject<BannerPattern> PATTERN_BIRD = BANNERS.register("bird", () -> new BannerPattern("iaf_bird"));
-    public static final RegistryObject<BannerPattern> PATTERN_EYE = BANNERS.register("eye", () -> new BannerPattern("iaf_eye"));
-    public static final RegistryObject<BannerPattern> PATTERN_FAE = BANNERS.register("fae", () -> new BannerPattern("iaf_fae"));
-    public static final RegistryObject<BannerPattern> PATTERN_FEATHER = BANNERS.register("feather", () -> new BannerPattern("iaf_feather"));
-    public static final RegistryObject<BannerPattern> PATTERN_GORGON = BANNERS.register("gorgon", () -> new BannerPattern("iaf_gorgon"));
-    public static final RegistryObject<BannerPattern> PATTERN_HIPPOCAMPUS = BANNERS.register("hippocampus", () -> new BannerPattern("iaf_hippocampus"));
-    public static final RegistryObject<BannerPattern> PATTERN_HIPPOGRYPH_HEAD = BANNERS.register("hippogryph_head", () -> new BannerPattern("iaf_hippogryph_head"));
-    public static final RegistryObject<BannerPattern> PATTERN_MERMAID = BANNERS.register("mermaid", () -> new BannerPattern("iaf_mermaid"));
-    public static final RegistryObject<BannerPattern> PATTERN_SEA_SERPENT = BANNERS.register("sea_serpent", () -> new BannerPattern("iaf_sea_serpent"));
-    public static final RegistryObject<BannerPattern> PATTERN_TROLL = BANNERS.register("troll", () -> new BannerPattern("iaf_troll"));
-    public static final RegistryObject<BannerPattern> PATTERN_WEEZER = BANNERS.register("weezer", () -> new BannerPattern("iaf_weezer"));
-    public static final RegistryObject<BannerPattern> PATTERN_DREAD = BANNERS.register("dread", () -> new BannerPattern("iaf_dread"));
+    public static final BannerPattern PATTERN_FIRE = get("fire");
+    public static final BannerPattern PATTERN_ICE = get("ice");
+    public static final BannerPattern PATTERN_LIGHTNING = get("lightning");
+    public static final BannerPattern PATTERN_FIRE_HEAD = get("fire_head");
+    public static final BannerPattern PATTERN_ICE_HEAD = get("ice_head");
+    public static final BannerPattern PATTERN_LIGHTNING_HEAD = get("lightning_head");
+    public static final BannerPattern PATTERN_AMPHITHERE = get("amphithere");
+    public static final BannerPattern PATTERN_BIRD = get("bird");
+    public static final BannerPattern PATTERN_EYE = get("eye");
+    public static final BannerPattern PATTERN_FAE = get("fae");
+    public static final BannerPattern PATTERN_FEATHER = get("feather");
+    public static final BannerPattern PATTERN_GORGON = get("gorgon");
+    public static final BannerPattern PATTERN_HIPPOCAMPUS = get("hippocampus");
+    public static final BannerPattern PATTERN_HIPPOGRYPH_HEAD = get("hippogryph_head");
+    public static final BannerPattern PATTERN_MERMAID = get("mermaid");
+    public static final BannerPattern PATTERN_SEA_SERPENT = get("sea_serpent");
+    public static final BannerPattern PATTERN_TROLL = get("troll");
+    public static final BannerPattern PATTERN_WEEZER = get("weezer");
+    public static final BannerPattern PATTERN_DREAD = get("dread");
 
+    private static BannerPattern get(String name) {
+        return BannerPattern.valueOf("ICEANDFIRE_" + name.toUpperCase(java.util.Locale.ROOT));
+    }
 }

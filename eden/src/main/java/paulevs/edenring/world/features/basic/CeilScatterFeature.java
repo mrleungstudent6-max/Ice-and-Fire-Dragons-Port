@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 
@@ -15,7 +15,7 @@ public abstract class CeilScatterFeature extends EdenFeature {
 	public boolean place(Context featurePlaceContext) {
 		WorldGenLevel level = featurePlaceContext.level();
 		BlockPos center = featurePlaceContext.origin();
-		RandomSource random = featurePlaceContext.random();
+		Random random = featurePlaceContext.random();
 		Biome biome = level.getBiome(center).value();
 		
 		MutableBlockPos pos = center.mutable();
@@ -50,5 +50,5 @@ public abstract class CeilScatterFeature extends EdenFeature {
 		
 		return true;
 	}
-	protected abstract void generate(WorldGenLevel level, MutableBlockPos pos, RandomSource random);
+	protected abstract void generate(WorldGenLevel level, MutableBlockPos pos, Random random);
 }

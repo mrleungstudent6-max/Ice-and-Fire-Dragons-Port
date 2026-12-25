@@ -5,7 +5,7 @@ import paulevs.edenring.lib.MHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GrassBlock;
@@ -18,7 +18,7 @@ public class AquatusFeature extends EdenFeature {
 	public boolean place(Context featurePlaceContext) {
 		WorldGenLevel level = featurePlaceContext.level();
 		BlockPos center = featurePlaceContext.origin();
-		RandomSource random = featurePlaceContext.random();
+		Random random = featurePlaceContext.random();
 		
 		int side = MHelper.randRange(1, 3, random);
 		int min = -(side >> 1);

@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -68,7 +68,7 @@ public class AquatusRootsBlock extends BaseBlockNotFull {
 
 	
 	@Override
-	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource) {
+	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random randomSource) {
 		if (state.getValue(UP)) {
 			return;
 		}

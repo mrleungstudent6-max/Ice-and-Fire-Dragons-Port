@@ -1,13 +1,13 @@
-# Ice and Fire 2.1.13：Fabric 1.19.2 移植
+# Ice and Fire 2.1.13：Fabric 1.18.2 移植
 
-由原版 Forge 1.19.2 source（`1.19.2` branch，commit `4cc2df4c2`）直接移植。目標係原版行為：生物、數值、AI、生成、配方、設定檔都沿用原版程式碼同資料。
+由呢個 fork 嘅 Fabric 1.19.2 移植（原版 Forge `1.19.2` branch，commit `4cc2df4c2`）轉做 1.18.2，寫法參考原版 Forge 1.18.2 source（commit `02b2922`）。功能以較新嘅 1.19.2 為準。目標係原版行為：生物、數值、AI、生成、配方、設定檔都沿用原版程式碼同資料。
 
 ## 安裝
 
-- Minecraft 1.19.2、Java 17 或以上、Fabric Loader 0.16.14 或以上、Fabric API（用 0.77.0+1.19.2 測試）
+- Minecraft 1.18.2、Java 17 或以上、Fabric Loader 0.16.14 或以上、Fabric API（用 0.77.0+1.18.2 測試）
 - 一個 JAR 就夠：Citadel（只限用到嘅部分）同 Forge Config API Port 已經包埋，**唔使**另外裝
 - Server 同每個玩家都要裝
-- JEI 係可選（用 11.81.0.1103 測試）；要 Fabric Loader 0.19.4 或以上
+- JEI 係可選（用 10.81.0.1029 測試）；要 Fabric Loader 0.19.4 或以上
 - 設定檔同 Forge 版一樣：`config/iceandfire-common.toml`、`config/iceandfire-client.toml`，可以直接搬過嚟
 
 ## 合併版：Ice and Fire ＋ Eden Ring
@@ -24,7 +24,7 @@
 
 **Eden Ring 係邊個做：** 原作 [paulevs](https://github.com/paulevsGitch/EdenRing)（code、美術），y3z0n（音樂、音效）、Firel（音樂）；
 移植 [Eden Ring Reforked](https://github.com/ErzeKawek/EdenRing-Reforked)：Erzekawek、ChristopherJ123、OpenBagTwo、Villhume。MIT 授權，見 `LICENSE_edenring`。
-Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.19.2，寫法參考原版 1.19.2 嘅 code。
+Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.18.2，寫法參考原版 1.18.2 嘅 code。
 
 **BCLib 同 WorldWeaver 冇包入去**：佢哋有部份檔案唔准咁樣轉載（All Rights Reserved／CC BY-NC-SA）。只抄咗 MIT 授權而又用到嘅少量 code（`paulevs.edenring.lib`），傢俬、梯、活板門模型由呢個 fork 重新畫。所以玩家唔使另外裝呢兩個 mod。
 
@@ -37,23 +37,24 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.19.2，寫法參考�
 - 補返 1.21.1 Reforked 漏咗嘅嘢：成套木材配方、三個熔爐配方、limphium 畫配方、門／吊牌／青苔／雙層半磚掉落、鎬鏟鋤 tag。
 - 修正：導覽書插圖（1.21.1 會貼錯圖）；limphium 畫嘅碰撞箱（原版大咗 16 倍）。
 - 刪除：原版一個用唔到嘅 `gravilite_block_recipe`。
-- 冇吊牌同吊牌畫面：Minecraft 1.19.2 未有吊牌（原版 1.19.2 嘅 Eden Ring 都冇）。反而多咗原版 1.19.2 冇、後來 Reforked 先加嘅嘢，例如 astrallium 礦同Diskwing 生怪蛋。
+- 冇吊牌同吊牌畫面：Minecraft 1.18.2 未有吊牌（原版 1.18.2 嘅 Eden Ring 都冇）。反而多咗原版 1.18.2 冇、後來 Reforked 先加嘅嘢，例如 astrallium 礦同 Diskwing 生怪蛋。
+- 冇 Allay 同 Vex 互相轉化：Minecraft 1.18.2 未有 Allay（原版 1.18.2 嘅 Eden Ring 都冇呢個功能）。
+- 冇「黑暗」效果嘅天空處理：Minecraft 1.18.2 未有呢個效果。
 - 修正：設定檔唔齊全嗰陣（例如由舊 JAR 換上嚟），開機時有機會全部設定（包括 `content`）變返預設。原因係包埋嘅 Forge Config API Port 讀到寫緊一半嘅檔；而家等遊戲開好先理設定檔嘅改動。
 - 熔爐一次燒出多過一件嘢：呢個 Minecraft 版本本身唔支援，所以加咗自己嘅配方類型 `edenring:smelting`，只有 slime ball 一個配方用。
 
-### 合併版測試（1.19.2 Fabric，2026-12-25）
+### 合併版測試（1.18.2 Fabric，2026-12-25）
 
 | 測試 | 結果 |
 |---|---|
-| 正式 Fabric server（唔係開發環境），`ice_and_fire`／`eden_ring`／`both` 各開一次 | 三個都正常開關；Eden Ring 維度生成到，生物召喚到 |
+| 正式 Fabric server（唔係開發環境，Loader 0.16.14），`ice_and_fire`／`eden_ring`／`both` 各開一次 | 三個都正常開關；Eden Ring 維度生成到，生物召喚到 |
 | 自動測試，`ice_and_fire` 同 `both` 各一次 | 104/104、104/104 |
-| 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書、畫 | 同其他版本對圖一致 |
-| 獨立 server ＋ client 用 `both` 騎龍飛行 | 正常 |
-| 舊世界換上呢個 JAR；再轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
+| 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書 | 同 1.19.2 對圖一致 |
+| Limphium 畫掛牆：10 款逐幅掛，再用物品掛一幅 | 11 幅全部掛到、見到，server 同 client 數目一致 |
+| 獨立 server ＋ client 用 `both` 騎三種龍飛行 | 正常 |
+| 同一個世界由 `ice_and_fire` 轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
 
-**未測試**：聲音（測試機冇音效裝置）、真顯示卡、幾個真人一齊玩、同其他 mod（Sodium、Iris 等）一齊用。
-
-連線測試入面「伺服器動畫傳到 client」一項本來 FAIL：檢查只睇一格，而兩邊時鐘差幾格。改為記錄成段時間後確認動畫由頭到尾都播到。
+**未測試**：聲音（測試機冇音效裝置）、真顯示卡、幾個真人一齊玩、同其他 mod（JEI 除外）一齊用、原版 Forge 1.18.2 開嘅舊世界。
 
 ## 點樣移植
 
@@ -71,7 +72,8 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.19.2，寫法參考�
 - 換維度用 vanilla 嘅 `changeDimension`，冇 Forge 嘅 teleporter 介面俾其他 mod 用
 - Forge 主選單嘅額外文字（mod 數量、更新提示）唔會出現；Ice and Fire 自己嘅主選單有
 - 創造模式分頁喺第二頁（Fabric API 嘅排法）
-- 有穿透附魔嘅箭，如果擊中被 mod 取消（例如射中鬼魂），呢個版本會停止搜尋目標；Forge 1.19.2 喺呢個情況會無限 loop
+- 有穿透附魔嘅箭，如果擊中被 mod 取消（例如射中鬼魂），呢個版本會停止搜尋目標；Forge 喺呢個情況會無限 loop
+- 用啟動參數 `--server` 直接入服，Minecraft 1.18.2 會喺資源未載入完就入世界，有機會 crash（呢段係 Minecraft 自己嘅程式碼）。由主選單入服就冇事
 
 修正咗嘅原版問題：
 
@@ -81,10 +83,12 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.19.2，寫法參考�
 修正咗嘅原版 bug（所以呢幾樣同原版唔同；修正由上游 2.1.13-beta.19 搬過嚟）：
 
 - Myrmex 手杖畫面嘅按鈕同圖鑑講台嘅費用提示，原版整咗但冇畫出嚟，而家見到
-- 1.19.2 原版嘅 Myrmex 手杖畫面睇唔到標題、聲望同房間名，「加房間」畫面嘅背景會畫錯做字型圖；而家兩個都正常
-- 召喚水晶可以叫返喺未載入區塊嘅龍（設定 `Chunk Load Summon Crystal`，預設開）；原版 1.19.2 喺錯嘅一邊檢查 `isClientSide`，所以冇反應。搵唔到龍時會顯示訊息。龍要同玩家喺同一個維度
+- 原版嘅 Myrmex 手杖畫面睇唔到標題、聲望同房間名，「加房間」畫面嘅背景會畫錯做字型圖；而家兩個都正常
+- 召喚水晶可以叫返喺未載入區塊嘅龍（設定 `Chunk Load Summon Crystal`，預設開）；原版喺錯嘅一邊檢查 `isClientSide`，所以冇反應。搵唔到龍時會顯示訊息。龍要同玩家喺同一個維度
 - 用 Myrmex 蟲群物品召喚嘅蟲，重新載入區塊之後會記得召喚者
 - 主選單嘅 splash 文字改為背景下載，網絡慢唔會再令遊戲停住；網上版本到咗先用，之前用 mod 自己嗰份
+- 旗幟圖案嘅名：原版 1.18.2 嘅語言檔同遊戲用嘅名對唔上，所以顯示唔到；而家正常
+- 生物動畫同「揮動武器」（鬼魂劍）嘅網絡訊息，原版喺網絡執行緒直接改遊戲：動畫偶然漏播，亦有機會令遊戲不穩定。而家排返入主執行緒先做
 - 騎乘同轉視角嘅按鍵只處理自己，唔會因為視線內有其他玩家而重複處理
 
 照原版保留嘅問題：
@@ -107,9 +111,8 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.19.2，寫法參考�
 | Client 畫面同操作：生物、龍、石像、GUI、圖鑑、粒子（`tools/scenetest.sh`） | 55/55 |
 | Client：九頭蛇戰、騎龍飛行同噴火、護甲、方塊（`tools/scenetest.sh hydra`） | 18/18 |
 | 獨立伺服器加真 client 連線，包括 JEI 分類（`tools/nettest.sh`） | server 12/12，client 9/9（冇 JEI）、10/10（有 JEI） |
-| 真按鍵騎龍飛行：起飛、撞爛樹葉、前進、轉彎、X 下降、落龍，三種龍（`IAF_NETTEST=flight tools/nettest.sh`） | 39/39 |
+| 真按鍵騎龍飛行：起飛、撞爛樹葉、前進、轉彎、X 下降、落龍，三種龍（`IAF_NETTEST=flight tools/nettest.sh`） | 全過 |
 | 正式 JAR 喺非開發環境嘅 server 同 client（`tools/prodtest.sh`） | 連到、生到龍、畫面正常 |
-| 原版 2.1.13-beta-2 喺 Forge 43.5.0 開嘅世界，用呢個版本載入（`tools/worldcmp.py`） | 92 項實體同方塊資料、122 種方塊一致；只有計時器、屬性次序、隨機值、會過期嘅藥水效果、上面講嘅暫時狀態同 Forge 專用欄位有別 |
 
 **未測試**：
 
@@ -117,7 +120,7 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.19.2，寫法參考�
 - 真 GPU、Windows 同 macOS
 - 多個真人玩家長時間一齊玩
 - 其他 mod（JEI 除外），包括 Sodium、Iris 等渲染 mod
-- 玩家自己嘅舊 Forge 世界；上面嘅存檔測試係細細個、專登整嘅世界。用舊世界之前請先 backup
+- 原版 Forge 1.18.2 嘅舊世界：完全未試過。用之前請先 backup
 
 ## Build
 

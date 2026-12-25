@@ -14,7 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.BlockGetter;
@@ -114,7 +114,7 @@ public class ShadedVineBlock extends BaseBlockNotFull implements BonemealableBlo
 	}
 	
 	@Override
-	public boolean isBonemealSuccess(Level world, RandomSource random, BlockPos pos, BlockState state) {
+	public boolean isBonemealSuccess(Level world, Random random, BlockPos pos, BlockState state) {
 		while (world.getBlockState(pos).getBlock() == this) {
 			pos = pos.below();
 		}
@@ -122,7 +122,7 @@ public class ShadedVineBlock extends BaseBlockNotFull implements BonemealableBlo
 	}
 	
 	@Override
-	public void performBonemeal(ServerLevel world, RandomSource random, BlockPos pos, BlockState state) {
+	public void performBonemeal(ServerLevel world, Random random, BlockPos pos, BlockState state) {
 		while (world.getBlockState(pos).getBlock() == this) {
 			pos = pos.below();
 		}

@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeBlockEntity;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.inventory.ContainerPodium;
@@ -187,7 +188,7 @@ public class TileEntityPodium extends BaseContainerBlockEntity implements IForge
 
     @Override
     protected @NotNull Component getDefaultName() {
-        return Component.translatable("block.iceandfire.podium");
+        return new TranslatableComponent("block.iceandfire.podium");
     }
 
     @Override

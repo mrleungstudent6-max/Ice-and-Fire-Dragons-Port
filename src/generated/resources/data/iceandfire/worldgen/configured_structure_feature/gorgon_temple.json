@@ -1,0 +1,10 @@
+{
+  "type": "iceandfire:gorgon_temple",
+  "config": {
+    "start_pool": "iceandfire:gorgon_temple/start_pool",
+    "size": 2
+  },
+  "biomes": "#iceandfire:has_structure/gorgon_temple",
+  "adapt_noise": true,
+  "spawn_overrides": {}
+}

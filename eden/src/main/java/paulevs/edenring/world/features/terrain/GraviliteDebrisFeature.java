@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -18,7 +18,7 @@ public class GraviliteDebrisFeature extends EdenFeature {
 	public boolean place(Context featurePlaceContext) {
 		WorldGenLevel level = featurePlaceContext.level();
 		BlockPos center = featurePlaceContext.origin();
-		RandomSource random = featurePlaceContext.random();
+		Random random = featurePlaceContext.random();
 		
 		center = new BlockPos(center.getX(), MHelper.randRange(64, 192, random), center.getZ());
 		
@@ -58,7 +58,7 @@ public class GraviliteDebrisFeature extends EdenFeature {
 		return true;
 	}
 	
-	private void makeCluster(WorldGenLevel level, BlockPos center, int height, RandomSource random, BlockState pillar, BlockState crystalTop, BlockState crystalBottom) {
+	private void makeCluster(WorldGenLevel level, BlockPos center, int height, Random random, BlockState pillar, BlockState crystalTop, BlockState crystalBottom) {
 		float radius = height * 0.2F;
 		MutableBlockPos pos = new MutableBlockPos();
 		int count = (int) MHelper.randRange(radius * 5, radius * 10, random);

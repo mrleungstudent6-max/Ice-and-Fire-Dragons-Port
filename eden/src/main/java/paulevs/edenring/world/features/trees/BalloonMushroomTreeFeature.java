@@ -7,7 +7,7 @@ import paulevs.edenring.lib.MHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -27,7 +27,7 @@ public class BalloonMushroomTreeFeature extends EdenFeature {
 	public boolean place(Context featurePlaceContext) {
 		WorldGenLevel level = featurePlaceContext.level();
 		BlockPos center = featurePlaceContext.origin();
-		RandomSource random = featurePlaceContext.random();
+		Random random = featurePlaceContext.random();
 		
 		Block below = level.getBlockState(center.below()).getBlock();
 		if (!(below instanceof GrassBlock) && below != Blocks.DIRT) {

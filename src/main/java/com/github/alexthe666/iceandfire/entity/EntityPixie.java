@@ -18,7 +18,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -69,7 +69,7 @@ public class EntityPixie extends TamableAnimal {
         this.setDropChance(EquipmentSlot.MAINHAND, 0F);
     }
 
-    public static BlockPos getPositionRelativetoGround(Entity entity, Level world, double x, double z, RandomSource rand) {
+    public static BlockPos getPositionRelativetoGround(Entity entity, Level world, double x, double z, Random rand) {
         BlockPos pos = WorldUtil.containing(x, entity.getBlockY(), z);
         for (int yDown = 0; yDown < 3; yDown++) {
             if (!world.isEmptyBlock(pos.below(yDown))) {
@@ -123,7 +123,7 @@ public class EntityPixie extends TamableAnimal {
     }
 
     @Override
-    public int getExperienceReward() {
+    public int getExperienceReward(Player player) {
         return 3;
     }
 

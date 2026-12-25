@@ -5,7 +5,7 @@ import paulevs.edenring.lib.MHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import paulevs.edenring.blocks.SixSidePlant;
@@ -19,7 +19,7 @@ public class SixSideScatter extends EdenFeature {
 	
 	@Override
 	public boolean place(Context featurePlaceContext) {
-		RandomSource random = featurePlaceContext.random();
+		Random random = featurePlaceContext.random();
 		BlockPos center = featurePlaceContext.origin();
 		WorldGenLevel level = featurePlaceContext.level();
 		

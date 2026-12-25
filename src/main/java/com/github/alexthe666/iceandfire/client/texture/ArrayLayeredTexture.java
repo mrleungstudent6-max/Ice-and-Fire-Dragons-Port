@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.client.texture;
 
+import com.github.alexthe666.iceandfire.client.texture.ResourceReader;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -28,15 +29,15 @@ public class ArrayLayeredTexture extends AbstractTexture {
     public void load(@NotNull ResourceManager manager) {
         Iterator<String> iterator = this.layeredTextureNames.iterator();
         String s = iterator.next();
-        Optional<Resource> iresource = manager.getResource(new ResourceLocation(s));
+        Optional<Resource> iresource = ResourceReader.get(manager, new ResourceLocation(s));
         if (iresource.isPresent()) {
             try {
-                NativeImage nativeimage = NativeImage.read(iresource.get().open());
+                NativeImage nativeimage = NativeImage.read(iresource.get().getInputStream());
                 while (iterator.hasNext()) {
                     String s1 = iterator.next();
                     if (s1 != null) {
-                        Optional<Resource> iresource1 = manager.getResource(new ResourceLocation(s1));
-                        NativeImage nativeimage1 = NativeImage.read(iresource1.get().open());
+                        Optional<Resource> iresource1 = ResourceReader.get(manager, new ResourceLocation(s1));
+                        NativeImage nativeimage1 = NativeImage.read(iresource1.get().getInputStream());
                         for (int i = 0; i < Math.min(nativeimage1.getHeight(), nativeimage.getHeight()); i++) {
                             for (int j = 0; j < Math.min(nativeimage1.getWidth(), nativeimage.getWidth()); j++) {
                                 nativeimage.blendPixel(j, i, nativeimage1.getPixelRGBA(j, i));

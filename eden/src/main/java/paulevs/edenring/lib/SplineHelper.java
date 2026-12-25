@@ -4,7 +4,7 @@ package paulevs.edenring.lib;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -54,7 +54,7 @@ public class SplineHelper {
         return new Vector3f(x, y, z);
     }
 
-    public static void offsetParts(List<Vector3f> spline, RandomSource random, float dx, float dy, float dz) {
+    public static void offsetParts(List<Vector3f> spline, Random random, float dx, float dy, float dz) {
         int count = spline.size();
         for (int i = 1; i < count; i++) {
             Vector3f pos = spline.get(i);

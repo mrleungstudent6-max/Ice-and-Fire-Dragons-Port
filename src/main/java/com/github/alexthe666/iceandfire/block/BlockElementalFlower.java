@@ -51,7 +51,7 @@ public class BlockElementalFlower extends BushBlock {
         } else if (this == IafBlockRegistry.LIGHTNING_LILY.get()) {
             return soil.is(BlockTags.DIRT) || soil.is(Blocks.GRASS);
         } else {
-            return soil.is(BlockTags.ICE) || soil.is(BlockTags.SNOW) || soil.is(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON);
+            return soil.is(BlockTags.ICE) || soil.is(BlockTags.SNOW) || soil.is(Blocks.HONEY_BLOCK) || soil.is(Blocks.SOUL_SAND);
         }
     }
 

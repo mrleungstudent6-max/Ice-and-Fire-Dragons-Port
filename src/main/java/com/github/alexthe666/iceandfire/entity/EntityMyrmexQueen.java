@@ -72,7 +72,7 @@ public class EntityMyrmexQueen extends EntityMyrmexBase {
     }
 
     @Override
-    public int getExperienceReward() {
+    public int getExperienceReward(Player player) {
         return 20;
     }
 

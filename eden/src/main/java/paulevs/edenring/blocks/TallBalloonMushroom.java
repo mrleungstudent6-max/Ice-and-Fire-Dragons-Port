@@ -6,7 +6,7 @@ import paulevs.edenring.lib.Drops;
 import paulevs.edenring.lib.P;
 import paulevs.edenring.lib.BasePlantBlock;
 import paulevs.edenring.lib.MHelper;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;

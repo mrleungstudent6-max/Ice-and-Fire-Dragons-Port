@@ -171,7 +171,7 @@ public class EntityGorgon extends Monster implements IAnimatedEntity, IVillagerF
     }
 
     @Override
-    public int getExperienceReward() {
+    public int getExperienceReward(Player player) {
         return 30;
     }
 
@@ -189,7 +189,7 @@ public class EntityGorgon extends Monster implements IAnimatedEntity, IVillagerF
         }
         if (this.deathTime >= 200) {
             if (!this.level.isClientSide && (this.isAlwaysExperienceDropper() || this.lastHurtByPlayerTime > 0 && this.shouldDropExperience() && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS))) {
-                int i = this.getExperienceReward();
+                int i = this.getExperienceReward(this.lastHurtByPlayer);
                 while (i > 0) {
                     int j = ExperienceOrb.getExperienceValue(i);
                     i -= j;

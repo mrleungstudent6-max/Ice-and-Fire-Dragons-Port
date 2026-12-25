@@ -105,7 +105,7 @@ public class EntityCyclops extends Monster implements IForgeEntity, IAnimatedEnt
     }
 
     @Override
-    public int getExperienceReward() {
+    public int getExperienceReward(Player player) {
         return 40;
     }
 

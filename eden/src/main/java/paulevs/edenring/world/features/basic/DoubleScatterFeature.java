@@ -5,7 +5,7 @@ import paulevs.edenring.lib.BlocksHelper;
 import paulevs.edenring.lib.MHelper;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,7 +23,7 @@ public class DoubleScatterFeature extends ScatterFeature {
 	}
 	
 	@Override
-	protected int getCount(RandomSource random) {
+	protected int getCount(Random random) {
 		return MHelper.randRange(count >> 1, count, random);
 	}
 	

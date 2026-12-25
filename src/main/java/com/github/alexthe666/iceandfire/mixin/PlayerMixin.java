@@ -8,6 +8,8 @@ import com.github.alexthe666.iceandfire.forge.event.entity.player.AttackEntityEv
 import com.github.alexthe666.iceandfire.forge.event.entity.player.PlayerInteractEvent;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -34,6 +36,16 @@ public abstract class PlayerMixin {
     private float iceandfire$hurt(Player self, DamageSource source, float amount, Operation<Float> original) {
         LivingHurtEvent event = new LivingHurtEvent(self, source, amount);
         return original.call(self, source, MinecraftForge.EVENT_BUS.post(event) ? 0F : Math.max(0F, event.getAmount()));
+    }
+
+    /** Forge asks the item; the game knows only the axes, and only here */
+    @Inject(method = "blockUsingShield", at = @At("TAIL"))
+    private void iceandfire$blockUsingShield(LivingEntity attacker, CallbackInfo ci) {
+        Player self = (Player) (Object) this;
+        ItemStack stack = attacker.getMainHandItem();
+        if (!(stack.getItem() instanceof AxeItem) && stack.getItem() instanceof IForgeItem item && item.canDisableShield(stack, self.getUseItem(), self, attacker)) {
+            self.disableShield(true);
+        }
     }
 
     @Inject(method = "attack", at = @At("HEAD"), cancellable = true)

@@ -5,7 +5,7 @@ import paulevs.edenring.lib.BlocksHelper;
 import paulevs.edenring.lib.MHelper;
 
 import net.minecraft.core.BlockPos.MutableBlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import paulevs.edenring.registries.EdenBlocks;
@@ -13,7 +13,7 @@ import paulevs.edenring.world.features.basic.CeilScatterFeature;
 
 public class VineFeature extends CeilScatterFeature {
 	@Override
-	protected void generate(WorldGenLevel level, MutableBlockPos pos, RandomSource random) {
+	protected void generate(WorldGenLevel level, MutableBlockPos pos, Random random) {
 		BlockState bottom = EdenBlocks.EDEN_VINE.defaultBlockState().setValue(TripleShape.PROPERTY, TripleShape.BOTTOM);
 		BlockState middle = EdenBlocks.EDEN_VINE.defaultBlockState().setValue(TripleShape.PROPERTY, TripleShape.MIDDLE);
 		BlockState top = EdenBlocks.EDEN_VINE.defaultBlockState().setValue(TripleShape.PROPERTY, TripleShape.TOP);

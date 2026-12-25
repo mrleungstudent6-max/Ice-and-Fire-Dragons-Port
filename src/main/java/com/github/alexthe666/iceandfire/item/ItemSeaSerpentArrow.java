@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntitySeaSerpentArrow;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
@@ -30,6 +31,6 @@ public class ItemSeaSerpentArrow extends ArrowItem {
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.add(Component.translatable("item.iceandfire.sea_serpent_arrow.desc").withStyle(ChatFormatting.GRAY));
+        tooltip.add(new TranslatableComponent("item.iceandfire.sea_serpent_arrow.desc").withStyle(ChatFormatting.GRAY));
     }
 }

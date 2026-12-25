@@ -5,7 +5,7 @@ import paulevs.edenring.lib.P;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,7 +20,7 @@ public class AuritisLeavesBlock extends BaseLeavesBlock {
 	}
 
 	@Override
-	public void animateTick(BlockState blockState, Level level, BlockPos pos, RandomSource random) {
+	public void animateTick(BlockState blockState, Level level, BlockPos pos, Random random) {
 		if (random.nextInt(128) == 0 && level.getBlockState(pos.below()).isAir()) {
 			float dx = random.nextFloat();
 			float dz = random.nextFloat();

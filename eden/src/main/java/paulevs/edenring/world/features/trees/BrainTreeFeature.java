@@ -7,7 +7,7 @@ import paulevs.edenring.lib.MHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import paulevs.edenring.registries.EdenBlocks;
@@ -20,7 +20,7 @@ public class BrainTreeFeature extends EdenFeature {
 	public boolean place(Context featurePlaceContext) {
 		WorldGenLevel level = featurePlaceContext.level();
 		BlockPos center = featurePlaceContext.origin();
-		RandomSource random = featurePlaceContext.random();
+		Random random = featurePlaceContext.random();
 		
 		if (!EdenBlocks.PULSE_TREE_SAPLING.defaultBlockState().canSurvive(level, center)) {
 			return false;

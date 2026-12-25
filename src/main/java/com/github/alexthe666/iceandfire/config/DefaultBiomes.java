@@ -5,6 +5,8 @@ import com.github.alexthe666.iceandfire.citadel.config.biome.SpawnBiomeData;
 import com.github.alexthe666.iceandfire.forge.common.Tags;
 
 import static net.minecraft.tags.BiomeTags.*;
+import static com.github.alexthe666.iceandfire.datagen.IafBiomeTagGenerator.IS_OVERWORLD;
+import static com.github.alexthe666.iceandfire.datagen.IafBiomeTagGenerator.IS_SAVANNA;
 import static com.github.alexthe666.iceandfire.forge.common.Tags.Biomes.*;
 
 public class DefaultBiomes {

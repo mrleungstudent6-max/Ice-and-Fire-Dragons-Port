@@ -23,7 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
@@ -89,7 +89,7 @@ public class BrainTreeBlock extends BaseBlock {
 	}
 	
 	@Override
-	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
 		if (state.getValue(ACTIVE)) {
 			hitLighting(level, random, pos);
 			if (!state.getValue(POWERED)) {
@@ -112,7 +112,7 @@ public class BrainTreeBlock extends BaseBlock {
 	}
 	
 	@Deprecated
-	private void hitLighting(ServerLevel world, RandomSource random, BlockPos pos) {
+	private void hitLighting(ServerLevel world, Random random, BlockPos pos) {
 		List<LivingEntity> entities = world.getNearbyEntities(LivingEntity.class, TargetingConditions.forNonCombat(), null, new AABB(pos).inflate(16, 16, 16));
 		if (!entities.isEmpty()) {
 			LivingEntity entity = entities.get(random.nextInt(entities.size()));
@@ -183,7 +183,7 @@ public class BrainTreeBlock extends BaseBlock {
 	
 	
 	@Override
-	public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource random) {
+	public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
 		if (!blockState.getValue(ACTIVE)) {
 			return;
 		}

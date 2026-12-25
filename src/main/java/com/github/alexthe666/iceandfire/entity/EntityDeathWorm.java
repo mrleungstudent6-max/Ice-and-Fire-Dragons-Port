@@ -198,7 +198,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
     }
 
     @Override
-    public int getExperienceReward() {
+    public int getExperienceReward(Player player) {
         return this.getScale() > 3 ? 20 : 10;
     }
 
@@ -406,6 +406,11 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
             passenger.setPos(this.getX() + extraX, this.getY() + this.getEyeHeight() - 0.55F, this.getZ() + extraZ);
         }
     }
+    @Override
+    public boolean canBeControlledByRider() {
+        return this.getControllingPassenger() != null;
+    }
+
 
     @Override
     @Nullable
@@ -515,12 +520,10 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
     }
 
     @Override
-    public boolean wasKilled(@NotNull ServerLevel world, @NotNull LivingEntity entity) {
+    public void killed(@NotNull ServerLevel world, @NotNull LivingEntity entity) {
         if (this.isTame()) {
             this.heal(14);
-            return false;
         }
-        return true;
     }
 
     @Override

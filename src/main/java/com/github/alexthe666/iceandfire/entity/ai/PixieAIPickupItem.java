@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity.ai;
 
+import com.github.alexthe666.iceandfire.util.WorldUtil;
 import com.github.alexthe666.iceandfire.datagen.tags.IafItemTags;
 import com.github.alexthe666.iceandfire.entity.EntityPixie;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
@@ -98,7 +99,8 @@ public class PixieAIPickupItem<T extends ItemEntity> extends TargetGoal {
                 if (this.targetEntity.getItem().is(IafItemTags.HEAL_PIXIE)) {
                     pixie.heal(5);
                 } else if (this.targetEntity.getItem().is(IafItemTags.TAME_PIXIE)) {
-                    if (!pixie.isTame() && this.targetEntity.getThrowingEntity() instanceof Player player) {
+                    Player player = WorldUtil.getThrower(this.targetEntity);
+                    if (!pixie.isTame() && player != null) {
                         pixie.tame(player);
                         pixie.setPixieSitting(true);
                         pixie.setOnGround(true);  //  Entity.onGround = true

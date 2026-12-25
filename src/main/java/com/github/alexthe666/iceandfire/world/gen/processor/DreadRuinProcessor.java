@@ -7,7 +7,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,7 +28,7 @@ public class DreadRuinProcessor extends StructureProcessor {
     public DreadRuinProcessor() {
     }
 
-    public static BlockState getRandomCrackedBlock(@Nullable BlockState prev, RandomSource random) {
+    public static BlockState getRandomCrackedBlock(@Nullable BlockState prev, Random random) {
         float rand = random.nextFloat();
         if (rand < 0.5) {
             return IafBlockRegistry.DREAD_STONE_BRICKS.get().defaultBlockState();
@@ -41,7 +41,7 @@ public class DreadRuinProcessor extends StructureProcessor {
 
     @Override
     public StructureTemplate.StructureBlockInfo processBlock(@NotNull LevelReader worldReader, @NotNull BlockPos pos, @NotNull BlockPos pos2, StructureTemplate.@NotNull StructureBlockInfo infoIn1, StructureTemplate.StructureBlockInfo infoIn2, StructurePlaceSettings settings) {
-        RandomSource random = settings.getRandom(infoIn2.pos);
+        Random random = settings.getRandom(infoIn2.pos);
 
         if (infoIn2.state.getBlock() == IafBlockRegistry.DREAD_STONE_BRICKS.get()) {
             BlockState state = getRandomCrackedBlock(null, random);
@@ -71,7 +71,7 @@ public class DreadRuinProcessor extends StructureProcessor {
         return IafProcessors.DREADRUINPROCESSOR.get();
     }
 
-    private EntityType getRandomMobForMobSpawner(RandomSource random) {
+    private EntityType getRandomMobForMobSpawner(Random random) {
         float rand = random.nextFloat();
         if (rand < 0.3D) {
             return IafEntityRegistry.DREAD_THRALL.get();

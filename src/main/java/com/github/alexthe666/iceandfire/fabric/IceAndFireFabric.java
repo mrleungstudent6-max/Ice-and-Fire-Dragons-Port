@@ -23,7 +23,6 @@ import com.github.alexthe666.iceandfire.inventory.IafContainerRegistry;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.loot.IafLootRegistry;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
-import com.github.alexthe666.iceandfire.recipe.IafBannerPatterns;
 import com.github.alexthe666.iceandfire.recipe.IafRecipeRegistry;
 import com.github.alexthe666.iceandfire.recipe.IafRecipeSerializers;
 import com.github.alexthe666.iceandfire.world.IafPlacementFilterRegistry;
@@ -49,10 +48,10 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraftforge.api.ModLoadingContext;
-import net.minecraftforge.api.fml.event.config.ModConfigEvents;
+import net.minecraftforge.api.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.config.ModConfig;
 
 import java.util.ArrayList;
@@ -63,7 +62,9 @@ public final class IceAndFireFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         ConfigStart.register();
-        ModConfigEvents.loading(IceAndFire.MODID).register(CommonProxy::onModConfigEvent);
+        ModConfigEvent.LOADING.register(config -> {
+            if (config.getModId().equals(IceAndFire.MODID)) CommonProxy.onModConfigEvent(config);
+        });
         ModLoadingContext.registerConfig(IceAndFire.MODID, ModConfig.Type.CLIENT, ConfigHolder.CLIENT_SPEC);
         ModLoadingContext.registerConfig(IceAndFire.MODID, ModConfig.Type.COMMON, ConfigHolder.SERVER_SPEC);
         if (!paulevs.edenring.ModParts.ICE_AND_FIRE) {
@@ -81,14 +82,13 @@ public final class IceAndFireFabric implements ModInitializer {
         IafPlacementFilterRegistry.PLACEMENT_MODIFIER_TYPES.register();
         IafWorldRegistry.FEATURES.register();
         IafRecipeRegistry.RECIPE_TYPE.register();
-        IafBannerPatterns.BANNERS.register();
         IafStructureTypes.STRUCTURE_TYPES.register();
         IafContainerRegistry.CONTAINERS.register();
         IafRecipeSerializers.SERIALIZERS.register();
         IafProcessors.PROCESSORS.register();
         IafVillagerRegistry.POI_TYPES.register();
         // Forge does this for every registered job site; without it villagers never find the lectern
-        PoiTypes.registerBlockStates(IafVillagerRegistry.SCRIBE_POI.getHolder().orElseThrow());
+        PoiType.registerBlockStates(IafVillagerRegistry.SCRIBE_POI.get());
         IafVillagerRegistry.PROFESSIONS.register();
         IafEntityRegistry.bakeAttributes(new EntityAttributeCreationEvent());
 

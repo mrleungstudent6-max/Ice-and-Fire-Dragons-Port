@@ -5,7 +5,7 @@ import paulevs.edenring.lib.MHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import paulevs.edenring.blocks.EdenBlockProperties;
@@ -18,7 +18,7 @@ public class TallMushroomFeature extends ScatterFeature {
 	}
 	
 	@Override
-	protected int getCount(RandomSource random) {
+	protected int getCount(Random random) {
 		return MHelper.randRange(5, 10, random);
 	}
 	

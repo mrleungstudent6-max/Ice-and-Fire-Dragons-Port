@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.compat.jei.lightningdragonforge;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.compat.jei.IceAndFireJEIPlugin;
 import com.github.alexthe666.iceandfire.recipe.DragonForgeRecipe;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -26,7 +27,7 @@ public class LightningDragonForgeCategory implements IRecipeCategory<DragonForge
 
     @Override
     public @NotNull Component getTitle() {
-        return Component.translatable("iceandfire.lightning_dragon_forge");
+        return new TranslatableComponent("iceandfire.lightning_dragon_forge");
     }
 
     @Override

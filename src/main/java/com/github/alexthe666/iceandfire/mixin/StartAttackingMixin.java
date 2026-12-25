@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.Mixin;
 @Mixin(StartAttacking.class)
 public abstract class StartAttackingMixin {
     @WrapMethod(method = "setAttackTarget")
-    private static void iceandfire$changeTarget(Mob mob, LivingEntity target, Operation<Void> original) {
+    private void iceandfire$changeTarget(Mob mob, LivingEntity target, Operation<Void> original) {
         LivingChangeTargetEvent event = new LivingChangeTargetEvent(mob, target);
         if (!MinecraftForge.EVENT_BUS.post(event)) {
             original.call(mob, event.getNewTarget());

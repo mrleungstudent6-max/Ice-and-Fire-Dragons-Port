@@ -12,12 +12,12 @@ import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkStatus;
-import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
@@ -137,6 +137,11 @@ public class WorldUtil {
      * @param world the world to check.
      * @return true if so.
      */
+    /** The player who threw the item, if they are still in the world */
+    public static net.minecraft.world.entity.player.Player getThrower(final net.minecraft.world.entity.item.ItemEntity item) {
+        return item.getThrower() == null ? null : item.level.getPlayerByUUID(item.getThrower());
+    }
+
     public static boolean isPastTime(final Level world, final int pastTime) {
         return world.getDayTime() % 24000 <= pastTime;
     }
@@ -149,7 +154,7 @@ public class WorldUtil {
      * @return true if so.
      */
     public static boolean isOverworldType(@NotNull final Level world) {
-        return isOfWorldType(world, BuiltinDimensionTypes.OVERWORLD);
+        return isOfWorldType(world, DimensionType.OVERWORLD_LOCATION);
     }
 
     /**
@@ -159,7 +164,7 @@ public class WorldUtil {
      * @return true if so.
      */
     public static boolean isNetherType(@NotNull final Level world) {
-        return isOfWorldType(world, BuiltinDimensionTypes.NETHER);
+        return isOfWorldType(world, DimensionType.NETHER_LOCATION);
     }
 
     /**
@@ -236,11 +241,11 @@ public class WorldUtil {
         return containing(position.x(), position.y(), position.z());
     }
 
-    public static boolean canGenerate(int configChance, final WorldGenLevel level, final RandomSource random, final BlockPos origin, final String id, boolean checkFluid) {
+    public static boolean canGenerate(int configChance, final WorldGenLevel level, final Random random, final BlockPos origin, final String id, boolean checkFluid) {
         return canGenerate(configChance, level, random, origin, id, IafWorldData.FeatureType.SURFACE, checkFluid);
     }
 
-    public static boolean canGenerate(int configChance, final WorldGenLevel level, final RandomSource random, final BlockPos origin, final String id, final IafWorldData.FeatureType type, boolean checkFluid) {
+    public static boolean canGenerate(int configChance, final WorldGenLevel level, final Random random, final BlockPos origin, final String id, final IafWorldData.FeatureType type, boolean checkFluid) {
         boolean canGenerate = random.nextInt(configChance) == 0 && IafWorldRegistry.isFarEnoughFromSpawn(level, origin) && IafWorldRegistry.isFarEnoughFromDangerousGen(level, origin, id, type);
 
         if (canGenerate && checkFluid) {

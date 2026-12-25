@@ -1,6 +1,6 @@
 package paulevs.edenring.world.generator;
 
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 
 import java.util.Arrays;
 
@@ -20,7 +20,7 @@ public class HexBiomeChunk {
 
     private final BiomePicker.Entry[] biomes = new BiomePicker.Entry[SIZE];
 
-    public HexBiomeChunk(RandomSource random, BiomePicker picker) {
+    public HexBiomeChunk(Random random, BiomePicker picker) {
         BiomePicker.Entry[][] buffers = new BiomePicker.Entry[2][SIZE];
 
         for (BiomePicker.Entry[] buffer : buffers) {

@@ -108,9 +108,9 @@ public class EdenPainting extends HangingEntity {
 	private AABB calculateBoundingBox(BlockPos pos, Direction direction) {
 		int width = Math.max(1, getWidth() / 16);
 		int height = Math.max(1, getHeight() / 16);
-		Vec3 center = Vec3.atCenterOf(pos).relative(direction, -0.46875)
-			.relative(direction.getCounterClockWise(), width % 2 == 0 ? 0.5 : 0.0)
-			.relative(Direction.UP, height % 2 == 0 ? 0.5 : 0.0);
+		Vec3 center = Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(direction.getNormal()).scale(-0.46875))
+			.add(Vec3.atLowerCornerOf(direction.getCounterClockWise().getNormal()).scale(width % 2 == 0 ? 0.5 : 0.0))
+			.add(0, height % 2 == 0 ? 0.5 : 0.0, 0);
 		double sizeX = direction.getAxis() == Direction.Axis.X ? 0.0625 : width;
 		double sizeZ = direction.getAxis() == Direction.Axis.Z ? 0.0625 : width;
 		return AABB.ofSize(center, sizeX, height, sizeZ);
@@ -152,6 +152,6 @@ public class EdenPainting extends HangingEntity {
 
 	@Override
 	public Packet<?> getAddEntityPacket() {
-		return new ClientboundAddEntityPacket(this, direction.get3DDataValue(), getPos());
+		return new ClientboundAddEntityPacket(this, getType(), direction.get3DDataValue(), getPos());
 	}
 }

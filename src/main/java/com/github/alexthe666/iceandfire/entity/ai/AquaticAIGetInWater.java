@@ -3,7 +3,7 @@ package com.github.alexthe666.iceandfire.entity.ai;
 import com.github.alexthe666.iceandfire.entity.EntitySiren;
 import com.github.alexthe666.iceandfire.util.WorldUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -77,7 +77,7 @@ public class AquaticAIGetInWater extends Goal {
 
     @Nullable
     protected Vec3 findPossibleShelter(int xz, int y) {
-        RandomSource random = this.creature.getRandom();
+        Random random = this.creature.getRandom();
         BlockPos blockpos = WorldUtil.containing(this.creature.getBlockX(), this.creature.getBoundingBox().minY, this.creature.getBlockZ());
 
         for (int i = 0; i < 10; ++i) {

@@ -2,7 +2,7 @@ package paulevs.edenring.registries;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -81,7 +81,7 @@ public class EdenFeatures {
 	}
 
 	/** Places a feature in the world of a running game (saplings, portal islands) */
-	public static boolean placeInWorld(EdenFeature feature, WorldGenLevel level, BlockPos pos, RandomSource random) {
+	public static boolean placeInWorld(EdenFeature feature, WorldGenLevel level, BlockPos pos, Random random) {
 		return feature.place(new EdenFeature.Context(level, level.getLevel().getChunkSource().getGenerator(), random, pos));
 	}
 

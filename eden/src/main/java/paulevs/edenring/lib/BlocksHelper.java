@@ -2,7 +2,7 @@ package paulevs.edenring.lib;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
@@ -47,11 +47,11 @@ public class BlocksHelper {
 		return length;
 	}
 
-	public static Direction randomHorizontal(RandomSource random) {
+	public static Direction randomHorizontal(Random random) {
 		return HORIZONTAL[random.nextInt(4)];
 	}
 
-	public static Direction randomDirection(RandomSource random) {
+	public static Direction randomDirection(Random random) {
 		return DIRECTIONS[random.nextInt(6)];
 	}
 

@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -36,8 +36,7 @@ public class BaseVineBlock extends BaseBlockNotFull implements BonemealableBlock
 
 	public BaseVineBlock(int light, boolean onlyBottomIsLit) {
 		this(P.plant()
-			.lightLevel(state -> !onlyBottomIsLit || state.getValue(SHAPE) == TripleShape.BOTTOM ? light : 0)
-			.offsetType(BlockBehaviour.OffsetType.XZ));
+			.lightLevel(state -> !onlyBottomIsLit || state.getValue(SHAPE) == TripleShape.BOTTOM ? light : 0));
 	}
 
 	public BaseVineBlock(Properties properties) {
@@ -48,6 +47,11 @@ public class BaseVineBlock extends BaseBlockNotFull implements BonemealableBlock
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> stateManager) {
 		stateManager.add(SHAPE);
+	}
+
+	@Override
+	public OffsetType getOffsetType() {
+		return OffsetType.XZ;
 	}
 
 	@Override
@@ -93,12 +97,12 @@ public class BaseVineBlock extends BaseBlockNotFull implements BonemealableBlock
 	}
 
 	@Override
-	public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
+	public boolean isBonemealSuccess(Level level, Random random, BlockPos pos, BlockState state) {
 		return canGrow(level, pos);
 	}
 
 	@Override
-	public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+	public void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state) {
 		TripleShape shape = level.getBlockState(pos.above()).getBlock() != this ? TripleShape.TOP : TripleShape.MIDDLE;
 		BlocksHelper.setWithoutUpdate(level, pos, defaultBlockState().setValue(SHAPE, shape));
 		while (level.getBlockState(pos).getBlock() == this) pos = pos.below();

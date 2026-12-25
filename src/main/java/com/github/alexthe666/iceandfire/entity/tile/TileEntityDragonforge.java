@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeBlockEntity;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.block.BlockDragonforgeBricks;
@@ -353,7 +354,7 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements I
 
     @Override
     protected @NotNull Component getDefaultName() {
-        return Component.translatable("container.dragonforge_fire" + DragonType.getNameFromInt(fireType));
+        return new TranslatableComponent("container.dragonforge_fire" + DragonType.getNameFromInt(fireType));
     }
 
     public void transferPower(int i) {

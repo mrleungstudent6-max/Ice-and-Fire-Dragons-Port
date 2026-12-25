@@ -2,89 +2,31 @@ package paulevs.edenring.lib;
 
 
 import net.minecraft.core.Vec3i;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.levelgen.PositionalRandomFactory;
+import java.util.Random;
 
 import paulevs.edenring.lib.Vector3f;
 
-import java.util.Random;
-import java.util.concurrent.ThreadLocalRandom;
+
 
 public class MHelper {
     public static final Vector3f YP = new Vector3f(0, 1, 0);
-
-    static class ThreadLocalRandomSource implements RandomSource {
-        ThreadLocalRandomSource(long seed) {
-
-        }
-
-        @Override
-        public RandomSource fork() {
-            return this;
-        }
-
-        @Override
-        public PositionalRandomFactory forkPositional() {
-            return null;
-        }
-
-        @Override
-        public void setSeed(long l) {
-            ThreadLocalRandom.current().setSeed(l);
-        }
-
-        @Override
-        public int nextInt() {
-            return ThreadLocalRandom.current().nextInt();
-        }
-
-        @Override
-        public int nextInt(int i) {
-            return ThreadLocalRandom.current().nextInt(i);
-        }
-
-        @Override
-        public long nextLong() {
-            return ThreadLocalRandom.current().nextLong();
-        }
-
-        @Override
-        public boolean nextBoolean() {
-            return ThreadLocalRandom.current().nextBoolean();
-        }
-
-        @Override
-        public float nextFloat() {
-            return ThreadLocalRandom.current().nextFloat();
-        }
-
-        @Override
-        public double nextDouble() {
-            return ThreadLocalRandom.current().nextDouble();
-        }
-
-        @Override
-        public double nextGaussian() {
-            return ThreadLocalRandom.current().nextGaussian();
-        }
-    }
 
     private static final Vec3i[] RANDOM_OFFSETS = new Vec3i[3 * 3 * 3 - 1];
     private static final float RAD_TO_DEG = 57.295779513082320876798154814105F;
     public static final float PHI = (float) (Math.PI * (3 - Math.sqrt(5)));
     public static final float PI2 = (float) (Math.PI * 2);
     public static final Random RANDOM = new Random();
-    public static final RandomSource RANDOM_SOURCE = new ThreadLocalRandomSource(RANDOM.nextLong());
+    public static final Random RANDOM_SOURCE = new Random();
 
-    public static int randRange(int min, int max, RandomSource random) {
+    public static int randRange(int min, int max, Random random) {
         return min + random.nextInt(max - min + 1);
     }
 
-    public static double randRange(double min, double max, RandomSource random) {
+    public static double randRange(double min, double max, Random random) {
         return min + random.nextDouble() * (max - min);
     }
 
-    public static float randRange(float min, float max, RandomSource random) {
+    public static float randRange(float min, float max, Random random) {
         return min + random.nextFloat() * (max - min);
     }
 
@@ -204,7 +146,7 @@ public class MHelper {
         return h ^ (h >> 16);
     }
 
-    public static <T> void shuffle(T[] array, RandomSource random) {
+    public static <T> void shuffle(T[] array, Random random) {
         for (int i = 0; i < array.length; i++) {
             int i2 = random.nextInt(array.length);
             T element = array[i];
@@ -259,14 +201,14 @@ public class MHelper {
         return (float) Math.acos(dot / Math.sqrt(length1 * length2));
     }
 
-    public static Vector3f randomHorizontal(RandomSource random) {
+    public static Vector3f randomHorizontal(Random random) {
         float angleY = randRange(0, PI2, random);
         float vx = (float) Math.sin(angleY);
         float vz = (float) Math.cos(angleY);
         return new Vector3f(vx, 0, vz);
     }
 
-    public static Vec3i[] getOffsets(RandomSource random) {
+    public static Vec3i[] getOffsets(Random random) {
         shuffle(RANDOM_OFFSETS, random);
         return RANDOM_OFFSETS;
     }

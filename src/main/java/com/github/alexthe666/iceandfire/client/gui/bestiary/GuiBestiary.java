@@ -1,5 +1,7 @@
 package com.github.alexthe666.iceandfire.client.gui.bestiary;
 
+import com.github.alexthe666.iceandfire.client.texture.ResourceReader;
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
@@ -55,7 +57,7 @@ public class GuiBestiary extends Screen {
     protected Font font = getFont();
 
     public GuiBestiary(ItemStack book) {
-        super(Component.translatable("bestiary_gui"));
+        super(new TranslatableComponent("bestiary_gui"));
         this.book = book;
         if (!book.isEmpty() && book.getItem() != null && book.getItem() == IafItemRegistry.BESTIARY.get()) {
             if (book.getTag() != null) {
@@ -124,7 +126,7 @@ public class GuiBestiary extends Screen {
                 int id = 2 + i;
                 IndexPageButton button = new IndexPageButton(centerX + 15 + (xIndex * 200),
                     centerY + 10 + (yIndex * 20) - (xIndex == 1 ? 20 : 0),
-                    Component.translatable("bestiary."
+                    new TranslatableComponent("bestiary."
                         + EnumBestiaryPages.values()[allPageTypes.get(i).ordinal()].toString().toLowerCase()),
                     (p_214132_1_) -> {
                         if (this.indexButtons.get(id - 2) != null && allPageTypes.get(id - 2) != null) {
@@ -792,13 +794,13 @@ public class GuiBestiary extends Screen {
         ResourceLocation backupLoc = new ResourceLocation("iceandfire:lang/bestiary/en_us_0/" + fileName);
         Optional<Resource> resource;
 
-        resource = Minecraft.getInstance().getResourceManager().getResource(fileLoc);
+        resource = ResourceReader.get(Minecraft.getInstance().getResourceManager(), fileLoc);
         if (resource.isEmpty()) {
-            resource = Minecraft.getInstance().getResourceManager().getResource(backupLoc);
+            resource = ResourceReader.get(Minecraft.getInstance().getResourceManager(), backupLoc);
         }
         try {
             if (resource.isPresent()) {
-                final List<String> lines = IOUtils.readLines(resource.get().open(), StandardCharsets.UTF_8);
+                final List<String> lines = IOUtils.readLines(resource.get().getInputStream(), StandardCharsets.UTF_8);
                 int zLevelAdd = 0;
                 for (String line : lines) {
                     line = line.trim();
@@ -902,13 +904,13 @@ public class GuiBestiary extends Screen {
         ResourceLocation backupLoc = new ResourceLocation("iceandfire:lang/bestiary/en_us_0/" + fileName);
         Optional<Resource> resource;
 
-        resource = Minecraft.getInstance().getResourceManager().getResource(fileLoc);
+        resource = ResourceReader.get(Minecraft.getInstance().getResourceManager(), fileLoc);
         if (resource.isEmpty()) {
-            resource = Minecraft.getInstance().getResourceManager().getResource(backupLoc);
+            resource = ResourceReader.get(Minecraft.getInstance().getResourceManager(), backupLoc);
         }
 
         try {
-            final List<String> lines = IOUtils.readLines(resource.get().open(), "UTF-8");
+            final List<String> lines = IOUtils.readLines(resource.get().getInputStream(), "UTF-8");
             int linenumber = 0;
             for (String line : lines) {
                 line = line.trim();

@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.*;
@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Random;
+
 import java.util.stream.Collectors;
 
 public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfiguration> implements TypedFeature {
@@ -67,7 +67,7 @@ public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfigurat
         return true;
     }
 
-    protected void generateRoostPile(final WorldGenLevel level, final RandomSource random, final BlockPos position, final Block block) {
+    protected void generateRoostPile(final WorldGenLevel level, final Random random, final BlockPos position, final Block block) {
         int radius = random.nextInt(4);
 
         for (int i = 0; i < radius; i++) {
@@ -197,7 +197,7 @@ public abstract class WorldGenDragonRoosts extends Feature<NoneFeatureConfigurat
         });
     }
 
-    private void generateTreasurePile(final WorldGenLevel level, final RandomSource random, final BlockPos origin) {
+    private void generateTreasurePile(final WorldGenLevel level, final Random random, final BlockPos origin) {
         int layers = random.nextInt(3);
 
         for (int i = 0; i < layers; i++) {

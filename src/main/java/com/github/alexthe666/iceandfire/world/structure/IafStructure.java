@@ -4,64 +4,47 @@ import com.github.alexthe666.iceandfire.citadel.config.biome.SpawnBiomeData;
 import com.github.alexthe666.iceandfire.config.BiomeConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
-import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureType;
-import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.feature.StructureFeature;
+import net.minecraft.world.level.levelgen.feature.configurations.JigsawConfiguration;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGenerator;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGeneratorSupplier;
+import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.Optional;
-import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
-public class IafStructure extends Structure {
+/** A jigsaw structure on the surface that a config option and a biome config can switch off. */
+public abstract class IafStructure extends StructureFeature<JigsawConfiguration> {
+    private static final int BIOME_CHECK_RADIUS = 16;
 
-    protected final Holder<StructureTemplatePool> startPool;
-    protected final Optional<ResourceLocation> startJigsawName;
-    protected final int size;
-    protected final HeightProvider startHeight;
-    protected final Optional<Heightmap.Types> projectStartToHeightmap;
-    protected final int maxDistanceFromCenter;
-
-    public IafStructure(Structure.StructureSettings config,
-                        Holder<StructureTemplatePool> startPool,
-                        Optional<ResourceLocation> startJigsawName,
-                        int size,
-                        HeightProvider startHeight,
-                        Optional<Heightmap.Types> projectStartToHeightmap,
-                        int maxDistanceFromCenter) {
-        super(config);
-        this.startPool = startPool;
-        this.startJigsawName = startJigsawName;
-        this.size = size;
-        this.startHeight = startHeight;
-        this.projectStartToHeightmap = projectStartToHeightmap;
-        this.maxDistanceFromCenter = maxDistanceFromCenter;
+    protected IafStructure(BooleanSupplier enabled, Supplier<Pair<String, SpawnBiomeData>> validBiomes) {
+        super(JigsawConfiguration.CODEC, context -> createPieces(context, enabled, validBiomes));
     }
 
+    private static Optional<PieceGenerator<JigsawConfiguration>> createPieces(PieceGeneratorSupplier.Context<JigsawConfiguration> context, BooleanSupplier enabled, Supplier<Pair<String, SpawnBiomeData>> validBiomes) {
+        if (!enabled.getAsBoolean())
+            return Optional.empty();
+        BlockPos blockpos = context.chunkPos().getMiddleBlockPosition(1);
+        if (!isBiomeValid(context, validBiomes.get(), blockpos))
+            return Optional.empty();
+        return JigsawPlacement.addPieces(context, PoolElementStructurePiece::new, blockpos, false, true);
+    }
 
-    protected boolean isBiomeValid(GenerationContext pContext, Pair<String, SpawnBiomeData> validBiomes, BlockPos blockPos) {
-        boolean validBiome = false;
-        Set<Holder<Biome>> biomes = pContext.chunkGenerator().getBiomeSource().getBiomesWithin(blockPos.getX(), blockPos.getY(), blockPos.getZ(), this.maxDistanceFromCenter, pContext.randomState().sampler());
-        for (Holder<Biome> biome : biomes) {
-            if (BiomeConfig.test(validBiomes, biome)) {
-                validBiome = true;
-                break;
-            }
+    private static boolean isBiomeValid(PieceGeneratorSupplier.Context<JigsawConfiguration> context, Pair<String, SpawnBiomeData> validBiomes, BlockPos blockPos) {
+        for (Holder<Biome> biome : context.chunkGenerator().getBiomeSource().getBiomesWithin(blockPos.getX(), blockPos.getY(), blockPos.getZ(), BIOME_CHECK_RADIUS, context.chunkGenerator().climateSampler())) {
+            if (BiomeConfig.test(validBiomes, biome))
+                return true;
         }
-        return validBiome;
+        return false;
     }
 
     @Override
-    public Optional<GenerationStub> findGenerationPoint(GenerationContext pContext) {
-        return Optional.empty();
+    public GenerationStep.Decoration step() {
+        return GenerationStep.Decoration.SURFACE_STRUCTURES;
     }
-
-    @Override
-    public StructureType<?> type() {
-        return null;
-    }
-
 }

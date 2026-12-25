@@ -11,7 +11,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.item.DyeColor;
@@ -25,7 +25,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-import java.util.Random;
+
 import java.util.stream.Collectors;
 
 public class WorldGenCyclopsCave extends Feature<NoneFeatureConfiguration> implements TypedFeature {
@@ -145,7 +145,7 @@ public class WorldGenCyclopsCave extends Feature<NoneFeatureConfiguration> imple
         }
     }
 
-    private void generateSheepPen(final ServerLevelAccessor level, final BlockPos position, final RandomSource random, final BlockPos origin, float radius) {
+    private void generateSheepPen(final ServerLevelAccessor level, final BlockPos position, final Random random, final BlockPos origin, float radius) {
         int width = 5 + random.nextInt(3);
         int sheepAmount = 2 + random.nextInt(3);
         Direction direction = Direction.NORTH;
@@ -190,7 +190,7 @@ public class WorldGenCyclopsCave extends Feature<NoneFeatureConfiguration> imple
         }
     }
 
-    private void generateSkeleton(final LevelAccessor level, final BlockPos position, final RandomSource random, final BlockPos origin, float radius) {
+    private void generateSkeleton(final LevelAccessor level, final BlockPos position, final Random random, final BlockPos origin, float radius) {
         Direction direction = HORIZONTALS[new Random().nextInt(3)];
         Direction.Axis oppositeAxis = direction.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
         int maxRibHeight = random.nextInt(2);

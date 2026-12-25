@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.citadel.animation.Animation;
 import com.github.alexthe666.iceandfire.citadel.animation.AnimationHandler;
 import com.github.alexthe666.iceandfire.citadel.animation.IAnimatedEntity;
@@ -168,7 +169,7 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
     }
 
     @Override
-    public int getExperienceReward() {
+    public int getExperienceReward(Player player) {
         return 10;
     }
 
@@ -257,6 +258,11 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
             }
         }
     }
+    @Override
+    public boolean canBeControlledByRider() {
+        return this.getControllingPassenger() != null;
+    }
+
 
     @Override
     @Nullable
@@ -316,12 +322,12 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
                 if (player.isShiftKeyDown()) {
                     if (this.hasHomePosition) {
                         this.hasHomePosition = false;
-                        player.displayClientMessage(Component.translatable("hippogryph.command.remove_home"), true);
+                        player.displayClientMessage(new TranslatableComponent("hippogryph.command.remove_home"), true);
                         return InteractionResult.SUCCESS;
                     } else {
                         this.homePos = this.blockPosition();
                         this.hasHomePosition = true;
-                        player.displayClientMessage(Component.translatable("hippogryph.command.new_home", homePos.getX(), homePos.getY(), homePos.getZ()), true);
+                        player.displayClientMessage(new TranslatableComponent("hippogryph.command.new_home", homePos.getX(), homePos.getY(), homePos.getZ()), true);
                         return InteractionResult.SUCCESS;
                     }
                 } else {
@@ -329,7 +335,7 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
                     if (this.getCommand() > 1) {
                         this.setCommand(0);
                     }
-                    player.displayClientMessage(Component.translatable("hippogryph.command." + (this.getCommand() == 1 ? "sit" : "stand")), true);
+                    player.displayClientMessage(new TranslatableComponent("hippogryph.command." + (this.getCommand() == 1 ? "sit" : "stand")), true);
 
                 }
                 return InteractionResult.SUCCESS;
@@ -379,7 +385,7 @@ public class EntityHippogryph extends TamableAnimal implements ISyncMount, IAnim
 
                 @Override
                 public @NotNull Component getDisplayName() {
-                    return Component.translatable("entity.iceandfire.hippogryph");
+                    return new TranslatableComponent("entity.iceandfire.hippogryph");
                 }
             });
         }

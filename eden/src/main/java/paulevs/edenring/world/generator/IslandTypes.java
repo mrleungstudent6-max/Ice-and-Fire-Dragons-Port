@@ -14,14 +14,14 @@ import paulevs.edenring.lib.OpenSimplexNoise;
 import paulevs.edenring.lib.MHelper;
 
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 
 import java.util.function.BiFunction;
 
 public class IslandTypes {
-	private static final WeightedList<BiFunction<LayerOptions, RandomSource, SDF>> ISLAND_FUNCTIONS;
+	private static final WeightedList<BiFunction<LayerOptions, Random, SDF>> ISLAND_FUNCTIONS;
 	
-	public static SDF getIsland(LayerOptions options, RandomSource random) {
+	public static SDF getIsland(LayerOptions options, Random random) {
 		return ISLAND_FUNCTIONS.get(random).apply(options, random);
 	}
 	
@@ -31,7 +31,7 @@ public class IslandTypes {
 		return new SDFTranslate().setTranslate(0, minY + hh, 0).setSource(sdf);
 	}
 	
-	private static BiFunction<LayerOptions, RandomSource, SDF> makeSimpleIsland() {
+	private static BiFunction<LayerOptions, Random, SDF> makeSimpleIsland() {
 		SDF cone1 = makeCone(0, 0.4F, 0.2F, -0.3F);
 		SDF cone2 = makeCone(0.4F, 0.5F, 0.1F, -0.1F);
 		SDF cone3 = makeCone(0.5F, 0.45F, 0.03F, 0.0F);
@@ -72,7 +72,7 @@ public class IslandTypes {
 		};
 	}
 	
-	private static BiFunction<LayerOptions, RandomSource, SDF> makeTallSphereIsland() {
+	private static BiFunction<LayerOptions, Random, SDF> makeTallSphereIsland() {
 		SDF sphere = new SDFSphere().setRadius(1.0F);
 		sphere = new SDFScale3D().setScale(0.25F, 1.0F, 0.25F).setSource(sphere);
 		final SDF defaultIsland = sphere;
@@ -116,7 +116,7 @@ public class IslandTypes {
 		};
 	}
 	
-	private static BiFunction<LayerOptions, RandomSource, SDF> makeDoubleConeIsland() {
+	private static BiFunction<LayerOptions, Random, SDF> makeDoubleConeIsland() {
 		SDF cone1 = makeCone(0, 0.4F, 0.2F, -0.3F);
 		SDF cone2 = makeCone(0.4F, 0.5F, 0.1F, -0.1F);
 		SDF cone3 = makeCone(0.5F, 0.45F, 0.03F, 0.0F);

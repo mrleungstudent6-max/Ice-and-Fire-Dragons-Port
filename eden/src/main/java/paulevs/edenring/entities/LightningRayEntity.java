@@ -15,6 +15,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class LightningRayEntity extends Entity {
+	private static final com.mojang.serialization.Codec<Vec3> VEC3_CODEC = com.mojang.serialization.Codec.DOUBLE.listOf().comapFlatMap(
+		list -> net.minecraft.Util.fixedSize(list, 3).map(l -> new Vec3(l.get(0), l.get(1), l.get(2))),
+		vec -> java.util.List.of(vec.x, vec.y, vec.z)
+	);
 	private static final EntityDataAccessor<Float> DATA_DIR_X_ID = SynchedEntityData.defineId(LightningRayEntity.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Float> DATA_DIR_Y_ID = SynchedEntityData.defineId(LightningRayEntity.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Float> DATA_DIR_Z_ID = SynchedEntityData.defineId(LightningRayEntity.class, EntityDataSerializers.FLOAT);
@@ -61,13 +65,13 @@ public class LightningRayEntity extends Entity {
 	
 	@Override
 	protected void readAdditionalSaveData(CompoundTag input) {
-		if (input.contains("direction")) Vec3.CODEC.parse(NbtOps.INSTANCE, input.get("direction")).result().ifPresent(this::setDir);
+		if (input.contains("direction")) VEC3_CODEC.parse(NbtOps.INSTANCE, input.get("direction")).result().ifPresent(this::setDir);
 		age = input.contains("age") ? input.getInt("age") : MAX_AGE;
 	}
 	
 	@Override
 	protected void addAdditionalSaveData(CompoundTag output) {
-		Vec3.CODEC.encodeStart(NbtOps.INSTANCE, getDir()).result().ifPresent(tag -> output.put("direction", tag));
+		VEC3_CODEC.encodeStart(NbtOps.INSTANCE, getDir()).result().ifPresent(tag -> output.put("direction", tag));
 		output.putInt("age", age);
 	}
 	

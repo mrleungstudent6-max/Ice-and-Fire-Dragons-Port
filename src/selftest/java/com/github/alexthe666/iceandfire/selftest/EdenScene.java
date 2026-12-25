@@ -10,7 +10,6 @@ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import org.slf4j.Logger;
 
 import java.nio.file.Files;
@@ -19,7 +18,7 @@ import java.util.List;
 
 /**
  * Client scene of the Eden Ring, inert unless {@code iceandfire.edenscene} names a script: lines "TICK cmd COMMAND" (as the
- * player), "TICK shot NAME", "TICK gui book|none", "TICK hud on|off", "TICK end". The original mod runs the same scripts.
+ * player), "TICK shot NAME", "TICK gui book|none", "TICK hud on|off", "TICK paint X Y Z" (a limphium painting of each kind on the wall behind, and one by the item), "TICK paintcheck", "TICK end". The original mod runs the same scripts.
  */
 public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
 	private static final Logger LOG = LogUtils.getLogger();
@@ -56,7 +55,7 @@ public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
 		if (!opened) {
 			if (mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
 				// as a player does it, with the screen for a new world: only so are the dimensions of the packs in it
-				CreateWorldScreen.openFresh(mc, mc.screen);
+				mc.setScreen(CreateWorldScreen.createFresh(mc.screen));
 			} else if (mc.screen instanceof CreateWorldScreen screen) {
 				opened = true;
 				try {
@@ -94,26 +93,28 @@ public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
 			LOG.info("[eden] {}", line);
 			try {
 				switch (parts[1]) {
-					case "cmd" -> mc.player.commandUnsigned(parts[2]);
+					case "cmd" -> mc.player.chat("/" + parts[2]);
 					case "shot" -> Screenshot.grab(mc.gameDirectory, "eden_" + parts[2] + ".png", mc.getMainRenderTarget(), message -> {});
 					case "gui" -> mc.setScreen(parts[2].equals("book") ? new paulevs.edenring.gui.GuideBookScreen() : null);
 					case "hud" -> {
 						mc.options.hideGui = !parts[2].equals("on");
 					}
-					case "use" -> mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+					case "use" -> mc.gameMode.useItem(mc.player, mc.level, net.minecraft.world.InteractionHand.MAIN_HAND);
 					case "useblock" -> {
 						LOG.info("[eden] hit {} {} holding {} at {}", mc.hitResult.getType(), mc.hitResult.getLocation(), mc.player.getMainHandItem(), mc.player.position());
 						net.minecraft.core.BlockPos center = ((net.minecraft.world.phys.BlockHitResult) mc.hitResult).getBlockPos().above();
 						var server = mc.getSingleplayerServer().getLevel(mc.level.dimension());
 						LOG.info("[eden] frame of {}: client {}, server {}", center, paulevs.edenring.world.EdenPortal.checkNewPortal(mc.level, center), paulevs.edenring.world.EdenPortal.checkNewPortal(server, center));
 						for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(center.offset(-2, -1, -2), center.offset(2, 1, 2))) LOG.info("[eden] {} {} {}", pos.subtract(center), mc.level.getBlockState(pos), server.getBlockState(pos));
-						LOG.info("[eden] result {}", mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, (net.minecraft.world.phys.BlockHitResult) mc.hitResult));
+						LOG.info("[eden] result {}", mc.gameMode.useItemOn(mc.player, mc.level, net.minecraft.world.InteractionHand.MAIN_HAND, (net.minecraft.world.phys.BlockHitResult) mc.hitResult));
 					}
 					case "page" -> {
 						var field = paulevs.edenring.gui.GuideBookScreen.class.getDeclaredField("pageIndex");
 						field.setAccessible(true);
 						field.setInt(null, Integer.parseInt(parts[2]));
 					}
+					case "paint" -> EdenPaintStep.hang(mc, parts[2]);
+					case "paintcheck" -> EdenPaintStep.check(mc);
 					case "end" -> mc.stop();
 					default -> LOG.error("[eden] unknown {}", line);
 				}

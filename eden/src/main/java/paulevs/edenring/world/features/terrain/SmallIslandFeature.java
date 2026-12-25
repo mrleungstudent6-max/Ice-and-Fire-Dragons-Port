@@ -5,7 +5,7 @@ import paulevs.edenring.lib.MHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,7 +16,7 @@ public class SmallIslandFeature extends EdenFeature {
 	public boolean place(Context featurePlaceContext) {
 		WorldGenLevel level = featurePlaceContext.level();
 		BlockPos center = featurePlaceContext.origin();
-		RandomSource random = featurePlaceContext.random();
+		Random random = featurePlaceContext.random();
 		
 		if (getYOnSurface(level, center.getX(), center.getZ()) > 0) {
 			return false;
@@ -47,7 +47,7 @@ public class SmallIslandFeature extends EdenFeature {
 		return true;
 	}
 	
-	private void makeCircle(WorldGenLevel level, BlockPos pos, BlockState state, int radius, RandomSource random) {
+	private void makeCircle(WorldGenLevel level, BlockPos pos, BlockState state, int radius, Random random) {
 		MutableBlockPos mut = pos.mutable();
 		int r2 = radius * radius;
 		for (int x = -radius; x <= radius; x++) {

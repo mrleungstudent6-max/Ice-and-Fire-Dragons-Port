@@ -3,7 +3,7 @@ package com.github.alexthe666.iceandfire.entity.ai;
 import com.github.alexthe666.iceandfire.entity.EntityTroll;
 import com.github.alexthe666.iceandfire.util.WorldUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -64,7 +64,7 @@ public class TrollAIFleeSun extends Goal {
 
     @Nullable
     private Vec3 findPossibleShelter() {
-        RandomSource random = this.troll.getRandom();
+        Random random = this.troll.getRandom();
         BlockPos blockpos = WorldUtil.containing(this.troll.getBlockX(), this.troll.getBoundingBox().minY, this.troll.getBlockZ());
 
         for (int i = 0; i < 10; ++i) {

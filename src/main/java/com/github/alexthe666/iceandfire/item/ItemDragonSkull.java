@@ -1,5 +1,7 @@
 package com.github.alexthe666.iceandfire.item;
 
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityDragonSkull;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
@@ -60,9 +62,9 @@ public class ItemDragonSkull extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, @NotNull TooltipFlag flagIn) {
         String iceorfire = "dragon." + getType(dragonType);
-        tooltip.add(Component.translatable(iceorfire).withStyle(ChatFormatting.GRAY));
+        tooltip.add(new TranslatableComponent(iceorfire).withStyle(ChatFormatting.GRAY));
         if (stack.getTag() != null) {
-            tooltip.add(Component.translatable("dragon.stage").withStyle(ChatFormatting.GRAY).append(Component.literal(" " + stack.getTag().getInt("Stage"))));
+            tooltip.add(new TranslatableComponent("dragon.stage").withStyle(ChatFormatting.GRAY).append(new TextComponent(" " + stack.getTag().getInt("Stage"))));
         }
     }
 

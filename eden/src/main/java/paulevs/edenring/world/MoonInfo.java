@@ -4,7 +4,7 @@ import paulevs.edenring.lib.MHelper;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import paulevs.edenring.lib.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -16,7 +16,7 @@ public final class MoonInfo {
 	public final float speed;
 	public final float size;
 	
-	public MoonInfo(RandomSource random) {
+	public MoonInfo(Random random) {
 		orbitState = random.nextFloat() * (float) Math.PI * 2;
 		orbitRadius = MHelper.randRange(10F, 30F, random);
 		orbitAngle = MHelper.randRange(-30F, 30F, random);

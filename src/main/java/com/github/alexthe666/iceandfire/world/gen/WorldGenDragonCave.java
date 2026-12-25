@@ -14,7 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
@@ -57,7 +57,7 @@ public abstract class WorldGenDragonCave extends Feature<NoneFeatureConfiguratio
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel worldIn = context.level();
-        RandomSource rand = context.random();
+        Random rand = context.random();
         BlockPos position = context.origin();
         if (rand.nextInt(IafConfig.generateDragonDenChance) != 0 || !IafWorldRegistry.isFarEnoughFromSpawn(worldIn, position) || !IafWorldRegistry.isFarEnoughFromDangerousGen(worldIn, position, getId(), getFeatureType())) {
             return false;
@@ -92,7 +92,7 @@ public abstract class WorldGenDragonCave extends Feature<NoneFeatureConfiguratio
         return true;
     }
 
-    public void generateCave(LevelAccessor worldIn, int radius, int amount, BlockPos center, RandomSource rand) {
+    public void generateCave(LevelAccessor worldIn, int radius, int amount, BlockPos center, Random rand) {
         List<SphereInfo> sphereList = new ArrayList<>();
         sphereList.add(new SphereInfo(radius, center.immutable()));
         Stream<BlockPos> sphereBlocks = ShapeBuilder.start().getAllInCutOffSphereMutable(radius, radius / 2, center).toStream(false);
@@ -120,7 +120,7 @@ public abstract class WorldGenDragonCave extends Feature<NoneFeatureConfiguratio
         sphereList.clear();
     }
 
-    public void createShell(LevelAccessor worldIn, RandomSource rand, Set<BlockPos> positions) {
+    public void createShell(LevelAccessor worldIn, Random rand, Set<BlockPos> positions) {
         IForgeRegistry.Tags<Block> tagManager = ForgeRegistries.BLOCKS.tags();
 
         List<Block> rareOres = getBlockList(tagManager, IafBlockTags.DRAGON_CAVE_RARE_ORES);
@@ -177,7 +177,7 @@ public abstract class WorldGenDragonCave extends Feature<NoneFeatureConfiguratio
         });
     }
 
-    public void decorateCave(LevelAccessor worldIn, RandomSource rand, Set<BlockPos> positions, List<SphereInfo> spheres, BlockPos center) {
+    public void decorateCave(LevelAccessor worldIn, Random rand, Set<BlockPos> positions, List<SphereInfo> spheres, BlockPos center) {
         for (SphereInfo sphere : spheres) {
             BlockPos pos = sphere.pos;
             int radius = sphere.radius;
@@ -198,7 +198,7 @@ public abstract class WorldGenDragonCave extends Feature<NoneFeatureConfiguratio
         });
     }
 
-    public void setGoldPile(LevelAccessor world, BlockPos pos, RandomSource rand) {
+    public void setGoldPile(LevelAccessor world, BlockPos pos, Random rand) {
         if (!(world.getBlockState(pos).getBlock() instanceof BaseEntityBlock)) {
             int chance = rand.nextInt(99) + 1;
             if (chance < 60) {
@@ -219,7 +219,7 @@ public abstract class WorldGenDragonCave extends Feature<NoneFeatureConfiguratio
         }
     }
 
-    private EntityDragonBase createDragon(final WorldGenLevel worldGen, final RandomSource random, final BlockPos position, int dragonAge) {
+    private EntityDragonBase createDragon(final WorldGenLevel worldGen, final Random random, final BlockPos position, int dragonAge) {
         EntityDragonBase dragon = getDragonType().create(worldGen.getLevel());
         dragon.setGender(isMale);
         dragon.growDragon(dragonAge);

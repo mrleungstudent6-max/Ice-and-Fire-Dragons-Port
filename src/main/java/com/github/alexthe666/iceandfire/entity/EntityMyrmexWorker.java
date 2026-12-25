@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 
+import com.github.alexthe666.iceandfire.util.WorldUtil;
 import com.github.alexthe666.iceandfire.citadel.animation.Animation;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.entity.ai.*;
@@ -84,7 +85,7 @@ public class EntityMyrmexWorker extends EntityMyrmexBase {
     }
 
     @Override
-    public int getExperienceReward() {
+    public int getExperienceReward(Player player) {
         return 3;
     }
 
@@ -296,7 +297,8 @@ public class EntityMyrmexWorker extends EntityMyrmexBase {
     public void onPickupItem(ItemEntity itemEntity) {
         Item item = itemEntity.getItem().getItem();
         if (item == IafItemRegistry.MYRMEX_JUNGLE_RESIN.get() && this.isJungle() || item == IafItemRegistry.MYRMEX_DESERT_RESIN.get() && !this.isJungle()) {
-            if (itemEntity.getThrowingEntity() instanceof Player player) {
+            Player player = WorldUtil.getThrower(itemEntity);
+            if (player != null) {
                 this.getHive().modifyPlayerReputation(player.getUUID(), 5);
                 this.playSound(SoundEvents.SLIME_SQUISH, 1, 1);
                 if (!level.isClientSide) {

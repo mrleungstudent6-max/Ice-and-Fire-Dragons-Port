@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.citadel.animation.Animation;
 import com.github.alexthe666.iceandfire.citadel.animation.AnimationHandler;
 import com.github.alexthe666.iceandfire.citadel.animation.IAnimatedEntity;
@@ -68,7 +69,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     // These are from TamableAnimal
     private static final int FLAG_SITTING = 1;
     private static final int FLAG_TAME = 4;
-    private static final Component CONTAINER_TITLE = Component.translatable("entity.iceandfire.hippocampus");
+    private static final Component CONTAINER_TITLE = new TranslatableComponent("entity.iceandfire.hippocampus");
 
     public static Animation ANIMATION_SPEAK;
     public float onLandProgress;
@@ -127,7 +128,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     }
 
     @Override
-    public int getExperienceReward() {
+    public int getExperienceReward(Player player) {
         return 2;
     }
 
@@ -185,6 +186,11 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         this.entityData.define(CHESTED, Boolean.FALSE);
         this.entityData.define(CONTROL_STATE, (byte) 0);
     }
+    @Override
+    public boolean canBeControlledByRider() {
+        return this.getControllingPassenger() != null;
+    }
+
 
     @Override
     @Nullable

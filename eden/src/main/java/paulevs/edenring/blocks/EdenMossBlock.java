@@ -1,7 +1,7 @@
 package paulevs.edenring.blocks;
 import net.minecraft.world.level.LevelAccessor;
 import paulevs.edenring.lib.P;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,9 +21,14 @@ public class EdenMossBlock extends MossBlock {
 	private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 2, 16);
 	
 	public EdenMossBlock() {
-		super(P.copy(Blocks.MOSS_BLOCK).sound(SoundType.MOSS).offsetType(OffsetType.NONE).noCollission());
+		super(P.copy(Blocks.MOSS_BLOCK).sound(SoundType.MOSS).noCollission());
 	}
 	
+	@Override
+	public OffsetType getOffsetType() {
+		return OffsetType.NONE;
+	}
+
 	@Override
 	public boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
 		BlockPos below = pos.below();

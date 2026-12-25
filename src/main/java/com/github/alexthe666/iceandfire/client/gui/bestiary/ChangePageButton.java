@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.client.gui.bestiary;
 
+import net.minecraft.network.chat.TextComponent;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.components.Button;
@@ -13,7 +14,7 @@ public class ChangePageButton extends Button {
     private final int color;
 
     public ChangePageButton(int x, int y, boolean right, int color, OnPress press) {
-        super(x, y, 23, 10, Component.empty(), press);
+        super(x, y, 23, 10, new TextComponent(""), press);
         this.right = right;
         this.color = color;
     }

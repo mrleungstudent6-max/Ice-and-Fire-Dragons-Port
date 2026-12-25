@@ -6,7 +6,7 @@ import paulevs.edenring.lib.MHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -22,16 +22,16 @@ public class LimphiumSapling extends OverlayPlantBlock {
 	}
 	
 	@Override
-	public boolean isBonemealSuccess(Level world, RandomSource random, BlockPos pos, BlockState state) {
+	public boolean isBonemealSuccess(Level world, Random random, BlockPos pos, BlockState state) {
 		return random.nextInt(8) == 0;
 	}
 	
 	@Override
-	public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+	public void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state) {
 		grow(level, random, pos, state);
 	}
 	
-	public static void grow(WorldGenLevel level, RandomSource random, BlockPos pos, BlockState state) {
+	public static void grow(WorldGenLevel level, Random random, BlockPos pos, BlockState state) {
 		int h = MHelper.randRange(2, 4, random);
 		MutableBlockPos p = pos.mutable().setY(pos.getY() + 1);
 		for (int i = 1; i < h; i++) {
@@ -55,13 +55,13 @@ public class LimphiumSapling extends OverlayPlantBlock {
 	}
 	
 	@Override
-	public void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+	public void randomTick(BlockState state, ServerLevel world, BlockPos pos, Random random) {
 		this.tick(state, world, pos, random);
 	}
 	
 	@Override
 	@SuppressWarnings("deprecation")
-	public void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel world, BlockPos pos, Random random) {
 		super.tick(state, world, pos, random);
 		if (isBonemealSuccess(world, random, pos, state)) {
 			performBonemeal(world, random, pos, state);

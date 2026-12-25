@@ -275,7 +275,7 @@ public final class SelfTest implements ModInitializer {
             own(Registry.MENU), own(Registry.FEATURE), own(Registry.VILLAGER_PROFESSION), own(Registry.POTION));
         // every file of the mod's data must have loaded: counted from the files themselves
         var files = server.getResourceManager();
-        long recipeFiles = files.listResources("recipes", id -> id.getNamespace().equals(IceAndFire.MODID) && id.getPath().endsWith(".json")).size();
+        long recipeFiles = files.listResources("recipes", name -> name.endsWith(".json")).stream().filter(id -> id.getNamespace().equals(IceAndFire.MODID)).count();
         long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.getId().getNamespace().equals(IceAndFire.MODID)).count();
         check("every recipe file loaded", recipes == recipeFiles && recipes > 300, recipes + " of " + recipeFiles);
         List<String> emptyRecipes = new ArrayList<>();
@@ -287,10 +287,10 @@ public final class SelfTest implements ModInitializer {
         });
         check("no recipe with an empty ingredient", emptyRecipes.isEmpty(), emptyRecipes);
         check("dragon forge recipes", server.getRecipeManager().getAllRecipesFor(IafRecipeRegistry.DRAGON_FORGE_TYPE.get()).size() >= 3, server.getRecipeManager().getAllRecipesFor(IafRecipeRegistry.DRAGON_FORGE_TYPE.get()).size());
-        long lootFiles = files.listResources("loot_tables", id -> id.getNamespace().equals(IceAndFire.MODID) && id.getPath().endsWith(".json")).size();
+        long lootFiles = files.listResources("loot_tables", name -> name.endsWith(".json")).stream().filter(id -> id.getNamespace().equals(IceAndFire.MODID)).count();
         long loot = server.getLootTables().getIds().stream().filter(id -> id.getNamespace().equals(IceAndFire.MODID)).count();
         check("every loot table file loaded", loot == lootFiles && loot > 80, loot + " of " + lootFiles);
-        long advancementFiles = files.listResources("advancements", id -> id.getNamespace().equals(IceAndFire.MODID) && id.getPath().endsWith(".json")).size();
+        long advancementFiles = files.listResources("advancements", name -> name.endsWith(".json")).stream().filter(id -> id.getNamespace().equals(IceAndFire.MODID)).count();
         long advancements = server.getAdvancements().getAllAdvancements().stream().filter(a -> a.getId().getNamespace().equals(IceAndFire.MODID)).count();
         check("every advancement file loaded", advancements == advancementFiles, advancements + " of " + advancementFiles);
 
@@ -310,16 +310,16 @@ public final class SelfTest implements ModInitializer {
         }
         check("mod and forge tags", tags > 300, tags + " tags, empty: " + emptyTags);
 
-        var lectern = net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(IafBlockRegistry.LECTERN.get().defaultBlockState());
-        check("lectern is the scribe's job site", lectern.isPresent() && lectern.get().is(net.minecraft.tags.PoiTypeTags.ACQUIRABLE_JOB_SITE)
-            && IafVillagerRegistry.SCRIBE.get().acquirableJobSite().test(lectern.get()), lectern);
+        var lectern = net.minecraft.world.entity.ai.village.poi.PoiType.forState(IafBlockRegistry.LECTERN.get().defaultBlockState());
+        check("lectern is the scribe's job site", lectern.isPresent() && net.minecraft.world.entity.ai.village.poi.PoiType.ALL_JOBS.test(lectern.get())
+            && IafVillagerRegistry.SCRIBE.get().getJobPoiType() == lectern.get(), lectern);
         var trades = net.minecraft.world.entity.npc.VillagerTrades.TRADES.get(IafVillagerRegistry.SCRIBE.get());
         check("scribe trades of 5 levels", trades != null && trades.size() == 5 && trades.values().stream().allMatch(t -> t.length > 0), trades == null ? null : trades.values().stream().map(t -> t.length).toList());
         var pools = server.registryAccess().registryOrThrow(Registry.TEMPLATE_POOL_REGISTRY);
         int houses = 0;
         for (String village : List.of("plains", "desert", "snowy", "savanna", "taiga")) {
             var pool = pools.get(new ResourceLocation("village/" + village + "/houses"));
-            var random = net.minecraft.util.RandomSource.create(1);
+            var random = new java.util.Random(1);
             houses += pool.getShuffledTemplates(random).stream().anyMatch(e -> e.toString().contains("scriber")) ? 1 : 0;
         }
         check("scribe house in 5 village types", houses == 5, houses);
@@ -711,7 +711,15 @@ public final class SelfTest implements ModInitializer {
         Map<Item, Boolean> shields = new LinkedHashMap<>();
         for (Item item : List.of(IafItemRegistry.AMPHITHERE_MACUAHUITL.get(), IafItemRegistry.DRAGONSTEEL_FIRE_AXE.get(), Items.IRON_AXE, Items.IRON_SWORD, IafItemRegistry.DRAGONSTEEL_FIRE_SWORD.get())) {
             zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item));
-            shields.put(item, zombie.canDisableShield());
+            player.getCooldowns().removeCooldown(Items.SHIELD);
+            try {
+                var block = net.minecraft.world.entity.player.Player.class.getDeclaredMethod("blockUsingShield", LivingEntity.class);
+                block.setAccessible(true);
+                block.invoke(player, zombie);
+            } catch (ReflectiveOperationException e) {
+                throw new RuntimeException(e);
+            }
+            shields.put(item, player.getCooldowns().isOnCooldown(Items.SHIELD));
         }
         check("shield breakers", shields.values().stream().toList().equals(List.of(true, true, true, false, false)), shields);
         // repair materials
@@ -1137,17 +1145,17 @@ public final class SelfTest implements ModInitializer {
     }
 
     private static void structures() {
-        var registry = level.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        var registry = level.registryAccess().registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
         for (String name : List.of("gorgon_temple", "graveyard", "mausoleum")) {
-            var holder = registry.getHolderOrThrow(ResourceKey.create(Registry.STRUCTURE_REGISTRY, new ResourceLocation(IceAndFire.MODID, name)));
-            var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(holder), new BlockPos(0, 64, 0), 100, false);
+            var holder = registry.getHolderOrThrow(ResourceKey.create(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, new ResourceLocation(IceAndFire.MODID, name)));
+            var found = level.getChunkSource().getGenerator().findNearestMapFeature(level, HolderSet.direct(holder), new BlockPos(0, 64, 0), 100, false);
             if (found == null) {
                 check("structure " + name, false, "none within 100 regions");
                 continue;
             }
             ChunkPos at = new ChunkPos(found.getFirst());
             level.getChunk(at.x, at.z);
-            var start = level.structureManager().getStartForStructure(net.minecraft.core.SectionPos.of(at, 0), holder.value(), level.getChunk(at.x, at.z));
+            var start = level.structureFeatureManager().getStartForFeature(net.minecraft.core.SectionPos.of(at, 0), holder.value(), level.getChunk(at.x, at.z));
             check("structure " + name, start != null && start.isValid(), at.getMiddleBlockPosition(64) + ", " + (start == null ? 0 : start.getPieces().size()) + " pieces");
         }
     }

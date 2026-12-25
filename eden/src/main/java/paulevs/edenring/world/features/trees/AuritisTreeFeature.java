@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -21,7 +21,7 @@ public class AuritisTreeFeature extends EdenFeature {
 	public boolean place(Context featurePlaceContext) {
 		WorldGenLevel level = featurePlaceContext.level();
 		BlockPos center = featurePlaceContext.origin();
-		RandomSource random = featurePlaceContext.random();
+		Random random = featurePlaceContext.random();
 		
 		if (!EdenBlocks.AURITIS_SAPLING.defaultBlockState().canSurvive(level, center)) {
 			return false;
@@ -89,7 +89,7 @@ public class AuritisTreeFeature extends EdenFeature {
 		return true;
 	}
 	
-	private void makeBranch(WorldGenLevel level, BlockPos pos, float dx, float dz, int length, BlockState bark, BlockState leaves, BlockState moss, RandomSource random) {
+	private void makeBranch(WorldGenLevel level, BlockPos pos, float dx, float dz, int length, BlockState bark, BlockState leaves, BlockState moss, Random random) {
 		MutableBlockPos mut = pos.mutable();
 		float px = 0.5F;
 		float pz = 0.5F;
@@ -113,12 +113,12 @@ public class AuritisTreeFeature extends EdenFeature {
 		makeCanopy(level, mut, leaves, random);
 	}
 	
-	private void makeCanopy(WorldGenLevel level, BlockPos pos, BlockState leaves, RandomSource random) {
+	private void makeCanopy(WorldGenLevel level, BlockPos pos, BlockState leaves, Random random) {
 		makeCircle(level, pos, leaves, 2, 0, true, random);
 		makeCircle(level, pos.above(), leaves, 1, 1, false, random);
 	}
 	
-	private void makeCircle(WorldGenLevel level, BlockPos pos, BlockState leaves, int radius, int offset, boolean generateVines, RandomSource random) {
+	private void makeCircle(WorldGenLevel level, BlockPos pos, BlockState leaves, int radius, int offset, boolean generateVines, Random random) {
 		BlockState bottom = EdenBlocks.EDEN_VINE.defaultBlockState().setValue(TripleShape.PROPERTY, TripleShape.BOTTOM);
 		BlockState middle = EdenBlocks.EDEN_VINE.defaultBlockState().setValue(TripleShape.PROPERTY, TripleShape.MIDDLE);
 		BlockState top = EdenBlocks.EDEN_VINE.defaultBlockState().setValue(TripleShape.PROPERTY, TripleShape.TOP);

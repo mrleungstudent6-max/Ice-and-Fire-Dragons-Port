@@ -140,7 +140,7 @@ public class WoodSet {
 			if (player instanceof ServerPlayer serverPlayer) CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
 			BlockState result = stripped.withPropertiesOf(state);
 			level.setBlock(pos, result, Block.UPDATE_ALL_IMMEDIATE);
-			level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, result));
+			level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
 			stack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(hand));
 		}
 		return InteractionResult.SUCCESS;

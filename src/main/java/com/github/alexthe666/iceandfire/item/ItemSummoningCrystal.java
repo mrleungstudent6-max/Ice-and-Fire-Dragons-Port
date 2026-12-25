@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
@@ -90,14 +91,14 @@ public class ItemSummoningCrystal extends Item {
                     if (!dragonTag.getString("CustomName").isEmpty()) {
                         dragonName = dragonTag.getString("CustomName");
                     }
-                    tooltip.add(Component.translatable("item.iceandfire.summoning_crystal.bound", dragonName).withStyle(ChatFormatting.GRAY));
+                    tooltip.add(new TranslatableComponent("item.iceandfire.summoning_crystal.bound", dragonName).withStyle(ChatFormatting.GRAY));
                     flag = true;
                 }
             }
         }
         if (!flag) {
-            tooltip.add(Component.translatable("item.iceandfire.summoning_crystal.desc_0").withStyle(ChatFormatting.GRAY));
-            tooltip.add(Component.translatable("item.iceandfire.summoning_crystal.desc_1").withStyle(ChatFormatting.GRAY));
+            tooltip.add(new TranslatableComponent("item.iceandfire.summoning_crystal.desc_0").withStyle(ChatFormatting.GRAY));
+            tooltip.add(new TranslatableComponent("item.iceandfire.summoning_crystal.desc_1").withStyle(ChatFormatting.GRAY));
 
         }
 
@@ -188,7 +189,7 @@ public class ItemSummoningCrystal extends Item {
         summoningPlayer.playSound(SoundEvents.ENDERMAN_TELEPORT, 1, 1);
         summoningPlayer.playSound(SoundEvents.GLASS_BREAK, 1, 1);
         summoningPlayer.swing(summoningHand);
-        summoningPlayer.displayClientMessage(Component.translatable("message.iceandfire.dragonTeleport"), true);
+        summoningPlayer.displayClientMessage(new TranslatableComponent("message.iceandfire.dragonTeleport"), true);
         stack.setTag(new CompoundTag());
     }
 
@@ -226,6 +227,6 @@ public class ItemSummoningCrystal extends Item {
     }
 
     private static void displayClientError(Player summoningPlayer) {
-        summoningPlayer.displayClientMessage(Component.translatable("message.iceandfire.noDragonTeleport"), true);
+        summoningPlayer.displayClientMessage(new TranslatableComponent("message.iceandfire.noDragonTeleport"), true);
     }
 }

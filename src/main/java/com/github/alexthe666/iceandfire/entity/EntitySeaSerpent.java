@@ -22,7 +22,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -150,7 +150,7 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
     }
 
     @Override
-    public int getExperienceReward() {
+    public int getExperienceReward(Player player) {
         return this.isAncient() ? 30 : 15;
     }
 
@@ -673,7 +673,7 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
         return spawnDataIn;
     }
 
-    public void onWorldSpawn(RandomSource random) {
+    public void onWorldSpawn(Random random) {
         this.setVariant(random.nextInt(7));
         boolean ancient = random.nextInt(15) == 1;
         if (ancient) {
@@ -837,9 +837,8 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
     }
 
     @Override
-    public boolean wasKilled(@NotNull ServerLevel world, @NotNull LivingEntity entity) {
+    public void killed(@NotNull ServerLevel world, @NotNull LivingEntity entity) {
         this.attackDecision = this.getRandom().nextBoolean();
-        return attackDecision;
     }
 
     @Override

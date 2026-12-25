@@ -4,7 +4,7 @@ import paulevs.edenring.lib.BlocksHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.block.state.BlockState;
 import paulevs.edenring.registries.EdenBlocks;
 
@@ -14,7 +14,7 @@ public class MycoticGrass extends SimplePlantBlock {
 	}
 	
 	@Override
-	public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+	public void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state) {
 		BlockPos above = pos.above();
 		if (level.getBlockState(above).isAir()) {
 			BlockState tall = EdenBlocks.TALL_MYCOTIC_GRASS.defaultBlockState();

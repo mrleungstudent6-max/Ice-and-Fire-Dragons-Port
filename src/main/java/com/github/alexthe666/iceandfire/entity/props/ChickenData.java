@@ -5,7 +5,7 @@ import com.github.alexthe666.iceandfire.event.ServerEvents;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
@@ -49,7 +49,7 @@ public class ChickenData {
         timeUntilNextEgg = chickenData.getInt("timeUntilNextEgg");
     }
 
-    private int createDefaultTime(@NotNull final RandomSource random) {
+    private int createDefaultTime(@NotNull final Random random) {
         return random.nextInt(6000) + 6000;
     }
 }

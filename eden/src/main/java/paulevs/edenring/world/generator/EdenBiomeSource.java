@@ -41,7 +41,7 @@ public class EdenBiomeSource extends BiomeSource {
 	private volatile HexBiomeMap mapCave;
 
 	public EdenBiomeSource(Registry<Biome> getter) {
-		super(Stream.of(LAND, VOID, CAVE).flatMap(List::stream).map(getter::getOrCreateHolderOrThrow));
+		super(Stream.of(LAND, VOID, CAVE).flatMap(List::stream).map(getter::getOrCreateHolder));
 		this.getter = getter;
 	}
 
@@ -49,15 +49,15 @@ public class EdenBiomeSource extends BiomeSource {
 		BiomePicker land = new BiomePicker();
 		BiomePicker.Entry mycoticForest = null;
 		for (ResourceKey<Biome> key : LAND) {
-			BiomePicker.Entry entry = land.add(getter.getOrCreateHolderOrThrow(key), key == EdenBiomes.OLD_MYCOTIC_FOREST ? 0.5F : 1.0F);
+			BiomePicker.Entry entry = land.add(getter.getOrCreateHolder(key), key == EdenBiomes.OLD_MYCOTIC_FOREST ? 0.5F : 1.0F);
 			if (key == EdenBiomes.MYCOTIC_FOREST) mycoticForest = entry;
 			// the old forest is a biome of its own and grows inside of the common one
 			if (key == EdenBiomes.OLD_MYCOTIC_FOREST) mycoticForest.addVariant(entry);
 		}
 		BiomePicker empty = new BiomePicker();
-		VOID.forEach(key -> empty.add(getter.getOrCreateHolderOrThrow(key), 1.0F));
+		VOID.forEach(key -> empty.add(getter.getOrCreateHolder(key), 1.0F));
 		BiomePicker cave = new BiomePicker();
-		CAVE.forEach(key -> cave.add(getter.getOrCreateHolderOrThrow(key), 1.0F));
+		CAVE.forEach(key -> cave.add(getter.getOrCreateHolder(key), 1.0F));
 
 		mapVoid = new HexBiomeMap(seed, GeneratorOptions.biomeSizeVoid, empty);
 		mapCave = new HexBiomeMap(seed, GeneratorOptions.biomeSizeCave, cave);
@@ -86,6 +86,13 @@ public class EdenBiomeSource extends BiomeSource {
 			return isCave(cell, pos.setY(py)) ? mapCave.getBiome(px, pz) : mapLand.getBiome(px, pz);
 		}
 		return mapVoid.getBiome(px, pz);
+	}
+
+	@Override
+	public BiomeSource withSeed(long seed) {
+		EdenBiomeSource source = new EdenBiomeSource(getter);
+		source.setSeed(seed);
+		return source;
 	}
 
 	public void setSeed(long seed) {

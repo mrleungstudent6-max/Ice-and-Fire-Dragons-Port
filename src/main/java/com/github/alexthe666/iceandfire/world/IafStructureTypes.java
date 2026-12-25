@@ -1,24 +1,18 @@
 package com.github.alexthe666.iceandfire.world;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
+import com.github.alexthe666.iceandfire.forge.registries.DeferredRegister;
+import com.github.alexthe666.iceandfire.forge.registries.RegistryObject;
 import com.github.alexthe666.iceandfire.world.structure.GorgonTempleStructure;
 import com.github.alexthe666.iceandfire.world.structure.GraveyardStructure;
 import com.github.alexthe666.iceandfire.world.structure.MausoleumStructure;
 import net.minecraft.core.Registry;
-import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureType;
-import com.github.alexthe666.iceandfire.forge.registries.DeferredRegister;
-import com.github.alexthe666.iceandfire.forge.registries.RegistryObject;
-
-import java.util.function.Supplier;
+import net.minecraft.world.level.levelgen.feature.StructureFeature;
 
 public class IafStructureTypes {
-    public static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registry.STRUCTURE_TYPE_REGISTRY, IceAndFire.MODID);
+    public static final DeferredRegister<StructureFeature<?>> STRUCTURE_TYPES = DeferredRegister.create(Registry.STRUCTURE_FEATURE_REGISTRY, IceAndFire.MODID);
 
-    public static final RegistryObject<StructureType<GraveyardStructure>> GRAVEYARD = registerType("graveyard", () -> () -> GraveyardStructure.CODEC);
-    public static final RegistryObject<StructureType<MausoleumStructure>> MAUSOLEUM = registerType("mausoleum", () -> () -> MausoleumStructure.CODEC);
-    public static final RegistryObject<StructureType<GorgonTempleStructure>> GORGON_TEMPLE = registerType("gorgon_temple", () -> () -> GorgonTempleStructure.CODEC);
-    private static <P extends Structure> RegistryObject<StructureType<P>> registerType(String name, Supplier<StructureType<P>> factory) {
-        return STRUCTURE_TYPES.register(name, factory);
-    }
+    public static final RegistryObject<GraveyardStructure> GRAVEYARD = STRUCTURE_TYPES.register("graveyard", GraveyardStructure::new);
+    public static final RegistryObject<MausoleumStructure> MAUSOLEUM = STRUCTURE_TYPES.register("mausoleum", MausoleumStructure::new);
+    public static final RegistryObject<GorgonTempleStructure> GORGON_TEMPLE = STRUCTURE_TYPES.register("gorgon_temple", GorgonTempleStructure::new);
 }

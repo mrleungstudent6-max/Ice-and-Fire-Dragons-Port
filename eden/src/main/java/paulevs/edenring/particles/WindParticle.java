@@ -1,7 +1,7 @@
 package paulevs.edenring.particles;
 
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import paulevs.edenring.lib.MHelper;
 
 import net.minecraft.client.multiplayer.ClientLevel;

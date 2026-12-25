@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.client.gui;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.ClientProxy;
 import com.github.alexthe666.iceandfire.entity.util.MyrmexHive;
@@ -31,7 +32,7 @@ public class GuiMyrmexAddRoom extends Screen {
     private MyrmexHive shownHive;
 
     public GuiMyrmexAddRoom(ItemStack staff, BlockPos interactPos, Direction facing) {
-        super(Component.translatable("myrmex_add_room"));
+        super(new TranslatableComponent("myrmex_add_room"));
         this.jungle = staff.getItem() == IafItemRegistry.MYRMEX_JUNGLE_STAFF.get();
         this.interactPos = interactPos;
         this.facing = facing;
@@ -52,7 +53,7 @@ public class GuiMyrmexAddRoom extends Screen {
             this.addRenderableWidget(new Button(
                     i + 50, j + 35,
                     150, 20,
-                    Component.translatable("myrmex.message.establishroom_food"),
+                    new TranslatableComponent("myrmex.message.establishroom_food"),
                     (p_214132_1_) -> {
                         ClientProxy.getReferedClientHive().addRoomWithMessage(player, interactPos, WorldGenMyrmexHive.RoomType.FOOD);
                         onGuiClosed();
@@ -62,7 +63,7 @@ public class GuiMyrmexAddRoom extends Screen {
             this.addRenderableWidget(new Button(
                     i + 50, j + 60,
                     150, 20,
-                    Component.translatable("myrmex.message.establishroom_nursery"),
+                    new TranslatableComponent("myrmex.message.establishroom_nursery"),
                     (p_214132_1_) -> {
                         ClientProxy.getReferedClientHive().addRoomWithMessage(player, interactPos, WorldGenMyrmexHive.RoomType.NURSERY);
                         onGuiClosed();
@@ -73,7 +74,7 @@ public class GuiMyrmexAddRoom extends Screen {
             this.addRenderableWidget(new Button(
                     i + 50, j + 85,
                     150, 20,
-                    Component.translatable("myrmex.message.establishroom_enterance_surface"),
+                    new TranslatableComponent("myrmex.message.establishroom_enterance_surface"),
                     (p_214132_1_) -> {
                         ClientProxy.getReferedClientHive().addEnteranceWithMessage(player, false, interactPos, facing);
                         onGuiClosed();
@@ -83,7 +84,7 @@ public class GuiMyrmexAddRoom extends Screen {
             this.addRenderableWidget(new Button(
                     i + 50, j + 110,
                     150, 20,
-                    Component.translatable("myrmex.message.establishroom_enterance_bottom"),
+                    new TranslatableComponent("myrmex.message.establishroom_enterance_bottom"),
                     (p_214132_1_) -> {
                         ClientProxy.getReferedClientHive().addEnteranceWithMessage(player, true, interactPos, facing);
                         onGuiClosed();
@@ -93,7 +94,7 @@ public class GuiMyrmexAddRoom extends Screen {
             this.addRenderableWidget(new Button(
                     i + 50, j + 135,
                     150, 20,
-                    Component.translatable("myrmex.message.establishroom_misc"),
+                    new TranslatableComponent("myrmex.message.establishroom_misc"),
                     (p_214132_1_) -> {
                         ClientProxy.getReferedClientHive().addRoomWithMessage(player, interactPos, WorldGenMyrmexHive.RoomType.EMPTY);
                         onGuiClosed();
@@ -119,7 +120,7 @@ public class GuiMyrmexAddRoom extends Screen {
         this.renderBackground(ms);
         // the original built the buttons anew every frame and never drew them (addWidget)
         if (this.shownHive != ClientProxy.getReferedClientHive()) {
-            this.rebuildWidgets();
+            this.init(this.minecraft, this.width, this.height);
         }
         int i = (this.width - 248) / 2 + 10;
         int j = (this.height - 166) / 2 + 8;

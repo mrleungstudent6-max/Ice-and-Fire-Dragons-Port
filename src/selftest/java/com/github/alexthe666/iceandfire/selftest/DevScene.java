@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.selftest;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
@@ -126,7 +127,7 @@ public final class DevScene {
         // Helmets close up, front (#5112: the hat layer of the skin through the helmet); first without a helmet
         at(236, mc -> {
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            mc.options.fov().set(30);
+            mc.options.fov = 30;
         });
         for (int k = 0; k < HELMETS.size(); k++) {
             final int n = k;
@@ -137,7 +138,7 @@ public final class DevScene {
             at(270 + k * 40, mc -> shot(mc, "helmet_" + n));
         }
         at(240 + HELMETS.size() * 40, mc -> {
-            mc.options.fov().set(70);
+            mc.options.fov = 70;
             mc.options.setCameraType(CameraType.FIRST_PERSON);
         });
         // Armor in third person (issues #5112, #5205: armor models and textures)
@@ -183,12 +184,12 @@ public final class DevScene {
         });
         at(740, mc -> mc.setScreen(new com.github.alexthe666.iceandfire.client.gui.GuiLectern(
             new com.github.alexthe666.iceandfire.inventory.ContainerLectern(0, mc.player.getInventory()), mc.player.getInventory(),
-            net.minecraft.network.chat.Component.translatable("block.iceandfire.lectern"))));
+            new net.minecraft.network.chat.TranslatableComponent("block.iceandfire.lectern"))));
         at(745, mc -> mouseAt(mc, 90, 22));
         at(750, mc -> shot(mc, "gui_lectern"));
         at(755, mc -> mc.setScreen(new com.github.alexthe666.iceandfire.client.gui.GuiDragonForge(
             new com.github.alexthe666.iceandfire.inventory.ContainerDragonForge(0, mc.player.getInventory()), mc.player.getInventory(),
-            net.minecraft.network.chat.Component.translatable("iceandfire.fire_dragon_forge"))));
+            new net.minecraft.network.chat.TranslatableComponent("iceandfire.fire_dragon_forge"))));
         at(765, mc -> shot(mc, "gui_dragonforge"));
         // The screens of the myrmex staff: their buttons worked but were never drawn
         at(766, DevScene::myrmexStaff);
@@ -396,7 +397,7 @@ public final class DevScene {
         net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(
                 net.minecraft.world.phys.Vec3.atCenterOf(chainWall), net.minecraft.core.Direction.UP, chainWall, false);
         for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
-            mc.gameMode.useItemOn(mc.player, hand, hit);
+            mc.gameMode.useItemOn(mc.player, mc.level, hand, hit);
         }
     }
 
@@ -925,7 +926,12 @@ public final class DevScene {
         ServerLevel level = level(player);
         net.minecraft.world.damagesource.DamageSource kill = new net.minecraft.world.damagesource.EntityDamageSource("player", player) {
             {
-                this.bypassArmor().bypassMagic().bypassInvul();
+                this.bypassArmor().bypassMagic();
+            }
+
+            @Override
+            public boolean isBypassInvul() {
+                return true;
             }
         };
         fightHydra.hurt(kill, Float.MAX_VALUE);
@@ -1001,7 +1007,7 @@ public final class DevScene {
 
     /** The player's way through "Create New World": it loads the features and structures of the mod's data; the old short cut does not */
     private static void createWorld(Minecraft mc) {
-        CreateWorldScreen.openFresh(mc, new TitleScreen());
+        mc.setScreen(CreateWorldScreen.createFresh(new TitleScreen()));
         CreateWorldScreen screen = (CreateWorldScreen) mc.screen;
         try {
             Class<?> mode = Class.forName(CreateWorldScreen.class.getName() + "$SelectedGameMode");
@@ -1036,10 +1042,18 @@ public final class DevScene {
             mc.setScreen(new TitleScreen());
             return;
         }
-        if (!opened && mc.screen instanceof TitleScreen) {
+        if (opened && mc.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen) { // "experimental settings", for the dimension of Eden Ring
+            try {
+                ((it.unimi.dsi.fastutil.booleans.BooleanConsumer) value(net.minecraft.client.gui.screens.ConfirmScreen.class, mc.screen, "callback")).accept(true);
+            } catch (ReflectiveOperationException e) {
+                throw new RuntimeException(e);
+            }
+            return;
+        }
+        if (!opened && mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
             opened = true;
             if (mc.getLevelSource().levelExists(WORLD)) {
-                mc.createWorldOpenFlows().loadLevel(new TitleScreen(), WORLD);
+                mc.loadLevel(WORLD);
             } else {
                 createWorld(mc);
             }

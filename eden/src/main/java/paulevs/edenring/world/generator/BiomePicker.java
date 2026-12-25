@@ -1,7 +1,7 @@
 package paulevs.edenring.world.generator;
 
 import net.minecraft.core.Holder;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.biome.Biome;
 
 import java.util.ArrayList;
@@ -19,11 +19,11 @@ public class BiomePicker {
 		return entry;
 	}
 
-	public Entry pick(RandomSource random) {
+	public Entry pick(Random random) {
 		return pick(biomes, total, random);
 	}
 
-	private static Entry pick(List<Entry> list, float total, RandomSource random) {
+	private static Entry pick(List<Entry> list, float total, Random random) {
 		double value = random.nextDouble() * total;
 		for (Entry entry : list) {
 			value -= entry.chance;
@@ -49,7 +49,7 @@ public class BiomePicker {
 			total += entry.chance;
 		}
 
-		public Entry pickVariant(RandomSource random) {
+		public Entry pickVariant(Random random) {
 			return variants.size() == 1 ? this : pick(variants, total, random);
 		}
 	}

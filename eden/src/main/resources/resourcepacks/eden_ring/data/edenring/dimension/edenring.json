@@ -5,6 +5,7 @@
     "settings": "edenring:edenring",
     "biome_source": {
       "type": "edenring:biome_source"
-    }
+    },
+    "seed": 0
   }
 }

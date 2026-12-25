@@ -2,7 +2,7 @@ package paulevs.edenring.client.environment.weather;
 import paulevs.edenring.lib.MHelper;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.phys.AABB;
 import paulevs.edenring.lib.Vector3f;
 
@@ -21,7 +21,7 @@ public class CloudAnimation extends SpriteAnimation {
 	private float scale;
 	private float alpha;
 	
-	public CloudAnimation(BlockPos origin, RandomSource random) {
+	public CloudAnimation(BlockPos origin, Random random) {
 		super(origin);
 		this.start = random.nextInt(4096);
 		this.index = random.nextInt(4);

@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -31,7 +31,7 @@ public class OldBalloonMushroomTreeFeature extends EdenFeature {
 	public boolean place(Context featurePlaceContext) {
 		WorldGenLevel level = featurePlaceContext.level();
 		BlockPos center = featurePlaceContext.origin();
-		RandomSource random = featurePlaceContext.random();
+		Random random = featurePlaceContext.random();
 		
 		Block below = level.getBlockState(center.below()).getBlock();
 		if (!(below instanceof GrassBlock) && below != Blocks.DIRT) {
@@ -80,7 +80,7 @@ public class OldBalloonMushroomTreeFeature extends EdenFeature {
 	}
 	
 	@SuppressWarnings("deprecation")
-	private void makeCap(WorldGenLevel level, MutableBlockPos p, BlockState block, int height, RandomSource random) {
+	private void makeCap(WorldGenLevel level, MutableBlockPos p, BlockState block, int height, Random random) {
 		BlockState bottom = block.setValue(EdenBlockProperties.NATURAL, true);
 		
 		BlockState state = EdenBlocks.BALLOON_MUSHROOM_HYMENOPHORE.defaultBlockState();
@@ -172,7 +172,7 @@ public class OldBalloonMushroomTreeFeature extends EdenFeature {
 		}
 	}
 	
-	private void makeRoots(WorldGenLevel level, BlockPos center, MutableBlockPos p, BlockState log, BlockState bark, BlockState stem, RandomSource random) {
+	private void makeRoots(WorldGenLevel level, BlockPos center, MutableBlockPos p, BlockState log, BlockState bark, BlockState stem, Random random) {
 		int[][] mask = new int[4][4];
 		mask[1][1] = 4;
 		mask[1][2] = 4;
@@ -251,7 +251,7 @@ public class OldBalloonMushroomTreeFeature extends EdenFeature {
 		}
 	}
 	
-	private void makeBranches(WorldGenLevel level, BlockPos center, MutableBlockPos p, BlockState stem, int height, RandomSource random) {
+	private void makeBranches(WorldGenLevel level, BlockPos center, MutableBlockPos p, BlockState stem, int height, Random random) {
 		BlockState branch = EdenBlocks.BALLOON_MUSHROOM_BRANCH.defaultBlockState().setValue(BlockStateProperties.UP, true);
 		for (int i = 0; i < 2; i++) {
 			if (random.nextInt(4) > 0) {

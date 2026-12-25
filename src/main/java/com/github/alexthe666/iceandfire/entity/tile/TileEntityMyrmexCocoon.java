@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -65,7 +66,7 @@ public class TileEntityMyrmexCocoon extends RandomizableContainerBlockEntity imp
 
     @Override
     protected @NotNull Component getDefaultName() {
-        return Component.translatable("container.myrmex_cocoon");
+        return new TranslatableComponent("container.myrmex_cocoon");
     }
 
     @Override

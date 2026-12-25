@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.citadel.server.item.CustomArmorMaterial;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeItem;
@@ -67,6 +68,6 @@ public class ItemTrollArmor extends ArmorItem implements IForgeItem{
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        tooltip.add(Component.translatable("item.iceandfire.troll_leather_armor_" + getArmorPart(getSlot()) + ".desc").withStyle(ChatFormatting.GREEN));
+        tooltip.add(new TranslatableComponent("item.iceandfire.troll_leather_armor_" + getArmorPart(getSlot()) + ".desc").withStyle(ChatFormatting.GREEN));
     }
 }

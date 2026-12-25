@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
@@ -287,7 +287,7 @@ public class DiskwingEntity extends Animal {
 		
 		@Override
 		public void start() {
-			RandomSource random = DiskwingEntity.this.random;
+			Random random = DiskwingEntity.this.random;
 			BlockPos point = DiskwingEntity.this.anchorPoint;
 			Level level = DiskwingEntity.this.level;
 			int x = point.getX() + MHelper.randRange(-20, 20, random);

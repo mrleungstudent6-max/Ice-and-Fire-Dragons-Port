@@ -31,7 +31,15 @@ import static com.github.alexthe666.iceandfire.selftest.NetTest.*;
 
 /** The client half of {@link NetTest} */
 final class NetTestClient {
+    private static boolean connecting;
+
     static void client(Minecraft mc) {
+        // not with --server: this version joins before its models are there, and crashes in the first block update
+        if (!connecting && mc.level == null && mc.getOverlay() == null && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
+            connecting = true;
+            String address = "127.0.0.1:" + System.getProperty("iceandfire.nettest.port");
+            net.minecraft.client.gui.screens.ConnectScreen.startConnecting(mc.screen, mc, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(address), new net.minecraft.client.multiplayer.ServerData("nettest", address, false));
+        }
         if (NetTestFlight.ACTIVE) {
             if (mc.player == null || mc.level == null) {
                 NetTestFlight.Client.offline(mc);
@@ -68,7 +76,7 @@ final class NetTestClient {
     }
 
     private static void useBlock(Minecraft mc, BlockPos pos) {
-        mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        mc.gameMode.useItemOn(mc.player, mc.level, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
     }
 
     private static void clientTick(Minecraft mc) throws Exception {

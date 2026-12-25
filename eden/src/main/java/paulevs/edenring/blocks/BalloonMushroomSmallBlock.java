@@ -5,7 +5,7 @@ import paulevs.edenring.lib.FeatureSaplingBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -25,12 +25,16 @@ public class BalloonMushroomSmallBlock extends FeatureSaplingBlock {
 		super(P.plant()
 			.noCollission()
 			.instabreak()
-			.sound(SoundType.GRASS)
-			.offsetType(OffsetType.XZ),
+			.sound(SoundType.GRASS),
 			(level, pos, state, rnd) -> EdenFeatures.placeInWorld(EdenFeatures.BALLOON_MUSHROOM_TREE, level, pos, rnd)
 		);
 	}
 	
+	@Override
+	public OffsetType getOffsetType() {
+		return OffsetType.XZ;
+	}
+
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter view, BlockPos pos, CollisionContext ePos) {
 		Vec3 vec3d = state.getOffset(view, pos);
@@ -43,7 +47,7 @@ public class BalloonMushroomSmallBlock extends FeatureSaplingBlock {
 	}
 	
 	@Override
-	public void advanceTree(ServerLevel level, BlockPos pos, BlockState blockState, RandomSource random) {
+	public void advanceTree(ServerLevel level, BlockPos pos, BlockState blockState, Random random) {
 		BlockPos start = getStart(level, pos);
 		if (start == null) {
 			super.advanceTree(level, pos, blockState, random);

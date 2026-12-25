@@ -74,7 +74,7 @@ public class EntityMyrmexSentinel extends EntityMyrmexBase implements IForgeEnti
     }
 
     @Override
-    public int getExperienceReward() {
+    public int getExperienceReward(Player player) {
         return 8;
     }
 

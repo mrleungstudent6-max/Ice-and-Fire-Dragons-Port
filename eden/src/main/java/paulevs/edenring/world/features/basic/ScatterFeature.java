@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,7 +22,7 @@ public class ScatterFeature extends EdenFeature {
 	@Override
 	@SuppressWarnings("deprecation")
 	public boolean place(Context featurePlaceContext) {
-		RandomSource random = featurePlaceContext.random();
+		Random random = featurePlaceContext.random();
 		BlockPos center = featurePlaceContext.origin();
 		WorldGenLevel level = featurePlaceContext.level();
 		
@@ -49,7 +49,7 @@ public class ScatterFeature extends EdenFeature {
 		return true;
 	}
 	
-	protected int getCount(RandomSource random) {
+	protected int getCount(Random random) {
 		return MHelper.randRange(10, 20, random);
 	}
 	protected void placeBlock(WorldGenLevel level, BlockPos pos, BlockState state) {

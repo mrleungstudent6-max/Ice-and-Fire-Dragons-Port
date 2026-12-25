@@ -13,11 +13,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.FastColor;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -35,7 +34,7 @@ public class SpriteGrid {
 	/** The biome is null outside of the mod */
 	@FunctionalInterface
 	public interface SpriteCount {
-		int getCount(@Nullable ResourceKey<Biome> biome, RandomSource random);
+		int getCount(@Nullable ResourceKey<Biome> biome, Random random);
 	}
 
 	private final SpriteCount spriteCount;
@@ -44,7 +43,7 @@ public class SpriteGrid {
 	private final List<List<ChunkPos>> missingChunks = new ArrayList<List<ChunkPos>>(2);
 	private final SpriteChunk[][] chunks = new SpriteChunk[128][128];
 	private final List<SpriteAnimation> animations = new ArrayList<SpriteAnimation>(256);
-	private final RandomSource random = new XoroshiroRandomSource(0);
+	private final Random random = new Random(0);
 	private final List<Quad> quads = new ArrayList<Quad>(256);
 	
 	private ClientLevel lastLevel;

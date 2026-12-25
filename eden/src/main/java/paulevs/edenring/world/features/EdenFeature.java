@@ -1,7 +1,7 @@
 package paulevs.edenring.world.features;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -30,5 +30,5 @@ public abstract class EdenFeature extends Feature<NoneFeatureConfiguration> {
 		return level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
 	}
 
-	public record Context(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {}
+	public record Context(WorldGenLevel level, ChunkGenerator chunkGenerator, Random random, BlockPos origin) {}
 }

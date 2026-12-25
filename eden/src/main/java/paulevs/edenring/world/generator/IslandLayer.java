@@ -5,8 +5,7 @@ import paulevs.edenring.lib.MHelper;
 
 import com.google.common.collect.Maps;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
+import java.util.Random;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +15,7 @@ public class IslandLayer {
 	private final Map<BlockPos, SDF> islandCache = Maps.newHashMap();
 	private final List<BlockPos> positions = new ArrayList<BlockPos>(9);
 	private final List<SDF> nearIslands = new ArrayList<SDF>(9);
-	private final RandomSource random = new XoroshiroRandomSource(0);
+	private final Random random = new Random(0);
 	private final OpenSimplexNoise density;
 	private final LayerOptions options;
 	private final int seed;

@@ -137,13 +137,4 @@ public abstract class LivingEntityMixin implements EntityDataProvider.Holder {
             drops.forEach(self.level::addFreshEntity);
         }
     }
-
-    @Inject(method = "canDisableShield", at = @At("HEAD"), cancellable = true)
-    private void iceandfire$canDisableShield(CallbackInfoReturnable<Boolean> cir) {
-        LivingEntity self = (LivingEntity) (Object) this;
-        ItemStack stack = self.getMainHandItem();
-        if (stack.getItem() instanceof IForgeItem item) {
-            cir.setReturnValue(item.canDisableShield(stack, ItemStack.EMPTY, self, self));
-        }
-    }
 }

@@ -46,6 +46,17 @@ public final class EdenSprites {
 				.setWriteMaskState(COLOR_WRITE)
 				.createCompositeState(false));
 		}
+
+		/** For the fabulous graphics: into the target of the translucent blocks, and with depth */
+		private static RenderType ordered(String name, ResourceLocation texture) {
+			return create(name, DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS, 1536, false, true, CompositeState.builder()
+				.setShaderState(new ShaderStateShard(GameRenderer::getPositionColorTexShader))
+				.setTextureState(new TextureStateShard(texture, false, false))
+				.setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+				.setCullState(NO_CULL)
+				.setOutputState(TRANSLUCENT_TARGET)
+				.createCompositeState(false));
+		}
 	}
 
 	private static final class Layer {
@@ -55,7 +66,7 @@ public final class EdenSprites {
 		private Layer(String name) {
 			ResourceLocation texture = EdenRing.makeID("textures/environment/" + name + ".png");
 			plain = Types.plain("edenring_" + name, texture);
-			ordered = RenderType.entityTranslucentEmissive(texture);
+			ordered = Types.ordered("edenring_" + name + "_ordered", texture);
 		}
 
 		private RenderType get(boolean improvedTransparency) {
@@ -82,7 +93,7 @@ public final class EdenSprites {
 		boolean improved = context.advancedTranslucency();
 		float partialTicks = context.tickDelta();
 		int distance = minecraft.options.getEffectiveRenderDistance() << 1 | 1;
-		if (minecraft.options.cloudStatus().get() != CloudStatus.OFF) {
+		if (minecraft.options.renderClouds != CloudStatus.OFF) {
 			CLOUD_GRID.update(level, camera, distance, partialTicks, true);
 			if (!CLOUD_GRID.isEmpty()) collector.submitCustomGeometry(poseStack, CLOUDS.get(improved), CLOUD_GRID.geometry());
 			buffers.endBatch();

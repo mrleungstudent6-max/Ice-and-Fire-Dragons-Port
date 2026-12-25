@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.client.gui;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.ClientProxy;
 import com.github.alexthe666.iceandfire.client.gui.bestiary.ChangePageButton;
@@ -40,7 +41,7 @@ public class GuiMyrmexStaff extends Screen {
     private MyrmexHive shownHive;
 
     public GuiMyrmexStaff(ItemStack staff) {
-        super(Component.translatable("myrmex_staff_screen"));
+        super(new TranslatableComponent("myrmex_staff_screen"));
         this.jungle = staff.getItem() == IafItemRegistry.MYRMEX_JUNGLE_STAFF.get();
     }
 
@@ -61,25 +62,25 @@ public class GuiMyrmexStaff extends Screen {
         this.addRenderableWidget(new Button(
                 i + 124, j + 15,
                 120, 20,
-                ClientProxy.getReferedClientHive().reproduces ? Component.translatable("myrmex.message.disablebreeding") : Component.translatable("myrmex.message.enablebreeding"),
+                ClientProxy.getReferedClientHive().reproduces ? new TranslatableComponent("myrmex.message.disablebreeding") : new TranslatableComponent("myrmex.message.enablebreeding"),
                 (p_214132_1_) -> {
                     boolean opposite = !ClientProxy.getReferedClientHive().reproduces;
                     ClientProxy.getReferedClientHive().reproduces = opposite;
-                    this.rebuildWidgets();
+                    this.init(this.minecraft, this.width, this.height);
                 }
                 ));
         this.addRenderableWidget(
             this.previousPage = new ChangePageButton(i + 5, j + 150, false, this.jungle ? 2 : 1, (p_214132_1_) -> {
                 if (this.currentPage > 0) {
                     this.currentPage--;
-                    this.rebuildWidgets();
+                    this.init(this.minecraft, this.width, this.height);
                 }
             }));
         this.addRenderableWidget(
             this.nextPage = new ChangePageButton(i + 225, j + 150, true, this.jungle ? 2 : 1, (p_214132_1_) -> {
                 if (this.currentPage < this.allRoomButtonPos.size() / ROOMS_PER_PAGE) {
                     this.currentPage++;
-                    this.rebuildWidgets();
+                    this.init(this.minecraft, this.width, this.height);
                 }
             }));
         int totalRooms = allRoomPos.size();
@@ -90,11 +91,11 @@ public class GuiMyrmexStaff extends Screen {
             int yIndex = rooms % ROOMS_PER_PAGE;
             BlockPos pos = allRoomPos.get(rooms).pos;
             //IndexPageButton button = new IndexPageButton(2 + i, centerX + 15 + (xIndex * 200), centerY + 10 + (yIndex * 20) - (xIndex == 1 ? 20 : 0), StatCollector.translateToLocal("bestiary." + EnumBestiaryPages.values()[allPageTypes.get(i).ordinal()].toString().toLowerCase()));
-            MyrmexDeleteButton button = new MyrmexDeleteButton(i + x_translate, j + y_translate + (yIndex) * 22, pos, Component.translatable("myrmex.message.delete"), (p_214132_1_) -> {
+            MyrmexDeleteButton button = new MyrmexDeleteButton(i + x_translate, j + y_translate + (yIndex) * 22, pos, new TranslatableComponent("myrmex.message.delete"), (p_214132_1_) -> {
                 if (ticksSinceDeleted <= 0) {
                     ClientProxy.getReferedClientHive().removeRoom(pos);
                     ticksSinceDeleted = 5;
-                    this.rebuildWidgets();
+                    this.init(this.minecraft, this.width, this.height);
                 }
             });
             button.visible = rooms < ROOMS_PER_PAGE * (this.currentPage + 1) && rooms >= ROOMS_PER_PAGE * this.currentPage;
@@ -139,7 +140,7 @@ public class GuiMyrmexStaff extends Screen {
         this.renderBackground(ms);
         // the original built the buttons anew every frame and never drew them (addWidget)
         if (this.shownHive != ClientProxy.getReferedClientHive()) {
-            this.rebuildWidgets();
+            this.init(this.minecraft, this.width, this.height);
         }
         int i = (this.width - 248) / 2 + 10;
         int j = (this.height - 166) / 2 + 8;

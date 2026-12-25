@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.selftest;
 
+import net.minecraft.network.chat.TextComponent;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.IafKeybindRegistry;
 import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
@@ -94,7 +95,7 @@ final class NetTestFlight {
         if (run >= RUNS) {
             done = true;
             IceAndFire.LOGGER.info("[nettest] flight runs done, failed checks: {}", fails);
-            player.connection.disconnect(net.minecraft.network.chat.Component.literal("nettest done"));
+            player.connection.disconnect(new net.minecraft.network.chat.TextComponent("nettest done"));
             return;
         }
         boolean air = run % 2 == 1;

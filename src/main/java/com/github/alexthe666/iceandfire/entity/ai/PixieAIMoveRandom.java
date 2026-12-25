@@ -2,7 +2,7 @@ package com.github.alexthe666.iceandfire.entity.ai;
 
 import com.github.alexthe666.iceandfire.entity.EntityPixie;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -13,7 +13,7 @@ import java.util.EnumSet;
 public class PixieAIMoveRandom extends Goal {
     BlockPos target;
     EntityPixie pixie;
-    RandomSource random;
+    Random random;
 
     public PixieAIMoveRandom(EntityPixie entityPixieIn) {
         this.pixie = entityPixieIn;

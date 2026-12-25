@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeItem;
 import net.minecraft.ChatFormatting;
@@ -57,7 +58,7 @@ public class ItemModArmor extends ArmorItem implements IForgeItem {
             Calendar calendar = Calendar.getInstance();
             calendar.setTime(new Date());
             if (calendar.get(Calendar.MONTH) + 1 == 4 && calendar.get(Calendar.DATE) == 1) {
-                tooltip.add(Component.translatable("item.iceandfire.air_pods.desc").withStyle(ChatFormatting.GREEN));
+                tooltip.add(new TranslatableComponent("item.iceandfire.air_pods.desc").withStyle(ChatFormatting.GREEN));
             }
         }
         super.appendHoverText(stack, worldIn, tooltip, flagIn);

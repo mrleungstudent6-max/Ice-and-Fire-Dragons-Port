@@ -1,5 +1,6 @@
 package paulevs.edenring.gui;
 
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.client.renderer.GameRenderer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.google.common.collect.Lists;
@@ -42,7 +43,7 @@ public class GuideBookScreen extends Screen {
 	private final BookInfo book;
 	
 	public GuideBookScreen() {
-		super(Component.empty());
+		super(new TextComponent(""));
 		
 		if (ENTRY_REGISTRY.isEmpty()) {
 			ENTRY_REGISTRY.put("text", TextPageEntry::new);
@@ -92,15 +93,14 @@ public class GuideBookScreen extends Screen {
 	}
 	
 	private static JsonObject readBook(ResourceLocation id) {
-		return Minecraft.getInstance().getResourceManager().getResource(id).map(resource -> {
-			try (Reader reader = resource.openAsReader()) {
-				return JsonParser.parseReader(reader).getAsJsonObject();
-			}
-			catch (IOException | RuntimeException e) {
-				EdenRing.LOGGER.error("Can not read the guide book {}", id, e);
-				return null;
-			}
-		}).orElse(null);
+		if (!Minecraft.getInstance().getResourceManager().hasResource(id)) return null;
+		try (Reader reader = new java.io.InputStreamReader(Minecraft.getInstance().getResourceManager().getResource(id).getInputStream(), java.nio.charset.StandardCharsets.UTF_8)) {
+			return JsonParser.parseReader(reader).getAsJsonObject();
+		}
+		catch (IOException | RuntimeException e) {
+			EdenRing.LOGGER.error("Can not read the guide book {}", id, e);
+			return null;
+		}
 	}
 	
 	@Override

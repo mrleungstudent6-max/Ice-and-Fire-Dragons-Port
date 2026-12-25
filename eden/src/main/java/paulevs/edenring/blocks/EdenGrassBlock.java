@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GrassColor;
@@ -51,7 +51,7 @@ public class EdenGrassBlock extends GrassBlock {
 	
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public void performBonemeal(ServerLevel serverLevel, Random randomSource, BlockPos blockPos, BlockState blockState) {
         super.performBonemeal(serverLevel, randomSource, blockPos, blockState);
 		if (isValidBonemealTarget(serverLevel, blockPos, blockState, false)) {
 			for (Direction direction : Direction.values()) {

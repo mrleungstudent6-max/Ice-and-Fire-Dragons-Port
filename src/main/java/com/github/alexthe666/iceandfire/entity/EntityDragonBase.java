@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeEntity;
 import com.github.alexthe666.iceandfire.citadel.animation.Animation;
 import com.github.alexthe666.iceandfire.citadel.animation.AnimationHandler;
@@ -562,7 +563,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
     }
 
     @Override
-    public int getExperienceReward() {
+    public int getExperienceReward(Player player) {
         return switch (this.getDragonStage()) {
             case 2 -> 20;
             case 3 -> 150;
@@ -830,6 +831,11 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
 
     public boolean hasInventoryChanged(Container pInventory) {
         return this.dragonInventory != pInventory;
+    }
+
+    @Override
+    public boolean canBeControlledByRider() {
+        return this.getControllingPassenger() != null;
     }
 
     @Override // TODO :: This only returns player - is that correct?
@@ -1231,13 +1237,13 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
                         if (player.isShiftKeyDown()) {
                             if (this.hasHomePosition) {
                                 this.hasHomePosition = false;
-                                player.displayClientMessage(Component.translatable("dragon.command.remove_home"), true);
+                                player.displayClientMessage(new TranslatableComponent("dragon.command.remove_home"), true);
                                 return InteractionResult.SUCCESS;
                             } else {
                                 BlockPos pos = this.blockPosition();
                                 this.homePos = new HomePosition(pos, this.level);
                                 this.hasHomePosition = true;
-                                player.displayClientMessage(Component.translatable("dragon.command.new_home", pos.getX(), pos.getY(), pos.getZ(), homePos.getDimension()), true);
+                                player.displayClientMessage(new TranslatableComponent("dragon.command.new_home", pos.getX(), pos.getY(), pos.getZ(), homePos.getDimension()), true);
                                 return InteractionResult.SUCCESS;
                             }
                         } else {
@@ -1254,7 +1260,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
                             } else if (this.getCommand() == 2) {
                                 commandText = "escort";
                             }
-                            player.displayClientMessage(Component.translatable("dragon.command." + commandText), true);
+                            player.displayClientMessage(new TranslatableComponent("dragon.command." + commandText), true);
                             return InteractionResult.SUCCESS;
                         }
                     }

@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 
+import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -56,7 +57,7 @@ public class ItemDragonArmor extends Item {
             case 3 -> "dragon.armor_tail";
             default -> "dragon.armor_head";
         };
-        tooltip.add(Component.translatable(words).withStyle(ChatFormatting.GRAY));
+        tooltip.add(new TranslatableComponent(words).withStyle(ChatFormatting.GRAY));
     }
 
     public enum DragonArmorType {

@@ -1,0 +1,10 @@
+{
+  "type": "iceandfire:graveyard",
+  "config": {
+    "start_pool": "iceandfire:graveyard/start_pool",
+    "size": 1
+  },
+  "biomes": "#iceandfire:has_structure/graveyard",
+  "adapt_noise": true,
+  "spawn_overrides": {}
+}

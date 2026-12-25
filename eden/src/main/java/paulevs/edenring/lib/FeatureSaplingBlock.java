@@ -4,7 +4,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -20,7 +20,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class FeatureSaplingBlock extends SaplingBlock {
 	@FunctionalInterface
 	public interface FeatureSupplier {
-		boolean grow(ServerLevel level, BlockPos pos, BlockState state, RandomSource random);
+		boolean grow(ServerLevel level, BlockPos pos, BlockState state, Random random);
 	}
 
 	private static final VoxelShape SHAPE = Block.box(4, 0, 4, 12, 14, 12);
@@ -46,12 +46,12 @@ public class FeatureSaplingBlock extends SaplingBlock {
 	}
 
 	@Override
-	public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
+	public boolean isBonemealSuccess(Level level, Random random, BlockPos pos, BlockState state) {
 		return random.nextInt(16) == 0;
 	}
 
 	@Override
-	public void advanceTree(ServerLevel world, BlockPos pos, BlockState blockState, RandomSource random) {
+	public void advanceTree(ServerLevel world, BlockPos pos, BlockState blockState, Random random) {
 		if (blockState.getValue(STAGE) == 0) {
 			world.setBlock(pos, blockState.cycle(STAGE), Block.UPDATE_INVISIBLE);
 			return;
@@ -67,12 +67,12 @@ public class FeatureSaplingBlock extends SaplingBlock {
 	}
 
 	@Override
-	public void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+	public void randomTick(BlockState state, ServerLevel world, BlockPos pos, Random random) {
 		this.tick(state, world, pos, random);
 	}
 
 	@Override
-	public void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel world, BlockPos pos, Random random) {
 		super.tick(state, world, pos, random);
 		if (random.nextInt(16) == 0) advanceTree(world, pos, state, random);
 	}

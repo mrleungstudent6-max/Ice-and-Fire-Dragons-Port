@@ -1,6 +1,6 @@
 package paulevs.edenring.lib;
 
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +18,7 @@ public class WeightedList<T> {
 		return this;
 	}
 
-	public T get(RandomSource random) {
+	public T get(Random random) {
 		if (maxWeight <= 0) return null;
 		// summed weights are subtracted here as well: the terrain of the original depends on it
 		float weight = random.nextFloat() * maxWeight;

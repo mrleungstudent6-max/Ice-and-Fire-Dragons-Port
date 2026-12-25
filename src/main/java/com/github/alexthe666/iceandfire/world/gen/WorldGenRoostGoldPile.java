@@ -2,7 +2,7 @@ package com.github.alexthe666.iceandfire.world.gen;
 
 import com.github.alexthe666.iceandfire.block.BlockGoldPile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -16,7 +16,7 @@ public class WorldGenRoostGoldPile {
         this.block = block;
     }
 
-    public boolean generate(LevelAccessor worldIn, RandomSource rand, BlockPos position) {
+    public boolean generate(LevelAccessor worldIn, Random rand, BlockPos position) {
         int radius = rand.nextInt(3);
         int layers = radius;
         for (int i = 0; i < layers; i++) {

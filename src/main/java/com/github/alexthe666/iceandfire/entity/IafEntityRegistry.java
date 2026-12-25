@@ -88,41 +88,41 @@ public class IafEntityRegistry {
     }
 
     public static void bakeAttributes(EntityAttributeCreationEvent creationEvent) {
-        creationEvent.put(DRAGON_EGG.get(), EntityDragonEgg.bakeAttributes().build());
-        creationEvent.put(DRAGON_SKULL.get(), EntityDragonSkull.bakeAttributes().build());
-        creationEvent.put(FIRE_DRAGON.get(), EntityFireDragon.bakeAttributes().build());
-        creationEvent.put(ICE_DRAGON.get(), EntityIceDragon.bakeAttributes().build());
-        creationEvent.put(LIGHTNING_DRAGON.get(), EntityLightningDragon.bakeAttributes().build());
-        creationEvent.put(HIPPOGRYPH.get(), EntityHippogryph.bakeAttributes().build());
-        creationEvent.put(GORGON.get(), EntityGorgon.bakeAttributes().build());
-        creationEvent.put(STONE_STATUE.get(), EntityStoneStatue.bakeAttributes().build());
-        creationEvent.put(PIXIE.get(), EntityPixie.bakeAttributes().build());
-        creationEvent.put(CYCLOPS.get(), EntityCyclops.bakeAttributes().build());
-        creationEvent.put(SIREN.get(), EntitySiren.bakeAttributes().build());
-        creationEvent.put(HIPPOCAMPUS.get(), EntityHippocampus.bakeAttributes().build());
-        creationEvent.put(DEATH_WORM.get(), EntityDeathWorm.bakeAttributes().build());
-        creationEvent.put(COCKATRICE.get(), EntityCockatrice.bakeAttributes().build());
-        creationEvent.put(STYMPHALIAN_BIRD.get(), EntityStymphalianBird.bakeAttributes().build());
-        creationEvent.put(TROLL.get(), EntityTroll.bakeAttributes().build());
-        creationEvent.put(MYRMEX_WORKER.get(), EntityMyrmexWorker.bakeAttributes().build());
-        creationEvent.put(MYRMEX_SOLDIER.get(), EntityMyrmexSoldier.bakeAttributes().build());
-        creationEvent.put(MYRMEX_SENTINEL.get(), EntityMyrmexSentinel.bakeAttributes().build());
-        creationEvent.put(MYRMEX_ROYAL.get(), EntityMyrmexRoyal.bakeAttributes().build());
-        creationEvent.put(MYRMEX_QUEEN.get(), EntityMyrmexQueen.bakeAttributes().build());
-        creationEvent.put(MYRMEX_EGG.get(), EntityMyrmexEgg.bakeAttributes().build());
-        creationEvent.put(MYRMEX_SWARMER.get(), EntityMyrmexSwarmer.bakeAttributes().build());
-        creationEvent.put(AMPHITHERE.get(), EntityAmphithere.bakeAttributes().build());
-        creationEvent.put(SEA_SERPENT.get(), EntitySeaSerpent.bakeAttributes().build());
-        creationEvent.put(MOB_SKULL.get(), EntityMobSkull.bakeAttributes().build());
-        creationEvent.put(DREAD_THRALL.get(), EntityDreadThrall.bakeAttributes().build());
-        creationEvent.put(DREAD_LICH.get(), EntityDreadLich.bakeAttributes().build());
-        creationEvent.put(DREAD_BEAST.get(), EntityDreadBeast.bakeAttributes().build());
-        creationEvent.put(DREAD_HORSE.get(), EntityDreadHorse.bakeAttributes().build());
-        creationEvent.put(DREAD_GHOUL.get(), EntityDreadGhoul.bakeAttributes().build());
-        creationEvent.put(DREAD_KNIGHT.get(), EntityDreadKnight.bakeAttributes().build());
-        creationEvent.put(DREAD_SCUTTLER.get(), EntityDreadScuttler.bakeAttributes().build());
-        creationEvent.put(HYDRA.get(), EntityHydra.bakeAttributes().build());
-        creationEvent.put(GHOST.get(), EntityGhost.bakeAttributes().build());
+        creationEvent.put(DRAGON_EGG.get(), EntityDragonEgg.bakeAttributes());
+        creationEvent.put(DRAGON_SKULL.get(), EntityDragonSkull.bakeAttributes());
+        creationEvent.put(FIRE_DRAGON.get(), EntityFireDragon.bakeAttributes());
+        creationEvent.put(ICE_DRAGON.get(), EntityIceDragon.bakeAttributes());
+        creationEvent.put(LIGHTNING_DRAGON.get(), EntityLightningDragon.bakeAttributes());
+        creationEvent.put(HIPPOGRYPH.get(), EntityHippogryph.bakeAttributes());
+        creationEvent.put(GORGON.get(), EntityGorgon.bakeAttributes());
+        creationEvent.put(STONE_STATUE.get(), EntityStoneStatue.bakeAttributes());
+        creationEvent.put(PIXIE.get(), EntityPixie.bakeAttributes());
+        creationEvent.put(CYCLOPS.get(), EntityCyclops.bakeAttributes());
+        creationEvent.put(SIREN.get(), EntitySiren.bakeAttributes());
+        creationEvent.put(HIPPOCAMPUS.get(), EntityHippocampus.bakeAttributes());
+        creationEvent.put(DEATH_WORM.get(), EntityDeathWorm.bakeAttributes());
+        creationEvent.put(COCKATRICE.get(), EntityCockatrice.bakeAttributes());
+        creationEvent.put(STYMPHALIAN_BIRD.get(), EntityStymphalianBird.bakeAttributes());
+        creationEvent.put(TROLL.get(), EntityTroll.bakeAttributes());
+        creationEvent.put(MYRMEX_WORKER.get(), EntityMyrmexWorker.bakeAttributes());
+        creationEvent.put(MYRMEX_SOLDIER.get(), EntityMyrmexSoldier.bakeAttributes());
+        creationEvent.put(MYRMEX_SENTINEL.get(), EntityMyrmexSentinel.bakeAttributes());
+        creationEvent.put(MYRMEX_ROYAL.get(), EntityMyrmexRoyal.bakeAttributes());
+        creationEvent.put(MYRMEX_QUEEN.get(), EntityMyrmexQueen.bakeAttributes());
+        creationEvent.put(MYRMEX_EGG.get(), EntityMyrmexEgg.bakeAttributes());
+        creationEvent.put(MYRMEX_SWARMER.get(), EntityMyrmexSwarmer.bakeAttributes());
+        creationEvent.put(AMPHITHERE.get(), EntityAmphithere.bakeAttributes());
+        creationEvent.put(SEA_SERPENT.get(), EntitySeaSerpent.bakeAttributes());
+        creationEvent.put(MOB_SKULL.get(), EntityMobSkull.bakeAttributes());
+        creationEvent.put(DREAD_THRALL.get(), EntityDreadThrall.bakeAttributes());
+        creationEvent.put(DREAD_LICH.get(), EntityDreadLich.bakeAttributes());
+        creationEvent.put(DREAD_BEAST.get(), EntityDreadBeast.bakeAttributes());
+        creationEvent.put(DREAD_HORSE.get(), EntityDreadHorse.bakeAttributes());
+        creationEvent.put(DREAD_GHOUL.get(), EntityDreadGhoul.bakeAttributes());
+        creationEvent.put(DREAD_KNIGHT.get(), EntityDreadKnight.bakeAttributes());
+        creationEvent.put(DREAD_SCUTTLER.get(), EntityDreadScuttler.bakeAttributes());
+        creationEvent.put(HYDRA.get(), EntityHydra.bakeAttributes());
+        creationEvent.put(GHOST.get(), EntityGhost.bakeAttributes());
     }
 
     public static void commonSetup() {

@@ -19,8 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
+import java.util.Random;
 import com.mojang.math.Matrix4f;
 import paulevs.edenring.lib.Vector3f;
 import paulevs.edenring.EdenRing;
@@ -74,7 +73,7 @@ public final class EdenSkyRenderer {
 		ClientLevel level = context.world();
 		FogType fluid = context.camera().getFluidInCamera();
 		if (!EdenRingClient.CLIENT_CONFIG.renderSky() || fluid == FogType.POWDER_SNOW || fluid == FogType.LAVA) return;
-		if (context.camera().getEntity() instanceof LivingEntity entity && (entity.hasEffect(MobEffects.BLINDNESS) || entity.hasEffect(MobEffects.DARKNESS))) return;
+		if (context.camera().getEntity() instanceof LivingEntity entity && entity.hasEffect(MobEffects.BLINDNESS)) return;
 		if (background == null) init();
 		float partialTicks = context.tickDelta();
 		playerY = minecraft.player == null ? 128 : minecraft.player.position().y;
@@ -123,7 +122,7 @@ public final class EdenSkyRenderer {
 			moon[frame] = build(buffer -> makeVertical(buffer, 1, v0, v0 + 0.083F));
 		}
 
-		RandomSource random = new XoroshiroRandomSource(0);
+		Random random = new Random(0);
 		for (int i = 0; i < MOONS.length; i++) {
 			MOONS[i] = new MoonInfo(random);
 		}
@@ -224,8 +223,8 @@ public final class EdenSkyRenderer {
 		builder.begin(VertexFormat.Mode.QUADS, format);
 		maker.accept(builder);
 		VertexBuffer buffer = new VertexBuffer();
-		buffer.bind();
-		buffer.upload(builder.end());
+		builder.end();
+		buffer.upload(builder);
 		return buffer;
 	}
 
@@ -283,7 +282,7 @@ public final class EdenSkyRenderer {
 		}
 	}
 	private static void makeStars(BufferBuilder buffer, double minSize, double maxSize, int count, int verticalCount, long seed) {
-		RandomSource random = new XoroshiroRandomSource(seed);
+		Random random = new Random(seed);
 
 		for (int i = 0; i < count; ++i) {
 			double posX = random.nextDouble() * 2.0 - 1.0;

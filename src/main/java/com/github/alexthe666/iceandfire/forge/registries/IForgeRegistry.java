@@ -78,7 +78,7 @@ public record IForgeRegistry<T>(Registry<T> vanilla) {
             return this.holders.size();
         }
 
-        public Optional<T> getRandomElement(net.minecraft.util.RandomSource random) {
+        public Optional<T> getRandomElement(java.util.Random random) {
             return this.holders.getRandomElement(random).map(Holder::value);
         }
 

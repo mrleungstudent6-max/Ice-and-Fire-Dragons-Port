@@ -2,7 +2,7 @@ package paulevs.edenring.client.environment.weather;
 import paulevs.edenring.lib.MHelper;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import paulevs.edenring.client.environment.animation.SpriteAnimation;
 
 public class LightningAnimation extends SpriteAnimation {
@@ -10,7 +10,7 @@ public class LightningAnimation extends SpriteAnimation {
 	private final float scale;
 	private int frame;
 	
-	public LightningAnimation(BlockPos origin, RandomSource random) {
+	public LightningAnimation(BlockPos origin, Random random) {
 		super(origin);
 		this.start = random.nextInt(4096);
 		this.scale = MHelper.randRange(30.0F, 50.0F, random);

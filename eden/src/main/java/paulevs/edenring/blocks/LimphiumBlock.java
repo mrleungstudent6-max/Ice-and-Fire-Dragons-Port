@@ -2,7 +2,7 @@ package paulevs.edenring.blocks;
 
 import net.minecraft.world.level.BlockGetter;
 import paulevs.edenring.lib.MHelper;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 
 import com.google.common.collect.Lists;
 import net.minecraft.core.BlockPos;

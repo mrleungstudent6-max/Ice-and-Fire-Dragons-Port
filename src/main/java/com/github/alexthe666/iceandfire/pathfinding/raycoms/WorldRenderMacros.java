@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.pathfinding.raycoms;
 
+import net.minecraft.network.chat.TextComponent;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -961,7 +962,7 @@ public class WorldRenderMacros extends UiRenderMacros
 
             for (int i = 0; i < cap; i += mergeEveryXListElements)
             {
-                final MutableComponent renderText = Component.literal(
+                final MutableComponent renderText = new TextComponent(
                         mergeEveryXListElements == 1 ? text.get(i) : text.subList(i, Math.min(i + mergeEveryXListElements, cap)).toString());
                 final float textCenterShift = (float) (-fontrenderer.width(renderText) / 2);
 

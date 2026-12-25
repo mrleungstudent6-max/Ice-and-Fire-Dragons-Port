@@ -82,7 +82,7 @@ loom {
         netclient {
             client(); name 'Net Test Client'; source sourceSets.selftest
             vmArg '-Diceandfire.nettest=client'; runDir('run-netclient')
-            programArgs '--server', '127.0.0.1', '--port', System.getenv('IAF_NETPORT') ?: '25570'
+            vmArg "-Diceandfire.nettest.port=${System.getenv('IAF_NETPORT') ?: '25570'}"
         }
         // EDEN_SCRIPT=/path/script ./gradlew runEdenScene
         edenScene {

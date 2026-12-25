@@ -6,7 +6,7 @@ import com.github.alexthe666.iceandfire.entity.EntityDragonEgg;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.GameRules;
@@ -117,7 +117,7 @@ public class DragonAIMate extends Goal {
 
             egg.moveTo(nestX - 0.5F, nestY + 1F, nestZ - 0.5F, 0.0F, 0.0F);
             this.theWorld.addFreshEntity(egg);
-            RandomSource random = this.dragon.getRandom();
+            Random random = this.dragon.getRandom();
 
             for (int i = 0; i < 17; ++i) {
                 final double d0 = random.nextGaussian() * 0.02D;

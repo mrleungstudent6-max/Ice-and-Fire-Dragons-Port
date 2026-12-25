@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import paulevs.edenring.lib.MHelper;
 import paulevs.edenring.noise.InterpolationCell;
@@ -17,7 +16,6 @@ import paulevs.edenring.noise.InterpolationCell;
 public final class EdenTerrain implements DensityFunction.SimpleFunction {
 	public static final EdenTerrain INSTANCE = new EdenTerrain();
 	public static final Codec<EdenTerrain> CODEC = Codec.unit(INSTANCE);
-	private static final KeyDispatchDataCodec<EdenTerrain> KEY_CODEC = KeyDispatchDataCodec.of(CODEC);
 	private static final int MIN_Y = 0;
 	private static final int HEIGHT = 320;
 	/** Single columns are asked for one by one (structures, spawn heights): the last chunks of each thread */
@@ -78,8 +76,8 @@ public final class EdenTerrain implements DensityFunction.SimpleFunction {
 	}
 
 	@Override
-	public KeyDispatchDataCodec<? extends DensityFunction> codec() {
-		return KEY_CODEC;
+	public Codec<? extends DensityFunction> codec() {
+		return CODEC;
 	}
 
 	private static final class Cache {

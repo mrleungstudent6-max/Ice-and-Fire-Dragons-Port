@@ -1,14 +1,14 @@
 package paulevs.edenring.world.generator;
 
 import net.minecraft.core.Holder;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import paulevs.edenring.lib.MHelper;
 import paulevs.edenring.lib.OpenSimplexNoise;
 
 import java.util.Map;
-import java.util.Random;
+
 import java.util.concurrent.ConcurrentHashMap;
 
 /** From WorldWeaver (MIT) */
@@ -52,7 +52,7 @@ public class HexBiomeMap {
         final long pos = ChunkPos.asLong(cx, cz);
         HexBiomeChunk chunk = chunks.get(pos);
         if (chunk == null) {
-            chunk = new HexBiomeChunk(RandomSource.create(MHelper.getSeed(seed, cx, cz)), picker);
+            chunk = new HexBiomeChunk(new Random(MHelper.getSeed(seed, cx, cz)), picker);
             chunks.put(pos, chunk);
         }
         return chunk;

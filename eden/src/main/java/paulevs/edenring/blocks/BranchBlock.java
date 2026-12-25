@@ -2,7 +2,7 @@ package paulevs.edenring.blocks;
 import paulevs.edenring.lib.P;
 import paulevs.edenring.lib.BaseBlockNotFull;
 import paulevs.edenring.lib.BlocksHelper;
-import net.minecraft.util.RandomSource;
+import java.util.Random;
 import net.minecraft.world.level.LevelReader;
 
 import com.google.common.collect.Maps;
