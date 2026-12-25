@@ -54,6 +54,11 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 - Renderer、screen、item model、龍嘅分層貼圖：改用 26.4 嘅 client registry。
 - 龍／hydra 部件嘅 entity 判斷、loot 驗證、世界生成 log mixin：跟 26.4 新 API。
 
+## 後補修正：騎乘（2026-12-25）
+
+- 騎龍（同其他騎得嘅飛行生物）：伺服器太慢、龍飛出有 tick 嘅區塊之後，玩家會卡喺龍上落唔到龍（原版同 Minecraft 自己嘅限制）；而家區塊會跟住玩家載入，隨時落得。
+- Dread 馬：Minecraft 1.21.4 起將馬模型放大咗 10%，而家改返原版大細。
+
 ## 測試（2026-12-25 重跑；Rampart 測試係 2026-12-22）
 
 | 測試 | NeoForge | Fabric |
