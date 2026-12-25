@@ -1,0 +1,32 @@
+{
+  "terrain": {
+    "layers": {
+      "bigIslands": {
+        "distance[1-8192]": 300.0,
+        "scale[0.1-1024]": 200.0,
+        "averageHeight[0-255]": 128,
+        "heightVariation[0-255]": 20,
+        "coverage[0-1]": 0.5
+      },
+      "mediumIslands": {
+        "distance[1-8192]": 150.0,
+        "scale[0.1-1024]": 100.0,
+        "averageHeight[0-255]": 128,
+        "heightVariation[0-255]": 40,
+        "coverage[0-1]": 0.5
+      },
+      "smallIslands": {
+        "distance[1-8192]": 60.0,
+        "scale[0.1-1024]": 50.0,
+        "averageHeight[0-255]": 128,
+        "heightVariation[0-255]": 60,
+        "coverage[0-1]": 0.5
+      }
+    }
+  },
+  "biomes": {
+    "landBiomeSize": 256,
+    "voidBiomeSize": 256,
+    "caveBiomeSize": 128
+  }
+}

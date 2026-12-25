@@ -56,7 +56,7 @@ public class WoodSet {
 		BlockSetType set = BlockSetType.DEFAULT_WOOD;
 		this.type = new WoodType("edenring_" + name, set);
 
-		Supplier<Properties> bark = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_LOG).mapColor(woodColor);
+		Supplier<Properties> bark = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_LOG).explosionResistance(3.0F).mapColor(woodColor);
 		Supplier<Properties> base = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_PLANKS).mapColor(planksColor);
 
 		add("stripped_log", () -> new RotatedPillarBlock(base.get()));
@@ -91,7 +91,7 @@ public class WoodSet {
 	}
 
 	private static Properties iron(MapColor color) {
-		return P.copy(Blocks.IRON_BLOCK).sound(BlockSoundSets.NETHERITE_BLOCK).mapColor(color);
+		return P.copy(Blocks.IRON_BLOCK).sound(BlockSoundSets.NETHERITE_BLOCK).mapColor(color).ignitedByLava();
 	}
 
 	private static Properties sign(MapColor color) {

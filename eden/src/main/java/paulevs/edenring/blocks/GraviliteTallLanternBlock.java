@@ -24,7 +24,7 @@ public class GraviliteTallLanternBlock extends BaseRotatedPillarBlock {
 	private static final EnumMap<Axis, VoxelShape> BOUNDING_SHAPES = Maps.newEnumMap(Axis.class);
 	
 	public GraviliteTallLanternBlock() {
-		super(P.copy(Blocks.LANTERN).lightLevel(state -> 15));
+		super(P.copy(Blocks.LANTERN).requiresCorrectToolForDrops().lightLevel(state -> 15));
 	}
 	
 	

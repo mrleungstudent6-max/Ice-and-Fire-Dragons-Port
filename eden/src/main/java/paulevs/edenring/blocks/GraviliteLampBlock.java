@@ -7,6 +7,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public class GraviliteLampBlock extends BaseBlock {
 	public GraviliteLampBlock() {
-		super(P.copy(Blocks.LANTERN).lightLevel(state -> 15));
+		super(P.copy(Blocks.LANTERN).requiresCorrectToolForDrops().lightLevel(state -> 15));
 	}
 }

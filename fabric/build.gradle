@@ -103,6 +103,15 @@ loom {
             vmArg '-Diceandfire.scene=true'
             runDir('run')
         }
+        // EDEN_SCRIPT=/path/script ./gradlew :fabric:runEdenScene
+        edenScene {
+            client()
+            name 'Eden Scene'
+            source sourceSets.selftest
+            if (System.getenv('EDEN_SCRIPT')) vmArg "-Diceandfire.edenscene=${System.getenv('EDEN_SCRIPT')}"
+            if (System.getenv('EDEN_DUMP')) vmArg "-Diceandfire.edendump=${System.getenv('EDEN_DUMP')}"
+            runDir('run-eden')
+        }
         // tools/nettest.sh LOADER=fabric
         netserver {
             server()
@@ -127,6 +136,8 @@ base { archivesName = 'IceAndFire-EdenRing-fabric' }
 processResources {
     // a pack of the jar (PartData), so that content = "eden_ring" plays without the data of Ice and Fire
     filesMatching('data/**') { path = "resourcepacks/ice_and_fire/$path" }
+    // and without the item models of items that are not there
+    filesMatching('assets/iceandfire/items/**') { path = "resourcepacks/ice_and_fire/$path" }
     // the common mixins, switched with it (NeoForge has no second mod: there the file stays as it is)
     filesMatching('iceandfire.mixins.json') {
         filter { it.replace('"required": true,', '"required": true,\n  "plugin": "paulevs.edenring.mixin.PartsMixinPlugin",') }

@@ -1,0 +1,86 @@
+package dev.vladeezyy.iceandfire.fabric.selftest;
+
+import com.mojang.logging.LogUtils;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import org.slf4j.Logger;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+/**
+ * Client scene of the Eden Ring, inert unless {@code iceandfire.edenscene} names a script: lines "TICK cmd COMMAND" (as the
+ * player), "TICK shot NAME", "TICK gui book|none", "TICK hud on|off", "TICK end". The original mod runs the same scripts.
+ */
+public final class EdenScene {
+	private static final Logger LOG = LogUtils.getLogger();
+	private static final String WORLD = "eden_scene";
+	private static List<String> script;
+	private static boolean opened;
+	private static int tick;
+
+	private EdenScene() {}
+
+	static void register() {
+		String file = System.getProperty("iceandfire.edenscene");
+		if (file == null) return;
+		try {
+			script = Files.readAllLines(Path.of(file));
+		} catch (java.io.IOException e) {
+			throw new RuntimeException(e);
+		}
+		ClientTickEvents.END_CLIENT_TICK.register(EdenScene::onTick);
+	}
+
+	private static void onTick(Minecraft mc) {
+		if (!opened) {
+			if (mc.gui.screen() instanceof AccessibilityOnboardingScreen) {
+				mc.options.onboardAccessibility = false;
+				mc.gui.setScreen(new TitleScreen());
+			} else if (mc.gui.screen() instanceof TitleScreen && mc.gui.overlay() == null) {
+				opened = true;
+				LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT);
+				mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(5L, false, false), WorldPresets::createNormalWorldDimensions, new TitleScreen());
+			}
+			return;
+		}
+		if (mc.player == null || mc.getSingleplayerServer() == null) return;
+		mc.options.pauseOnLostFocus = false;
+		mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+		mc.gui.toastManager().clear();
+		if (mc.gui.screen() instanceof PauseScreen) mc.gui.setScreen(null);
+		if (tick++ == 5) EdenDump.write();
+		for (String line : script) {
+			String[] parts = line.split(" ", 3);
+			if (parts.length < 2 || line.startsWith("#") || Integer.parseInt(parts[0]) != tick) continue;
+			LOG.info("[eden] {}", line);
+			try {
+				switch (parts[1]) {
+					case "cmd" -> mc.player.connection.sendCommand(parts[2]);
+					case "shot" -> Screenshot.grab(mc.gameDirectory, "eden_" + parts[2] + ".png", mc.gameRenderer.mainRenderTarget(), 1, message -> {});
+					case "gui" -> mc.gui.setScreen(parts[2].equals("book") ? new paulevs.edenring.gui.GuideBookScreen() : null);
+					case "hud" -> {
+						if (mc.gui.hud.isHidden() == parts[2].equals("on")) mc.gui.hud.toggle();
+					}
+					case "use" -> mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+					case "useblock" -> mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, (net.minecraft.world.phys.BlockHitResult) mc.hitResult);
+					case "end" -> mc.stop();
+					default -> LOG.error("[eden] unknown {}", line);
+				}
+			} catch (Throwable t) {
+				LOG.error("[eden] step failed: {}", line, t);
+			}
+		}
+	}
+}

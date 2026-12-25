@@ -24,7 +24,7 @@ public class GraviliteLanternBlock extends BaseAttachedBlock {
 	private static final EnumMap<Direction, VoxelShape> BOUNDING_SHAPES = Maps.newEnumMap(Direction.class);
 	
 	public GraviliteLanternBlock() {
-		super(P.copy(Blocks.LANTERN).lightLevel(state -> 15));
+		super(P.copy(Blocks.LANTERN).requiresCorrectToolForDrops().lightLevel(state -> 15));
 		registerDefaultState(getStateDefinition().any().setValue(FACING, Direction.UP));
 	}
 	

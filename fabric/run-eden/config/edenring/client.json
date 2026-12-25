@@ -1,0 +1,6 @@
+{
+  "rendering": {
+    "renderSky": true,
+    "renderInBuffer": false
+  }
+}

@@ -24,7 +24,7 @@ public class BiomePicker {
 	}
 
 	private static Entry pick(List<Entry> list, float total, RandomSource random) {
-		float value = random.nextFloat() * total;
+		double value = random.nextDouble() * total;
 		for (Entry entry : list) {
 			value -= entry.chance;
 			if (value < 0) return entry;

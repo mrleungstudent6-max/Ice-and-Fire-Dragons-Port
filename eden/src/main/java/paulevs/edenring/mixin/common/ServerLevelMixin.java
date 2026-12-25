@@ -5,6 +5,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.ServerLevelData;
@@ -35,7 +36,8 @@ public class ServerLevelMixin {
 			boolean tickTime,
 			CallbackInfo info
 	) {
-		long seed = server.getWorldGenSettings().options().seed();
+		// the original gets the seed of the biome borders, not the one of the world: same terrain for the same world
+		long seed = BiomeManager.obfuscateSeed(server.getWorldGenSettings().options().seed());
 		if (dimension.equals(EdenRing.EDEN_RING_KEY)) {
 			CaveGenerator.init(seed);
 			MultiThreadGenerator.init(seed);

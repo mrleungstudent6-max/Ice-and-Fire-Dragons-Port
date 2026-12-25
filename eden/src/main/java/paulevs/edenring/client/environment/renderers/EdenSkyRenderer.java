@@ -33,6 +33,7 @@ import paulevs.edenring.lib.MHelper;
 import paulevs.edenring.world.EdenTime;
 import paulevs.edenring.world.MoonInfo;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 /** The sky of the Eden Ring: stars, nebulas, the sun, the planet with its rings and eight moons */
@@ -47,6 +48,7 @@ public final class EdenSkyRenderer {
 	private static final Identifier STARS = texture("stars");
 	private static final Identifier SUN_FADE = texture("sun_fade");
 	private static final Identifier SUN = texture("sun");
+	private static final List<Identifier> TEXTURES = List.of(HORIZON, NEBULA1, NEBULA2, STARS, SUN_FADE, SUN, RINGS_SOFT_TEXTURE, RINGS_TEXTURE, PLANET_TEXTURE, MOON_TEXTURE);
 	private static final int MOON_FRAMES = 13;
 
 	private static final RenderPipeline BACKGROUND = pipeline("sky_background", "core/position_color", DefaultVertexFormat.POSITION_COLOR, null);
@@ -66,6 +68,7 @@ public final class EdenSkyRenderer {
 	private static Buffer planet;
 	private static Buffer moon;
 
+	private static int maxIndices;
 	private static boolean active;
 	private static double playerY;
 	private static float dayTime;
@@ -99,6 +102,16 @@ public final class EdenSkyRenderer {
 		Minecraft minecraft = Minecraft.getInstance();
 		playerY = minecraft.player == null ? 128 : minecraft.player.position().y;
 		dayTime = EdenTime.getTimeOfDay(level);
+		prepare(minecraft);
+	}
+
+	/** Everything that goes to the GPU, before the render pass of the sky is open: nothing can be uploaded in there */
+	private static void prepare(Minecraft minecraft) {
+		if (!EdenRingClient.CLIENT_CONFIG.renderSky()) return;
+		if (background == null) init();
+		RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS).getBuffer(maxIndices);
+		// also after a resource reload, which drops them
+		for (Identifier texture : TEXTURES) minecraft.getTextureManager().getTexture(texture);
 	}
 
 	public static boolean isActive() {
@@ -135,8 +148,7 @@ public final class EdenSkyRenderer {
 	}
 
 	public static void render(SkyRenderState state, RenderPass pass) {
-		if (!EdenRingClient.CLIENT_CONFIG.renderSky()) return;
-		if (background == null) init();
+		if (!EdenRingClient.CLIENT_CONFIG.renderSky() || background == null) return;
 
 		double py = playerY;
 		float angle = Math.clamp((float) (py - 128) * 0.0006F, -0.03F, 0.03F);
@@ -243,6 +255,7 @@ public final class EdenSkyRenderer {
 			BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, format);
 			maker.accept(builder);
 			try (MeshData mesh = builder.buildOrThrow()) {
+				maxIndices = Math.max(maxIndices, mesh.drawState().indexCount());
 				return new Buffer(RenderSystem.getDevice().createBuffer(() -> "Eden Ring sky", GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer()), mesh.drawState().indexCount());
 			}
 		}
