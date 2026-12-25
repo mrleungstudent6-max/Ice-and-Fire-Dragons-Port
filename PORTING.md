@@ -7,6 +7,34 @@
   由 Rampart commit `dbe6c6a74f16d99c3a71cd44cb958984efda31f5` 改到 1.21.8，改動喺 [rampart-1.21.8.patch](rampart-1.21.8.patch)。
 - 需要：Java 21；NeoForge 21.8.57 或以上，或者 Fabric Loader 0.19.5 + Fabric API 0.136.1+1.21.8。
 
+## 合併版：Ice and Fire ＋ Eden Ring（只限 Fabric）
+
+一個 JAR，三個玩法。`config/iceandfire-common.toml` 第一個選項：
+
+| `content =` | 玩咩 |
+|---|---|
+| `"ice_and_fire"`（預設） | 只玩 Ice and Fire |
+| `"eden_ring"` | 只玩 Eden Ring |
+| `"both"` | 兩個都玩 |
+
+改完要重開遊戲；server 同每個玩家要揀同一樣。用緊嘅世界熄咗其中一個 mod，佢嘅方塊、物品、生物同維度會喺世界消失，所以改之前一定要 backup。
+
+**Eden Ring 係邊個做：** 原作 [paulevs](https://github.com/paulevsGitch/EdenRing)（code、美術），y3z0n（音樂、音效）、Firel（音樂）；
+移植 [Eden Ring Reforked](https://github.com/ErzeKawek/EdenRing-Reforked)：Erzekawek、ChristopherJ123、OpenBagTwo、Villhume。MIT 授權，見 `LICENSE_edenring`。
+Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
+
+**BCLib 同 WorldWeaver 冇包入去**：佢哋有部份檔案唔准咁樣轉載（All Rights Reserved／CC BY-NC-SA）。只抄咗 MIT 授權而又用到嘅少量 code（`paulevs.edenring.lib`），傢俬、梯、活板門模型由呢個 fork 重新畫。所以玩家唔使另外裝呢兩個 mod。
+
+### 同原版 Eden Ring 唔同嘅地方
+
+- 冇咗：逐個方塊／物品／生物熄嘅設定（原版會 crash，[#64](https://github.com/paulevsGitch/EdenRing/issues/64)）；Iris 專用嘅畫面晃動修正；BCLib 自己嘅設定畫面同歡迎畫面。
+- 群系分佈：同一個 seed 每次一樣。原版每次開遊戲都會唔同。地形形狀同原版同 seed 對比 98% 以上一樣。
+- 傢俬、梯同活板門嘅貼圖位置同原版有少少出入；彩蛋貼圖係呢個 fork 畫。
+- 洞穴用普通空氣，唔係 `cave_air`。
+- 補返 1.21.1 Reforked 漏咗嘅嘢：成套木材配方、三個熔爐配方、limphium 畫配方、門／吊牌／青苔／雙層半磚掉落、鎬鏟鋤 tag。
+- 修正：導覽書插圖（1.21.1 會貼錯圖）；limphium 畫嘅碰撞箱（原版大咗 16 倍）。
+- 刪除：原版一個用唔到嘅 `gravilite_block_recipe`。
+
 ## 由 1.21.11 搬去 1.21.8 改咗啲乜（行為照 1.20.1）
 
 - 繪圖：1.21.8 未有 1.21.9 嘅「提交式」繪圖。`SubmitNodeCollector` 係 mod 自己嘅小類別，即場畫出嚟；方塊、物品、盔甲、粒子、鬼魂同海妖嘅畫面都跟返 1.21.8 嘅方法。

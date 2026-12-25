@@ -1,0 +1,83 @@
+{
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "foliage_color": 15089458,
+    "grass_color": 15089458,
+    "water_color": 4159204,
+    "fog_color": 12047615,
+    "sky_color": 7451391,
+    "water_fog_color": 329011,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "edenring:edenring.ambience.wind_valley",
+      "tick_delay": 6000
+    },
+    "ambient_sound": "edenring:edenring.ambience.wind_valley",
+    "music": [
+      {
+        "data": {
+          "max_delay": 2400,
+          "min_delay": 600,
+          "replace_current_music": true,
+          "sound": "edenring:edenring.music.common"
+        },
+        "weight": 1
+      }
+    ],
+    "particle": {
+      "options": {
+        "type": "edenring:wind_particle"
+      },
+      "probability": 0.001
+    }
+  },
+  "features": [
+    [
+      "edenring:small_island",
+      "edenring:gravilite_crystal"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "edenring:slate_layer",
+      "edenring:calcite_layer",
+      "edenring:tuff_layer",
+      "minecraft:amethyst_geode",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_diorite_upper",
+      "edenring:ore_mossy_cobble",
+      "edenring:ore_cobble",
+      "edenring:ore_coal",
+      "edenring:ore_iron",
+      "edenring:ore_copper"
+    ],
+    [],
+    [
+      "minecraft:patch_grass_forest",
+      "edenring:violum_rare",
+      "edenring:lonlix",
+      "edenring:parignum",
+      "edenring:alaespes_patch"
+    ]
+  ],
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  }
+}

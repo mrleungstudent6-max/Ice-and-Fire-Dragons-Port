@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "sign",
+  "key": {
+    "#": "edenring:brain_tree_stripped_log",
+    "I": "minecraft:chain"
+  },
+  "pattern": [
+    "I I",
+    "###",
+    "###"
+  ],
+  "result": {
+    "id": "edenring:brain_tree_hanging_sign",
+    "count": 3
+  }
+}

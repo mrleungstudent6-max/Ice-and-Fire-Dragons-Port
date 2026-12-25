@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "sign",
+  "key": {
+    "#": "edenring:balloon_mushroom_stripped_log",
+    "I": "minecraft:chain"
+  },
+  "pattern": [
+    "I I",
+    "###",
+    "###"
+  ],
+  "result": {
+    "id": "edenring:balloon_mushroom_hanging_sign",
+    "count": 3
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "eden_mycotic_lantern",
+  "key": {
+    "#": [
+      "edenring:mycotic_lantern_white",
+      "edenring:mycotic_lantern_orange",
+      "edenring:mycotic_lantern_magenta",
+      "edenring:mycotic_lantern_light_blue",
+      "edenring:mycotic_lantern_yellow",
+      "edenring:mycotic_lantern_lime",
+      "edenring:mycotic_lantern_pink",
+      "edenring:mycotic_lantern_gray",
+      "edenring:mycotic_lantern_light_gray",
+      "edenring:mycotic_lantern_cyan",
+      "edenring:mycotic_lantern_purple",
+      "edenring:mycotic_lantern_blue",
+      "edenring:mycotic_lantern_brown",
+      "edenring:mycotic_lantern_green",
+      "edenring:mycotic_lantern_red",
+      "edenring:mycotic_lantern_black"
+    ],
+    "D": "minecraft:white_dye"
+  },
+  "pattern": [
+    "###",
+    "#D#",
+    "###"
+  ],
+  "result": {
+    "count": 8,
+    "id": "edenring:mycotic_lantern_white"
+  }
+}
