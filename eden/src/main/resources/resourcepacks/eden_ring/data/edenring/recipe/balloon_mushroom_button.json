@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "button",
+  "ingredients": [
+    "edenring:balloon_mushroom_planks"
+  ],
+  "result": {
+    "id": "edenring:balloon_mushroom_button"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "edenring:pulse_tree_chair",
+        "state": {
+          "top": "false"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "edenring:pulse_tree_chair"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "edenring:blocks/pulse_tree_chair"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "chair",
+  "key": {
+    "#": "edenring:balloon_mushroom_slab",
+    "I": "minecraft:stick"
+  },
+  "pattern": [
+    "I ",
+    "##",
+    "II"
+  ],
+  "result": {
+    "id": "edenring:balloon_mushroom_chair"
+  }
+}

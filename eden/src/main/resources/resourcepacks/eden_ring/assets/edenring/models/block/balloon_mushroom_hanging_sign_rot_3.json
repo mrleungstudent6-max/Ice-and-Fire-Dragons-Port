@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_hanging_sign_rot_3",
+  "textures": {
+    "all": "edenring:block/balloon_mushroom_hanging_sign",
+    "particle": "edenring:block/balloon_mushroom_planks"
+  }
+}
