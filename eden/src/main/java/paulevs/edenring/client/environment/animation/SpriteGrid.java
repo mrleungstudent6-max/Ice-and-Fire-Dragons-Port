@@ -108,6 +108,7 @@ public class SpriteGrid {
 		if (lastLevel != level || lastX != pos.x() || lastZ != pos.z() || lastDistance != distance) {
 			animations.clear();
 			missingChunks.forEach(List::clear);
+			missing = missingChunks.get(missingIndex); // the lists may have changed places above
 			lastX = pos.x();
 			lastZ = pos.z();
 			lastDistance = distance;
@@ -154,8 +155,8 @@ public class SpriteGrid {
 		
 		if (animation.useFogColor()) {
 			fogColor = camera.fogData.color;
-			fogStart = camera.fogData.environmentalStart * animation.fogStartMultiplier();
-			float fogEnd = camera.fogData.environmentalEnd * animation.fogEndMultiplier();
+			fogStart = camera.fogData.renderDistanceStart * animation.fogStartMultiplier();
+			float fogEnd = camera.fogData.renderDistanceEnd * animation.fogEndMultiplier();
 			fogDelta = fogEnd - fogStart;
 			light = Math.clamp((float) Math.cos(EdenTime.getTimeOfDay(level) * Math.PI * 2) * 1.1F, 0.2F, 1.0F);
 		}

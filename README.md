@@ -19,6 +19,10 @@ Port of [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire
   server and on every client.
 - Worlds and items of the 1.20.1 version are upgraded (item data keeps its keys in `minecraft:custom_data`).
 
+- **This branch also holds [Eden Ring](https://github.com/paulevsGitch/EdenRing)** (MIT, by paulevs, y3z0n, Firel; port based on
+  [Eden Ring Reforked](https://github.com/ErzeKawek/EdenRing-Reforked)) in the Fabric jar: `content = "ice_and_fire" | "eden_ring" | "both"` in
+  `config/iceandfire-common.toml`, see [PORTING.md](PORTING.md).
+
 Please report bugs of this port here, not to the original author.
 
 ## Fixed bugs of the original

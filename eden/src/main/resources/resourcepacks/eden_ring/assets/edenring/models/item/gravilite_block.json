@@ -17,7 +17,6 @@
         16,
         16
       ],
-      "shade": false,
       "faces": {
         "down": {
           "uv": [
@@ -79,7 +78,8 @@
           "texture": "#side",
           "cullface": "east"
         }
-      }
+      },
+      "shade_direction_override": "up"
     }
   ]
 }

@@ -16,7 +16,6 @@
         1.001,
         16
       ],
-      "shade": false,
       "faces": {
         "down": {
           "uv": [
@@ -38,7 +37,8 @@
           "texture": "#texture",
           "tintindex": 0
         }
-      }
+      },
+      "shade_direction_override": "up"
     },
     {
       "from": [
@@ -51,7 +51,6 @@
         1.001,
         16
       ],
-      "shade": false,
       "faces": {
         "down": {
           "uv": [
@@ -71,7 +70,8 @@
           ],
           "texture": "#overlay"
         }
-      }
+      },
+      "shade_direction_override": "up"
     }
   ]
 }

@@ -25,7 +25,6 @@
         "axis": "y",
         "angle": 45
       },
-      "shade": false,
       "faces": {
         "west": {
           "uv": [
@@ -45,7 +44,8 @@
           ],
           "texture": "#texture"
         }
-      }
+      },
+      "shade_direction_override": "up"
     },
     {
       "from": [
@@ -67,7 +67,6 @@
         "axis": "y",
         "angle": -45
       },
-      "shade": false,
       "faces": {
         "west": {
           "uv": [
@@ -87,7 +86,8 @@
           ],
           "texture": "#texture"
         }
-      }
+      },
+      "shade_direction_override": "up"
     }
   ]
 }

@@ -12,13 +12,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import paulevs.edenring.EdenRing;
 
-/** The fog of the Eden Ring starts at a quarter of the view distance */
+/** No haze in the Eden Ring: only the fog at the edge of the view distance, as in the versions before the environment attributes */
 @Mixin(AtmosphericFogEnvironment.class)
 public class AtmosphericFogEnvironmentMixin {
 	@Inject(method = "setupFog", at = @At("TAIL"))
 	private void eden_setupFog(FogData fog, Camera camera, ClientLevel level, float renderDistance, DeltaTracker deltaTracker, CallbackInfo info) {
 		if (!level.dimension().equals(EdenRing.EDEN_RING_KEY) || Minecraft.getInstance().gui.hud.getBossOverlay().shouldCreateWorldFog()) return;
-		fog.environmentalStart = renderDistance * 0.25F;
-		fog.environmentalEnd = renderDistance;
+		fog.environmentalStart = 1.0E6F;
+		fog.environmentalEnd = 2.0E6F;
 	}
 }

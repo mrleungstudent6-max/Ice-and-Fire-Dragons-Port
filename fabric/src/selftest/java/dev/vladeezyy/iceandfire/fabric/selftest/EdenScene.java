@@ -74,7 +74,19 @@ public final class EdenScene {
 						if (mc.gui.hud.isHidden() == parts[2].equals("on")) mc.gui.hud.toggle();
 					}
 					case "use" -> mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
-					case "useblock" -> mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, (net.minecraft.world.phys.BlockHitResult) mc.hitResult);
+					case "useblock" -> {
+						LOG.info("[eden] hit {} {} holding {} at {}", mc.hitResult.getType(), mc.hitResult.getLocation(), mc.player.getMainHandItem(), mc.player.position());
+						net.minecraft.core.BlockPos center = ((net.minecraft.world.phys.BlockHitResult) mc.hitResult).getBlockPos().above();
+						var server = mc.getSingleplayerServer().getLevel(mc.level.dimension());
+						LOG.info("[eden] frame of {}: client {}, server {}", center, paulevs.edenring.world.EdenPortal.checkNewPortal(mc.level, center), paulevs.edenring.world.EdenPortal.checkNewPortal(server, center));
+						for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(center.offset(-2, -1, -2), center.offset(2, 1, 2))) LOG.info("[eden] {} {} {}", pos.subtract(center), mc.level.getBlockState(pos), server.getBlockState(pos));
+						LOG.info("[eden] result {}", mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, (net.minecraft.world.phys.BlockHitResult) mc.hitResult));
+					}
+					case "page" -> {
+						var field = paulevs.edenring.gui.GuideBookScreen.class.getDeclaredField("pageIndex");
+						field.setAccessible(true);
+						field.setInt(null, Integer.parseInt(parts[2]));
+					}
 					case "end" -> mc.stop();
 					default -> LOG.error("[eden] unknown {}", line);
 				}
