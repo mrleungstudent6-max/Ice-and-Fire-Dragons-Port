@@ -99,6 +99,7 @@ public final class IceAndFireFabric implements ModInitializer {
         }
         registerTrades();
 
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(RiderChunks::tick);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             FabricPlatform.server = server;
             IafBus.post(new dev.vladeezyy.iceandfire.bus.ServerAboutToStartEvent(server));
