@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * Client scene of the Eden Ring, inert unless {@code iceandfire.edenscene} names a script: lines "TICK cmd COMMAND" (as the
- * player), "TICK shot NAME", "TICK gui book|none", "TICK hud on|off", "TICK end". The original mod runs the same scripts.
+ * player), "TICK shot NAME", "TICK gui book|none", "TICK hud on|off", "TICK paint X Y Z" (a limphium painting of each kind on the wall behind, and one by the item), "TICK paintcheck", "TICK end". The original mod runs the same scripts.
  */
 public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
 	private static final Logger LOG = LogUtils.getLogger();
@@ -114,6 +114,8 @@ public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
 						field.setAccessible(true);
 						field.setInt(null, Integer.parseInt(parts[2]));
 					}
+					case "paint" -> EdenPaintStep.hang(mc, parts[2]);
+					case "paintcheck" -> EdenPaintStep.check(mc);
 					case "end" -> mc.stop();
 					default -> LOG.error("[eden] unknown {}", line);
 				}
