@@ -33,6 +33,20 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 - 修正：導覽書插圖（1.21.1 會貼錯圖）；limphium 畫嘅碰撞箱（原版大咗 16 倍）。
 - 刪除：原版一個用唔到嘅 `gravilite_block_recipe`。
 
+### 合併版測試（1.21.11 Fabric，2026-12-25）
+
+| 測試 | 結果 |
+|---|---|
+| 正式 Fabric server（唔係開發環境），`ice_and_fire`／`eden_ring`／`both` 各開一次 | 三個都正常開關；Eden Ring 維度生成到，生物召喚到 |
+| 自動測試，`ice_and_fire` 同 `both` 各一次 | 110/110、110/110 |
+| 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書、畫 | 同其他版本對圖一致 |
+| 獨立 server ＋ client 用 `both` 騎龍飛行 | 正常 |
+| 舊世界換上呢個 JAR；再轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
+
+**未測試**：聲音（測試機冇音效裝置）、真顯示卡、幾個真人一齊玩、同其他 mod（Sodium、Iris 等）一齊用。
+
+**log 入面嘅一句紅字冇影響**：`Couldn't load iceandfire:… pack metadata: Pack declares support for format 75`。Fabric 將每個內置 pack 登記兩次（資源、數據），1.21.11 會對唔啱格式嗰份報錯再跳過；啱嗰份照載入。
+
 ## 同上游唔同嘅地方
 
 - 預設行為改返做 1.20.1 原版，上游嘅改法可以喺 config 揀（見下面）。
