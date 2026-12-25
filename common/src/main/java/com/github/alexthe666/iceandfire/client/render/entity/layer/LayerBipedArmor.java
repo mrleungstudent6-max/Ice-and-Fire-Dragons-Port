@@ -60,7 +60,7 @@ public class LayerBipedArmor<T extends LivingEntity & IAnimatedEntity,
         ItemStack itemstack = entityIn.getItemBySlot(slotType);
         // any armor worn in the slot (1.21.1: an ArmorItem), drawn with the mob's own armor texture
         net.minecraft.world.item.equipment.Equippable equippable = itemstack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
-        if (equippable != null && equippable.assetId().isPresent()) {
+        if (equippable != null && equippable.model().isPresent()) {
             if (equippable.slot() == slotType) {
                 this.getParentModel().setModelAttributes(modelIn);
                 this.setModelSlotVisible(modelIn, slotType);

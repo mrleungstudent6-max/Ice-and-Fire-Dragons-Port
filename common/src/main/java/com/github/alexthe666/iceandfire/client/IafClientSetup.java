@@ -34,6 +34,9 @@ import dev.vladeezyy.iceandfire.bus.Dist;
 import dev.vladeezyy.iceandfire.bus.SubscribeEvent;
 import dev.vladeezyy.iceandfire.bus.FMLClientSetupEvent;
 
+import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.item.ItemPropertyFunction;
 import java.io.IOException;
 
 @EventBusSubscriber(value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD, modid = IceAndFire.MODID)
@@ -137,7 +140,33 @@ public class IafClientSetup {
                 e.printStackTrace();
             }
 
-        // 26.x: the item properties are item definitions (assets/iceandfire/items, IafItemModels)
+        ItemPropertyFunction pulling = ItemProperties.getProperty(new ItemStack(Items.BOW), ResourceLocation.parse("pulling"));
+        ItemPropertyFunction pull = (stack, worldIn, entity, p) -> {
+            if (entity == null) {
+                return 0.0F;
+            } else {
+                ItemDragonBow item = ((ItemDragonBow) stack.getItem());
+                return entity.getUseItem() != stack ? 0.0F : (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / 20.0F;
+            }
+        };
+
+            ItemProperties.register(IafItemRegistry.DRAGON_BOW.get().asItem(), ResourceLocation.parse("pulling"), (ClampedItemPropertyFunction) pulling::call);
+            ItemProperties.register(IafItemRegistry.DRAGON_BOW.get().asItem(), ResourceLocation.parse("pull"), (ClampedItemPropertyFunction) pull::call);
+            ItemProperties.register(IafItemRegistry.DRAGON_HORN.get(), ResourceLocation.parse("iceorfire"), (stack, level, entity, p) -> {
+                return ItemDragonHorn.getDragonType(stack) * 0.25F;
+            });
+            ItemProperties.register(IafItemRegistry.SUMMONING_CRYSTAL_FIRE.get(), ResourceLocation.parse("has_dragon"), (stack, level, entity, p) -> {
+                return ItemSummoningCrystal.hasDragon(stack) ? 1.0F : 0.0F;
+            });
+            ItemProperties.register(IafItemRegistry.SUMMONING_CRYSTAL_ICE.get(), ResourceLocation.parse("has_dragon"), (stack, level, entity, p) -> {
+                return ItemSummoningCrystal.hasDragon(stack) ? 1.0F : 0.0F;
+            });
+            ItemProperties.register(IafItemRegistry.SUMMONING_CRYSTAL_LIGHTNING.get(), ResourceLocation.parse("has_dragon"), (stack, level, entity, p) -> {
+                return ItemSummoningCrystal.hasDragon(stack) ? 1.0F : 0.0F;
+            });
+            ItemProperties.register(IafItemRegistry.TIDE_TRIDENT.get(), ResourceLocation.parse("throwing"), (stack, level, entity, p) -> {
+                return entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F;
+            });
         });
     }
 

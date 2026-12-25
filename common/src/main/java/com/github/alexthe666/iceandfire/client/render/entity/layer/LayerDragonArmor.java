@@ -61,7 +61,7 @@ public class LayerDragonArmor extends IafEntityLayer<EntityDragonBase, IafMobRen
                     }
                 }
                 ArrayLayeredTexture layeredBase = new ArrayLayeredTexture(resourcelocation, tex);
-                Minecraft.getInstance().getTextureManager().registerAndLoad(resourcelocation, layeredBase);
+                Minecraft.getInstance().getTextureManager().register(resourcelocation, layeredBase);
                 LAYERED_ARMOR_CACHE.put(armorTexture, resourcelocation);
             }
             submitParent(matrixStackIn, iafCollector, iafState, RenderType.entityCutoutNoCull(resourcelocation), packedLightIn, OverlayTexture.NO_OVERLAY, -1, 1);

@@ -86,7 +86,7 @@ public class RenderDragonBase extends IafMobRenderer<EntityDragonBase, AdvancedE
 
             }
             ArrayLayeredTexture layeredBase = new ArrayLayeredTexture(resourcelocation, tex);
-            Minecraft.getInstance().getTextureManager().registerAndLoad(resourcelocation, layeredBase);
+            Minecraft.getInstance().getTextureManager().register(resourcelocation, layeredBase);
             LAYERED_TEXTURE_CACHE.put(baseTexture, resourcelocation);
         }
         return resourcelocation;

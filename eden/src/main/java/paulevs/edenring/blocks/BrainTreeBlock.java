@@ -1,11 +1,9 @@
 package paulevs.edenring.blocks;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.equipment.Equippable;
-import net.minecraft.world.item.equipment.EquipmentAsset;
-import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.EquipmentModels;
 import java.util.Set;
 import paulevs.edenring.lib.P;
 import paulevs.edenring.lib.BaseBlock;
@@ -51,8 +49,8 @@ public class BrainTreeBlock extends BaseBlock {
 	public static final BooleanProperty	ACTIVE = EdenBlockProperties.ACTIVE;
 	public static final BooleanProperty	POWERED = BlockStateProperties.POWERED;
 	/** Armour that keeps the lightning out, a quarter for each piece */
-	private static final Set<ResourceKey<EquipmentAsset>> PROTECTIVE = Set.of(
-		EquipmentAssets.CHAINMAIL, EquipmentAssets.IRON, EquipmentAssets.GOLD, EquipmentAssets.NETHERITE
+	private static final Set<ResourceLocation> PROTECTIVE = Set.of(
+		EquipmentModels.CHAINMAIL, EquipmentModels.IRON, EquipmentModels.GOLD, EquipmentModels.NETHERITE
 	);
 	
 	public BrainTreeBlock(MapColor color) {
@@ -169,7 +167,7 @@ public class BrainTreeBlock extends BaseBlock {
 				for (EquipmentSlot slot : EquipmentSlot.VALUES) {
 					if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR) continue;
 					Equippable equippable = entity.getItemBySlot(slot).get(DataComponents.EQUIPPABLE);
-					if (equippable != null && equippable.assetId().filter(PROTECTIVE::contains).isPresent()) {
+					if (equippable != null && equippable.model().filter(PROTECTIVE::contains).isPresent()) {
 						resistance += 0.25F;
 					}
 				}

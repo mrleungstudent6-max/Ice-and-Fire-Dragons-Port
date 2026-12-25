@@ -4,14 +4,11 @@ import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.EquipmentAsset;
-import net.minecraft.world.item.equipment.EquipmentAssets;
 
 import java.util.EnumMap;
 import java.util.Locale;
@@ -20,7 +17,7 @@ import java.util.Map;
 /**
  * Armor values of Ice and Fire. Since 1.21.2 the vanilla {@link ArmorMaterial} is a record that repairs from an item
  * tag ({@code data/iceandfire/tags/item/repairs/<id>.json}, the original's repair ingredients) and is drawn from an
- * equipment asset ({@code assets/iceandfire/equipment/<id>.json}); items take {@link #properties(ArmorType)}.
+ * equipment model ({@code assets/iceandfire/models/equipment/<id>.json}); items take {@link #properties(ArmorType)}.
  */
 public class IafArmorMaterial {
 
@@ -51,7 +48,7 @@ public class IafArmorMaterial {
             for (ArmorType type : ArmorType.values()) {
                 defense.put(type, getDefenseForType(type));
             }
-            ResourceKey<EquipmentAsset> asset = ResourceKey.create(EquipmentAssets.ROOT_ID, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, id));
+            ResourceLocation asset = ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, id);
             vanilla = new ArmorMaterial(maxDamageFactor, defense, getEnchantmentValue(), sound, getToughness(), getKnockbackResistance(), repairItems(), asset);
         }
         return vanilla;

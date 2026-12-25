@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "iceandfire:item/spawn_egg_pixie"
-  }
+    "parent": "item/template_spawn_egg"
 }

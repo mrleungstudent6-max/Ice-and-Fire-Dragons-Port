@@ -71,7 +71,7 @@ public class PathfindingDebugRenderer {
         final Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         final PoseStack poseStack = new PoseStack();
         final double x = n.pos.getX() + 0.375D, y = n.pos.getY() + 0.375D, z = n.pos.getZ() + 0.375D;
-        DebugRenderer.renderFilledBox(poseStack, buffers, new AABB(x, y, z, x + 0.25D, y + 0.25D, z + 0.25D).move(camera.reverse()), ARGB.redFloat(argbColor), ARGB.greenFloat(argbColor), ARGB.blueFloat(argbColor), 1.0F);
+        DebugRenderer.renderFilledBox(poseStack, buffers, new AABB(x, y, z, x + 0.25D, y + 0.25D, z + 0.25D).move(camera.reverse()), ARGB.from8BitChannel(ARGB.red(argbColor)), ARGB.from8BitChannel(ARGB.green(argbColor)), ARGB.from8BitChannel(ARGB.blue(argbColor)), 1.0F);
 
         if (n.parent != null) {
             final Vec3 center = new Vec3(x + 0.125D, y + 0.125D, z + 0.125D);

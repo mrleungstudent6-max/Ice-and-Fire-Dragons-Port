@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -30,7 +29,7 @@ public record SubmitNodeCollector(MultiBufferSource buffers) {
     }
 
     /** A resolved item */
-    public void submitItem(PoseStack poseStack, ItemStackRenderState item, int light, int overlay) {
+    public void submitItem(PoseStack poseStack, IafItemState item, int light, int overlay) {
         item.render(poseStack, this.buffers, light, overlay);
     }
 }

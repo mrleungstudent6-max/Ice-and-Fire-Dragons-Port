@@ -813,12 +813,6 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
         return this.getBoundingBox().inflate(1.0F + size, 1.0F + size, 1.0F + size);
     }
 
-    // 26.x Merchant: the trading screen stays open while the player is trading and near (as vanilla villagers)
-    @Override
-    public boolean stillValid(@NotNull Player player) {
-        return this.getTradingPlayer() == player && this.isAlive() && player.canInteractWithEntity(this, 4.0D);
-    }
-
     @Override
     @Nullable
     public Player getTradingPlayer() {

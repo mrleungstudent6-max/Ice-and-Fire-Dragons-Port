@@ -5,22 +5,18 @@ import java.util.ArrayList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.Minecraft;
 import com.github.alexthe666.iceandfire.client.model.armor.ArmorModelBase;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import dev.vladeezyy.iceandfire.platform.ClientRecipes;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.github.alexthe666.iceandfire.client.render.IafItemSpecialRenderer;
-import com.github.alexthe666.iceandfire.client.render.IafItemModels;
 import com.github.alexthe666.iceandfire.CommonProxy;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.IafClientSetup;
 import com.github.alexthe666.iceandfire.client.IafItemRenderers;
+import com.github.alexthe666.iceandfire.client.render.IafBufferSource;
 import com.github.alexthe666.iceandfire.client.gui.IafGuiRegistry;
 import com.github.alexthe666.iceandfire.config.ConfigHolder;
 import com.github.alexthe666.iceandfire.item.IafArmorTextureItem;
@@ -32,6 +28,7 @@ import dev.vladeezyy.iceandfire.platform.PacketContext;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
@@ -66,10 +63,7 @@ public final class IceAndFireFabricClient implements ClientModInitializer {
                 MenuScreens.register(type, constructor);
             }
         });
-        // item model types of the mod's item definitions (NeoForge: the Register*ItemModel*Event)
-        SpecialModelRenderers.ID_MAPPER.put(IafItemSpecialRenderer.ID, IafItemSpecialRenderer.Unbaked.MAP_CODEC);
-        RangeSelectItemModelProperties.ID_MAPPER.put(IafItemModels.ICE_OR_FIRE, IafItemModels.IceOrFire.MAP_CODEC);
-        ConditionalItemModelProperties.ID_MAPPER.put(IafItemModels.HAS_DRAGON, IafItemModels.HasDragon.MAP_CODEC);
+        registerItemRenderers();
         registerArmorRenderers();
         // the pathfinding debug lines (NeoForge: RenderLevelStageEvent after the opaque blocks)
         WorldRenderEvents.BEFORE_ENTITIES.register(context -> IafBus.post(new RenderLevelStageEvent(
@@ -98,6 +92,20 @@ public final class IceAndFireFabricClient implements ClientModInitializer {
                     return PacketFlow.CLIENTBOUND;
                 }
             }));
+        }
+    }
+
+    /** The items drawn in code (builtin/entity models), from IafItemRenderers as on NeoForge */
+    private static void registerItemRenderers() {
+        for (var entry : IafItemRegistry.ITEMS.getEntries()) {
+            var renderer = IafItemRenderers.itemRenderer(entry.get());
+            if (renderer != null) {
+                BuiltinItemRendererRegistry.INSTANCE.register(entry.get(), (stack, mode, poseStack, target, light, overlay) -> {
+                    IafBufferSource buffers = new IafBufferSource();
+                    renderer.get().renderByItem(stack, mode, poseStack, buffers, light, overlay);
+                    buffers.submit(target);
+                });
+            }
         }
     }
 

@@ -32,16 +32,6 @@ public final class IafItemRenderers {
     }
 
     /** The renderer of a special item model (assets/iceandfire/items: iceandfire:item_renderer) */
-    public static IafLegacyItemRenderer renderer(com.github.alexthe666.iceandfire.client.render.IafItemSpecialRenderer.Kind kind) {
-        return switch (kind) {
-            case BLOCK_ITEMS -> BLOCK_ITEMS.get();
-            case GAUNTLET -> GAUNTLET.get();
-            case GORGON_HEAD -> GORGON_HEAD.get();
-            case TIDE_TRIDENT -> TIDE_TRIDENT.get();
-            case TROLL_WEAPON -> TROLL_WEAPON.get();
-        };
-    }
-
     /** The renderer of an item drawn in code (builtin/entity model), or null */
     @Nullable
     public static Supplier<IafLegacyItemRenderer> itemRenderer(Item item) {

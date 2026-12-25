@@ -1,11 +1,8 @@
 package com.github.alexthe666.iceandfire.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,21 +19,17 @@ import org.jetbrains.annotations.Nullable;
 public final class SubmitHelper {
 	/** The state for a Citadel-style model posed by hand (never changed): drawing it only copies the current pose */
 	public static final EntityRenderState NO_STATE = new EntityRenderState();
-	private final ItemModelResolver items;
-	private final ItemStackRenderState itemState = new ItemStackRenderState();
+	private final IafItemState itemState = new IafItemState();
 
-	public SubmitHelper(EntityRendererProvider.Context context) {
-		this(context.getItemModelResolver());
+	private SubmitHelper() {
 	}
 
-	public SubmitHelper(ItemModelResolver items) {
-		this.items = items;
+	public SubmitHelper(EntityRendererProvider.Context context) {
 	}
 
 	/** A helper for code without a renderer context (block entity renderers, events) */
 	public static SubmitHelper fromGame() {
-		Minecraft minecraft = Minecraft.getInstance();
-		return new SubmitHelper(minecraft.getItemModelResolver());
+		return new SubmitHelper();
 	}
 
 	/** An item as {@code ItemRenderer.renderStatic} drew it; {@code holder} gives the model its owner (and seed) */
@@ -53,7 +46,7 @@ public final class SubmitHelper {
 
 	/** Resolves the item's model (for {@link #resolvedIs3d()}); {@link #submitResolved} then draws it */
 	public void resolve(ItemStack stack, ItemDisplayContext display, @Nullable Entity holder) {
-		this.items.updateForTopItem(this.itemState, stack, display, false, holder == null ? null : holder.level(), holder instanceof LivingEntity living ? living : null, holder == null ? 0 : holder.getId() + display.ordinal());
+		this.itemState.update(stack, display, holder == null ? null : holder.level(), holder instanceof LivingEntity living ? living : null, holder == null ? 0 : holder.getId() + display.ordinal());
 	}
 
 	/** Whether the resolved item is drawn as a 3D (block-lit) model, 1.21.1's {@code BakedModel.isGui3d} */

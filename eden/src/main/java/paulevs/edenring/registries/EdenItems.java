@@ -28,7 +28,7 @@ public class EdenItems {
 	public static final Item LIMPHIUM_LEAF = register("limphium_leaf", () -> new Item(P.item()));
 	public static final Item LIMPHIUM_LEAF_DRYED = register("limphium_leaf_dryed", () -> new Item(P.item()));
 	public static final Item LIMPHIUM_PAINTING = register("limphium_painting", () -> new EdenPaintingItem(EdenEntities.LIMPHIUM_PAINTING, P.item()));
-	public static final Item SPAWN_EGG_DISKWING = register("spawn_egg_diskwing", () -> new SpawnEggItem(EdenEntities.DISKWING, P.item()));
+	public static final Item SPAWN_EGG_DISKWING = register("spawn_egg_diskwing", () -> new SpawnEggItem(EdenEntities.DISKWING, 0xFFFFFF, 0xFFFFFF, P.item()));
 	public static final Item ASTRALLIUM = register("astrallium", () -> new Item(P.item()));
 	public static final Item ASTRALLIUM_INGOT = register("astrallium_ingot", () -> new Item(P.item()));
 

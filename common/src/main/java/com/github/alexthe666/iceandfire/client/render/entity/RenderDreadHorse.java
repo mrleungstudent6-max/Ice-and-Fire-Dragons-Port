@@ -18,7 +18,7 @@ public class RenderDreadHorse extends AbstractHorseRenderer<EntityDreadHorse, Eq
     private static final RenderType EYES = RenderType.eyes(TEXTURE_EYES);
 
     public RenderDreadHorse(EntityRendererProvider.Context context) {
-        super(context, new HorseModel(context.bakeLayer(ModelLayers.HORSE)), new HorseModel(context.bakeLayer(ModelLayers.HORSE_BABY)));
+        super(context, new HorseModel(context.bakeLayer(ModelLayers.HORSE)), new HorseModel(context.bakeLayer(ModelLayers.HORSE_BABY)), 1.0F);
         this.addLayer(new EyesLayer<>(this) {
             @Override
             public RenderType renderType() {
