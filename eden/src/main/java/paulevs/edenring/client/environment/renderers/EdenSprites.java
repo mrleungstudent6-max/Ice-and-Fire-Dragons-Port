@@ -6,8 +6,8 @@ import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import dev.vladeezyy.iceandfire.fabric.worldrender.WorldRenderEvents;
+import dev.vladeezyy.iceandfire.fabric.worldrender.WorldRenderContext;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -60,7 +60,7 @@ public final class EdenSprites {
 	}
 
 	public static void init() {
-		WorldRenderEvents.END_EXTRACTION.register(context -> EdenFog.frustum = context.frustum());
+		WorldRenderEvents.END_EXTRACTION.register(frustum -> EdenFog.frustum = frustum);
 		WorldRenderEvents.BEFORE_ENTITIES.register(EdenSprites::submit);
 	}
 

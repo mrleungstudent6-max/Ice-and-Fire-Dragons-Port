@@ -455,7 +455,7 @@ public final class Fuzz {
         }
         player.getInventory().clearContent();
         safe("attack", () -> level.getBlockState(pos).attack(level, pos, player));
-        safe("entityInside", () -> level.getBlockState(pos).entityInside(level, pos, player, InsideBlockEffectApplier.NOOP, false));
+        safe("entityInside", () -> level.getBlockState(pos).entityInside(level, pos, player, InsideBlockEffectApplier.NOOP));
         safe("stepOn", () -> level.getBlockState(pos).getBlock().stepOn(level, pos, level.getBlockState(pos), player));
         safe("fallOn", () -> level.getBlockState(pos).getBlock().fallOn(level, level.getBlockState(pos), pos, player, 5));
         BlockEntity be = level.getBlockEntity(pos);

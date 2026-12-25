@@ -2,7 +2,6 @@ package dev.vladeezyy.iceandfire.fabric;
 
 import java.util.List;
 import java.util.ArrayList;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
@@ -12,11 +11,9 @@ import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemMode
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.Minecraft;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent;
+import dev.vladeezyy.iceandfire.fabric.worldrender.WorldRenderEvents;
 import dev.vladeezyy.iceandfire.platform.ClientRecipes;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.github.alexthe666.iceandfire.recipe.IafRecipeRegistry;
 import com.github.alexthe666.iceandfire.client.render.IafItemSpecialRenderer;
 import com.github.alexthe666.iceandfire.client.render.IafItemModels;
 import com.github.alexthe666.iceandfire.CommonProxy;
@@ -78,9 +75,8 @@ public final class IceAndFireFabricClient implements ClientModInitializer {
         // the pathfinding debug lines (NeoForge: RenderLevelStageEvent after the opaque blocks)
         WorldRenderEvents.BEFORE_ENTITIES.register(context -> IafBus.post(new RenderLevelStageEvent(
             RenderLevelStageEvent.Stage.AFTER_CUTOUT_MIPPED_BLOCKS_BLOCKS, new PoseStack(), Minecraft.getInstance().getDeltaTracker())));
-        // the dragon forge recipes for JEI (26.x clients only get the recipe serializers the server syncs)
-        ClientRecipeSynchronizedEvent.EVENT.register((client, recipes) -> ClientRecipes.setDragonForge(
-            recipes.getAllOfType(IafRecipeRegistry.DRAGON_FORGE_TYPE.get()).stream().map(RecipeHolder::value).toList()));
+        // the dragon forge recipes for the forge screen and JEI
+        ClientPlayNetworking.registerGlobalReceiver(DragonForgeRecipesPayload.TYPE, (payload, context) -> ClientRecipes.setDragonForge(payload.recipes()));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.vladeezyy.iceandfire.fabric.worldrender.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "LevelRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}

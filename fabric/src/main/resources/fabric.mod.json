@@ -17,7 +17,8 @@
     "client": ["dev.vladeezyy.iceandfire.fabric.IceAndFireFabricClient", "paulevs.edenring.client.EdenRingClient"],
     "jei_mod_plugin": ["com.github.alexthe666.iceandfire.compat.jei.IceAndFireJEIPlugin"]
   },
-  "mixins": ["iceandfire.fabric.mixins.json", "iceandfire.mixins.json", "edenring.mixins.json"],
+  "mixins": ["iceandfire.fabric.mixins.json",
+    "iceandfire.worldrender.mixins.json", "iceandfire.mixins.json", "edenring.mixins.json"],
   "accessWidener": "iceandfire.accesswidener",
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",

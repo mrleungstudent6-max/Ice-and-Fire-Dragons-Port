@@ -86,8 +86,8 @@ public final class IceAndFireFabric implements ModInitializer {
         });
         registerBiomeModifications();
         FabricBrewingRecipeRegistryBuilder.BUILD.register(IafRecipeRegistry::registerBrewing);
-        // 26.x: the client gets only the recipe serializers the server syncs (JEI shows the dragon forge recipes)
-        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(com.github.alexthe666.iceandfire.recipe.DragonForgeRecipe.SERIALIZER);
+        // the forge screen and JEI need the dragon forge recipes on the client
+        DragonForgeRecipesPayload.register();
         registerStorages();
         // the game gives its dispenser behavior to the spawn eggs that exist when it starts (NeoForge adds the eggs of mods)
         var eggBehavior = net.minecraft.world.level.block.DispenserBlock.DISPENSER_REGISTRY.get(net.minecraft.world.item.Items.PIG_SPAWN_EGG);

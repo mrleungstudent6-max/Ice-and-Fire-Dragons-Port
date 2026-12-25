@@ -6,7 +6,7 @@ Port of [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire
 | Minecraft | NeoForge | Fabric (with Fabric API) | Branch |
 |---|---|---|---|
 | 1.21.1 | 21.1.197 or newer (tested 21.1.262) | loader 0.16.14+, API 0.116.17+ | `multiloader` |
-| 1.21.10 (this fork, see [PORTING.md](PORTING.md)) | - | loader 0.19.5+, API 0.138.4+ | `1.21.10-eden` |
+| 1.21.9 (this fork, see [PORTING.md](PORTING.md)) | - | loader 0.19.5+, API 0.134.1+ | `1.21.9-eden` |
 | 1.21.11 | 21.11.48+ | API 0.141.6+ | `mc/1.21.11` |
 | 26.1.2 | 26.1.2.121+ | API 0.155.3+ | `mc/26.1.2` |
 | 26.2 | 26.2.0.93+ | API 0.161.0+ | `mc/26.2` |

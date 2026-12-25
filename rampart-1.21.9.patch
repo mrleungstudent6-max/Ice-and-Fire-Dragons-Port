@@ -169,7 +169,7 @@ index 735f570..bddf41b 100644
  
  repositories {
 diff --git a/gradle.properties b/gradle.properties
-index 0b0106c..20f345a 100644
+index 0b0106c..224e75e 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -16,18 +16,18 @@ license=LGPL-3.0-only
@@ -178,22 +178,22 @@ index 0b0106c..20f345a 100644
  # Common
 -minecraft_version=1.21.11
 -minecraft_version_range=[1.21.11]
-+minecraft_version=1.21.10
-+minecraft_version_range=[1.21.10]
++minecraft_version=1.21.9
++minecraft_version_range=[1.21.9]
  # NeoForm (vanilla Minecraft for the common project) and ParchmentMC
 -neo_form_version=1.21.11-20251209.172050
-+neo_form_version=1.21.10-20251010.172816
++neo_form_version=1.21.9-20250930.151910
  
  # NeoForge
 -neo_version=21.11.48
-+neo_version=21.10.64
++neo_version=21.9.16-beta
  # The oldest NeoForge the jar runs on
 -neo_version_range=[21.11.48,)
-+neo_version_range=[21.10.64,)
++neo_version_range=[21.9.16-beta,)
  
  # Fabric
 -fabric_version=0.141.6+1.21.11
-+fabric_version=0.138.4+1.21.10
++fabric_version=0.134.1+1.21.9
  fabric_loader_version=0.19.5
  
  # Compatibility runs only (-Pwith_compat)
