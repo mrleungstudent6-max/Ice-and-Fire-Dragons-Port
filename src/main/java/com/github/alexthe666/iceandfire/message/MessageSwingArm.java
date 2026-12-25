@@ -22,7 +22,8 @@ public class MessageSwingArm {
             context.get().setPacketHandled(true);
             Player player = context.get().getSender();
             if (player != null) {
-                ServerEvents.onLeftClick(player, player.getItemInHand(InteractionHand.MAIN_HAND));
+                // it adds entities to the level: not on the network thread
+                context.get().enqueueWork(() -> ServerEvents.onLeftClick(player, player.getItemInHand(InteractionHand.MAIN_HAND)));
             }
         }
     }

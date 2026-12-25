@@ -48,7 +48,7 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.19.2，寫法參考�
 | 正式 Fabric server（唔係開發環境），`ice_and_fire`／`eden_ring`／`both` 各開一次 | 三個都正常開關；Eden Ring 維度生成到，生物召喚到 |
 | 自動測試，`ice_and_fire` 同 `both` 各一次 | 104/104、104/104 |
 | 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書 | 同其他版本對圖一致 |
-| Limphium 畫掛牆：10 款逐幅掛，再用物品掛一幅（後補；第一次出 JAR 時漏咗測） | 11 幅全部掛到、見到，server 同 client 數目一致 |
+| Limphium 畫掛牆：東南西北四面牆，10 款逐幅掛，再用物品掛 | 51 幅全部掛到；server 同 client 嘅位置、方向、款式一致 |
 | 獨立 server ＋ client 用 `both` 騎龍飛行 | 正常 |
 | 舊世界換上呢個 JAR；再轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
 
@@ -93,6 +93,11 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.19.2，寫法參考�
 - 龍眼發光層讀 `firedragon_Ground.tbl`，但檔名係細楷，所以喺 JAR 入面唔會顯示；開 client 時 log 會有 `in is null`
 - `firedragon_swimming.tbl` 同 `firedragon_swim5.tbl` 原版都冇，log 會有警告
 - Stymphalian 鳥射出嘅羽毛落地後唔會跌物品，因為原版只喺 client 做
+
+## 後補修正：limphium 畫（2026-12-25）
+
+- 掛喺某啲方向嘅牆，或者闊／高兩格嘅畫，client 見到嘅位置或方向同 server 唔同（可以偏一格）。之前嘅測試只喺一面牆數數目，冇發現。而家同原版畫一樣，傳送掛牆嘅方塊同方向；測試改為四面牆逐幅對位。
+- 生物動畫同「揮動武器」（鬼魂劍）嘅網絡訊息，原版喺網絡執行緒直接改遊戲：動畫偶然漏播，亦有機會令遊戲不穩定。而家排返入遊戲主執行緒。
 
 ## 後補修正（2026-12-24）
 
