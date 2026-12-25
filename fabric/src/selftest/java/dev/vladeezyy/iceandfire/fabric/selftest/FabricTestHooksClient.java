@@ -15,6 +15,7 @@ public final class FabricTestHooksClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EdenScene.register();
+        Film.register();
         DevScene.OTHER_MODS = () -> {
             List<String> mods = new ArrayList<>();
             FabricLoader.getInstance().getAllMods().forEach(mod -> {

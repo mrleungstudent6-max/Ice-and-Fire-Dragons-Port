@@ -116,6 +116,15 @@ loom {
             if (System.getenv('EDEN_DUMP')) vmArg "-Diceandfire.edendump=${System.getenv('EDEN_DUMP')}"
             runDir('run-eden')
         }
+        // FILM_SCRIPT=/path/script FILM_OUT=/dir ./gradlew :fabric:runFilm
+        film {
+            client()
+            name 'Film'
+            source sourceSets.selftest
+            if (System.getenv('FILM_SCRIPT')) vmArg "-Diceandfire.film=${System.getenv('FILM_SCRIPT')}"
+            vmArg '-Xmx5G'
+            runDir('run-film')
+        }
         // tools/nettest.sh LOADER=fabric
         netserver {
             server()

@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "package": "dev.vladeezyy.iceandfire.fabric.selftest.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["FilmMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

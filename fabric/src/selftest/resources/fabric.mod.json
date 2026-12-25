@@ -8,6 +8,7 @@
     "main": ["dev.vladeezyy.iceandfire.fabric.selftest.FabricTestHooks"],
     "client": ["dev.vladeezyy.iceandfire.fabric.selftest.FabricTestHooksClient"]
   },
+  "mixins": ["iceandfire_selftest.mixins.json"],
   "depends": {
     "iceandfire": "*"
   }
