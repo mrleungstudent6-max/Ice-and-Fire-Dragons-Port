@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "table",
+  "key": {
+    "#": {
+      "item": "edenring:pulse_tree_planks"
+    }
+  },
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "result": {
+    "item": "edenring:pulse_tree_crafting_table"
+  },
+  "category": "misc"
+}

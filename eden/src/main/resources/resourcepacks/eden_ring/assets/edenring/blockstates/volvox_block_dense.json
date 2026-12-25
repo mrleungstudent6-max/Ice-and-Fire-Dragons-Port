@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "edenring:block/volvox_block_dense",
+        "weight": 2
+      },
+      {
+        "model": "edenring:block/volvox_block_dense_mossy"
+      }
+    ]
+  }
+}

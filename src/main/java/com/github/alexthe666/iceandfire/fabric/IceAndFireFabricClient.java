@@ -14,6 +14,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 public final class IceAndFireFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        if (!paulevs.edenring.ModParts.ICE_AND_FIRE) {
+            return; // content = "eden_ring"
+        }
         var channel = IceAndFire.NETWORK_WRAPPER;
         channel.toServer = buf -> ClientPlayNetworking.send(channel.name(), buf);
         ClientPlayNetworking.registerGlobalReceiver(channel.name(), (client, handler, buf, sender) -> channel.receiveOnClient(buf, client));

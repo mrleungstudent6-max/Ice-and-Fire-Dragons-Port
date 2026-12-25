@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "edenring:block/balloon_mushroom_hymenophore_top"
+  }
+}

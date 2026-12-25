@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "table",
+  "key": {
+    "#": {
+      "item": "edenring:balloon_mushroom_planks"
+    }
+  },
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "result": {
+    "item": "edenring:balloon_mushroom_crafting_table"
+  },
+  "category": "misc"
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "balloon_mushroom",
+  "key": {
+    "#": [
+      {
+        "item": "edenring:balloon_mushroom_stem"
+      },
+      {
+        "item": "edenring:balloon_mushroom_branch"
+      }
+    ]
+  },
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "result": {
+    "count": 1,
+    "item": "edenring:balloon_mushroom_log"
+  },
+  "category": "misc"
+}

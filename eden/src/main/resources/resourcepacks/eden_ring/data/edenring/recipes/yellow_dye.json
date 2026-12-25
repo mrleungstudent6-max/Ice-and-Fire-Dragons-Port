@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "edenring:golden_grass"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "minecraft:yellow_dye"
+  },
+  "category": "misc"
+}

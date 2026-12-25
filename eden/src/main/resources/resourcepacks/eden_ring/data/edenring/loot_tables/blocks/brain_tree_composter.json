@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "edenring:brain_tree_composter"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "edenring:blocks/brain_tree_composter"
+}

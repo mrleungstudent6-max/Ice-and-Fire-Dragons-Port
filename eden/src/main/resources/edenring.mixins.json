@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "package": "paulevs.edenring.mixin",
+  "plugin": "paulevs.edenring.mixin.PartsMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "common.AbstractFurnaceBlockEntityMixin",
+    "common.AllayMixin",
+    "common.AmethystClusterBlockMixin",
+    "common.EatBlockGoalMixin",
+    "common.EntityMixin",
+    "common.FlintAndSteelItemMixin",
+    "common.ItemEntityMixin",
+    "common.LivingEntityMixin",
+    "common.PistonBaseBlockMixin",
+    "common.ServerLevelMixin",
+    "common.VegetationBlockMixin",
+    "common.VexMixin"
+  ],
+  "client": [
+    "client.ClientLevelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}

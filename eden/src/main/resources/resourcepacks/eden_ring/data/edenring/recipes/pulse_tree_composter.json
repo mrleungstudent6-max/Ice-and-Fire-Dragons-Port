@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "composter",
+  "key": {
+    "#": {
+      "item": "edenring:pulse_tree_slab"
+    }
+  },
+  "pattern": [
+    "# #",
+    "# #",
+    "###"
+  ],
+  "result": {
+    "item": "edenring:pulse_tree_composter"
+  },
+  "category": "misc"
+}

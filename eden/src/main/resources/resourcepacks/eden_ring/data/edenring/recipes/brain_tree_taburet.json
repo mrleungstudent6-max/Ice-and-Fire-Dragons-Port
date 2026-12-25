@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "taburet",
+  "key": {
+    "#": {
+      "item": "edenring:brain_tree_slab"
+    },
+    "I": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "##",
+    "II"
+  ],
+  "result": {
+    "item": "edenring:brain_tree_taburet"
+  },
+  "category": "misc"
+}

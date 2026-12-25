@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "edenring:gravity_compressor"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "edenring:blocks/gravity_compressor"
+}

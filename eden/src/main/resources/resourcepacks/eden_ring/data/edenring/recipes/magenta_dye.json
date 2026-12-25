@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "edenring:violum"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "minecraft:magenta_dye"
+  },
+  "category": "misc"
+}

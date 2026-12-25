@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "chest",
+  "key": {
+    "#": {
+      "item": "edenring:auritis_planks"
+    }
+  },
+  "pattern": [
+    "###",
+    "# #",
+    "###"
+  ],
+  "result": {
+    "item": "edenring:auritis_chest"
+  },
+  "category": "misc"
+}

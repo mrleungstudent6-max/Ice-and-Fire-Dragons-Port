@@ -137,6 +137,8 @@ public class ServerConfig {
     public ForgeConfigSpec.BooleanValue allowAttributeOverriding;
 
     public ServerConfig(final ForgeConfigSpec.Builder builder) {
+        // read by ModParts before the game starts
+        builder.comment(paulevs.edenring.ModParts.configLines()).define("content", paulevs.edenring.ModParts.ICE_AND_FIRE_ONLY, paulevs.edenring.ModParts::isContent);
         builder.push("Generation");
         builder.push("Dragon");
         this.generateDragonSkeletons = buildBoolean(builder, "Generate Dragon Skeletons", "all", true, "Whether to generate dragon skeletons or not");

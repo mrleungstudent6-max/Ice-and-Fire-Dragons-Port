@@ -35,3 +35,4 @@ run-*
 build-*.log
 build-*.txt
 __pycache__
+run-eden/

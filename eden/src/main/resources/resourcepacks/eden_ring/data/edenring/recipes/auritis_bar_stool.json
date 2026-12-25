@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "bar_stool",
+  "key": {
+    "#": {
+      "item": "edenring:auritis_slab"
+    },
+    "I": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "##",
+    "II",
+    "II"
+  ],
+  "result": {
+    "item": "edenring:auritis_bar_stool"
+  },
+  "category": "misc"
+}

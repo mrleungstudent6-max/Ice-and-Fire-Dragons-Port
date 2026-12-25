@@ -41,8 +41,14 @@ public class IceAndFireJEIPlugin implements IModPlugin {
         registry.addIngredientInfo(itemStack, VanillaTypes.ITEM_STACK, Component.translatable(itemStack.getDescriptionId() + ".jei_desc"));
     }
 
+    /** False when the jar plays only its other mod (content = "eden_ring") */
+    private static boolean hasContent() {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(new net.minecraft.resources.ResourceLocation("iceandfire", "bestiary"));
+    }
+
     @Override
     public void registerRecipes(IRecipeRegistration registry) {
+        if (!hasContent()) return;
         List<DragonForgeRecipe> forgeRecipeList = Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(IafRecipeRegistry.DRAGON_FORGE_TYPE.get());
 
         List<DragonForgeRecipe> fire = forgeRecipeList.stream().filter(item -> item.getDragonType().equals("fire")).collect(Collectors.toList());
@@ -102,6 +108,7 @@ public class IceAndFireJEIPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registry) {
+        if (!hasContent()) return;
         registry.addRecipeCategories(new FireDragonForgeCategory());
         registry.addRecipeCategories(new IceDragonForgeCategory());
         registry.addRecipeCategories(new LightningDragonForgeCategory());
@@ -109,6 +116,7 @@ public class IceAndFireJEIPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registry) {
+        if (!hasContent()) return;
         registry.addRecipeCatalyst(new ItemStack(IafBlockRegistry.DRAGONFORGE_FIRE_CORE.get()), FIRE_DRAGON_FORGE_RECIPE_TYPE);
         registry.addRecipeCatalyst(new ItemStack(IafBlockRegistry.DRAGONFORGE_ICE_CORE.get()), ICE_DRAGON_FORGE_RECIPE_TYPE);
         registry.addRecipeCatalyst(new ItemStack(IafBlockRegistry.DRAGONFORGE_LIGHTNING_CORE.get()), LIGHTNING_DRAGON_FORGE_RECIPE_TYPE);

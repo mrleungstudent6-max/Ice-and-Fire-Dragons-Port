@@ -4,6 +4,6 @@
   "version": "1",
   "name": "Ice and Fire self test",
   "environment": "*",
-  "entrypoints": { "main": [ "com.github.alexthe666.iceandfire.selftest.SelfTest" ] },
+  "entrypoints": { "main": [ "com.github.alexthe666.iceandfire.selftest.SelfTest" ], "client": [ "com.github.alexthe666.iceandfire.selftest.EdenScene" ] },
   "depends": { "iceandfire": "*" }
 }

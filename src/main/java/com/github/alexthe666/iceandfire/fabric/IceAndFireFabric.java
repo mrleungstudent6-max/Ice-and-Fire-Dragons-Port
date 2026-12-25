@@ -66,6 +66,10 @@ public final class IceAndFireFabric implements ModInitializer {
         ModConfigEvents.loading(IceAndFire.MODID).register(CommonProxy::onModConfigEvent);
         ForgeConfigRegistry.INSTANCE.register(IceAndFire.MODID, ModConfig.Type.CLIENT, ConfigHolder.CLIENT_SPEC);
         ForgeConfigRegistry.INSTANCE.register(IceAndFire.MODID, ModConfig.Type.COMMON, ConfigHolder.SERVER_SPEC);
+        if (!paulevs.edenring.ModParts.ICE_AND_FIRE) {
+            return; // content = "eden_ring"
+        }
+        paulevs.edenring.PartData.add("ice_and_fire", "Ice and Fire");
 
         IafSoundRegistry.registerSoundEvents();
         IafEntityRegistry.ENTITIES.register();

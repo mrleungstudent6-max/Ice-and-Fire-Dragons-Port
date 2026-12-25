@@ -1,0 +1,6 @@
+{
+  "parent": "edenring:block/shape/ladder",
+  "textures": {
+    "texture": "edenring:block/brain_tree_ladder"
+  }
+}

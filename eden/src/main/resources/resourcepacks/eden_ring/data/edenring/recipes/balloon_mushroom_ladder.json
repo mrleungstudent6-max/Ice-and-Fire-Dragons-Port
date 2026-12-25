@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "ladder",
+  "key": {
+    "#": {
+      "item": "edenring:balloon_mushroom_planks"
+    },
+    "I": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "I I",
+    "I#I",
+    "I I"
+  ],
+  "result": {
+    "item": "edenring:balloon_mushroom_ladder",
+    "count": 3
+  },
+  "category": "misc"
+}
