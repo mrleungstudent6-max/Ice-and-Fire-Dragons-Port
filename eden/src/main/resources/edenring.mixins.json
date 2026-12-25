@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "package": "paulevs.edenring.mixin",
+  "plugin": "paulevs.edenring.mixin.PartsMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "common.AllayMixin",
+    "common.AmethystClusterBlockMixin",
+    "common.EatBlockGoalMixin",
+    "common.EntityMixin",
+    "common.FlintAndSteelItemMixin",
+    "common.ItemEntityMixin",
+    "common.LivingEntityMixin",
+    "common.PistonBaseBlockMixin",
+    "common.ServerLevelMixin",
+    "common.VegetationBlockMixin",
+    "common.VexMixin"
+  ],
+  "client": [
+    "client.AtmosphericFogEnvironmentMixin",
+    "client.EnvironmentAttributeSystemMixin",
+    "client.FogRendererMixin",
+    "client.SkyRendererMixin",
+    "client.WeatherAttributesMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}

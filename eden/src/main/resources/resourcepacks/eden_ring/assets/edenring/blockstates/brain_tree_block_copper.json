@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=true,powered=true": {
+      "model": "edenring:block/brain_tree_block_copper_gen0"
+    },
+    "active=true,powered=false": {
+      "model": "edenring:block/brain_tree_block_copper_gen1"
+    },
+    "active=false,powered=true": {
+      "model": "edenring:block/brain_tree_block_copper_gen2"
+    },
+    "active=false,powered=false": {
+      "model": "edenring:block/brain_tree_block_copper_gen3"
+    }
+  }
+}

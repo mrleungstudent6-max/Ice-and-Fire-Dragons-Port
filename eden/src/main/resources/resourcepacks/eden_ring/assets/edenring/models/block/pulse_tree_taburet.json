@@ -1,0 +1,6 @@
+{
+  "parent": "edenring:block/shape/taburet",
+  "textures": {
+    "texture": "edenring:block/pulse_tree_planks"
+  }
+}

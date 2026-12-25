@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "sign",
+  "key": {
+    "#": "edenring:brain_tree_planks",
+    "I": "minecraft:stick"
+  },
+  "pattern": [
+    "###",
+    "###",
+    " I "
+  ],
+  "result": {
+    "id": "edenring:brain_tree_sign",
+    "count": 3
+  }
+}

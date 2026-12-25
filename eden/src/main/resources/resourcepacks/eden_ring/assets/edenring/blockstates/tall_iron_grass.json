@@ -1,0 +1,20 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "top": "false"
+      },
+      "apply": {
+        "model": "edenring:block/tall_iron_grass_bottom"
+      }
+    },
+    {
+      "when": {
+        "top": "true"
+      },
+      "apply": {
+        "model": "edenring:block/tall_iron_grass_top"
+      }
+    }
+  ]
+}

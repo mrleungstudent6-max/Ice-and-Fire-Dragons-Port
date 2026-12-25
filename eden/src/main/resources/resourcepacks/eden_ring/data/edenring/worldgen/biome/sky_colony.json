@@ -1,0 +1,76 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "edenring:edenring.ambience.wind_valley",
+        "tick_delay": 6000
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 2400,
+        "min_delay": 600,
+        "replace_current_music": true,
+        "sound": "edenring:edenring.music.common"
+      }
+    },
+    "minecraft:visual/fog_color": "#84d341",
+    "minecraft:visual/sky_color": "#71b2ff",
+    "minecraft:visual/water_fog_color": "#050533",
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "edenring:young_volvox"
+        },
+        "probability": 0.0001
+      }
+    ]
+  },
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "foliage_color": "#1e7d56",
+    "grass_color": "#1e7d56",
+    "water_color": "#1e7d56"
+  },
+  "features": [
+    [
+      "edenring:small_island",
+      "edenring:gravilite_crystal"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "edenring:volvox",
+      "edenring:parignum"
+    ]
+  ],
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "edenring:diskwing",
+        "maxCount": 6,
+        "minCount": 3,
+        "weight": 20
+      }
+    ],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  }
+}

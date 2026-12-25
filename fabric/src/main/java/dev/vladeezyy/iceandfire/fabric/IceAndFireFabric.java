@@ -66,6 +66,10 @@ public final class IceAndFireFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         FabricConfig.load(ConfigHolder.SERVER_SPEC, "common");
+        if (!paulevs.edenring.ModParts.ICE_AND_FIRE) {
+            return; // content = "eden_ring"
+        }
+        paulevs.edenring.PartData.add("ice_and_fire", "Ice and Fire");
         CommonProxy.onConfigLoaded(false);
 
         IceAndFire.init();

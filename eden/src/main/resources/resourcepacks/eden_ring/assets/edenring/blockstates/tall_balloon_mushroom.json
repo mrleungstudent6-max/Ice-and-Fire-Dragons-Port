@@ -1,0 +1,36 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "texture": "0"
+      },
+      "apply": {
+        "model": "edenring:block/tall_balloon_mushroom_0"
+      }
+    },
+    {
+      "when": {
+        "texture": "1"
+      },
+      "apply": {
+        "model": "edenring:block/tall_balloon_mushroom_1"
+      }
+    },
+    {
+      "when": {
+        "texture": "2"
+      },
+      "apply": {
+        "model": "edenring:block/tall_balloon_mushroom_2"
+      }
+    },
+    {
+      "when": {
+        "texture": "3"
+      },
+      "apply": {
+        "model": "edenring:block/tall_balloon_mushroom_3"
+      }
+    }
+  ]
+}
