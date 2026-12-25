@@ -2,6 +2,10 @@
 
 揀啱你嘅 Minecraft 版本；放入 `mods` 資料夾，server 同每個玩家都要裝。
 
+**2026-12-25 更新**：新增 Minecraft 26.4、26.3、26.2、26.1.2、1.21.11。以下舊 JAR 請換新，世界照用：
+- **26.4.1（NeoForge 同 Fabric）——重要**：舊 JAR 一俾海妖歌聲迷惑，就會將玩家踢出世界；冰龍同 Dread 生物會受粉雪冰凍；精靈罐放低之後唔見咗精靈。全部已修正
+- **1.21.1 Fabric**：發射器識用 mod 嘅生怪蛋（NeoForge 版冇改）
+
 **2026-12-24 更新**：新增 Minecraft 1.21.8；其他版本都有新 JAR，請換新，世界照用。
 - **全部 Fabric 版**：馴服龍殺怪會有經驗同玩家戰利品；1.19.2、1.20.1、1.21.1 騎龍撳 X 可以落地（之前落唔到）
 - **1.21.1 同 26.4.1**：合併咗上游 2.1.13-beta.19 嘅修正，詳情見各自嘅 PORTING.md
@@ -19,7 +23,57 @@
 需要 Java 25。用舊世界之前請先 backup。設定、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1/PORTING.md)。
 
 來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；移植到 26.3 嘅係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire)，26.4.1 由呢個 fork 做。
-對應 source commit：[`a49658506`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/a49658506)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) 加 [rampart-26.4.1.patch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1/rampart-26.4.1.patch) build。
+對應 source commit：[`83ad8a0fd`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/83ad8a0fd)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) 加 [rampart-26.4.1.patch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1/rampart-26.4.1.patch) build。
+
+# Minecraft 26.4（2.1.13-beta.19）
+
+- **NeoForge**（26.4.0.34-beta 或以上，NeoForge 26.4 暫時只有 beta）：[IceAndFire-neoforge-2.1.13-beta.19+26.4-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-neoforge-2.1.13-beta.19%2B26.4-all.jar)
+- **Fabric**（Loader 0.20.1 或以上）：[IceAndFire-fabric-2.1.13-beta.19+26.4-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-fabric-2.1.13-beta.19%2B26.4-all.jar)（另外要裝 Fabric API 0.169.4+26.4）
+
+需要 Java 25。用舊世界之前請先 backup。設定、同上游唔同嘅地方、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4/PORTING.md)。
+
+來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；26.4 嘅移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 做（上游都有出呢個版本），呢度加咗原版行為設定同修正。
+對應 source commit：[`76e027b41`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/76e027b41)；入面嘅 Rampart 1.1.0 由 [`662d7bf`](https://github.com/Vladeezyy/rampart/commit/662d7bfe44ec0ace3746e396bc5e06cc4942fe88) build，未改動。
+
+# Minecraft 26.3（2.1.13-beta.19）
+
+- **NeoForge**（26.3.0.99 或以上）：[IceAndFire-neoforge-2.1.13-beta.19+26.3-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-neoforge-2.1.13-beta.19%2B26.3-all.jar)
+- **Fabric**（Loader 0.19.5 或以上）：[IceAndFire-fabric-2.1.13-beta.19+26.3-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-fabric-2.1.13-beta.19%2B26.3-all.jar)（另外要裝 Fabric API 0.165.0+26.3）
+
+需要 Java 25。用舊世界之前請先 backup。設定、同上游唔同嘅地方、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.3/PORTING.md)。
+
+來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；26.3 嘅移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 做（上游都有出呢個版本），呢度加咗原版行為設定同修正。
+對應 source commit：[`421e6740d`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/421e6740d)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) build，未改動。
+
+# Minecraft 26.2（2.1.13-beta.19）
+
+- **NeoForge**（26.2.0.93 或以上）：[IceAndFire-neoforge-2.1.13-beta.19+26.2-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-neoforge-2.1.13-beta.19%2B26.2-all.jar)
+- **Fabric**（Loader 0.19.5 或以上）：[IceAndFire-fabric-2.1.13-beta.19+26.2-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-fabric-2.1.13-beta.19%2B26.2-all.jar)（另外要裝 Fabric API 0.161.0+26.2）
+
+需要 Java 25。用舊世界之前請先 backup。設定、同上游唔同嘅地方、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.2/PORTING.md)。
+
+來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；26.2 嘅移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 做（上游都有出呢個版本），呢度加咗原版行為設定同修正。
+對應 source commit：[`677953233`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/677953233)；入面嘅 Rampart 1.1.0 由 [`cecaf51`](https://github.com/Vladeezyy/rampart/commit/cecaf51053e48fb20c30fc3f896d3017abcc3924) build，未改動。
+
+# Minecraft 26.1.2（2.1.13-beta.19）
+
+- **NeoForge**（26.1.2.121 或以上）：[IceAndFire-neoforge-2.1.13-beta.19+26.1.2-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-neoforge-2.1.13-beta.19%2B26.1.2-all.jar)
+- **Fabric**（Loader 0.19.5 或以上）：[IceAndFire-fabric-2.1.13-beta.19+26.1.2-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-fabric-2.1.13-beta.19%2B26.1.2-all.jar)（另外要裝 Fabric API 0.155.3+26.1.2）
+
+需要 Java 25。用舊世界之前請先 backup。設定、同上游唔同嘅地方、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.1.2/PORTING.md)。
+
+來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；26.1.2 嘅移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 做（上游都有出呢個版本），呢度加咗原版行為設定同修正。
+對應 source commit：[`c2d3918d4`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/c2d3918d4)；入面嘅 Rampart 1.1.0 由 [`62255f6`](https://github.com/Vladeezyy/rampart/commit/62255f6b973c2e6fb68ae37de136bc9a5a816359) build，未改動。
+
+# Minecraft 1.21.11（2.1.13-beta.19）
+
+- **NeoForge**（21.11.48 或以上）：[IceAndFire-neoforge-2.1.13-beta.19+1.21.11-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-neoforge-2.1.13-beta.19%2B1.21.11-all.jar)
+- **Fabric**（Loader 0.19.5 或以上）：[IceAndFire-fabric-2.1.13-beta.19+1.21.11-all.jar](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/raw/downloads/IceAndFire-fabric-2.1.13-beta.19%2B1.21.11-all.jar)（另外要裝 Fabric API 0.141.6+1.21.11）
+
+需要 Java 21。用舊世界之前請先 backup。設定、同上游唔同嘅地方、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.21.11/PORTING.md)。
+
+來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；1.21.11 嘅移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 做（上游都有出呢個版本），呢度加咗原版行為設定同修正。
+對應 source commit：[`9b84c914f`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/9b84c914f)；入面嘅 Rampart 1.1.0 由 [`dbe6c6a`](https://github.com/Vladeezyy/rampart/commit/dbe6c6a74f16d99c3a71cd44cb958984efda31f5) build，未改動。
 
 # Minecraft 1.21.8（2.1.13-beta.19）
 
@@ -45,7 +99,7 @@
 預設係 1.20.1 原版行為；可以喺 `config/iceandfire-common.toml` 嘅 `["Original Behaviour"]` 改。選項見 [PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.21.1/PORTING.md)。
 
 ## 測試
-Server 自動測試：NeoForge 98/98，Fabric 97/97。
+Server 自動測試：NeoForge 102/102，Fabric 101/101（2026-12-25）。
 Client 場景測試：兩個都係 52/52。真按鍵騎龍飛行測試：兩個都係 39/39。
 未測試：聲音、多個真人一齊玩、升級真實 1.20.1 存檔。
 
@@ -56,7 +110,7 @@ Client 場景測試：兩個都係 52/52。真按鍵騎龍飛行測試：兩個�
 
 呢個係非官方 fork，有問題請唔好搵原作者。
 
-合併版 JAR 對應 source commit：[`df529d90d`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/df529d90d)
+合併版 JAR 對應 source commit：NeoForge [`df529d90d`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/df529d90d)，Fabric [`59e2c1a21`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/59e2c1a21)
 
 ## 舊嘅分開版本（beta.17，未有 2026-12-24 嘅修正，建議用上面嘅合併版；兩個都要裝）
 
