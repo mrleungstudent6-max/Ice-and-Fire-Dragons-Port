@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "trapdoor",
+  "key": {
+    "#": {
+      "item": "edenring:balloon_mushroom_planks"
+    }
+  },
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "result": {
+    "item": "edenring:balloon_mushroom_trapdoor",
+    "count": 2
+  }
+}

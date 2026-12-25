@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "slab",
+  "key": {
+    "#": {
+      "item": "edenring:auritis_planks"
+    }
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "item": "edenring:auritis_slab",
+    "count": 6
+  }
+}

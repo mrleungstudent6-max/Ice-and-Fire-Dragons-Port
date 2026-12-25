@@ -1,6 +1,7 @@
 {
   "required": true,
   "package": "com.github.alexthe666.iceandfire.mixin",
+  "plugin": "paulevs.edenring.mixin.PartsMixinPlugin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "AbstractArrowMixin",
@@ -9,6 +10,7 @@
     "EnchantmentHelperMixin",
     "EnchantmentMixin",
     "EntityMixin",
+    "ForgeConfigWatcherMixin",
     "FireworkRocketEntityMixin",
     "FishingHookMixin",
     "InventoryMixin",

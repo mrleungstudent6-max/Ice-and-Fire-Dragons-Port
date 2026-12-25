@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "chest",
+  "key": {
+    "#": {
+      "item": "edenring:pulse_tree_planks"
+    }
+  },
+  "pattern": [
+    "###",
+    "# #",
+    "###"
+  ],
+  "result": {
+    "item": "edenring:pulse_tree_chest"
+  }
+}

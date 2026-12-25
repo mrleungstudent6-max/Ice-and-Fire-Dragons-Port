@@ -62,9 +62,14 @@ import java.util.List;
 public final class IceAndFireFabric implements ModInitializer {
     @Override
     public void onInitialize() {
+        ConfigStart.register();
         ModConfigEvents.loading(IceAndFire.MODID).register(CommonProxy::onModConfigEvent);
         ModLoadingContext.registerConfig(IceAndFire.MODID, ModConfig.Type.CLIENT, ConfigHolder.CLIENT_SPEC);
         ModLoadingContext.registerConfig(IceAndFire.MODID, ModConfig.Type.COMMON, ConfigHolder.SERVER_SPEC);
+        if (!paulevs.edenring.ModParts.ICE_AND_FIRE) {
+            return; // content = "eden_ring"
+        }
+        paulevs.edenring.PartData.add("ice_and_fire", "Ice and Fire");
 
         IafSoundRegistry.registerSoundEvents();
         IafEntityRegistry.ENTITIES.register();

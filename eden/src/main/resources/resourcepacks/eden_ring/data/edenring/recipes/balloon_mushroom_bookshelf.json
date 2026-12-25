@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "bookshelf",
+  "key": {
+    "#": {
+      "item": "edenring:balloon_mushroom_planks"
+    },
+    "P": {
+      "item": "minecraft:book"
+    }
+  },
+  "pattern": [
+    "###",
+    "PPP",
+    "###"
+  ],
+  "result": {
+    "item": "edenring:balloon_mushroom_bookshelf"
+  }
+}

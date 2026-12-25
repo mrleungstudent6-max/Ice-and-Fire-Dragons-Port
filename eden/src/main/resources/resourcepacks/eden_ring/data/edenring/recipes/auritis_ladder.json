@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "ladder",
+  "key": {
+    "#": {
+      "item": "edenring:auritis_planks"
+    },
+    "I": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "I I",
+    "I#I",
+    "I I"
+  ],
+  "result": {
+    "item": "edenring:auritis_ladder",
+    "count": 3
+  }
+}

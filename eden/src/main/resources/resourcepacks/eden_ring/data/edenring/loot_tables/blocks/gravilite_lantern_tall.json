@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "edenring:gravilite_lantern_tall"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

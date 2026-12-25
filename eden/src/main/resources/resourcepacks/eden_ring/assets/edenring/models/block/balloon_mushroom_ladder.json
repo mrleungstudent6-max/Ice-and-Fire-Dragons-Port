@@ -1,0 +1,6 @@
+{
+  "parent": "edenring:block/shape/ladder",
+  "textures": {
+    "texture": "edenring:block/balloon_mushroom_ladder"
+  }
+}

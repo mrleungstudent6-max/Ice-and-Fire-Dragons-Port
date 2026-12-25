@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "button",
+  "ingredients": [
+    {
+      "item": "edenring:brain_tree_planks"
+    }
+  ],
+  "result": {
+    "item": "edenring:brain_tree_button"
+  }
+}

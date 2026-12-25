@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "pressure_plate",
+  "key": {
+    "#": {
+      "item": "edenring:auritis_planks"
+    }
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "item": "edenring:auritis_plate"
+  }
+}

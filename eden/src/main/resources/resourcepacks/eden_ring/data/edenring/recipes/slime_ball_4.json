@@ -1,0 +1,12 @@
+{
+  "type": "edenring:smelting",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingredient": {
+    "item": "edenring:volvox_block_dense"
+  },
+  "result": {
+    "item": "minecraft:slime_ball",
+    "count": 4
+  }
+}

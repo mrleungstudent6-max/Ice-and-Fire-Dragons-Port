@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "edenring:aquatus_sapling"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

@@ -2,22 +2,22 @@
   "schemaVersion": 1,
   "id": "iceandfire",
   "version": "${version}",
-  "name": "Ice and Fire",
+  "name": "Ice and Fire + Eden Ring",
   "description": "Ice and Fire: Dragons for Fabric 1.19.2. A port of the original Forge mod, with the original behaviour.",
-  "authors": ["Alexthe666", "Raptorfarian"],
+  "authors": ["Alexthe666", "Raptorfarian", "paulevs (Eden Ring)", "Erzekawek (Eden Ring Reforked)"],
   "contact": {
     "homepage": "https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port",
     "sources": "https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port"
   },
-  "license": "LGPL-3.0-only",
+  "license": ["LGPL-3.0-only", "MIT"],
   "icon": "assets/iceandfire/textures/logo.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.github.alexthe666.iceandfire.fabric.IceAndFireFabric"],
-    "client": ["com.github.alexthe666.iceandfire.fabric.IceAndFireFabricClient"],
+    "main": ["com.github.alexthe666.iceandfire.fabric.IceAndFireFabric", "paulevs.edenring.EdenRing"],
+    "client": ["com.github.alexthe666.iceandfire.fabric.IceAndFireFabricClient", "paulevs.edenring.client.EdenRingClient"],
     "jei_mod_plugin": ["com.github.alexthe666.iceandfire.compat.jei.IceAndFireJEIPlugin"]
   },
-  "mixins": ["iceandfire.mixins.json"],
+  "mixins": ["iceandfire.mixins.json", "edenring.mixins.json"],
   "accessWidener": "iceandfire.accesswidener",
   "depends": {
     "fabricloader": ">=0.16.14",

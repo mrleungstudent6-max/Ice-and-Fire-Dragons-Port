@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "edenring:balloon_mushroom_branch"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "item": "edenring:balloon_mushroom_stem"
+  }
+}

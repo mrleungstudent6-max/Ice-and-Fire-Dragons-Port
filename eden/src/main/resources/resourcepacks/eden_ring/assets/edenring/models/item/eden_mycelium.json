@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "minecraft:block/dirt",
+    "side": "edenring:block/eden_mycelium_side",
+    "top": "edenring:block/eden_mycelium_top"
+  }
+}

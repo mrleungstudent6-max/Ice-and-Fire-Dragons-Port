@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "planks",
+  "ingredients": [
+    [
+      {
+        "item": "edenring:balloon_mushroom_log"
+      },
+      {
+        "item": "edenring:balloon_mushroom_bark"
+      },
+      {
+        "item": "edenring:balloon_mushroom_stripped_log"
+      },
+      {
+        "item": "edenring:balloon_mushroom_stripped_bark"
+      }
+    ]
+  ],
+  "result": {
+    "item": "edenring:balloon_mushroom_planks",
+    "count": 4
+  }
+}

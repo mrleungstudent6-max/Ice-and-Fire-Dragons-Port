@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "taburet",
+  "key": {
+    "#": {
+      "item": "edenring:balloon_mushroom_slab"
+    },
+    "I": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "##",
+    "II"
+  ],
+  "result": {
+    "item": "edenring:balloon_mushroom_taburet"
+  }
+}

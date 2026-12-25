@@ -1,0 +1,20 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "shape": "bottom"
+      },
+      "apply": {
+        "model": "edenring:block/eden_vine_bottom"
+      }
+    },
+    {
+      "when": {
+        "shape": "middle|top"
+      },
+      "apply": {
+        "model": "edenring:block/eden_vine_mid"
+      }
+    }
+  ]
+}

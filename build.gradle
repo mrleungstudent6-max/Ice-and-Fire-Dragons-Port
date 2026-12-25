@@ -4,7 +4,7 @@ plugins {
 
 version = "${mod_version}+${mc_version}"
 group = 'com.github.alexthe667'
-base { archivesName = 'IceAndFire-fabric' }
+base { archivesName = 'IceAndFire-EdenRing-fabric' }
 
 repositories {
     // Some of the POMs there name parents that it does not have; the game's list of libraries is complete without them
@@ -19,7 +19,9 @@ repositories {
 }
 
 // The datapack files made by the original's data generators
+sourceSets.main.java.srcDir 'eden/src/main/java' // Eden Ring, the second mod of this jar
 sourceSets.main.resources {
+    srcDir 'eden/src/main/resources'
     srcDir 'src/generated/resources'
     exclude '.cache'
 }
@@ -82,6 +84,12 @@ loom {
             vmArg '-Diceandfire.nettest=client'; runDir('run-netclient')
             programArgs '--server', '127.0.0.1', '--port', System.getenv('IAF_NETPORT') ?: '25570'
         }
+        // EDEN_SCRIPT=/path/script ./gradlew runEdenScene
+        edenScene {
+            client(); name 'Eden Scene'; source sourceSets.selftest
+            if (System.getenv('EDEN_SCRIPT')) vmArg "-Diceandfire.edenscene=${System.getenv('EDEN_SCRIPT')}"
+            runDir('run-eden')
+        }
         scene {
             client(); name 'Scene'; source sourceSets.selftest
             vmArg '-Diceandfire.scene=true'; runDir(System.getenv('SCENE_ONLY') ? 'run-scene2' : 'run-scene')
@@ -92,12 +100,17 @@ loom {
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand version: project.version }
+    // a pack of the jar (PartData), so that content = "eden_ring" plays without the data of Ice and Fire
+    filesMatching('data/**') { path = "resourcepacks/ice_and_fire/$path" }
 }
 
 // Compiles and runs with Java 21, for Java 17 and later
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 
-jar { from('LICENSE') { rename { "${it}_iceandfire" } } }
+jar {
+    from('LICENSE') { rename { "${it}_iceandfire" } }
+    from('eden/LICENSE') { rename { 'LICENSE_edenring' } }
+}
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

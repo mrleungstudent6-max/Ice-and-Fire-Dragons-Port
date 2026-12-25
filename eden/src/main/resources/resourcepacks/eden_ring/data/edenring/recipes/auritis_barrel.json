@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "barrel",
+  "key": {
+    "#": {
+      "item": "edenring:auritis_planks"
+    },
+    "S": {
+      "item": "edenring:auritis_slab"
+    }
+  },
+  "pattern": [
+    "#S#",
+    "# #",
+    "#S#"
+  ],
+  "result": {
+    "item": "edenring:auritis_barrel"
+  }
+}
