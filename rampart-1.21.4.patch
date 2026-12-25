@@ -144,7 +144,7 @@ index 8f7437a..ebf17c2 100644
  
    /** The vertices of Citadel's own immediate rendering of the model (the box's render(), as on 1.21.1) */
 diff --git a/common/src/selftest/java/dev/vladeezyy/rampart/selftest/SelfTest.java b/common/src/selftest/java/dev/vladeezyy/rampart/selftest/SelfTest.java
-index 4e16953..9dd4e76 100644
+index 4e16953..1e9689d 100644
 --- a/common/src/selftest/java/dev/vladeezyy/rampart/selftest/SelfTest.java
 +++ b/common/src/selftest/java/dev/vladeezyy/rampart/selftest/SelfTest.java
 @@ -12,7 +12,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -165,15 +165,18 @@ index 4e16953..9dd4e76 100644
      level.setChunkForced(spawn.getX() >> 4, spawn.getZ() >> 4, true);
      check("platform of this loader is loaded", () -> Platform.INSTANCE.name().equals(System.getProperty("rampart.loader", Platform.INSTANCE.name())));
      check("animation packet survives encode / decode", () -> {
-@@ -98,7 +98,7 @@ public final class SelfTest {
+@@ -98,9 +98,9 @@ public final class SelfTest {
  
    private static void spawnAnimatedPig(MinecraftServer server) {
      ServerLevel level = server.overworld();
 -    BlockPos spawn = level.getRespawnData().pos();
 +    BlockPos spawn = level.getSharedSpawnPos();
      pig = new AnimatedPig(level);
-     pig.snapTo(spawn.getX() + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ()), spawn.getZ() + 0.5);
+-    pig.snapTo(spawn.getX() + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ()), spawn.getZ() + 0.5);
++    pig.moveTo(spawn.getX() + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ()), spawn.getZ() + 0.5);
      level.addFreshEntity(pig);
+     check("the entity is in the level", () -> level.getEntity(pig.getId()) == pig);
+     check("an animation starts on the server", () -> {
 @@ -128,7 +128,7 @@ public final class SelfTest {
      // 26.x loads the forced spawn chunk over several ticks: spawn once entities tick there, check relative to that
      if (spawnedAt < 0) {
@@ -196,7 +199,7 @@ index 735f570..bddf41b 100644
  
  repositories {
 diff --git a/gradle.properties b/gradle.properties
-index 0b0106c..b329d22 100644
+index 0b0106c..17d92d5 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -16,18 +16,18 @@ license=LGPL-3.0-only
@@ -205,22 +208,22 @@ index 0b0106c..b329d22 100644
  # Common
 -minecraft_version=1.21.11
 -minecraft_version_range=[1.21.11]
-+minecraft_version=1.21.5
-+minecraft_version_range=[1.21.5]
++minecraft_version=1.21.4
++minecraft_version_range=[1.21.4]
  # NeoForm (vanilla Minecraft for the common project) and ParchmentMC
 -neo_form_version=1.21.11-20251209.172050
-+neo_form_version=1.21.5-20250325.162830
++neo_form_version=1.21.4-20241203.161809
  
  # NeoForge
 -neo_version=21.11.48
-+neo_version=21.5.97
++neo_version=21.4.156
  # The oldest NeoForge the jar runs on
 -neo_version_range=[21.11.48,)
-+neo_version_range=[21.5.97,)
++neo_version_range=[21.4.156,)
  
  # Fabric
 -fabric_version=0.141.6+1.21.11
-+fabric_version=0.128.2+1.21.5
++fabric_version=0.119.4+1.21.4
  fabric_loader_version=0.19.5
  
  # Compatibility runs only (-Pwith_compat)

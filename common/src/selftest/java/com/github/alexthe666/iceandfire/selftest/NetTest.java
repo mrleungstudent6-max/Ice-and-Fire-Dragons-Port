@@ -160,10 +160,11 @@ public class NetTest {
         }
         if (serverTicks % 20 == 0) {
             Entity vehicle = rider.getVehicle();
-            IceAndFire.LOGGER.info("[nettest] server mspt {} riding {} dragon {} flying {} hovering {} control {}",
+            IceAndFire.LOGGER.info("[nettest] server mspt {} riding {} dragon {} flying {} hovering {} control {} ticking {} tickCount {}",
                 String.format("%.1f", server.getAverageTickTimeNanos() / 1.0E6), vehicle != null,
                 dragon == null ? "-" : dragon.blockPosition().toShortString(), dragon != null && dragon.isFlying(),
-                dragon != null && dragon.isHovering(), dragon == null ? 0 : dragon.getControlState());
+                dragon != null && dragon.isHovering(), dragon == null ? 0 : dragon.getControlState(),
+                dragon != null && rider.serverLevel().isPositionEntityTicking(dragon.blockPosition()), dragon == null ? 0 : dragon.tickCount);
             if (worm != null && rider.getVehicle() == worm && serverTicks % 100 == 0) {
                 IceAndFire.LOGGER.info("[nettest] server worm state {}", rideState(worm, rider));
             }

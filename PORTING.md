@@ -1,11 +1,11 @@
-# 關於呢個 fork / About this fork — Minecraft 1.21.5
+# 關於呢個 fork / About this fork — Minecraft 1.21.4
 
 - 原版 Original: [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire) 2.1.13 (1.20.1, LGPL-3.0)，喺 `main` branch。
 - 呢個 branch 以 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 `mc/1.21.11` branch (commit `4d0005c5e`, 2.1.13-beta.19, LGPL-3.0) 為基礎。
-  1.21.11 嘅移植係 Vladeezyy 嘅功勞；1.21.11 → 1.21.8 → 1.21.5（向後移植）由呢個 fork 做，上游未有 1.21.5。
+  1.21.11 嘅移植係 Vladeezyy 嘅功勞；1.21.11 → 1.21.8 → 1.21.5 → 1.21.4（向後移植）由呢個 fork 做，上游未有 1.21.4。
 - [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。
-  由 Rampart commit `dbe6c6a74f16d99c3a71cd44cb958984efda31f5` 改到 1.21.5，改動喺 [rampart-1.21.5.patch](rampart-1.21.5.patch)。
-- 需要：Java 21；Fabric Loader 0.19.5 + Fabric API 0.128.2+1.21.5。**只限 Fabric**：NeoForge 嘅 source 仲喺度，但呢個版本冇編譯、冇測試。
+  由 Rampart commit `dbe6c6a74f16d99c3a71cd44cb958984efda31f5` 改到 1.21.4，改動喺 [rampart-1.21.4.patch](rampart-1.21.4.patch)。
+- 需要：Java 21；Fabric Loader 0.19.5 + Fabric API 0.119.4+1.21.4。**只限 Fabric**：NeoForge 嘅 source 仲喺度，但呢個版本冇編譯、冇測試。
 
 ## 合併版：Ice and Fire ＋ Eden Ring（只限 Fabric）
 
@@ -35,7 +35,7 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 - 修正：導覽書插圖（1.21.1 會貼錯圖）；limphium 畫嘅碰撞箱（原版大咗 16 倍）。
 - 刪除：原版一個用唔到嘅 `gravilite_block_recipe`。
 
-### 合併版測試（1.21.5 Fabric，2026-12-25）
+### 合併版測試（1.21.4 Fabric，2026-12-25）
 
 | 測試 | 結果 |
 |---|---|
@@ -48,6 +48,13 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 | `ice_and_fire` 開嘅世界轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
 
 **未測試**：聲音（測試機冇音效裝置）、真顯示卡、幾個真人一齊玩、同其他 mod（Sodium、Iris 等）一齊用。
+
+## 由 1.21.5 搬去 1.21.4 改咗啲乜
+
+- 劍、鎬等工具同盔甲：用返 1.21.4 嘅物品類別（數值同 1.21.1 一樣）。
+- 方塊拆除時掉落內容物、清除相連方塊：用返 1.21.4 嘅寫法。
+- 渲染：Eden Ring 嘅天空同雲、鬼魂、石化裂紋、傳送門用返 1.21.4 嘅 shader 載入方式。
+- 生物資料同步：Fabric 喺 1.21.4 未有專用登記表，改用原版登記，兩邊登記次序一樣。
 
 ## 由 1.21.8 搬去 1.21.5 改咗啲乜
 
@@ -68,6 +75,11 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 - 大型生物嘅出現距離係原版數值；`["Original Behaviour"]` config 選項、寵物擊殺、單一 JAR 同其他版本一樣。
 - 其餘係改名：`minecraft:chain`、game rules、`ResourceLocation`、容器同方塊方法等。
 
+## 後補修正：騎乘（2026-12-25）
+
+- 騎龍（同其他騎得嘅飛行生物）：伺服器太慢、龍飛出有 tick 嘅區塊之後，玩家會卡喺龍上落唔到龍（原版同 Minecraft 自己嘅限制）；而家區塊會跟住玩家載入，隨時落得。
+- Dread 馬：Minecraft 1.21.4 起將馬模型放大咗 10%，而家改返原版大細。
+
 ## 測試（2026-12-25，只限 Fabric）
 
 | 測試 | 結果 |
@@ -81,7 +93,7 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 
 **未測試**：聲音（測試機冇音效裝置）、真顯示卡、多個真人長時間遊玩、由 1.20.1／1.21.1 升級真實存檔、同其他 mod（Sodium、Iris 等）一齊用。JEI 有載入同開到，冇逐個配方檢查。
 
-Build：將 `rampart-1.21.5.patch` 套用喺上面嗰個 Rampart commit，行 `./gradlew :common:publishToMavenLocal :fabric:publishToMavenLocal`，再喺呢度行 `./gradlew :fabric:build`（Gradle 用 Java 25 行，遊戲用 Java 21）。
+Build：將 `rampart-1.21.4.patch` 套用喺上面嗰個 Rampart commit，行 `./gradlew :common:publishToMavenLocal :fabric:publishToMavenLocal`，再喺呢度行 `./gradlew :fabric:build`（Gradle 用 Java 25 行，遊戲用 Java 21）。
 
 ## 已包含上游 2.1.13-beta.19
 
