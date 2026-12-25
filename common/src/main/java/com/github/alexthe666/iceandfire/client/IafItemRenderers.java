@@ -85,7 +85,7 @@ public final class IafItemRenderers {
     }
 
     /** The texture an armor stack is drawn with: the item's own (IafArmorTextureItem), or {@code fallback} */
-    public static net.minecraft.resources.Identifier armorTexture(net.minecraft.world.item.ItemStack stack, net.minecraft.resources.Identifier fallback) {
+    public static net.minecraft.resources.ResourceLocation armorTexture(net.minecraft.world.item.ItemStack stack, net.minecraft.resources.ResourceLocation fallback) {
         net.minecraft.world.item.equipment.Equippable equippable = stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
         if (equippable != null && stack.getItem() instanceof com.github.alexthe666.iceandfire.item.IafArmorTextureItem textured) {
             return textured.getArmorTexture(stack, equippable.slot());

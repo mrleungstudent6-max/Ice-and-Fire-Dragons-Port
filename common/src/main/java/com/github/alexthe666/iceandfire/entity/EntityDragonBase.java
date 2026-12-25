@@ -56,7 +56,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -110,7 +110,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     // Used by the ice dragon only, but every dragon must define it: 1.21 refuses entities with undefined data ids
     protected static final EntityDataAccessor<Boolean> SWIMMING = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.BOOLEAN);
     // The UUID of the original as id: dragons of 1.20 worlds have the modifier as minecraft:<uuid> after the upgrade
-    private static final Identifier ARMOR_MODIFIER_ID = Identifier.withDefaultNamespace("556e1665-8b10-40c8-8f9d-cf9b1667f295");
+    private static final ResourceLocation ARMOR_MODIFIER_ID = ResourceLocation.withDefaultNamespace("556e1665-8b10-40c8-8f9d-cf9b1667f295");
     private static final EntityDataAccessor<Integer> HUNGER = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> AGE_TICKS = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> GENDER = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.BOOLEAN);

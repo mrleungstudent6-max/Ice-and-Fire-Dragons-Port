@@ -1,5 +1,5 @@
 package com.github.alexthe666.iceandfire.util;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 
 import com.github.alexthe666.iceandfire.world.IafWorldData;
 import com.github.alexthe666.iceandfire.world.IafWorldRegistry;
@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
@@ -185,7 +185,7 @@ public class WorldUtil {
      * @return true if peaceful
      */
     public static boolean isPeaceful(@NotNull final Level world) {
-        return !(world instanceof net.minecraft.server.level.ServerLevel server && server.getGameRules().get(GameRules.SPAWN_MOBS)) || world.getDifficulty().equals(Difficulty.PEACEFUL);
+        return !(world instanceof net.minecraft.server.level.ServerLevel server && server.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) || world.getDifficulty().equals(Difficulty.PEACEFUL);
     }
 
     /**

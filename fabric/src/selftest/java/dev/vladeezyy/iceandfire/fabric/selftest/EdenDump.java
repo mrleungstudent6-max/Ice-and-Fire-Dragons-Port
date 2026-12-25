@@ -78,7 +78,7 @@ final class EdenDump {
 			o.addProperty("friction", r(b.getFriction()));
 			o.addProperty("speed", r(b.getSpeedFactor()));
 			o.addProperty("resist", r(b.getExplosionResistance()));
-			o.addProperty("loot", b.getLootTable().map(k -> k.identifier().toString()).orElse("minecraft:empty"));
+			o.addProperty("loot", b.getLootTable().map(k -> k.location().toString()).orElse("minecraft:empty"));
 			o.addProperty("default", key(b.defaultBlockState()));
 			var fire = FlammableBlockRegistry.getDefaultInstance().get(b);
 			o.addProperty("fire", fire == null ? "0/0" : fire.getBurnChance() + "/" + fire.getSpreadChance());

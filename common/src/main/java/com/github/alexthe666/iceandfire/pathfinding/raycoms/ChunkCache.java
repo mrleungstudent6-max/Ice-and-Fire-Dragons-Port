@@ -273,10 +273,4 @@ public class ChunkCache implements LevelReader {
     public LevelLightEngine getLightEngine() {
         return null;
     }
-
-    // 26.x LevelReader: the attributes of the level the cache was made from
-    @Override
-    public net.minecraft.world.attribute.EnvironmentAttributeReader environmentAttributes() {
-        return this.world.environmentAttributes();
-    }
 }

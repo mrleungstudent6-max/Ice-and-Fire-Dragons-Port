@@ -8,7 +8,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -40,7 +40,7 @@ public class EatBlockGoalMixin {
 	private void eden_tick(CallbackInfo info) {
 		BlockPos pos = mob.blockPosition().below();
 		if (level.getBlockState(pos).is(EdenBlocks.EDEN_GRASS_BLOCK)) {
-			if (level instanceof ServerLevel server && server.getGameRules().get(GameRules.MOB_GRIEFING)) {
+			if (level instanceof ServerLevel server && server.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
 				level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(EdenBlocks.EDEN_GRASS_BLOCK.defaultBlockState()));
 				level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
 			}

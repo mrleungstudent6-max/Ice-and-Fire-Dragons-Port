@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "description": "Ice and Fire",
+    "pack_format": 17,
+    "supported_formats": [17, 88],
+    "min_format": 17,
+    "max_format": 88
+  }
+}

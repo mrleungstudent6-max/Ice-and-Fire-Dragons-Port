@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
@@ -24,10 +24,10 @@ import org.jetbrains.annotations.NotNull;
 
 public class RenderCockatrice extends IafMobRenderer<EntityCockatrice, AdvancedEntityModel<EntityCockatrice>> {
 
-    public static final Identifier TEXTURE_ROOSTER = Identifier.parse("iceandfire:textures/models/cockatrice/cockatrice_0.png");
-    public static final Identifier TEXTURE_HEN = Identifier.parse("iceandfire:textures/models/cockatrice/cockatrice_1.png");
-    public static final Identifier TEXTURE_ROOSTER_CHICK = Identifier.parse("iceandfire:textures/models/cockatrice/cockatrice_0_chick.png");
-    public static final Identifier TEXTURE_HEN_CHICK = Identifier.parse("iceandfire:textures/models/cockatrice/cockatrice_1_chick.png");
+    public static final ResourceLocation TEXTURE_ROOSTER = ResourceLocation.parse("iceandfire:textures/models/cockatrice/cockatrice_0.png");
+    public static final ResourceLocation TEXTURE_HEN = ResourceLocation.parse("iceandfire:textures/models/cockatrice/cockatrice_1.png");
+    public static final ResourceLocation TEXTURE_ROOSTER_CHICK = ResourceLocation.parse("iceandfire:textures/models/cockatrice/cockatrice_0_chick.png");
+    public static final ResourceLocation TEXTURE_HEN_CHICK = ResourceLocation.parse("iceandfire:textures/models/cockatrice/cockatrice_1_chick.png");
     public static final ModelCockatrice ADULT_MODEL = new ModelCockatrice();
     public static final ModelCockatriceChick BABY_MODEL = new ModelCockatriceChick();
 
@@ -94,7 +94,7 @@ public class RenderCockatrice extends IafMobRenderer<EntityCockatrice, AdvancedE
     }
 
     @Override
-    protected Identifier getTexture(EntityCockatrice cockatrice) {
+    protected ResourceLocation getTexture(EntityCockatrice cockatrice) {
         if (cockatrice.isBaby()) {
             return cockatrice.isHen() ? TEXTURE_HEN_CHICK : TEXTURE_ROOSTER_CHICK;
         } else {

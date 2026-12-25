@@ -3,7 +3,7 @@ package paulevs.edenring.lib;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -26,7 +26,7 @@ public final class P {
 
 	private P() {}
 
-	public static <T extends Block> T register(Identifier id, Supplier<T> factory) {
+	public static <T extends Block> T register(ResourceLocation id, Supplier<T> factory) {
 		ResourceKey<Block> outer = block;
 		block = ResourceKey.create(Registries.BLOCK, id);
 		try {
@@ -37,7 +37,7 @@ public final class P {
 		}
 	}
 
-	public static <T extends Item> T registerItem(Identifier id, Supplier<T> factory) {
+	public static <T extends Item> T registerItem(ResourceLocation id, Supplier<T> factory) {
 		ResourceKey<Item> outer = item;
 		item = ResourceKey.create(Registries.ITEM, id);
 		try {

@@ -1,19 +1,18 @@
 package com.github.alexthe666.iceandfire.client.render.entity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.github.alexthe666.iceandfire.client.render.entity.layer.IafEntityLayer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 
 import com.github.alexthe666.iceandfire.client.model.ModelHippogryph;
 import com.github.alexthe666.iceandfire.entity.EntityHippogryph;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -35,19 +34,19 @@ public class RenderHippogryph extends IafMobRenderer<EntityHippogryph, ModelHipp
 
     @Nullable
     @Override
-    protected Identifier getTexture(EntityHippogryph entity) {
+    protected ResourceLocation getTexture(EntityHippogryph entity) {
         return entity.isBlinking() ? entity.getEnumVariant().TEXTURE_BLINK : entity.getEnumVariant().TEXTURE;
     }
 
 
     private class LayerHippogriffSaddle extends IafEntityLayer<EntityHippogryph, IafMobRenderState, ModelHippogryph> {
         private final RenderHippogryph renderer;
-        private final RenderType SADDLE_TEXTURE = RenderTypes.entityTranslucent(Identifier.parse("iceandfire:textures/models/hippogryph/saddle.png"), false);
-        private final RenderType BRIDLE = RenderTypes.entityTranslucent(Identifier.parse("iceandfire:textures/models/hippogryph/bridle.png"), false);
-        private final RenderType CHEST = RenderTypes.entityTranslucent(Identifier.parse("iceandfire:textures/models/hippogryph/chest.png"));
-        private final RenderType TEXTURE_DIAMOND = RenderTypes.entityTranslucent(Identifier.parse("iceandfire:textures/models/hippogryph/armor_diamond.png"), false);
-        private final RenderType TEXTURE_GOLD = RenderTypes.entityTranslucent(Identifier.parse("iceandfire:textures/models/hippogryph/armor_gold.png"), false);
-        private final RenderType TEXTURE_IRON = RenderTypes.entityTranslucent(Identifier.parse("iceandfire:textures/models/hippogryph/armor_iron.png"), false);
+        private final RenderType SADDLE_TEXTURE = RenderType.entityTranslucent(ResourceLocation.parse("iceandfire:textures/models/hippogryph/saddle.png"), false);
+        private final RenderType BRIDLE = RenderType.entityTranslucent(ResourceLocation.parse("iceandfire:textures/models/hippogryph/bridle.png"), false);
+        private final RenderType CHEST = RenderType.entityTranslucent(ResourceLocation.parse("iceandfire:textures/models/hippogryph/chest.png"));
+        private final RenderType TEXTURE_DIAMOND = RenderType.entityTranslucent(ResourceLocation.parse("iceandfire:textures/models/hippogryph/armor_diamond.png"), false);
+        private final RenderType TEXTURE_GOLD = RenderType.entityTranslucent(ResourceLocation.parse("iceandfire:textures/models/hippogryph/armor_gold.png"), false);
+        private final RenderType TEXTURE_IRON = RenderType.entityTranslucent(ResourceLocation.parse("iceandfire:textures/models/hippogryph/armor_iron.png"), false);
 
 
         public LayerHippogriffSaddle(RenderHippogryph renderer) {

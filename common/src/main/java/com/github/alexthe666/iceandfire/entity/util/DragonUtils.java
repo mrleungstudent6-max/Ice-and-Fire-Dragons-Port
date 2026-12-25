@@ -9,7 +9,7 @@ import com.github.alexthe666.iceandfire.entity.*;
 import com.github.alexthe666.iceandfire.misc.IafTagRegistry;
 import com.google.common.base.Predicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
@@ -18,8 +18,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
-import net.minecraft.world.entity.animal.golem.AbstractGolem;
-import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -349,7 +349,7 @@ public class DragonUtils {
     private static final TagKey<net.minecraft.world.entity.EntityType<?>> ICE_TARGETS = TagKey.create(Registries.ENTITY_TYPE, IafTagRegistry.ICE_DRAGON_TARGETS);
     private static final TagKey<net.minecraft.world.entity.EntityType<?>> LIGHTNING_TARGETS = TagKey.create(Registries.ENTITY_TYPE, IafTagRegistry.LIGHTNING_DRAGON_TARGETS);
 
-    public static boolean isDragonTargetable(Entity entity, Identifier tag) {
+    public static boolean isDragonTargetable(Entity entity, ResourceLocation tag) {
         TagKey<net.minecraft.world.entity.EntityType<?>> key = tag == IafTagRegistry.FIRE_DRAGON_TARGETS ? FIRE_TARGETS
             : tag == IafTagRegistry.ICE_DRAGON_TARGETS ? ICE_TARGETS
             : tag == IafTagRegistry.LIGHTNING_DRAGON_TARGETS ? LIGHTNING_TARGETS
@@ -358,7 +358,7 @@ public class DragonUtils {
     }
 
     public static String getDimensionName(Level world) {
-        return world.dimension().identifier().toString();
+        return world.dimension().location().toString();
     }
 
     public static boolean isInHomeDimension(EntityDragonBase dragonBase) {

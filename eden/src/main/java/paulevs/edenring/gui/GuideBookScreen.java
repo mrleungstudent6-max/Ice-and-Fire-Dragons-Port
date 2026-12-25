@@ -15,7 +15,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import paulevs.edenring.EdenRing;
@@ -31,7 +31,7 @@ import java.util.function.Function;
 
 public class GuideBookScreen extends Screen {
 	private static final Map<String, Function<JsonObject, PageEntry>> ENTRY_REGISTRY = Maps.newHashMap();
-	private static final Identifier BOOK_TEXTURE = EdenRing.makeID("textures/gui/book.png");
+	private static final ResourceLocation BOOK_TEXTURE = EdenRing.makeID("textures/gui/book.png");
 	private static final Map<String, BookInfo> BOOKS_CACHE = Maps.newHashMap();
 	private static final Stack<Integer> BACK_PAGES = new Stack<>();
 	private static int pageIndex = 0;
@@ -91,7 +91,7 @@ public class GuideBookScreen extends Screen {
 		return book;
 	}
 	
-	private static JsonObject readBook(Identifier id) {
+	private static JsonObject readBook(ResourceLocation id) {
 		return Minecraft.getInstance().getResourceManager().getResource(id).map(resource -> {
 			try (Reader reader = resource.openAsReader()) {
 				return JsonParser.parseReader(reader).getAsJsonObject();
@@ -213,7 +213,7 @@ public class GuideBookScreen extends Screen {
 		renderImage(guiGraphics, BOOK_TEXTURE, x, y, u, v, width, height, atlasWidth, atlasHeight);
 	}
 	
-	private void renderImage(GuiGraphics guiGraphics, Identifier texture, int x, int y, int u, int v, int width, int height, int atlasWidth, int atlasHeight) {
+	private void renderImage(GuiGraphics guiGraphics, ResourceLocation texture, int x, int y, int u, int v, int width, int height, int atlasWidth, int atlasHeight) {
 		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, atlasWidth, atlasHeight);
 	}
 	
@@ -412,14 +412,14 @@ public class GuideBookScreen extends Screen {
 	}
 	
 	class IllustrationPageEntry extends PageEntry {
-		final Identifier texture;
+		final ResourceLocation texture;
 		final boolean centered;
 		final int height;
 		final int width;
 		
 		IllustrationPageEntry(JsonObject obj) {
 			super(obj);
-			this.texture = Identifier.parse(obj.get("image").getAsString());
+			this.texture = ResourceLocation.parse(obj.get("image").getAsString());
 			height = obj.get("height").getAsInt();
 			width = obj.get("width").getAsInt();
 			JsonElement preCentered = obj.get("centered");
@@ -444,7 +444,7 @@ public class GuideBookScreen extends Screen {
 			super(obj);
 			String text = obj.get("item").getAsString();
 			height = obj.get("height").getAsInt();
-			Identifier location = Identifier.parse(text);
+			ResourceLocation location = ResourceLocation.parse(text);
 			item = new ItemStack(BuiltInRegistries.ITEM.getValue(location));
 			JsonElement preCentered = obj.get("centered");
 			centered = preCentered == null ? false : preCentered.getAsBoolean();

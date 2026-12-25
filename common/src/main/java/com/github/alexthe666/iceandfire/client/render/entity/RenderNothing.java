@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,7 +28,7 @@ public class RenderNothing<T extends Entity> extends IafEntityRenderer<T> {
         return super.shouldRender(livingEntityIn, camera, camX, camY, camZ);
     }
 
-    public @NotNull Identifier getTextureLocation(@NotNull Entity entity) {
+    public @NotNull ResourceLocation getTextureLocation(@NotNull Entity entity) {
         return null;
     }
 }

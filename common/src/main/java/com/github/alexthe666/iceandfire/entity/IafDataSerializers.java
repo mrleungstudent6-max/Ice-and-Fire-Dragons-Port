@@ -4,7 +4,7 @@ import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 /** Entity data types of the mod: 26.x removed EntityDataSerializers.COMPOUND_TAG (the stone statue syncs its mob as NBT) */
 public final class IafDataSerializers {
@@ -13,6 +13,6 @@ public final class IafDataSerializers {
     private IafDataSerializers() {}
 
     public static void register() {
-        dev.vladeezyy.iceandfire.platform.Platform.INSTANCE.registerDataSerializer(Identifier.fromNamespaceAndPath(IceAndFire.MODID, "compound_tag"), COMPOUND_TAG);
+        dev.vladeezyy.iceandfire.platform.Platform.INSTANCE.registerDataSerializer(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "compound_tag"), COMPOUND_TAG);
     }
 }

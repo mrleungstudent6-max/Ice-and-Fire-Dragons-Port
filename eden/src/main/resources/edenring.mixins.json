@@ -18,10 +18,9 @@
   ],
   "client": [
     "client.AtmosphericFogEnvironmentMixin",
-    "client.EnvironmentAttributeSystemMixin",
+    "client.ClientLevelMixin",
     "client.FogRendererMixin",
-    "client.SkyRendererMixin",
-    "client.WeatherAttributesMixin"
+    "client.SkyRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

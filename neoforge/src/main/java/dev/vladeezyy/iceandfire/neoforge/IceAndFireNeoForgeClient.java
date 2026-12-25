@@ -10,7 +10,7 @@ import dev.vladeezyy.iceandfire.platform.ClientRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
@@ -110,7 +110,7 @@ public final class IceAndFireNeoForgeClient {
             }
 
             @Override
-            public @NotNull Identifier getArmorTexture(@NotNull ItemStack stack, EquipmentClientInfo.@NotNull LayerType type, EquipmentClientInfo.@NotNull Layer layer, @NotNull Identifier _default) {
+            public @NotNull ResourceLocation getArmorTexture(@NotNull ItemStack stack, EquipmentClientInfo.@NotNull LayerType type, EquipmentClientInfo.@NotNull Layer layer, @NotNull ResourceLocation _default) {
                 return IafItemRenderers.armorTexture(stack, _default);
             }
         };

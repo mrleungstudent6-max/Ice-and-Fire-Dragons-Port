@@ -23,4 +23,9 @@ public final class NeoForgeClientPlatform implements ClientPlatform {
     public void registerKeyMapping(net.minecraft.client.KeyMapping mapping) {
         KEYS.add(mapping);
     }
+
+    @Override
+    public void setRenderLayer(net.minecraft.world.level.block.Block block, net.minecraft.client.renderer.chunk.ChunkSectionLayer layer) {
+        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(block, layer);
+    }
 }

@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.item;
 import net.minecraft.world.item.equipment.ArmorType;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import com.github.alexthe666.iceandfire.client.model.armor.ModelSilverArmor;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.Entity;
@@ -24,8 +24,8 @@ public class ItemSilverArmor extends IafArmorItem implements IafArmorTextureItem
 
     @Override
     @Nullable
-    public Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot) {
-        return Identifier.parse("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "armor_silver_metal_layer_2" : "armor_silver_metal_layer_1") + ".png");
+    public ResourceLocation getArmorTexture(ItemStack stack, EquipmentSlot slot) {
+        return ResourceLocation.parse("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "armor_silver_metal_layer_2" : "armor_silver_metal_layer_1") + ".png");
     }
 
 

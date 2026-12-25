@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -57,7 +57,7 @@ public class EdenPaintingRenderer extends EntityRenderer<EdenPainting, EdenPaint
 		float y = state.painting.getHeight() / 32.0F;
 		poseStack.pushPose();
 		poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.yRot));
-		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(state.painting.getTexture()), (pose, consumer) -> {
+		collector.submitCustomGeometry(poseStack, RenderType.entityCutout(state.painting.getTexture()), (pose, consumer) -> {
 			vertex(consumer, pose, state, -x,  y, 1, 0);
 			vertex(consumer, pose, state,  x,  y, 0, 0);
 			vertex(consumer, pose, state,  x, -y, 0, 1);

@@ -7,10 +7,10 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -18,8 +18,8 @@ import paulevs.edenring.EdenRing;
 import paulevs.edenring.blocks.entities.EdenPortalBlockEntity;
 
 public class EdenPortalBlockEntityRenderer implements BlockEntityRenderer<EdenPortalBlockEntity, EdenPortalBlockEntityRenderer.State> {
-	private static final Identifier PORTAL_RAY_DEEP = EdenRing.makeID("textures/block/portal_ray_deep.png");
-	private static final Identifier PORTAL_RAY = EdenRing.makeID("textures/block/portal_ray.png");
+	private static final ResourceLocation PORTAL_RAY_DEEP = EdenRing.makeID("textures/block/portal_ray_deep.png");
+	private static final ResourceLocation PORTAL_RAY = EdenRing.makeID("textures/block/portal_ray.png");
 
 	public EdenPortalBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -42,8 +42,8 @@ public class EdenPortalBlockEntityRenderer implements BlockEntityRenderer<EdenPo
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		float time1 = (float) ((state.time * 0.025) % 1.0);
 		float time2 = (float) ((state.time * 0.04) % 1.0);
-		collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(PORTAL_RAY_DEEP, true), (pose, consumer) -> renderFaces(consumer, pose.pose(), 1.3F + time2, time2 + 0.3F, 0.25F));
-		collector.order(1).submitCustomGeometry(poseStack, RenderTypes.beaconBeam(PORTAL_RAY, true), (pose, consumer) -> renderFaces(consumer, pose.pose(), 1.0F + time1, time1, 0.375F));
+		collector.submitCustomGeometry(poseStack, RenderType.beaconBeam(PORTAL_RAY_DEEP, true), (pose, consumer) -> renderFaces(consumer, pose.pose(), 1.3F + time2, time2 + 0.3F, 0.25F));
+		collector.order(1).submitCustomGeometry(poseStack, RenderType.beaconBeam(PORTAL_RAY, true), (pose, consumer) -> renderFaces(consumer, pose.pose(), 1.0F + time1, time1, 0.375F));
 	}
 
 	/** Every face is drawn from both sides */

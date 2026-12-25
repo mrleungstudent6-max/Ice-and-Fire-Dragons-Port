@@ -3,7 +3,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import com.github.alexthe666.iceandfire.client.model.armor.ModelFireDragonScaleArmor;
 import com.github.alexthe666.iceandfire.client.model.armor.ModelIceDragonScaleArmor;
 import com.github.alexthe666.iceandfire.client.model.armor.ModelLightningDragonScaleArmor;
@@ -58,8 +58,8 @@ public class ItemScaleArmor extends IafArmorItem implements IProtectAgainstDrago
 
 
     @Override
-    public Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot) {
-        return Identifier.parse("iceandfire:textures/models/armor/" + armor_type.name() + (slot == EquipmentSlot.LEGS ? "_legs.png" : ".png"));
+    public ResourceLocation getArmorTexture(ItemStack stack, EquipmentSlot slot) {
+        return ResourceLocation.parse("iceandfire:textures/models/armor/" + armor_type.name() + (slot == EquipmentSlot.LEGS ? "_legs.png" : ".png"));
     }
 
 

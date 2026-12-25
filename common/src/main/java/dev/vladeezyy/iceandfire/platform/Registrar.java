@@ -2,7 +2,7 @@ package dev.vladeezyy.iceandfire.platform;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -34,7 +34,7 @@ public class Registrar<R> {
     }
 
     public <T extends R> RegistryEntry<R, T> register(String name, Supplier<? extends T> factory) {
-        return this.add(name, factory, new RegistryEntry<>(this.registryKey, Identifier.fromNamespaceAndPath(this.modId, name)));
+        return this.add(name, factory, new RegistryEntry<>(this.registryKey, ResourceLocation.fromNamespaceAndPath(this.modId, name)));
     }
 
     /** Queues {@code entry} (made for {@code name}) with the loader */
@@ -80,7 +80,7 @@ public class Registrar<R> {
     private static <T> ResourceKey<T> current(ResourceKey<? extends Registry<T>> registry) {
         ResourceKey<?> key = CURRENT.get();
         if (key == null || !key.isFor(registry)) {
-            throw new IllegalStateException("Properties for " + registry.identifier() + " made outside their registration (" + key + ")");
+            throw new IllegalStateException("Properties for " + registry.location() + " made outside their registration (" + key + ")");
         }
         return (ResourceKey<T>) key;
     }
@@ -101,7 +101,7 @@ public class Registrar<R> {
 
         @Override
         public <T extends net.minecraft.world.item.Item> ItemEntry<T> register(String name, Supplier<? extends T> factory) {
-            return this.add(name, factory, new ItemEntry<>(Identifier.fromNamespaceAndPath(this.modId(), name)));
+            return this.add(name, factory, new ItemEntry<>(ResourceLocation.fromNamespaceAndPath(this.modId(), name)));
         }
 
         public <T extends net.minecraft.world.item.Item> ItemEntry<T> registerItem(String name, Function<net.minecraft.world.item.Item.Properties, ? extends T> factory, net.minecraft.world.item.Item.Properties properties) {
@@ -125,12 +125,12 @@ public class Registrar<R> {
 
         @Override
         public <T extends net.minecraft.world.level.block.Block> BlockEntry<T> register(String name, Supplier<? extends T> factory) {
-            return this.add(name, factory, new BlockEntry<>(Identifier.fromNamespaceAndPath(this.modId(), name)));
+            return this.add(name, factory, new BlockEntry<>(ResourceLocation.fromNamespaceAndPath(this.modId(), name)));
         }
     }
 
-    public <T extends R> RegistryEntry<R, T> register(String name, Function<Identifier, ? extends T> factory) {
-        Identifier id = Identifier.fromNamespaceAndPath(this.modId, name);
+    public <T extends R> RegistryEntry<R, T> register(String name, Function<ResourceLocation, ? extends T> factory) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(this.modId, name);
         return this.register(name, () -> factory.apply(id));
     }
 
@@ -147,7 +147,7 @@ public class Registrar<R> {
     }
 
     /** A recipe type named after its id (NeoForge's RecipeType.simple) */
-    public static <T extends net.minecraft.world.item.crafting.Recipe<?>> net.minecraft.world.item.crafting.RecipeType<T> recipeType(Identifier id) {
+    public static <T extends net.minecraft.world.item.crafting.Recipe<?>> net.minecraft.world.item.crafting.RecipeType<T> recipeType(ResourceLocation id) {
         String name = id.toString();
         return new net.minecraft.world.item.crafting.RecipeType<>() {
             @Override

@@ -1,5 +1,5 @@
 package com.github.alexthe666.iceandfire.item;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.equipment.ArmorType;
 
@@ -413,6 +413,6 @@ public class IafItemRegistry {
 
     /** The tag of the items that repair a tool or armor material (data/iceandfire/tags/item/repairs/<name>.json) */
     public static TagKey<Item> repairs(String name) {
-        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(IceAndFire.MODID, "repairs/" + name));
+        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "repairs/" + name));
     }
 }

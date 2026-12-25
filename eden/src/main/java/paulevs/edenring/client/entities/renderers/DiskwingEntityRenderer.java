@@ -5,9 +5,9 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import paulevs.edenring.client.entities.models.DiskwingEntityModel;
 import paulevs.edenring.entities.DiskwingEntity;
 import paulevs.edenring.registries.EdenEntitiesRenderers;
@@ -18,13 +18,13 @@ public class DiskwingEntityRenderer extends MobRenderer<DiskwingEntity, Diskwing
 		this.addLayer(new RenderLayer<DiskwingRenderState, DiskwingEntityModel>(this) {
 			@Override
 			public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, DiskwingRenderState state, float yRot, float xRot) {
-				collector.order(1).submitModel(getParentModel(), state, poseStack, RenderTypes.eyes(state.variant.getGlow()), light, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+				collector.order(1).submitModel(getParentModel(), state, poseStack, RenderType.eyes(state.variant.getGlow()), light, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
 			}
 		});
 	}
 
 	@Override
-	public Identifier getTextureLocation(DiskwingRenderState state) {
+	public ResourceLocation getTextureLocation(DiskwingRenderState state) {
 		return state.variant.getTexture();
 	}
 

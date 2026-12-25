@@ -10,9 +10,9 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
@@ -23,16 +23,16 @@ import org.joml.Matrix4f;
  * the haunted shopping list is a flat quad. 1.21.1 copied LivingEntityRenderer.render for this, 26.x has the hooks.
  */
 public class RenderGhost extends IafMobRenderer<EntityGhost, ModelGhost> {
-    public static final Identifier TEXTURE_0 = Identifier.parse("iceandfire:textures/models/ghost/ghost_white.png");
-    public static final Identifier TEXTURE_1 = Identifier.parse("iceandfire:textures/models/ghost/ghost_blue.png");
-    public static final Identifier TEXTURE_2 = Identifier.parse("iceandfire:textures/models/ghost/ghost_green.png");
-    public static final Identifier TEXTURE_SHOPPING_LIST = Identifier.parse("iceandfire:textures/models/ghost/haunted_shopping_list.png");
+    public static final ResourceLocation TEXTURE_0 = ResourceLocation.parse("iceandfire:textures/models/ghost/ghost_white.png");
+    public static final ResourceLocation TEXTURE_1 = ResourceLocation.parse("iceandfire:textures/models/ghost/ghost_blue.png");
+    public static final ResourceLocation TEXTURE_2 = ResourceLocation.parse("iceandfire:textures/models/ghost/ghost_green.png");
+    public static final ResourceLocation TEXTURE_SHOPPING_LIST = ResourceLocation.parse("iceandfire:textures/models/ghost/haunted_shopping_list.png");
 
     public RenderGhost(EntityRendererProvider.Context renderManager) {
         super(renderManager, new ModelGhost(0.0F), 0.0F);
     }
 
-    public static Identifier getGhostOverlayForType(int ghost) {
+    public static ResourceLocation getGhostOverlayForType(int ghost) {
         switch (ghost) {
             case 1:
                 return TEXTURE_1;
@@ -117,7 +117,7 @@ public class RenderGhost extends IafMobRenderer<EntityGhost, ModelGhost> {
     }
 
     @Override
-    protected Identifier getTexture(EntityGhost ghost) {
+    protected ResourceLocation getTexture(EntityGhost ghost) {
         return getGhostOverlayForType(ghost.getColor());
     }
 

@@ -3,7 +3,7 @@ package com.github.alexthe666.iceandfire.client.render.tile;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityGhostChest;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.object.chest.ChestModel;
+import net.minecraft.client.model.ChestModel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -16,9 +16,9 @@ import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import com.mojang.math.Axis;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoubleBlockCombiner;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -48,7 +48,7 @@ public class RenderGhostChest implements BlockEntityRenderer<TileEntityGhostChes
     }
 
     private static Material sprite(String name) {
-        return new Material(Sheets.CHEST_SHEET, Identifier.fromNamespaceAndPath(IceAndFire.MODID, "entity/chest/" + name));
+        return new Material(Sheets.CHEST_SHEET, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "entity/chest/" + name));
     }
 
     @Override
@@ -85,7 +85,7 @@ public class RenderGhostChest implements BlockEntityRenderer<TileEntityGhostChes
         open = 1.0F - open * open * open;
         Material sprite = state.type == ChestType.LEFT ? LEFT : state.type == ChestType.RIGHT ? RIGHT : SINGLE;
         ChestModel model = state.type == ChestType.LEFT ? this.left : state.type == ChestType.RIGHT ? this.right : this.single;
-        collector.submitModel(model, open, poseStack, sprite.renderType(RenderTypes::entityCutout), state.lightCoords, OverlayTexture.NO_OVERLAY, -1, this.materials.get(sprite), 0, state.breakProgress);
+        collector.submitModel(model, open, poseStack, sprite.renderType(RenderType::entityCutout), state.lightCoords, OverlayTexture.NO_OVERLAY, -1, this.materials.get(sprite), 0, state.breakProgress);
         poseStack.popPose();
     }
 }

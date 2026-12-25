@@ -1,5 +1,7 @@
 package paulevs.edenring.client.environment.renderers;
 
+import net.minecraft.util.CubicSampler;
+import net.minecraft.world.phys.Vec3;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import java.util.function.Supplier;
 import java.util.ArrayList;
@@ -20,7 +22,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -39,17 +41,17 @@ import java.util.function.Consumer;
 
 /** The sky of the Eden Ring: stars, nebulas, the sun, the planet with its rings and eight moons */
 public final class EdenSkyRenderer {
-	private static final Identifier PLANET_TEXTURE = texture("planet");
-	private static final Identifier MOON_TEXTURE = texture("moon");
-	private static final Identifier RINGS_SOFT_TEXTURE = texture("rings_soft");
-	private static final Identifier RINGS_TEXTURE = texture("rings");
-	private static final Identifier HORIZON = texture("horizon");
-	private static final Identifier NEBULA1 = texture("nebula_1");
-	private static final Identifier NEBULA2 = texture("nebula_2");
-	private static final Identifier STARS = texture("stars");
-	private static final Identifier SUN_FADE = texture("sun_fade");
-	private static final Identifier SUN = texture("sun");
-	private static final List<Identifier> TEXTURES = List.of(HORIZON, NEBULA1, NEBULA2, STARS, SUN_FADE, SUN, RINGS_SOFT_TEXTURE, RINGS_TEXTURE, PLANET_TEXTURE, MOON_TEXTURE);
+	private static final ResourceLocation PLANET_TEXTURE = texture("planet");
+	private static final ResourceLocation MOON_TEXTURE = texture("moon");
+	private static final ResourceLocation RINGS_SOFT_TEXTURE = texture("rings_soft");
+	private static final ResourceLocation RINGS_TEXTURE = texture("rings");
+	private static final ResourceLocation HORIZON = texture("horizon");
+	private static final ResourceLocation NEBULA1 = texture("nebula_1");
+	private static final ResourceLocation NEBULA2 = texture("nebula_2");
+	private static final ResourceLocation STARS = texture("stars");
+	private static final ResourceLocation SUN_FADE = texture("sun_fade");
+	private static final ResourceLocation SUN = texture("sun");
+	private static final List<ResourceLocation> TEXTURES = List.of(HORIZON, NEBULA1, NEBULA2, STARS, SUN_FADE, SUN, RINGS_SOFT_TEXTURE, RINGS_TEXTURE, PLANET_TEXTURE, MOON_TEXTURE);
 	private static final int MOON_FRAMES = 13;
 
 	private static final RenderPipeline BACKGROUND = pipeline("sky_background", "core/position_color", DefaultVertexFormat.POSITION_COLOR, null);
@@ -78,7 +80,7 @@ public final class EdenSkyRenderer {
 
 	private record Buffer(GpuBuffer vertices, int indices) {}
 
-	private static Identifier texture(String name) {
+	private static ResourceLocation texture(String name) {
 		return EdenRing.makeID("textures/environment/" + name + ".png");
 	}
 
@@ -112,7 +114,14 @@ public final class EdenSkyRenderer {
 		if (background == null) init();
 		RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS).getBuffer(maxIndices);
 		// also after a resource reload, which drops them
-		for (Identifier texture : TEXTURES) minecraft.getTextureManager().getTexture(texture);
+		for (ResourceLocation texture : TEXTURES) minecraft.getTextureManager().getTexture(texture);
+	}
+
+	/** The colour of the biome by day and night; rain and thunder do not change it */
+	public static int getSkyColor(ClientLevel level, float partialTicks) {
+		Vec3 pos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(2.0, 2.0, 2.0).scale(0.25);
+		Vec3 color = CubicSampler.gaussianSampleVec3(pos, (x, y, z) -> Vec3.fromRGB24(level.getBiomeManager().getNoiseBiomeAtQuart(x, y, z).value().getSkyColor()));
+		return ARGB.color(color.scale(Math.clamp(Mth.cos(level.getTimeOfDay(partialTicks) * Mth.TWO_PI) * 2.0F + 0.5F, 0.0F, 1.0F)));
 	}
 
 	public static boolean isActive() {
@@ -234,19 +243,19 @@ public final class EdenSkyRenderer {
 		}
 	}
 
-	private static void draw(RenderPipeline pipeline, Identifier texture, Buffer buffer, PoseStack poseStack, float r, float g, float b, float a) {
+	private static void draw(RenderPipeline pipeline, ResourceLocation texture, Buffer buffer, PoseStack poseStack, float r, float g, float b, float a) {
 		draw(pipeline, texture, buffer, 0, buffer.indices, poseStack, r, g, b, a);
 	}
 
-	private static void draw(RenderPipeline pipeline, Identifier texture, Buffer buffer, int baseVertex, int indices, PoseStack poseStack, float r, float g, float b, float a) {
+	private static void draw(RenderPipeline pipeline, ResourceLocation texture, Buffer buffer, int baseVertex, int indices, PoseStack poseStack, float r, float g, float b, float a) {
 		RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
 		GpuBuffer indexBuffer = quads.getBuffer(indices);
 		Matrix4f matrix = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(poseStack.last().pose());
-		GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(matrix, new Vector4f(r, g, b, a), new Vector3f(), new Matrix4f());
+		GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(matrix, new Vector4f(r, g, b, a), new Vector3f(), new Matrix4f(), 0.0F);
 		DRAWS.add(new Draw(pipeline, transforms, texture, buffer.vertices, indexBuffer, quads.type(), baseVertex, indices));
 	}
 
-	private record Draw(RenderPipeline pipeline, GpuBufferSlice transforms, Identifier texture, GpuBuffer vertices, GpuBuffer indexBuffer, VertexFormat.IndexType indexType, int baseVertex, int indices) {}
+	private record Draw(RenderPipeline pipeline, GpuBufferSlice transforms, ResourceLocation texture, GpuBuffer vertices, GpuBuffer indexBuffer, VertexFormat.IndexType indexType, int baseVertex, int indices) {}
 
 	private static final List<Draw> DRAWS = new ArrayList<>();
 
@@ -256,7 +265,7 @@ public final class EdenSkyRenderer {
 		pass.setUniform("DynamicTransforms", draw.transforms);
 		if (draw.texture != null) {
 			AbstractTexture handle = Minecraft.getInstance().getTextureManager().getTexture(draw.texture);
-			pass.bindTexture("Sampler0", handle.getTextureView(), handle.getSampler());
+			pass.bindSampler("Sampler0", handle.getTextureView());
 		}
 		pass.setVertexBuffer(0, draw.vertices);
 		pass.setIndexBuffer(draw.indexBuffer, draw.indexType);

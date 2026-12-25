@@ -8,7 +8,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -196,19 +196,19 @@ public class DiskwingEntity extends Animal {
 		PURPLE("purple");
 		
 		public static final DiskwingType[] VALUES = DiskwingType.values();
-		private final Identifier texture;
-		private final Identifier glow;
+		private final ResourceLocation texture;
+		private final ResourceLocation glow;
 		
 		DiskwingType(String texture) {
 			this.texture = EdenRing.makeID("textures/entity/diskwing/diskwing_" + texture + ".png");
 			this.glow = EdenRing.makeID("textures/entity/diskwing/diskwing_" + texture + "_glow.png");
 		}
 		
-		public Identifier getTexture() {
+		public ResourceLocation getTexture() {
 			return texture;
 		}
 		
-		public Identifier getGlow() {
+		public ResourceLocation getGlow() {
 			return glow;
 		}
 	}

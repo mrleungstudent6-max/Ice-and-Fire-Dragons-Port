@@ -1,31 +1,30 @@
 {
-  "attributes": {
-    "minecraft:audio/ambient_sounds": {
-      "mood": {
-        "block_search_extent": 8,
-        "offset": 2.0,
-        "sound": "edenring:edenring.ambience.wind_valley",
-        "tick_delay": 6000
-      }
-    },
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 2400,
-        "min_delay": 600,
-        "replace_current_music": true,
-        "sound": "edenring:edenring.music.common"
-      }
-    },
-    "minecraft:visual/fog_color": "#00d0ff",
-    "minecraft:visual/sky_color": "#71b2ff",
-    "minecraft:visual/water_fog_color": "#050533"
-  },
   "carvers": [],
   "downfall": 0.0,
   "effects": {
-    "foliage_color": "#44854d",
-    "grass_color": "#44854d",
-    "water_color": "#00c3ff"
+    "foliage_color": 4490573,
+    "grass_color": 4490573,
+    "water_color": 50175,
+    "fog_color": 53503,
+    "sky_color": 7451391,
+    "water_fog_color": 329011,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "edenring:edenring.ambience.wind_valley",
+      "tick_delay": 6000
+    },
+    "music": [
+      {
+        "data": {
+          "max_delay": 2400,
+          "min_delay": 600,
+          "replace_current_music": true,
+          "sound": "edenring:edenring.music.common"
+        },
+        "weight": 1
+      }
+    ]
   },
   "features": [
     [

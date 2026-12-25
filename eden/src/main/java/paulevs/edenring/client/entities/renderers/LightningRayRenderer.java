@@ -7,17 +7,16 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import paulevs.edenring.entities.LightningRayEntity;
 
 public class LightningRayRenderer extends EntityRenderer<LightningRayEntity, LightningRayRenderer.State> {
-	private static final RenderType BEAM = RenderTypes.entityTranslucent(Identifier.withDefaultNamespace("textures/entity/guardian/guardian_beam.png"));
+	private static final RenderType BEAM = RenderType.entityTranslucent(ResourceLocation.withDefaultNamespace("textures/entity/guardian/guardian_beam.png"));
 	private static final Vec3 SIDE = new Vec3(1, 0, 0);
 	private static final Vec3 UP = new Vec3(0, 1, 0);
 

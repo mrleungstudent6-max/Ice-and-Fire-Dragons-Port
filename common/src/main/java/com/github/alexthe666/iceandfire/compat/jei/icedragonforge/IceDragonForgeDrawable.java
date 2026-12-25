@@ -4,11 +4,11 @@ import net.minecraft.client.renderer.RenderPipelines;
 import mezz.jei.api.gui.drawable.IDrawable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class IceDragonForgeDrawable implements IDrawable {
-    private static final Identifier TEXTURE = Identifier.parse("iceandfire:textures/gui/dragonforge_ice.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.parse("iceandfire:textures/gui/dragonforge_ice.png");
 
     @Override
     public int getWidth() {

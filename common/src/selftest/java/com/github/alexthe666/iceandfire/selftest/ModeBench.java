@@ -7,7 +7,7 @@ import com.github.alexthe666.iceandfire.entity.IafDragonDestructionManager;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -310,7 +310,7 @@ public class ModeBench {
     }
 
     private static EntityType<?> vanilla(String name) {
-        return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(name));
+        return BuiltInRegistries.ENTITY_TYPE.getValue(ResourceLocation.withDefaultNamespace(name));
     }
 
     private static EntityDragonBase dragon(ServerLevel level, EntityType<?> type, BlockPos pos, int days) {

@@ -1,16 +1,16 @@
 package paulevs.edenring.paintings;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public class PaintingInfo {
-	private final Identifier texture;
-	private final Identifier id;
+	private final ResourceLocation texture;
+	private final ResourceLocation id;
 	private final int width;
 	private final int height;
 	private final int cells;
 	private final int rawID;
 	
-	public PaintingInfo(int rawID, Identifier id, Identifier texture, int width, int height) {
+	public PaintingInfo(int rawID, ResourceLocation id, ResourceLocation texture, int width, int height) {
 		this.texture = texture;
 		this.height = height;
 		this.width = width;
@@ -19,7 +19,7 @@ public class PaintingInfo {
 		this.cells = (width >> 4) * (height >> 4);
 	}
 	
-	public Identifier getId() {
+	public ResourceLocation getId() {
 		return id;
 	}
 	
@@ -27,7 +27,7 @@ public class PaintingInfo {
 		return rawID;
 	}
 	
-	public Identifier getTexture() {
+	public ResourceLocation getTexture() {
 		return texture;
 	}
 	

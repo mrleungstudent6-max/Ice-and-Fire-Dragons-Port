@@ -1,9 +1,11 @@
-# 關於呢個 fork / About this fork — Minecraft 1.21.11
+# 關於呢個 fork / About this fork — Minecraft 1.21.10
 
 - 原版 Original: [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire) 2.1.13 (1.20.1, LGPL-3.0)，喺 `main` branch。
-- 移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅功勞：呢個 branch 就係佢嘅 `mc/1.21.11` branch (commit `4d0005c5e`, 2.1.13-beta.19, LGPL-3.0) 加下面嘅改動。上游都有出呢個版本。
-- [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。由 Rampart commit `dbe6c6a74f16d99c3a71cd44cb958984efda31f5` build，未改動。
-- 需要：Java 21；NeoForge 21.11.48 或以上，或者 Fabric Loader 0.19.5 + Fabric API 0.141.6+1.21.11。
+- 呢個 branch 以 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 `mc/1.21.11` branch (commit `4d0005c5e`, 2.1.13-beta.19, LGPL-3.0) 為基礎。
+  1.21.11 嘅移植係 Vladeezyy 嘅功勞；1.21.11 → 1.21.10（向後移植）由呢個 fork 做，上游未有 1.21.10。
+- [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。
+  由 Rampart commit `dbe6c6a74f16d99c3a71cd44cb958984efda31f5` 改到 1.21.10，改動喺 [rampart-1.21.10.patch](rampart-1.21.10.patch)。
+- 需要：Java 21；Fabric Loader 0.19.5 + Fabric API 0.138.4+1.21.10。**只限 Fabric**：NeoForge 嘅 source 仲喺度，但呢個版本冇編譯、冇測試。
 
 ## 合併版：Ice and Fire ＋ Eden Ring（只限 Fabric）
 
@@ -33,20 +35,25 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 - 修正：導覽書插圖（1.21.1 會貼錯圖）；limphium 畫嘅碰撞箱（原版大咗 16 倍）。
 - 刪除：原版一個用唔到嘅 `gravilite_block_recipe`。
 
-### 合併版測試（1.21.11 Fabric，2026-12-25）
+### 合併版測試（1.21.10 Fabric，2026-12-25）
 
 | 測試 | 結果 |
 |---|---|
 | 正式 Fabric server（唔係開發環境），`ice_and_fire`／`eden_ring`／`both` 各開一次 | 三個都正常開關；Eden Ring 維度生成到，生物召喚到 |
 | 自動測試，`ice_and_fire` 同 `both` 各一次 | 110/110、110/110 |
 | 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書 | 同其他版本對圖一致 |
-| Limphium 畫掛牆：10 款逐幅掛，再用物品掛一幅（後補；第一次出 JAR 時漏咗測） | 11 幅全部掛到、見到，server 同 client 數目一致 |
+| Limphium 畫掛牆：10 款逐幅掛，再用物品掛一幅 | 11 幅全部掛到、見到，server 同 client 數目一致 |
 | 獨立 server ＋ client 用 `both` 騎龍飛行 | 正常 |
-| 舊世界換上呢個 JAR；再轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
+| 正式 client（唔係開發環境）用出好嘅 JAR ＋ JEI 入正式 server | 入到；龍、Eden Ring 維度、透明方塊正常 |
+| `ice_and_fire` 開嘅世界轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
 
 **未測試**：聲音（測試機冇音效裝置）、真顯示卡、幾個真人一齊玩、同其他 mod（Sodium、Iris 等）一齊用。
 
-**log 入面嘅一句紅字冇影響**：`Couldn't load iceandfire:… pack metadata: Pack declares support for format 75`。Fabric 將每個內置 pack 登記兩次（資源、數據），1.21.11 會對唔啱格式嗰份報錯再跳過；啱嗰份照載入。
+## 由 1.21.11 搬去 1.21.10 改咗啲乜（行為照 1.20.1）
+
+- 1.21.10 未有「環境屬性」：Eden Ring 嘅光度、天空同群系顏色、聲音、粒子用返原版寫法；雨唔會改變天空，只有雷暴會令世界暗少少。
+- 路徑偵錯線（開發用）用返舊嘅 debug renderer。
+- 其餘係改名：`ResourceLocation`、game rules、實體同繪圖類別嘅位置等。
 
 ## 同上游唔同嘅地方
 
@@ -57,21 +64,23 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 - 龍、海蛇、Amphithere 等大型生物喺遠處出現嘅距離改返原版數值（實際由 server 視距決定）。
 - 精靈罐：放低之後即刻見到入面嘅精靈。
 - 海妖迷惑畫面：改返原版嘅粉紅色濃度。
+- **透明方塊**：42 種方塊（精靈罐、冰封龍蛋、Myrmex 樹脂玻璃、花、火把、dread spawner 等）重新指定繪圖層。上游 1.21.11 冇咗呢段，玻璃會變實心，喺 1.21.10 會變黑。
+- 內置 pack 加咗 `pack.mcmeta`，開遊戲唔再有「Couldn't load … pack metadata」紅字。
 
-## 測試（2026-12-25）
+## 測試（2026-12-25，只限 Fabric）
 
-| 測試 | NeoForge | Fabric |
-|---|---|---|
-| Server self-test（功能、config 選項、mixin、世界生成） | 111/111 | 110/110 |
-| Client 場景（龍、全部生物、盔甲、GUI、圖鑑、石像、鎖鏈、粒子、hydra 戰；軟件渲染） | 54/54 | 56/56 |
-| 方塊同手持物品場景（講台、冰封蛋、精靈罐、傳送門、巨魔武器、冰封、鎖鏈、海妖畫面；`SCENE_ONLY=tiles`） | 12/12 | 12/12 |
-| 真按鍵騎龍飛行：起飛、撞爛樹葉、前進、轉彎、X 下降、落龍，三種龍（`IAF_NETTEST=flight tools/nettest.sh`） | 39/39 | 39/39 |
-| 獨立 server + 1 個 client 連線騎龍、騎 deathworm | 2/2 | 2/2 |
-| 正式 server 淨係裝呢個 JAR（Fabric 加 Fabric API），召喚龍同 Myrmex | OK | OK |
+| 測試 | 結果 |
+|---|---|
+| Server self-test（功能、config 選項、mixin、世界生成） | 110/110 |
+| Client 場景（龍、全部生物、盔甲、GUI、圖鑑、石像、鎖鏈、粒子、hydra 戰；軟件渲染） | 56/56 |
+| 方塊同手持物品場景（`SCENE_ONLY=tiles`）、hydra 場景（`SCENE_ONLY=hydra`） | 12/12、12/12 |
+| 真按鍵騎龍飛行：起飛、撞爛樹葉、前進、轉彎、X 下降、落龍，三種龍（`IAF_NETTEST=flight tools/nettest.sh`） | 全部過，0 個失敗 |
+| 獨立 server + 1 個 client 連線騎龍、騎 deathworm | 2/2 |
+| Rampart 自己嘅 self-test 同畫面測試 | 8/8、9/9 |
 
-**未測試**：聲音（測試機冇音效裝置）、真顯示卡、多個真人長時間遊玩、升級真實存檔、同其他 mod（Sodium、Iris 等）一齊用。JEI 只係喺 NeoForge client 見到有載入，冇逐個配方檢查；Fabric 冇試 JEI。
+**未測試**：聲音（測試機冇音效裝置）、真顯示卡、多個真人長時間遊玩、升級真實存檔、同其他 mod（Sodium、Iris 等）一齊用。JEI 有載入同開到，冇逐個配方檢查。
 
-Build：喺上面嗰個 Rampart commit 行 `./gradlew publishToMavenLocal`，再喺呢度行 `./gradlew build`（Gradle 用 Java 25 行；`org.gradle.java.home` 要指去自己部機嘅 Java 25）。
+Build：將 `rampart-1.21.10.patch` 套用喺上面嗰個 Rampart commit，行 `./gradlew :common:publishToMavenLocal :fabric:publishToMavenLocal`，再喺呢度行 `./gradlew :fabric:build`（Gradle 用 Java 25 行；`org.gradle.java.home` 要指去自己部機嘅 Java 25）。
 
 ## 已包含上游 2.1.13-beta.19
 

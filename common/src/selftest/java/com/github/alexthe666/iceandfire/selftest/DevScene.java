@@ -15,7 +15,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +27,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -154,7 +154,7 @@ public final class DevScene {
             }
             at(510, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
             at(520, mc -> grabPixels(mc, pixels -> DevScene.modParticleReference = pixels));
-            at(525, mc -> mc.gameRenderer.setPostEffect(Identifier.fromNamespaceAndPath(IceAndFire.MODID, "siren")));
+            at(525, mc -> mc.gameRenderer.setPostEffect(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "siren")));
             at(535, mc -> shot(mc, "siren_effect"));
             at(537, mc -> grabPixels(mc, pixels -> {
                 int changed = 0;
@@ -307,7 +307,7 @@ public final class DevScene {
     private static void addCloseUps() {
         int t0 = 800;
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (id.getNamespace().equals(IceAndFire.MODID) && MOBS.contains(id.getPath())) {
                 CREATURES.add(type);
             }
@@ -902,7 +902,7 @@ public final class DevScene {
             if (mc.getLevelSource().levelExists(WORLD)) {
                 mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.setScreen(new TitleScreen()));
             } else {
-                LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.NORMAL, true, new net.minecraft.world.level.gamerules.GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
+                LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.NORMAL, true, new net.minecraft.world.level.GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(1234L, false, false), WorldPresets::createNormalWorldDimensions, new TitleScreen());
             }
             return;
@@ -1044,9 +1044,9 @@ public final class DevScene {
     private static void setup(ServerPlayer player) {
         MinecraftServer server = player.level().getServer();
         player.setGameMode(GameType.CREATIVE);
-        player.level().getGameRules().set(GameRules.SPAWN_MOBS, false, server);
-        player.level().getGameRules().set(GameRules.ADVANCE_TIME, false, server);
-        player.level().getGameRules().set(GameRules.ADVANCE_WEATHER, false, server);
+        player.level().getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+        player.level().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+        player.level().getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
         setTime(player.level(), 6000);
         player.level().getServer().getCommands().performPrefixedCommand(player.level().getServer().createCommandSourceStack().withSuppressedOutput(), "weather clear");
         // The other mods of the run (tools/scenetest.sh -Pwith_compat)
@@ -1056,12 +1056,12 @@ public final class DevScene {
     }
 
     private static ItemStack item(String id) {
-        return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(IceAndFire.MODID, id)));
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, id)));
     }
 
     /** From the registry: the constants moved from EntityType to EntityTypes in 26.2 */
     private static EntityType<?> vanilla(String id) {
-        return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(id));
+        return BuiltInRegistries.ENTITY_TYPE.getValue(ResourceLocation.withDefaultNamespace(id));
     }
 
     /** Every block entity with a renderer in a row, the items with one in item frames behind it, a frozen and a chained pig */
@@ -1070,7 +1070,7 @@ public final class DevScene {
         String[] blocks = {"podium_oak", "podium_birch", "lectern", "egginice", "pixie_house_oak", "pixie_jar_2", "dread_portal", "dread_spawner", "ghost_chest"};
         for (int i = 0; i < blocks.length; i++) {
             BlockPos pos = stage.offset(i * 2 - 8, 0, 2);
-            var block = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(IceAndFire.MODID, blocks[i]));
+            var block = BuiltInRegistries.BLOCK.getValue(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, blocks[i]));
             var state = block.defaultBlockState();
             if (state.hasProperty(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)) {
                 state = state.setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.SOUTH);
@@ -1167,7 +1167,7 @@ public final class DevScene {
         int count = 0;
         List<String> skipped = new ArrayList<>();
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (!id.getNamespace().equals(IceAndFire.MODID) || id.getPath().contains("dragon") || id.getPath().contains("multipart")) {
                 continue;
             }

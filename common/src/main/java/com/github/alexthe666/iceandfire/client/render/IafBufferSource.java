@@ -6,7 +6,7 @@ import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -153,11 +153,6 @@ public final class IafBufferSource implements MultiBufferSource {
             this.floats.set(f(5), x);
             this.floats.set(f(6), y);
             this.floats.set(f(7), z);
-            return this;
-        }
-
-        @Override
-        public VertexConsumer setLineWidth(float width) {
             return this;
         }
 

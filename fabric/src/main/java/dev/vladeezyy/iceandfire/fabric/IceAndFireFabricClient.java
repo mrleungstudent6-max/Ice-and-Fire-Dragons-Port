@@ -3,11 +3,11 @@ package dev.vladeezyy.iceandfire.fabric;
 import java.util.List;
 import java.util.ArrayList;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -117,10 +117,10 @@ public final class IceAndFireFabricClient implements ClientModInitializer {
         ArmorRenderer.register((poseStack, collector, stack, state, slot, light, contextModel) -> {
             @SuppressWarnings("unchecked")
             Model<HumanoidRenderState> model = (Model<HumanoidRenderState>) IafItemRenderers.armorModel(stack, contextModel);
-            Identifier texture = IafItemRenderers.armorTexture(stack, MissingTextureAtlasSprite.getLocation());
-            collector.submitModel(model, state, poseStack, RenderTypes.armorCutoutNoCull(texture), light, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor, null);
+            ResourceLocation texture = IafItemRenderers.armorTexture(stack, MissingTextureAtlasSprite.getLocation());
+            collector.submitModel(model, state, poseStack, RenderType.armorCutoutNoCull(texture), light, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor, null);
             if (stack.hasFoil()) {
-                collector.order(1).submitModel(model, state, poseStack, RenderTypes.armorEntityGlint(), light, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor, null);
+                collector.order(1).submitModel(model, state, poseStack, RenderType.armorEntityGlint(), light, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor, null);
             }
         }, armor.toArray(Item[]::new));
     }

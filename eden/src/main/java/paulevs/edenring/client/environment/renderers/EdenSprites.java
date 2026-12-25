@@ -11,11 +11,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import paulevs.edenring.EdenRing;
 import paulevs.edenring.client.environment.EdenFog;
 import paulevs.edenring.client.environment.animation.SpriteGrid;
@@ -37,7 +36,7 @@ public final class EdenSprites {
 		private final RenderType ordered;
 
 		private Layer(String name) {
-			Identifier texture = EdenRing.makeID("textures/environment/" + name + ".png");
+			ResourceLocation texture = EdenRing.makeID("textures/environment/" + name + ".png");
 			RenderPipeline pipeline = RenderPipeline.builder()
 				.withLocation(EdenRing.makeID("pipeline/" + name))
 			.withUniform("Projection", UniformType.UNIFORM_BUFFER)
@@ -50,8 +49,9 @@ public final class EdenSprites {
 				.withDepthWrite(false)
 				.withBlend(BlendFunction.TRANSLUCENT)
 				.build();
-			plain = RenderType.create("edenring_" + name, RenderSetup.builder(pipeline).withTexture("Sampler0", texture).createRenderSetup());
-			ordered = RenderTypes.entityTranslucentEmissive(texture);
+			plain = RenderType.create("edenring_" + name, 1536, false, true, pipeline, RenderType.CompositeState.builder()
+				.setTextureState(new RenderStateShard.TextureStateShard(texture, false)).createCompositeState(false));
+			ordered = RenderType.entityTranslucentEmissive(texture);
 		}
 
 		private RenderType get(boolean improvedTransparency) {

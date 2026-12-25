@@ -1,32 +1,31 @@
 {
-  "attributes": {
-    "minecraft:audio/ambient_sounds": {
-      "mood": {
-        "block_search_extent": 8,
-        "offset": 2.0,
-        "sound": "edenring:edenring.ambience.wind_valley",
-        "tick_delay": 6000
-      },
-      "loop": "edenring:edenring.ambience.lakeside_dessert"
-    },
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 2400,
-        "min_delay": 600,
-        "replace_current_music": true,
-        "sound": "edenring:edenring.music.common"
-      }
-    },
-    "minecraft:visual/fog_color": "#edebcb",
-    "minecraft:visual/sky_color": "#71b2ff",
-    "minecraft:visual/water_fog_color": "#050533"
-  },
   "carvers": [],
   "downfall": 0.0,
   "effects": {
-    "foliage_color": "#f7a573",
-    "grass_color": "#f7a573",
-    "water_color": "#3f76e4"
+    "foliage_color": 16229747,
+    "grass_color": 16229747,
+    "water_color": 4159204,
+    "fog_color": 15592395,
+    "sky_color": 7451391,
+    "water_fog_color": 329011,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "edenring:edenring.ambience.wind_valley",
+      "tick_delay": 6000
+    },
+    "ambient_sound": "edenring:edenring.ambience.lakeside_dessert",
+    "music": [
+      {
+        "data": {
+          "max_delay": 2400,
+          "min_delay": 600,
+          "replace_current_music": true,
+          "sound": "edenring:edenring.music.common"
+        },
+        "weight": 1
+      }
+    ]
   },
   "features": [
     [

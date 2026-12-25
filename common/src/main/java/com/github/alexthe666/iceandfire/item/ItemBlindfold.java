@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 
 import org.jetbrains.annotations.NotNull;
 import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -32,7 +32,7 @@ public class ItemBlindfold extends IafArmorItem implements IafArmorTextureItem {
     }
 
     @Override
-    public Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot) {
-        return Identifier.parse("iceandfire:textures/models/armor/blindfold_layer_1.png");
+    public ResourceLocation getArmorTexture(ItemStack stack, EquipmentSlot slot) {
+        return ResourceLocation.parse("iceandfire:textures/models/armor/blindfold_layer_1.png");
     }
 }

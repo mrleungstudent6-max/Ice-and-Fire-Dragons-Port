@@ -1,6 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
@@ -9,5 +9,5 @@ import net.minecraft.world.item.ItemStack;
  * the Fabric armor renderer directly).
  */
 public interface IafArmorTextureItem {
-    Identifier getArmorTexture(ItemStack stack, EquipmentSlot slot);
+    ResourceLocation getArmorTexture(ItemStack stack, EquipmentSlot slot);
 }

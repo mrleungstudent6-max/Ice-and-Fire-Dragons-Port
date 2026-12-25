@@ -1,5 +1,5 @@
 package com.github.alexthe666.iceandfire.client.render.tile;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 
 import com.github.alexthe666.iceandfire.client.model.ModelDeathWormGauntlet;
 import com.github.alexthe666.iceandfire.client.render.entity.RenderDeathWorm;
@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -26,11 +25,11 @@ public class RenderDeathWormGauntlet implements com.github.alexthe666.iceandfire
         RenderType texture;
 
         if (stack.getItem() == IafItemRegistry.DEATHWORM_GAUNTLET_RED.get()) {
-            texture = RenderTypes.entityCutout(RenderDeathWorm.TEXTURE_RED);
+            texture = RenderType.entityCutout(RenderDeathWorm.TEXTURE_RED);
         } else if (stack.getItem() == IafItemRegistry.DEATHWORM_GAUNTLET_WHITE.get()) {
-            texture = RenderTypes.entityCutout(RenderDeathWorm.TEXTURE_WHITE);
+            texture = RenderType.entityCutout(RenderDeathWorm.TEXTURE_WHITE);
         } else {
-            texture = RenderTypes.entityCutout(RenderDeathWorm.TEXTURE_YELLOW);
+            texture = RenderType.entityCutout(RenderDeathWorm.TEXTURE_YELLOW);
         }
         stackIn.pushPose();
         stackIn.translate(0.5F, 0.5F, 0.5F);

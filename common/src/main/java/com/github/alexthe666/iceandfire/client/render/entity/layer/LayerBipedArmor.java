@@ -2,7 +2,7 @@ package com.github.alexthe666.iceandfire.client.render.entity.layer;
 import com.github.alexthe666.iceandfire.client.render.IafBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.github.alexthe666.iceandfire.client.render.entity.IafMobRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import com.github.alexthe666.iceandfire.item.IafArmorItem;
 
 import net.minecraft.util.ARGB;
@@ -11,11 +11,10 @@ import com.github.alexthe666.iceandfire.client.model.ModelBipedBase;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -33,10 +32,10 @@ public class LayerBipedArmor<T extends LivingEntity & IAnimatedEntity,
 
     private final A modelLeggings;
     private final A modelArmor;
-    private final Identifier defaultLegArmor;
-    private final Identifier defaultArmor;
+    private final ResourceLocation defaultLegArmor;
+    private final ResourceLocation defaultArmor;
 
-    public LayerBipedArmor(RenderLayerParent<IafMobRenderState, M> mobRenderer, A modelLeggings, A modelArmor, Identifier defaultArmor, Identifier defaultLegArmor) {
+    public LayerBipedArmor(RenderLayerParent<IafMobRenderState, M> mobRenderer, A modelLeggings, A modelArmor, ResourceLocation defaultArmor, ResourceLocation defaultLegArmor) {
         super(mobRenderer);
         this.modelLeggings = modelLeggings;
         this.modelArmor = modelArmor;
@@ -94,11 +93,11 @@ public class LayerBipedArmor<T extends LivingEntity & IAnimatedEntity,
         }
     }
 
-    private void renderArmorItem(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, boolean p_241738_5_, A modelIn, float red, float green, float blue, Identifier armorResource) {
+    private void renderArmorItem(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, boolean p_241738_5_, A modelIn, float red, float green, float blue, ResourceLocation armorResource) {
         // 26.x: the glint is a render type of its own (1.21.1: ItemRenderer.getArmorFoilBuffer)
-        com.github.alexthe666.iceandfire.client.render.IafModels.render(modelIn, matrixStackIn, bufferIn.getBuffer(RenderTypes.armorCutoutNoCull(armorResource)), packedLightIn, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, red, green, blue));
+        com.github.alexthe666.iceandfire.client.render.IafModels.render(modelIn, matrixStackIn, bufferIn.getBuffer(RenderType.armorCutoutNoCull(armorResource)), packedLightIn, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(1.0F, red, green, blue));
         if (p_241738_5_) {
-            com.github.alexthe666.iceandfire.client.render.IafModels.render(modelIn, matrixStackIn, bufferIn.getBuffer(RenderTypes.armorEntityGlint()), packedLightIn, OverlayTexture.NO_OVERLAY, -1);
+            com.github.alexthe666.iceandfire.client.render.IafModels.render(modelIn, matrixStackIn, bufferIn.getBuffer(RenderType.armorEntityGlint()), packedLightIn, OverlayTexture.NO_OVERLAY, -1);
         }
     }
 
@@ -110,7 +109,7 @@ public class LayerBipedArmor<T extends LivingEntity & IAnimatedEntity,
         return slotIn == EquipmentSlot.LEGS;
     }
 
-    public Identifier getArmorResource(T entity, ItemStack stack, EquipmentSlot slot, @Nullable String type) {
+    public ResourceLocation getArmorResource(T entity, ItemStack stack, EquipmentSlot slot, @Nullable String type) {
         if (isLegSlot(slot))
             return defaultLegArmor;
         return defaultArmor;

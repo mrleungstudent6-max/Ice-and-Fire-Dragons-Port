@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -65,14 +65,14 @@ public class EdenRing implements ModInitializer {
 		UseBlockCallback.EVENT.register(WoodSet::strip);
 
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
-			Identifier id = key.identifier();
+			ResourceLocation id = key.location();
 			if (id.getNamespace().equals("minecraft") && GUIDE_BOOK_CHESTS.contains(id.getPath())) {
 				table.withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.4F)).add(LootItem.lootTableItem(EdenItems.GUIDE_BOOK)));
 			}
 		});
 	}
 
-	public static Identifier makeID(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	public static ResourceLocation makeID(String path) {
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
 	}
 }

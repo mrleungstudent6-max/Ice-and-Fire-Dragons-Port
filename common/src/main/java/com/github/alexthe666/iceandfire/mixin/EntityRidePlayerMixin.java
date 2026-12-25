@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Since 1.21.11 the server seats nothing on a vehicle whose type is not saved (players), while the clients still seat a
+ * The server seats nothing on a vehicle whose type is not saved (players), while the clients still seat a
  * baby dragon on its owner's shoulder: the dragon stayed on the ground on the server. Players eject their passengers
  * when they leave (ServerPlayer.disconnect), so the dragon is not lost with them.
  */

@@ -199,7 +199,7 @@ public final class Fuzz {
             com.github.alexthe666.iceandfire.IafConfig.dangerousWorldGenSeparationLimit = 0;
             com.github.alexthe666.iceandfire.IafConfig.dangerousWorldGenDistanceLimit = 0;
             for (var entry : level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).listElements().toList()) {
-                var id = entry.key().identifier();
+                var id = entry.key().location();
                 if (id.getNamespace().equals(IceAndFire.MODID)) {
                     int place = 2000 + 400 * at[0]++;
                     WORK.add(() -> {
@@ -217,7 +217,7 @@ public final class Fuzz {
                 }
             }
             for (var entry : level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE).listElements().toList()) {
-                var id = entry.key().identifier();
+                var id = entry.key().location();
                 if (id.getNamespace().equals(IceAndFire.MODID)) {
                     int place = 2000 + 400 * at[0]++;
                     WORK.add(() -> {

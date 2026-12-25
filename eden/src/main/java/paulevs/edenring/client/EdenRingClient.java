@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -67,11 +67,10 @@ public class EdenRingClient implements ClientModInitializer {
 		poseStack.pushPose();
 		poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
 		VoxelShape shape = state.getShape(minecraft.level, pos, CollisionContext.of(minecraft.player));
-		float width = minecraft.getWindow().getAppropriateLineWidth();
-		context.commandQueue().submitCustomGeometry(poseStack, RenderTypes.linesTranslucent(), (pose, lines) -> shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
+		context.commandQueue().submitCustomGeometry(poseStack, RenderType.lines(), (pose, lines) -> shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
 			Vector3f normal = new Vector3f((float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1)).normalize();
-			lines.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(0x80B3748E).setNormal(pose, normal).setLineWidth(width);
-			lines.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(0x80B3748E).setNormal(pose, normal).setLineWidth(width);
+			lines.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(0x80B3748E).setNormal(pose, normal);
+			lines.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(0x80B3748E).setNormal(pose, normal);
 		}));
 		poseStack.popPose();
 	}

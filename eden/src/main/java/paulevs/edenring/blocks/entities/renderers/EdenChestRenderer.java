@@ -3,20 +3,20 @@ package paulevs.edenring.blocks.entities.renderers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.object.chest.ChestModel;
+import net.minecraft.client.model.ChestModel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.ChestRenderer;
 import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -38,7 +38,7 @@ public class EdenChestRenderer extends ChestRenderer<EdenChestBlockEntity> {
 	}
 
 	private static final class State extends ChestRenderState {
-		private Identifier wood;
+		private ResourceLocation wood;
 	}
 
 	@Override
@@ -63,7 +63,7 @@ public class EdenChestRenderer extends ChestRenderer<EdenChestBlockEntity> {
 		boolean isLeft = state.type == ChestType.LEFT;
 		boolean isRight = state.type == ChestType.RIGHT;
 		Material material = Sheets.CHEST_MAPPER.apply(((State) state).wood.withSuffix(isLeft ? "_left" : isRight ? "_right" : ""));
-		collector.submitModel(isLeft ? left : isRight ? right : single, open, poseStack, material.renderType(RenderTypes::entityCutout), state.lightCoords,
+		collector.submitModel(isLeft ? left : isRight ? right : single, open, poseStack, material.renderType(RenderType::entityCutout), state.lightCoords,
 			OverlayTexture.NO_OVERLAY, -1, materials.get(material), 0, state.breakProgress);
 		poseStack.popPose();
 	}

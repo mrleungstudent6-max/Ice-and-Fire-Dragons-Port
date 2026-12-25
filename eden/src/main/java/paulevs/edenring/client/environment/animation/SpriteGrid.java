@@ -242,7 +242,7 @@ public class SpriteGrid {
 		LevelChunk levelChunk = level.getChunk(px, pz);
 		if (levelChunk.isEmpty()) return null;
 		random.setSeed(MHelper.getSeed(0, px, pz));
-		ResourceKey<Biome> biome = levelChunk.getNoiseBiome(px << 2 | 2, 32, pz << 2 | 2).unwrapKey().filter(key -> key.identifier().getNamespace().equals(EdenRing.MOD_ID)).orElse(null);
+		ResourceKey<Biome> biome = levelChunk.getNoiseBiome(px << 2 | 2, 32, pz << 2 | 2).unwrapKey().filter(key -> key.location().getNamespace().equals(EdenRing.MOD_ID)).orElse(null);
 		int count = spriteCount.getCount(biome, random);
 		return new SpriteChunk(px, pz, random, count, initializer);
 	}

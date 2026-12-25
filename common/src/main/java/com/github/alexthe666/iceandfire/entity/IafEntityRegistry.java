@@ -90,7 +90,7 @@ public class IafEntityRegistry {
     public static final RegistryEntry<EntityType<?>, EntityType<EntityGhostSword>> GHOST_SWORD = registerEntity(EntityType.Builder.<EntityGhostSword>of(EntityGhostSword::new, MobCategory.MISC).sized(0.5F, 0.5F), "ghost_sword");
 
     private static <T extends Entity> RegistryEntry<EntityType<?>, EntityType<T>> registerEntity(EntityType.Builder<T> builder, String entityName) {
-        return ENTITIES.register(entityName, () -> builder.build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.Identifier.fromNamespaceAndPath(IceAndFire.MODID, entityName))));
+        return ENTITIES.register(entityName, () -> builder.build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, entityName))));
     }
 
     /** The attributes of the mobs (NeoForge: EntityAttributeCreationEvent, Fabric: FabricDefaultAttributeRegistry) */

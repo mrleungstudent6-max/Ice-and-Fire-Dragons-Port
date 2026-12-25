@@ -2,7 +2,7 @@ package paulevs.edenring.paintings;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import paulevs.edenring.EdenRing;
 
 import java.util.Collection;
@@ -11,7 +11,7 @@ import java.util.Map;
 
 /** All of them take the colour of the grass around */
 public class EdenPaintings {
-	private static final Map<Identifier, PaintingInfo> PAINTING_BY_ID = Maps.newHashMap();
+	private static final Map<ResourceLocation, PaintingInfo> PAINTING_BY_ID = Maps.newHashMap();
 	private static final List<PaintingInfo> PAINTINGS_LIST = Lists.newArrayList();
 	
 	public static void init() {
@@ -28,14 +28,14 @@ public class EdenPaintings {
 	}
 	
 	private static void register(String name, int width, int height) {
-		Identifier id = EdenRing.makeID(name);
-		Identifier tex = EdenRing.makeID("textures/painting/" + name + ".png");
+		ResourceLocation id = EdenRing.makeID(name);
+		ResourceLocation tex = EdenRing.makeID("textures/painting/" + name + ".png");
 		PaintingInfo info = new PaintingInfo(PAINTINGS_LIST.size(), id, tex, width, height);
 		PAINTING_BY_ID.put(id, info);
 		PAINTINGS_LIST.add(info);
 	}
 	
-	public static PaintingInfo getPainting(Identifier id) {
+	public static PaintingInfo getPainting(ResourceLocation id) {
 		return PAINTING_BY_ID.get(id);
 	}
 	

@@ -1,6 +1,6 @@
 package com.github.alexthe666.iceandfire.client.render.entity.layer;
 
-import net.minecraft.client.renderer.rendertype.RenderTypes;import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.RenderType;import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.github.alexthe666.iceandfire.client.render.entity.IafMobRenderState;
 
 import dev.vladeezyy.rampart.client.model.AdvancedEntityModel;
@@ -8,17 +8,17 @@ import com.github.alexthe666.iceandfire.entity.EntitySeaSerpent;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class LayerSeaSerpentAncient extends IafEntityLayer<EntitySeaSerpent, IafMobRenderState, AdvancedEntityModel<EntitySeaSerpent>> {
 
-    private static final Identifier TEXTURE = Identifier.parse("iceandfire:textures/models/seaserpent/ancient_overlay.png");
-    private static final Identifier TEXTURE_BLINK = Identifier.parse("iceandfire:textures/models/seaserpent/ancient_overlay_blink.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.parse("iceandfire:textures/models/seaserpent/ancient_overlay.png");
+    private static final ResourceLocation TEXTURE_BLINK = ResourceLocation.parse("iceandfire:textures/models/seaserpent/ancient_overlay_blink.png");
 
     public LayerSeaSerpentAncient(MobRenderer renderer) {
         super(renderer);
@@ -28,7 +28,7 @@ public class LayerSeaSerpentAncient extends IafEntityLayer<EntitySeaSerpent, Iaf
     protected void submit(PoseStack matrixStackIn, SubmitNodeCollector iafCollector, int packedLightIn, IafMobRenderState iafState, EntitySeaSerpent serpent) {
         float limbSwing = iafState.pose.limbSwing, limbSwingAmount = iafState.pose.limbSwingAmount, partialTicks = iafState.partialTick, ageInTicks = iafState.ageInTicks, netHeadYaw = iafState.pose.netHeadYaw, headPitch = iafState.pose.headPitch;
         if (serpent.isAncient()) {
-            RenderType tex = RenderTypes.entityTranslucent(serpent.isBlinking() ? TEXTURE_BLINK : TEXTURE, false);
+            RenderType tex = RenderType.entityTranslucent(serpent.isBlinking() ? TEXTURE_BLINK : TEXTURE, false);
             submitParent(matrixStackIn, iafCollector, iafState, tex, packedLightIn, OverlayTexture.NO_OVERLAY, -1, 1);
 
         }

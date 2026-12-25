@@ -16,14 +16,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ChunkPos;
@@ -155,14 +155,14 @@ public class SelfTest {
         check("blocks registered", blocks > 120, blocks);
         check("entity types registered", entities > 50, entities);
 
-        long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.id().identifier().getNamespace().equals(IceAndFire.MODID)).count();
+        long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.id().location().getNamespace().equals(IceAndFire.MODID)).count();
         check("recipes loaded", recipes > 300, recipes);
         long forge = server.getRecipeManager().getRecipes().stream().filter(r -> r.value().getType() == IafRecipeRegistry.DRAGON_FORGE_TYPE.get()).count();
         check("dragon forge recipes", forge >= 3, forge);
 
         int loot = 0;
         int empty = 0;
-        for (Identifier id : server.reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(ResourceKey::identifier).toList()) {
+        for (ResourceLocation id : server.reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(ResourceKey::location).toList()) {
             if (id.getNamespace().equals(IceAndFire.MODID)) {
                 loot++;
                 if (server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id)) == LootTable.EMPTY) {
@@ -189,7 +189,7 @@ public class SelfTest {
         int spawned = 0;
         List<String> failed = new ArrayList<>();
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (!id.getNamespace().equals(IceAndFire.MODID) || id.getPath().contains("multipart") || id.getPath().equals("chain_tie")) {
                 continue;
             }
@@ -366,7 +366,7 @@ public class SelfTest {
         var worm = IafEntityRegistry.DEATH_WORM.get().create(level, EntitySpawnReason.COMMAND);
         worm.snapTo(center.getX() + 0.5, center.getY() + 5, center.getZ() + 0.5, 0, 0);
         // from the registry: the vanilla constants are EntityType.PIG on 26.1 and EntityTypes.PIG from 26.2
-        var pig = (net.minecraft.world.entity.LivingEntity) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("pig")).create(level, EntitySpawnReason.COMMAND);
+        var pig = (net.minecraft.world.entity.LivingEntity) BuiltInRegistries.ENTITY_TYPE.getValue(ResourceLocation.withDefaultNamespace("pig")).create(level, EntitySpawnReason.COMMAND);
         pig.snapTo(center.getX() + 2.0, center.getY(), center.getZ() + 0.5, 0, 0);
         level.addFreshEntity(pig);
         try {
@@ -704,7 +704,7 @@ public class SelfTest {
 
     private static Entity vanilla(ServerLevel level, String id) {
         // 26.2+ moved the vanilla entity type constants: through the registry on every version
-        return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(id)).create(level, EntitySpawnReason.COMMAND);
+        return BuiltInRegistries.ENTITY_TYPE.getValue(ResourceLocation.withDefaultNamespace(id)).create(level, EntitySpawnReason.COMMAND);
     }
 
     /**
@@ -1734,14 +1734,14 @@ public class SelfTest {
         var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         CommandSourceStack source = server.createCommandSourceStack().withSuppressedOutput();
         for (String name : List.of("gorgon_temple", "graveyard", "mausoleum")) {
-            var holder = registry.getOrThrow(ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(IceAndFire.MODID, name)));
+            var holder = registry.getOrThrow(ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, name)));
             var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder), new BlockPos(0, 64, 0), 150, false);
             if (found == null) {
                 check("structure " + name + " located", false, "none within 150 chunks");
                 continue;
             }
             BlockPos pos = found.getFirst();
-            String biome = level.getBiome(pos.atY(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ()))).unwrapKey().map(k -> k.identifier().toString()).orElse("?");
+            String biome = level.getBiome(pos.atY(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ()))).unwrapKey().map(k -> k.location().toString()).orElse("?");
             check("structure " + name + " located", true, pos + " in " + biome);
         }
     }

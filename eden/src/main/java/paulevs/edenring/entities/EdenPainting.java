@@ -5,7 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
@@ -14,12 +14,12 @@ import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import paulevs.edenring.paintings.EdenPaintings;
 import paulevs.edenring.paintings.PaintingInfo;
 import paulevs.edenring.registries.EdenEntities;
@@ -118,7 +118,7 @@ public class EdenPainting extends HangingEntity {
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
-		Identifier id = Identifier.tryParse(input.getStringOr("PaintingInfo", ""));
+		ResourceLocation id = ResourceLocation.tryParse(input.getStringOr("PaintingInfo", ""));
 		PaintingInfo info = id == null ? null : EdenPaintings.getPainting(id);
 		if (info != null) getEntityData().set(DATA_RAW_ID, info.getRawID());
 		setDirection(Direction.from2DDataValue(input.getIntOr("Facing", 0)));
@@ -126,7 +126,7 @@ public class EdenPainting extends HangingEntity {
 
 	@Override
 	public void dropItem(ServerLevel level, @Nullable Entity causedBy) {
-		if (!level.getGameRules().get(GameRules.ENTITY_DROPS)) return;
+		if (!level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) return;
 		playSound(SoundEvents.PAINTING_BREAK, 1.0F, 1.0F);
 		if (causedBy instanceof Player player && player.hasInfiniteMaterials()) return;
 		spawnAtLocation(level, EdenItems.LIMPHIUM_PAINTING);
