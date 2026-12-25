@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bookshelf",
+  "key": {
+    "#": "edenring:brain_tree_planks",
+    "P": "minecraft:book"
+  },
+  "pattern": [
+    "###",
+    "PPP",
+    "###"
+  ],
+  "result": {
+    "id": "edenring:brain_tree_bookshelf"
+  }
+}

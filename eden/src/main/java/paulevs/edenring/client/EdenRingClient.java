@@ -1,0 +1,74 @@
+package paulevs.edenring.client;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import com.mojang.blaze3d.vertex.PoseStack;
+import paulevs.edenring.ModParts;
+import paulevs.edenring.client.environment.renderers.EdenSprites;
+import paulevs.edenring.gui.GuideBookScreen;
+import paulevs.edenring.items.BalloonMushroomBlockItem;
+import paulevs.edenring.items.GuideBookItem;
+import paulevs.edenring.registries.EdenBlockEntitiesRenderers;
+import paulevs.edenring.registries.EdenBlocks;
+import paulevs.edenring.registries.EdenEntitiesRenderers;
+import paulevs.edenring.registries.EdenParticleFactories;
+
+import java.util.List;
+
+public class EdenRingClient implements ClientModInitializer {
+	public static EdenClientConfig CLIENT_CONFIG;
+
+	@Override
+	public void onInitializeClient() {
+		if (!ModParts.EDEN_RING) return;
+		CLIENT_CONFIG = new EdenClientConfig();
+		EdenBlockEntitiesRenderers.init();
+		EdenEntitiesRenderers.init();
+		EdenParticleFactories.register();
+		EdenSprites.init();
+		GuideBookItem.screenOpener = () -> Minecraft.getInstance().gui.setScreen(new GuideBookScreen());
+		LevelRenderEvents.COLLECT_SUBMITS.register(EdenRingClient::submitBalloonOutline);
+		tint(EdenTints.GRASS,
+			EdenBlocks.EDEN_GRASS_BLOCK, EdenBlocks.PARIGNUM, EdenBlocks.GOLDEN_GRASS, EdenBlocks.COPPER_GRASS, EdenBlocks.IRON_GRASS, EdenBlocks.GOLD_GRASS,
+			EdenBlocks.TALL_COPPER_GRASS, EdenBlocks.TALL_IRON_GRASS, EdenBlocks.TALL_GOLD_GRASS, EdenBlocks.LONLIX, EdenBlocks.VIOLUM,
+			EdenBlocks.LIMPHIUM_SAPLING, EdenBlocks.LIMPHIUM, EdenBlocks.ALAESPES, EdenBlocks.EDEN_VINE);
+		tint(EdenTints.MOSS, EdenBlocks.EDEN_MOSS);
+		tint(EdenTints.VOLVOX, EdenBlocks.VOLVOX_BLOCK);
+	}
+
+	/** The same colour for every tint index, as in the original */
+	private static void tint(net.minecraft.client.color.block.BlockTintSource source, Block... blocks) {
+		BlockColorRegistry.register(List.of(source, source, source, source), blocks);
+	}
+
+	/** Shows where a balloon mushroom, which can be placed in the air, would go */
+	private static void submitBalloonOutline(LevelRenderContext context) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level == null || minecraft.player == null || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.ENTITY) return;
+		if (!(minecraft.player.getMainHandItem().getItem() instanceof BalloonMushroomBlockItem)) return;
+		BlockPos pos = hit.getBlockPos();
+		if (!minecraft.level.getBlockState(pos).canBeReplaced()) return;
+		BlockState state = EdenBlocks.BALLOON_MUSHROOM_BLOCK.defaultBlockState();
+		Vec3 camera = context.levelState().cameraRenderState.pos;
+		PoseStack poseStack = context.poseStack();
+		poseStack.pushPose();
+		poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
+		context.submitNodeCollector().submitShapeOutline(
+			poseStack, state.getShape(minecraft.level, pos, CollisionContext.of(minecraft.player)),
+			RenderTypes.linesTranslucent(),
+			0x80B3748E, context.gameRenderer().gameRenderState().windowRenderState.appropriateLineWidth, true
+		);
+		poseStack.popPose();
+	}
+}

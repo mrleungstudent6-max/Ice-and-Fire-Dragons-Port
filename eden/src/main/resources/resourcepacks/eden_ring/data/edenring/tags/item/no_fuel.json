@@ -1,0 +1,24 @@
+{
+  "values": [
+    "edenring:auritis_gate",
+    "edenring:auritis_hanging_sign",
+    "edenring:auritis_sign",
+    "edenring:auritis_slab",
+    "edenring:auritis_stairs",
+    "edenring:balloon_mushroom_gate",
+    "edenring:balloon_mushroom_hanging_sign",
+    "edenring:balloon_mushroom_sign",
+    "edenring:balloon_mushroom_slab",
+    "edenring:balloon_mushroom_stairs",
+    "edenring:pulse_tree_gate",
+    "edenring:pulse_tree_hanging_sign",
+    "edenring:pulse_tree_sign",
+    "edenring:pulse_tree_slab",
+    "edenring:pulse_tree_stairs",
+    "edenring:brain_tree_gate",
+    "edenring:brain_tree_hanging_sign",
+    "edenring:brain_tree_sign",
+    "edenring:brain_tree_slab",
+    "edenring:brain_tree_stairs"
+  ]
+}

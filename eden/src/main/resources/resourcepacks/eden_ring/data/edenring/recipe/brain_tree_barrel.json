@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "barrel",
+  "key": {
+    "#": "edenring:brain_tree_planks",
+    "S": "edenring:brain_tree_slab"
+  },
+  "pattern": [
+    "#S#",
+    "# #",
+    "#S#"
+  ],
+  "result": {
+    "id": "edenring:brain_tree_barrel"
+  }
+}

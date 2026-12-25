@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "edenring:block/tall_mycotic_grass_bottom"
+  }
+}

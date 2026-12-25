@@ -1,0 +1,7 @@
+{
+  "parent": "edenring:block/shape/bar_stool",
+  "textures": {
+    "texture": "edenring:block/brain_tree_planks",
+    "cloth": "minecraft:block/black_wool"
+  }
+}

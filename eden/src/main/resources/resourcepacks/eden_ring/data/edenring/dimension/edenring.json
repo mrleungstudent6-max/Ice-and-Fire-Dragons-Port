@@ -1,0 +1,10 @@
+{
+  "type": "edenring:edenring",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "edenring:edenring",
+    "biome_source": {
+      "type": "edenring:biome_source"
+    }
+  }
+}

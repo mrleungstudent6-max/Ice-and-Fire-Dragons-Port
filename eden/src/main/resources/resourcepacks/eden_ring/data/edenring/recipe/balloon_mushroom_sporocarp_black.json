@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "eden_balloon_mushroom_sporocarp",
+  "key": {
+    "#": [
+      "edenring:balloon_mushroom_sporocarp_white",
+      "edenring:balloon_mushroom_sporocarp_orange",
+      "edenring:balloon_mushroom_sporocarp_magenta",
+      "edenring:balloon_mushroom_sporocarp_light_blue",
+      "edenring:balloon_mushroom_sporocarp_yellow",
+      "edenring:balloon_mushroom_sporocarp_lime",
+      "edenring:balloon_mushroom_sporocarp_pink",
+      "edenring:balloon_mushroom_sporocarp_gray",
+      "edenring:balloon_mushroom_sporocarp_light_gray",
+      "edenring:balloon_mushroom_sporocarp_cyan",
+      "edenring:balloon_mushroom_sporocarp_purple",
+      "edenring:balloon_mushroom_sporocarp_blue",
+      "edenring:balloon_mushroom_sporocarp_brown",
+      "edenring:balloon_mushroom_sporocarp_green",
+      "edenring:balloon_mushroom_sporocarp_red",
+      "edenring:balloon_mushroom_sporocarp_black"
+    ],
+    "D": "minecraft:black_dye"
+  },
+  "pattern": [
+    "###",
+    "#D#",
+    "###"
+  ],
+  "result": {
+    "count": 8,
+    "id": "edenring:balloon_mushroom_sporocarp_black"
+  }
+}
