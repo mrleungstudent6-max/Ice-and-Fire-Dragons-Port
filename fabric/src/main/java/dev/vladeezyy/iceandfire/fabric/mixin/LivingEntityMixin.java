@@ -48,8 +48,8 @@ public abstract class LivingEntityMixin {
     }
 
     // NeoForge counts a hit by any tamed animal as one of its owner, for the experience and the loot; the game only does for wolves
-    @Inject(method = "resolvePlayerResponsibleForDamage", at = @At("HEAD"))
-    private void iceandfire$hurtByTamed(DamageSource source, CallbackInfoReturnable<Player> cir) {
+    @Inject(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/DamageSource;getEntity()Lnet/minecraft/world/entity/Entity;", ordinal = 0))
+    private void iceandfire$hurtByTamed(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         if (source.getEntity() instanceof TamableAnimal animal && animal.isTame()) {
             this.lastHurtByPlayerTime = 100;
             this.lastHurtByPlayer = animal.getOwner() instanceof Player owner ? owner : null;

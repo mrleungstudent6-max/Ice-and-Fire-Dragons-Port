@@ -14,17 +14,12 @@
       "sound": "edenring:edenring.ambience.wind_valley",
       "tick_delay": 6000
     },
-    "music": [
-      {
-        "data": {
-          "max_delay": 2400,
-          "min_delay": 600,
-          "replace_current_music": true,
-          "sound": "edenring:edenring.music.common"
-        },
-        "weight": 1
-      }
-    ]
+    "music": {
+      "max_delay": 2400,
+      "min_delay": 600,
+      "replace_current_music": true,
+      "sound": "edenring:edenring.music.common"
+    }
   },
   "features": [
     [
