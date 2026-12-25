@@ -110,6 +110,7 @@ public final class IceAndFireFabric implements ModInitializer {
     }
 
     private static void registerServerLifecycle() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(RiderChunks::tick);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             ServerLifecycleHooks.setCurrentServer(server);
             MinecraftForge.EVENT_BUS.post(new ServerAboutToStartEvent(server));
