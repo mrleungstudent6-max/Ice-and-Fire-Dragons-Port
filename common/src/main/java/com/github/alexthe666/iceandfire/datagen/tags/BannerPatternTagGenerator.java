@@ -36,6 +36,6 @@ public final class BannerPatternTagGenerator {
     public static final TagKey<BannerPattern> DREAD_BANNER_PATTERN = create("pattern_item/dread");
 
     private static TagKey<BannerPattern> create(String name) {
-        return TagKey.create(Registries.BANNER_PATTERN, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, name));
+        return TagKey.create(Registries.BANNER_PATTERN, new ResourceLocation(IceAndFire.MODID, name));
     }
 }

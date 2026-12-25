@@ -113,7 +113,7 @@ public class EntityStymphalianBird extends Monster implements IAnimatedEntity, E
     }
 
     @Override
-    protected int getBaseExperienceReward() {
+    public int getExperienceReward() {
         return 10;
     }
 

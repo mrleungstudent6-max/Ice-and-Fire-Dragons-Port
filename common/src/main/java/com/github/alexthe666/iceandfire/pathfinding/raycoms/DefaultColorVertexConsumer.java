@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Gives every vertex the same color. 1.21 removed BufferBuilder#defaultColor, which the debug renderer relied on.
+ * Gives every vertex the same color. Used by the debug renderer.
  */
 public class DefaultColorVertexConsumer implements VertexConsumer {
     private final VertexConsumer delegate;
@@ -22,37 +22,50 @@ public class DefaultColorVertexConsumer implements VertexConsumer {
     }
 
     @Override
-    public @NotNull VertexConsumer addVertex(float x, float y, float z) {
-        delegate.addVertex(x, y, z).setColor(red, green, blue, alpha);
+    public @NotNull VertexConsumer vertex(double x, double y, double z) {
+        delegate.vertex(x, y, z).color(red, green, blue, alpha);
         return this;
     }
 
     @Override
-    public @NotNull VertexConsumer setColor(int red, int green, int blue, int alpha) {
+    public @NotNull VertexConsumer color(int red, int green, int blue, int alpha) {
         return this;
     }
 
     @Override
-    public @NotNull VertexConsumer setUv(float u, float v) {
-        delegate.setUv(u, v);
+    public @NotNull VertexConsumer uv(float u, float v) {
+        delegate.uv(u, v);
         return this;
     }
 
     @Override
-    public @NotNull VertexConsumer setUv1(int u, int v) {
-        delegate.setUv1(u, v);
+    public @NotNull VertexConsumer overlayCoords(int u, int v) {
+        delegate.overlayCoords(u, v);
         return this;
     }
 
     @Override
-    public @NotNull VertexConsumer setUv2(int u, int v) {
-        delegate.setUv2(u, v);
+    public @NotNull VertexConsumer uv2(int u, int v) {
+        delegate.uv2(u, v);
         return this;
     }
 
     @Override
-    public @NotNull VertexConsumer setNormal(float normalX, float normalY, float normalZ) {
-        delegate.setNormal(normalX, normalY, normalZ);
+    public @NotNull VertexConsumer normal(float normalX, float normalY, float normalZ) {
+        delegate.normal(normalX, normalY, normalZ);
         return this;
+    }
+
+    @Override
+    public void endVertex() {
+        delegate.endVertex();
+    }
+
+    @Override
+    public void defaultColor(int red, int green, int blue, int alpha) {
+    }
+
+    @Override
+    public void unsetDefaultColor() {
     }
 }

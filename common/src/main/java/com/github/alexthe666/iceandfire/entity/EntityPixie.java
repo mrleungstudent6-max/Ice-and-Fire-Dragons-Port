@@ -133,7 +133,7 @@ public class EntityPixie extends TamableAnimal {
     }
 
     @Override
-    protected int getBaseExperienceReward() {
+    public int getExperienceReward() {
         return 3;
     }
 

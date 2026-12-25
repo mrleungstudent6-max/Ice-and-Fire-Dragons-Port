@@ -47,9 +47,9 @@ public class IafClientSetup {
     public static TabulaModel SEA_SERPENT_BASE_MODEL;
     public static TabulaModel LIGHTNING_DRAGON_BASE_MODEL;
     private static ShaderInstance rendertypeDreadPortalShader;
-    public static final ResourceLocation GHOST_CHEST_LOCATION = ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "models/ghost/ghost_chest");
-    public static final ResourceLocation GHOST_CHEST_LEFT_LOCATION = ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "models/ghost/ghost_chest_left");
-    public static final ResourceLocation GHOST_CHEST_RIGHT_LOCATION = ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "models/ghost/ghost_chest_right");
+    public static final ResourceLocation GHOST_CHEST_LOCATION = new ResourceLocation(IceAndFire.MODID, "models/ghost/ghost_chest");
+    public static final ResourceLocation GHOST_CHEST_LEFT_LOCATION = new ResourceLocation(IceAndFire.MODID, "models/ghost/ghost_chest_left");
+    public static final ResourceLocation GHOST_CHEST_RIGHT_LOCATION = new ResourceLocation(IceAndFire.MODID, "models/ghost/ghost_chest_right");
 
 
     public static void clientInit() {
@@ -125,7 +125,7 @@ public class IafClientSetup {
     }
 
     /** The dread portal shader; the loader loads it (NeoForge: RegisterShadersEvent, Fabric: CoreShaderRegistrationCallback) */
-    public static final ResourceLocation DREAD_PORTAL_SHADER = ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "rendertype_dread_portal");
+    public static final ResourceLocation DREAD_PORTAL_SHADER = new ResourceLocation(IceAndFire.MODID, "rendertype_dread_portal");
 
     public static void setRendertypeDreadPortalShader(ShaderInstance shader) {
         rendertypeDreadPortalShader = shader;
@@ -192,31 +192,31 @@ public class IafClientSetup {
         dev.vladeezyy.iceandfire.platform.ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.DREAD_SPAWNER.get(), RenderType.cutout());
         dev.vladeezyy.iceandfire.platform.ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.DREAD_TORCH_WALL.get(), RenderType.cutout());
         dev.vladeezyy.iceandfire.platform.ClientPlatform.INSTANCE.setRenderLayer(IafBlockRegistry.BURNT_TORCH_WALL.get(), RenderType.cutout());
-        ItemPropertyFunction pulling = ItemProperties.getProperty(new ItemStack(Items.BOW), ResourceLocation.parse("pulling"));
+        ItemPropertyFunction pulling = ItemProperties.getProperty(new ItemStack(Items.BOW), new ResourceLocation("pulling"));
         ItemPropertyFunction pull = (stack, worldIn, entity, p) -> {
             if (entity == null) {
                 return 0.0F;
             } else {
                 ItemDragonBow item = ((ItemDragonBow) stack.getItem());
-                return entity.getUseItem() != stack ? 0.0F : (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / 20.0F;
+                return entity.getUseItem() != stack ? 0.0F : (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F;
             }
         };
 
-            ItemProperties.register(IafItemRegistry.DRAGON_BOW.get().asItem(), ResourceLocation.parse("pulling"), (ClampedItemPropertyFunction) pulling::call);
-            ItemProperties.register(IafItemRegistry.DRAGON_BOW.get().asItem(), ResourceLocation.parse("pull"), (ClampedItemPropertyFunction) pull::call);
-            ItemProperties.register(IafItemRegistry.DRAGON_HORN.get(), ResourceLocation.parse("iceorfire"), (stack, level, entity, p) -> {
+            ItemProperties.register(IafItemRegistry.DRAGON_BOW.get().asItem(), new ResourceLocation("pulling"), (ClampedItemPropertyFunction) pulling::call);
+            ItemProperties.register(IafItemRegistry.DRAGON_BOW.get().asItem(), new ResourceLocation("pull"), (ClampedItemPropertyFunction) pull::call);
+            ItemProperties.register(IafItemRegistry.DRAGON_HORN.get(), new ResourceLocation("iceorfire"), (stack, level, entity, p) -> {
                 return ItemDragonHorn.getDragonType(stack) * 0.25F;
             });
-            ItemProperties.register(IafItemRegistry.SUMMONING_CRYSTAL_FIRE.get(), ResourceLocation.parse("has_dragon"), (stack, level, entity, p) -> {
+            ItemProperties.register(IafItemRegistry.SUMMONING_CRYSTAL_FIRE.get(), new ResourceLocation("has_dragon"), (stack, level, entity, p) -> {
                 return ItemSummoningCrystal.hasDragon(stack) ? 1.0F : 0.0F;
             });
-            ItemProperties.register(IafItemRegistry.SUMMONING_CRYSTAL_ICE.get(), ResourceLocation.parse("has_dragon"), (stack, level, entity, p) -> {
+            ItemProperties.register(IafItemRegistry.SUMMONING_CRYSTAL_ICE.get(), new ResourceLocation("has_dragon"), (stack, level, entity, p) -> {
                 return ItemSummoningCrystal.hasDragon(stack) ? 1.0F : 0.0F;
             });
-            ItemProperties.register(IafItemRegistry.SUMMONING_CRYSTAL_LIGHTNING.get(), ResourceLocation.parse("has_dragon"), (stack, level, entity, p) -> {
+            ItemProperties.register(IafItemRegistry.SUMMONING_CRYSTAL_LIGHTNING.get(), new ResourceLocation("has_dragon"), (stack, level, entity, p) -> {
                 return ItemSummoningCrystal.hasDragon(stack) ? 1.0F : 0.0F;
             });
-            ItemProperties.register(IafItemRegistry.TIDE_TRIDENT.get(), ResourceLocation.parse("throwing"), (stack, level, entity, p) -> {
+            ItemProperties.register(IafItemRegistry.TIDE_TRIDENT.get(), new ResourceLocation("throwing"), (stack, level, entity, p) -> {
                 return entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F;
             });
         });

@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageSwingArm implements CustomPacketPayload {
-    public static final Type<MessageSwingArm> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "swing_arm"));
+    public static final Type<MessageSwingArm> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "swing_arm"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageSwingArm> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageSwingArm::read);
 
     @Override

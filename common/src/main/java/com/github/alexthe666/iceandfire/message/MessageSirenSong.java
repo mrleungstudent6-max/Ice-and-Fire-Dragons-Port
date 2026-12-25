@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageSirenSong implements CustomPacketPayload {
-    public static final Type<MessageSirenSong> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "siren_song"));
+    public static final Type<MessageSirenSong> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "siren_song"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageSirenSong> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageSirenSong::read);
 
     @Override

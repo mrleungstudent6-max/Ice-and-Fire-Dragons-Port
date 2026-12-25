@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 
 public class MessageUpdatePixieHouseModel implements CustomPacketPayload {
-    public static final Type<MessageUpdatePixieHouseModel> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "update_pixie_house_model"));
+    public static final Type<MessageUpdatePixieHouseModel> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "update_pixie_house_model"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageUpdatePixieHouseModel> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageUpdatePixieHouseModel::read);
 
     @Override

@@ -50,6 +50,6 @@ public class EdenPortalBlockEntityRenderer implements BlockEntityRenderer<EdenPo
 	}
 
 	private static void vertex(VertexConsumer consumer, Matrix4f matrix, float[] corner, float y, float u, float v, int color) {
-		consumer.addVertex(matrix, corner[0], y, corner[1]).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0.0F, 1.0F, 0.0F);
+		consumer.vertex(matrix, corner[0], y, corner[1]).color(color).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(0.0F, 1.0F, 0.0F).endVertex();
 	}
 }

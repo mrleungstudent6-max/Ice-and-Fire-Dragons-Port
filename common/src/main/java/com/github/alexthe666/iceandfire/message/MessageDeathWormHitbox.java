@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageDeathWormHitbox implements CustomPacketPayload {
-    public static final Type<MessageDeathWormHitbox> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "death_worm_hitbox"));
+    public static final Type<MessageDeathWormHitbox> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "death_worm_hitbox"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageDeathWormHitbox> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageDeathWormHitbox::read);
 
     @Override

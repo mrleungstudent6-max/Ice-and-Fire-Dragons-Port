@@ -37,7 +37,7 @@ public class ItemDeathwormGauntlet extends Item {
 
 
     @Override
-    public int getUseDuration(@NotNull ItemStack stack, @NotNull LivingEntity entity) {
+    public int getUseDuration(@NotNull ItemStack stack) {
         return 1;
     }
 

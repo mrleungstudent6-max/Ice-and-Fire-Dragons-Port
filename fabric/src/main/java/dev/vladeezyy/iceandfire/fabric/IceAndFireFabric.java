@@ -111,7 +111,7 @@ public final class IceAndFireFabric implements ModInitializer {
         });
         // saved data taken on the server thread before the level generates (the worldgen threads read IafSavedData's cache);
         // in a phase before the default one, as another listener may already generate chunks
-        net.minecraft.resources.ResourceLocation savedDataPhase = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "saved_data");
+        net.minecraft.resources.ResourceLocation savedDataPhase = new net.minecraft.resources.ResourceLocation(IceAndFire.MODID, "saved_data");
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.LOAD.addPhaseOrdering(savedDataPhase, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.LOAD.register(savedDataPhase, (server, level) -> com.github.alexthe666.iceandfire.world.IafSavedData.onLevelLoad(level));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.UNLOAD.register((server, level) -> com.github.alexthe666.iceandfire.world.IafSavedData.onLevelUnload(level));
@@ -159,12 +159,12 @@ public final class IceAndFireFabric implements ModInitializer {
         HolderOwner<PlacedFeature> owner = new HolderOwner<>() {
         };
         for (String id : FabricFeatures.IDS) {
-            features.put(id, Holder.Reference.createStandAlone(owner, ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.parse(id))));
+            features.put(id, Holder.Reference.createStandAlone(owner, ResourceKey.create(Registries.PLACED_FEATURE, new ResourceLocation(id))));
         }
-        BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "iaf_features")).add(ModificationPhase.ADDITIONS, BiomeSelectors.all(),
+        BiomeModifications.create(new ResourceLocation(IceAndFire.MODID, "iaf_features")).add(ModificationPhase.ADDITIONS, BiomeSelectors.all(),
             (selection, context) -> IafWorldRegistry.addFeatures(selection.getBiomeRegistryEntry(), features,
                 (step, feature) -> context.getGenerationSettings().addFeature(step, feature.unwrapKey().orElseThrow())));
-        BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "iaf_mob_spawns")).add(ModificationPhase.ADDITIONS, BiomeSelectors.all(),
+        BiomeModifications.create(new ResourceLocation(IceAndFire.MODID, "iaf_mob_spawns")).add(ModificationPhase.ADDITIONS, BiomeSelectors.all(),
             (selection, context) -> IafEntityRegistry.addSpawners(selection.getBiomeRegistryEntry(),
                 (category, spawner) -> context.getSpawnSettings().addSpawn(category, spawner)));
     }
@@ -222,10 +222,10 @@ public final class IceAndFireFabric implements ModInitializer {
             }
             return IafBus.post(new dev.vladeezyy.iceandfire.bus.AttackEntityEvent(player, entity)) ? InteractionResult.FAIL : InteractionResult.PASS;
         });
-        // NeoForge's supportsEnchantment / isPrimaryItemFor: the tide trident takes Piercing
+        // NeoForge's canApplyAtEnchantingTable: the tide trident takes Piercing
         net.fabricmc.fabric.api.item.v1.EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, stack, context) -> {
             if (stack.getItem() instanceof com.github.alexthe666.iceandfire.item.ItemTideTrident trident) {
-                boolean allowed = context == net.fabricmc.fabric.api.item.v1.EnchantingContext.PRIMARY ? trident.isPrimaryItemFor(stack, enchantment) : trident.supportsEnchantment(stack, enchantment);
+                boolean allowed = trident.canApplyAtEnchantingTable(stack, enchantment);
                 if (allowed) {
                     return net.fabricmc.fabric.api.util.TriState.TRUE;
                 }

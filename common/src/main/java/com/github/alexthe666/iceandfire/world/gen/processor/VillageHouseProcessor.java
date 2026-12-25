@@ -22,7 +22,7 @@ import javax.annotation.Nullable;
 
 public class VillageHouseProcessor extends StructureProcessor {
 
-    public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "chest/village_scribe"));
+    public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "chest/village_scribe"));
     public static final VillageHouseProcessor INSTANCE = new VillageHouseProcessor();
     public static final MapCodec<VillageHouseProcessor> CODEC = MapCodec.unit(() -> INSTANCE);
 

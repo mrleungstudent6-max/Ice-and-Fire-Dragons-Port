@@ -309,7 +309,7 @@ public class ModeBench {
     }
 
     private static EntityType<?> vanilla(String name) {
-        return BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.withDefaultNamespace(name));
+        return BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(name));
     }
 
     private static EntityDragonBase dragon(ServerLevel level, EntityType<?> type, BlockPos pos, int days) {

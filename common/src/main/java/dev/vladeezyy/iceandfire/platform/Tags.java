@@ -18,7 +18,7 @@ public final class Tags {
         public static final TagKey<Block> STONES = tag("stones");
 
         private static TagKey<Block> tag(String name) {
-            return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", name));
+            return TagKey.create(Registries.BLOCK, new ResourceLocation("c", name));
         }
     }
 
@@ -27,7 +27,7 @@ public final class Tags {
         public static final TagKey<Item> STRINGS = tag("strings");
 
         private static TagKey<Item> tag(String name) {
-            return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", name));
+            return TagKey.create(Registries.ITEM, new ResourceLocation("c", name));
         }
     }
 
@@ -63,7 +63,7 @@ public final class Tags {
         public static final TagKey<Biome> IS_WET_OVERWORLD = tag("is_wet/overworld");
 
         private static TagKey<Biome> tag(String name) {
-            return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("c", name));
+            return TagKey.create(Registries.BIOME, new ResourceLocation("c", name));
         }
     }
 }

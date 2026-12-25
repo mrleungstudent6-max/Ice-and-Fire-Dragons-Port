@@ -38,16 +38,16 @@ public class ItemModArmor extends ArmorItem implements IafArmorTextureItem {
     @Nullable
     public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
         if (this.material == IafItemRegistry.MYRMEX_DESERT_ARMOR_MATERIAL.holder()) {
-            return ResourceLocation.parse("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "myrmex_desert_layer_2" : "myrmex_desert_layer_1") + ".png");
+            return new ResourceLocation("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "myrmex_desert_layer_2" : "myrmex_desert_layer_1") + ".png");
         }
         if (this.material == IafItemRegistry.MYRMEX_JUNGLE_ARMOR_MATERIAL.holder()) {
-            return ResourceLocation.parse("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "myrmex_jungle_layer_2" : "myrmex_jungle_layer_1") + ".png");
+            return new ResourceLocation("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "myrmex_jungle_layer_2" : "myrmex_jungle_layer_1") + ".png");
         }
         if (this.material == IafItemRegistry.SHEEP_ARMOR_MATERIAL.holder()) {
-            return ResourceLocation.parse("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "sheep_disguise_layer_2" : "sheep_disguise_layer_1") + ".png");
+            return new ResourceLocation("iceandfire:textures/models/armor/" + (slot == EquipmentSlot.LEGS ? "sheep_disguise_layer_2" : "sheep_disguise_layer_1") + ".png");
         }
         if (this.material == IafItemRegistry.EARPLUGS_ARMOR_MATERIAL.holder()) {
-            return ResourceLocation.parse("iceandfire:textures/models/armor/earplugs_layer_1.png");
+            return new ResourceLocation("iceandfire:textures/models/armor/earplugs_layer_1.png");
         }
         return null;
     }

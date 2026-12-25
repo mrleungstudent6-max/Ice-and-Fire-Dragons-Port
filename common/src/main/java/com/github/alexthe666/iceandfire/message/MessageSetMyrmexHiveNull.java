@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageSetMyrmexHiveNull implements CustomPacketPayload {
-    public static final Type<MessageSetMyrmexHiveNull> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "set_myrmex_hive_null"));
+    public static final Type<MessageSetMyrmexHiveNull> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "set_myrmex_hive_null"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageSetMyrmexHiveNull> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageSetMyrmexHiveNull::read);
 
     @Override

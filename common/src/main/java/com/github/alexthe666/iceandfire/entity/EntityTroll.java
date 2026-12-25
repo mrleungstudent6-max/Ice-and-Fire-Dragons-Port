@@ -62,9 +62,9 @@ public class EntityTroll extends Monster implements IAnimatedEntity, IVillagerFe
     public static final Animation ANIMATION_STRIKE_VERTICAL = Animation.create(20);
     public static final Animation ANIMATION_SPEAK = Animation.create(10);
     public static final Animation ANIMATION_ROAR = Animation.create(25);
-    public static final ResourceKey<LootTable> FOREST_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "entities/troll_forest"));
-    public static final ResourceKey<LootTable> FROST_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "entities/troll_frost"));
-    public static final ResourceKey<LootTable> MOUNTAIN_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "entities/troll_mountain"));
+    public static final ResourceKey<LootTable> FOREST_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "entities/troll_forest"));
+    public static final ResourceKey<LootTable> FROST_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "entities/troll_frost"));
+    public static final ResourceKey<LootTable> MOUNTAIN_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "entities/troll_mountain"));
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(EntityTroll.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> WEAPON = SynchedEntityData.defineId(EntityTroll.class, EntityDataSerializers.INT);
     public float stoneProgress;
@@ -239,7 +239,7 @@ public class EntityTroll extends Monster implements IAnimatedEntity, IVillagerFe
     }
 
     @Override
-    protected int getBaseExperienceReward() {
+    public int getExperienceReward() {
         return 15;
     }
 
@@ -251,7 +251,7 @@ public class EntityTroll extends Monster implements IAnimatedEntity, IVillagerFe
                 if (this.getRandom().nextInt(3) == 0) {
                     ItemStack weaponStack = new ItemStack(this.getWeaponType().item.get(), 1);
                     if (this.level() instanceof ServerLevel serverLevel) {
-                weaponStack.hurtAndBreak(this.getRandom().nextInt(250), serverLevel, null, item -> {
+                weaponStack.hurtAndBreak(this.getRandom().nextInt(250), serverLevel.getRandom(), null, () -> {
                 });
             }
                     dropItemAt(weaponStack, this.getX(), this.getY(), this.getZ());

@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 
 public class MessageSpawnParticleAt implements CustomPacketPayload {
-    public static final Type<MessageSpawnParticleAt> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "spawn_particle_at"));
+    public static final Type<MessageSpawnParticleAt> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "spawn_particle_at"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageSpawnParticleAt> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageSpawnParticleAt::read);
 
     @Override

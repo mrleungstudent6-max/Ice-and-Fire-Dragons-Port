@@ -27,7 +27,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -48,14 +47,15 @@ public class ItemTideTrident extends TridentItem {
     @Override
     public void releaseUsing(@NotNull ItemStack stack, @NotNull Level worldIn, @NotNull LivingEntity entityLiving, int timeLeft) {
         if (entityLiving instanceof Player player) {
-            int useTicks = this.getUseDuration(stack, entityLiving) - timeLeft;
+            int useTicks = this.getUseDuration(stack) - timeLeft;
             if (useTicks >= 10) {
-                float riptide = EnchantmentHelper.getTridentSpinAttackStrength(stack, player);
+                int riptideLevel = EnchantmentHelper.getRiptide(stack);
+                float riptide = riptideLevel > 0 ? 3.0F * ((1.0F + (float) riptideLevel) / 4.0F) : 0.0F;
                 if (!(riptide > 0.0F) || player.isInWaterOrRain()) {
                     if (stack.getDamageValue() >= stack.getMaxDamage() - 1) {
                         return;
                     }
-                    Holder<SoundEvent> sound = EnchantmentHelper.pickHighestLevel(stack, EnchantmentEffectComponents.TRIDENT_SOUND).orElse(SoundEvents.TRIDENT_THROW);
+                    SoundEvent sound = riptideLevel >= 3 ? SoundEvents.TRIDENT_RIPTIDE_3 : riptideLevel == 2 ? SoundEvents.TRIDENT_RIPTIDE_2 : riptideLevel == 1 ? SoundEvents.TRIDENT_RIPTIDE_1 : SoundEvents.TRIDENT_THROW;
                     if (!worldIn.isClientSide) {
                         stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(entityLiving.getUsedItemHand()));
                         if (riptide == 0.0F) {
@@ -66,7 +66,7 @@ public class ItemTideTrident extends TridentItem {
                             }
 
                             worldIn.addFreshEntity(trident);
-                            worldIn.playSound(null, trident, sound.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                            worldIn.playSound(null, trident, sound, SoundSource.PLAYERS, 1.0F, 1.0F);
                             if (!player.hasInfiniteMaterials()) {
                                 player.getInventory().removeItem(stack);
                             }
@@ -85,12 +85,12 @@ public class ItemTideTrident extends TridentItem {
                         y *= riptide / length;
                         z *= riptide / length;
                         player.push(x, y, z);
-                        player.startAutoSpinAttack(20, 8.0F, stack);
+                        player.startAutoSpinAttack(20);
                         if (player.onGround()) {
                             player.move(MoverType.SELF, new Vec3(0.0D, 1.1999999284744263D, 0.0D));
                         }
 
-                        worldIn.playSound(null, player, sound.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                        worldIn.playSound(null, player, sound, SoundSource.PLAYERS, 1.0F, 1.0F);
                     }
                 }
             }
@@ -99,20 +99,15 @@ public class ItemTideTrident extends TridentItem {
 
     public static ItemAttributeModifiers createAttributes() {
         return ItemAttributeModifiers.builder()
-                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 12.0D, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -2.9F, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 12.0D, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.9F, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 .build();
     }
 
     // Piercing on top of the trident enchantments, as in the original
     // NeoForge extension method (no vanilla override)
-    public boolean supportsEnchantment(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
-        return enchantment.is(Enchantments.PIERCING) || enchantment.value().isSupportedItem(stack);
-    }
-
-    // NeoForge extension method (no vanilla override)
-    public boolean isPrimaryItemFor(@NotNull ItemStack stack, @NotNull Holder<Enchantment> enchantment) {
-        return enchantment.is(Enchantments.PIERCING) || enchantment.value().isPrimaryItem(stack);
+    public boolean canApplyAtEnchantingTable(@NotNull ItemStack stack, @NotNull Enchantment enchantment) {
+        return enchantment == Enchantments.PIERCING || enchantment.canEnchant(stack);
     }
 
     @Override

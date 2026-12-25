@@ -27,10 +27,7 @@ public abstract class ItemStackMixin {
 
     // Both overloads by descriptor: the name alone took only one of them. WrapOperation, not Redirect: two redirects of
     // one call (another mod) fail the game at start
-    @WrapOperation(method = {
-        "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V",
-        "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V"
-    }, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;getDefaultAttributeModifiers()Lnet/minecraft/world/item/component/ItemAttributeModifiers;"))
+    @WrapOperation(method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item;getDefaultAttributeModifiers()Lnet/minecraft/world/item/component/ItemAttributeModifiers;"))
     private ItemAttributeModifiers iceandfire$modifiers(Item item, Operation<ItemAttributeModifiers> original) {
         return item instanceof IafStackStatsItem stats ? stats.getDefaultAttributeModifiers((ItemStack) (Object) this) : original.call(item);
     }

@@ -41,7 +41,7 @@ public class NoLakesInStructuresMixin {
         int chunkX = SectionPos.blockToSectionCoord(origin.getX());
         int chunkZ = SectionPos.blockToSectionCoord(origin.getZ());
         // the 3x3 chunks of a feature have their structure references; vanilla lakes start in the center chunk
-        if (region.getCenter().getChessboardDistance(chunkX, chunkZ) > 1) {
+        if (region.getCenter().getChessboardDistance(new net.minecraft.world.level.ChunkPos(chunkX, chunkZ)) > 1) {
             return;
         }
         Map<Structure, LongSet> references = region.getChunk(chunkX, chunkZ, ChunkStatus.STRUCTURE_REFERENCES).getAllReferences();

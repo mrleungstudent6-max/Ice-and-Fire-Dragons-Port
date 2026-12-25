@@ -13,6 +13,6 @@ public final class PartData {
 
 	public static void add(String pack, String title) {
 		ModContainer mod = FabricLoader.getInstance().getModContainer("iceandfire").orElseThrow();
-		ResourceManagerHelper.registerBuiltinResourcePack(ResourceLocation.fromNamespaceAndPath("iceandfire", pack), mod, Component.literal(title), ResourcePackActivationType.ALWAYS_ENABLED);
+		ResourceManagerHelper.registerBuiltinResourcePack(new ResourceLocation("iceandfire", pack), mod, Component.literal(title), ResourcePackActivationType.ALWAYS_ENABLED);
 	}
 }

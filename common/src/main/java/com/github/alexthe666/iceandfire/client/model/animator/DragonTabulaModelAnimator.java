@@ -160,7 +160,7 @@ public abstract class DragonTabulaModelAnimator<T extends EntityDragonBase> exte
         if (swimming) {
             delta = ((entity.swimCycle) / 10.0F) % 1.0F;
         }
-        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float partialTick = Minecraft.getInstance().getFrameTime();
         float deltaTicks = delta + (partialTick / 10.0F);
         if (delta == 0) {
             deltaTicks = 0;
@@ -425,7 +425,7 @@ public abstract class DragonTabulaModelAnimator<T extends EntityDragonBase> exte
             // custom poses aren't being used right now
             // TabulaModel customPose = customPose(entity);
             AdvancedModelBox[] pose = pose(EnumDragonPoses.DEAD);
-            float progress = entity.prevModelDeadProgress + (entity.modelDeadProgress - entity.prevModelDeadProgress) * Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+            float progress = entity.prevModelDeadProgress + (entity.modelDeadProgress - entity.prevModelDeadProgress) * Minecraft.getInstance().getFrameTime();
             //Ugly hack to make sure ice dragon models are touching the ground when dead
             boolean iceDragon = this instanceof IceDragonTabulaModelAnimator;
             for (int i = 0; i < cubes.length; i++) {

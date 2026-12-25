@@ -57,6 +57,6 @@ public class EdenPaintingRenderer extends EntityRenderer<EdenPainting> {
 	}
 
 	private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, State state, float x, float y, float u, float v) {
-		consumer.addVertex(pose, x, y, -0.03125F).setColor(state.color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(state.light).setNormal(pose, 0, 0, -1);
+		consumer.vertex(pose, x, y, -0.03125F).color(state.color).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(state.light).normal(pose, 0, 0, -1).endVertex();
 	}
 }

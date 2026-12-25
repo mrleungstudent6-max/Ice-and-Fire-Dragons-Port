@@ -41,9 +41,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Random;
 
 public class EntityFireDragon extends EntityDragonBase {
-    public static final ResourceKey<LootTable> FEMALE_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "entities/dragon/fire_dragon_female"));
-    public static final ResourceKey<LootTable> MALE_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "entities/dragon/fire_dragon_male"));
-    public static final ResourceKey<LootTable> SKELETON_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "entities/dragon/fire_dragon_skeleton"));
+    public static final ResourceKey<LootTable> FEMALE_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "entities/dragon/fire_dragon_female"));
+    public static final ResourceKey<LootTable> MALE_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "entities/dragon/fire_dragon_male"));
+    public static final ResourceKey<LootTable> SKELETON_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "entities/dragon/fire_dragon_skeleton"));
     private final IafDragonDestructionManager.BreathState breath = new IafDragonDestructionManager.BreathState();
 
     public EntityFireDragon(Level worldIn) {

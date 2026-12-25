@@ -75,12 +75,12 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
     }
 
 
-    public static final ResourceKey<LootTable> TAN_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "entities/deathworm_tan"));
-    public static final ResourceKey<LootTable> WHITE_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "entities/deathworm_white"));
-    public static final ResourceKey<LootTable> RED_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "entities/deathworm_red"));
-    public static final ResourceKey<LootTable> TAN_GIANT_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "entities/deathworm_tan_giant"));
-    public static final ResourceKey<LootTable> WHITE_GIANT_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "entities/deathworm_white_giant"));
-    public static final ResourceKey<LootTable> RED_GIANT_LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "entities/deathworm_red_giant"));
+    public static final ResourceKey<LootTable> TAN_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "entities/deathworm_tan"));
+    public static final ResourceKey<LootTable> WHITE_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "entities/deathworm_white"));
+    public static final ResourceKey<LootTable> RED_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "entities/deathworm_red"));
+    public static final ResourceKey<LootTable> TAN_GIANT_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "entities/deathworm_tan_giant"));
+    public static final ResourceKey<LootTable> WHITE_GIANT_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "entities/deathworm_white_giant"));
+    public static final ResourceKey<LootTable> RED_GIANT_LOOT = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "entities/deathworm_red_giant"));
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(EntityDeathWorm.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(EntityDeathWorm.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> JUMP_TICKS = SynchedEntityData.defineId(EntityDeathWorm.class, EntityDataSerializers.INT);
@@ -211,7 +211,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
     }
 
     @Override
-    protected int getBaseExperienceReward() {
+    public int getExperienceReward() {
         return this.getScale() > 3 ? 20 : 10;
     }
 

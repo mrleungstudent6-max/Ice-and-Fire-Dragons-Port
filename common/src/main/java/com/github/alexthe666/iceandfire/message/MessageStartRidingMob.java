@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageStartRidingMob implements CustomPacketPayload {
-    public static final Type<MessageStartRidingMob> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "start_riding_mob"));
+    public static final Type<MessageStartRidingMob> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "start_riding_mob"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageStartRidingMob> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageStartRidingMob::read);
 
     @Override

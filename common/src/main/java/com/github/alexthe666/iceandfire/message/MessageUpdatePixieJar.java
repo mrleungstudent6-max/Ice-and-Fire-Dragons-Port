@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageUpdatePixieJar implements CustomPacketPayload {
-    public static final Type<MessageUpdatePixieJar> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "update_pixie_jar"));
+    public static final Type<MessageUpdatePixieJar> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "update_pixie_jar"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageUpdatePixieJar> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageUpdatePixieJar::read);
 
     @Override

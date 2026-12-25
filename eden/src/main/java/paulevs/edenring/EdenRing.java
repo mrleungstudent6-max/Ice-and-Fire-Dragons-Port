@@ -2,7 +2,7 @@ package paulevs.edenring;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -64,7 +64,7 @@ public class EdenRing implements ModInitializer {
 		EdenPortal.init();
 		UseBlockCallback.EVENT.register(WoodSet::strip);
 
-		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
+		LootTableEvents.MODIFY.register((key, table, source) -> {
 			ResourceLocation id = key.location();
 			if (id.getNamespace().equals("minecraft") && GUIDE_BOOK_CHESTS.contains(id.getPath())) {
 				table.withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.4F)).add(LootItem.lootTableItem(EdenItems.GUIDE_BOOK)));
@@ -73,6 +73,6 @@ public class EdenRing implements ModInitializer {
 	}
 
 	public static ResourceLocation makeID(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+		return new ResourceLocation(MOD_ID, path);
 	}
 }

@@ -19,7 +19,7 @@ public class ItemDragonArrow extends ArrowItem {
     }
 
     @Override
-    public @NotNull AbstractArrow createArrow(@NotNull Level level, @NotNull ItemStack arrow, @NotNull LivingEntity shooter, @Nullable ItemStack weapon) {
+    public @NotNull AbstractArrow createArrow(@NotNull Level level, @NotNull ItemStack arrow, @NotNull LivingEntity shooter) {
         return new EntityDragonArrow(IafEntityRegistry.DRAGON_ARROW.get(), shooter, level);
     }
 

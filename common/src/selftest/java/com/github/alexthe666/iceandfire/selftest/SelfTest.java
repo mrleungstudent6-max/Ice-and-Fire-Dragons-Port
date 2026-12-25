@@ -1391,6 +1391,20 @@ public class SelfTest {
         check("experience for the kill of a tamed dragon, not of a wild one", orbs[0] == 0 && orbs[1] > 0, orbs[0] + ", " + orbs[1]);
     }
 
+    /** Only Silk Touch gives the ore block itself, any other enchantment does not */
+    private static void checkOreDrops(ServerLevel level, BlockPos pos, ItemStack fast, ItemStack silk) {
+        StringBuilder wrong = new StringBuilder();
+        for (net.minecraft.world.level.block.Block ore : java.util.List.of(com.github.alexthe666.iceandfire.block.IafBlockRegistry.SILVER_ORE.get(),
+            com.github.alexthe666.iceandfire.block.IafBlockRegistry.DEEPSLATE_SILVER_ORE.get(), com.github.alexthe666.iceandfire.block.IafBlockRegistry.SAPPHIRE_ORE.get())) {
+            boolean kept = net.minecraft.world.level.block.Block.getDrops(ore.defaultBlockState(), level, pos, null, null, silk).stream().anyMatch(stack -> stack.is(ore.asItem()));
+            java.util.List<ItemStack> mined = net.minecraft.world.level.block.Block.getDrops(ore.defaultBlockState(), level, pos, null, null, fast);
+            if (!kept || mined.isEmpty() || mined.stream().anyMatch(stack -> stack.is(ore.asItem()))) {
+                wrong.append(ore).append(' ').append(kept).append(' ').append(mined).append("; ");
+            }
+        }
+        check("ore drops: the block with Silk Touch only", wrong.length() == 0, wrong);
+    }
+
     /** Infinity keeps dragonbone arrows, the macuahuitl disables shields, a hopper takes pixie dust out of a jar */
     private static void checkItemHooks(ServerLevel level, BlockPos pos) {
         checkTamedKill(level, pos.above(3));
@@ -1398,7 +1412,12 @@ public class SelfTest {
         skeleton.moveTo(pos.getX() + 0.5, pos.getY() + 3, pos.getZ() + 0.5);
         ItemStack bow = new ItemStack(net.minecraft.world.item.Items.BOW);
         ItemStack plainBow = bow.copy();
-        bow.enchant(level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.INFINITY), 1);
+        bow.enchant(net.minecraft.world.item.enchantment.Enchantments.INFINITY, 1);
+        ItemStack fast = new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+        ItemStack silk = fast.copy();
+        fast.enchant(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY, 1);
+        silk.enchant(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH, 1);
+        checkOreDrops(level, pos, fast, silk);
         int kept = -1;
         int used = -1;
         try {
@@ -1642,7 +1661,7 @@ public class SelfTest {
         var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         CommandSourceStack source = server.createCommandSourceStack().withSuppressedOutput().withPermission(4);
         for (String name : List.of("gorgon_temple", "graveyard", "mausoleum")) {
-            var holder = registry.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, name)));
+            var holder = registry.getHolderOrThrow(ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(IceAndFire.MODID, name)));
             var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder), new BlockPos(0, 64, 0), 150, false);
             if (found == null) {
                 check("structure " + name + " located", false, "none within 150 chunks");

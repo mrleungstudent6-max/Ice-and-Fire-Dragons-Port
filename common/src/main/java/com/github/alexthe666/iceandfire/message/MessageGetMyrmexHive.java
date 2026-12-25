@@ -19,7 +19,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageGetMyrmexHive implements CustomPacketPayload {
-    public static final Type<MessageGetMyrmexHive> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "get_myrmex_hive"));
+    public static final Type<MessageGetMyrmexHive> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "get_myrmex_hive"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageGetMyrmexHive> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageGetMyrmexHive::read);
 
     @Override

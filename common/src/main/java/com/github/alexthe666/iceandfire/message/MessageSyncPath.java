@@ -18,7 +18,7 @@ import java.util.Set;
  * Message to sync some path over to the client.
  */
 public class MessageSyncPath implements CustomPacketPayload {
-    public static final Type<MessageSyncPath> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "sync_path"));
+    public static final Type<MessageSyncPath> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "sync_path"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageSyncPath> CODEC = StreamCodec.of((buf, message) -> message.write(buf), MessageSyncPath::read);
 
     @Override

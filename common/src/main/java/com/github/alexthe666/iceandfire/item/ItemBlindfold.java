@@ -31,6 +31,6 @@ public class ItemBlindfold extends ArmorItem implements IafArmorTextureItem {
 
     @Override
     public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-        return ResourceLocation.parse("iceandfire:textures/models/armor/blindfold_layer_1.png");
+        return new ResourceLocation("iceandfire:textures/models/armor/blindfold_layer_1.png");
     }
 }

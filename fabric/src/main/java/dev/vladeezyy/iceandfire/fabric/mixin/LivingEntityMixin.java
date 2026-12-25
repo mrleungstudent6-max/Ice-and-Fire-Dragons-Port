@@ -94,17 +94,17 @@ public abstract class LivingEntityMixin {
 
     // Wrapped, not HEAD and TAIL: an exception in the loot left the capture open and swallowed every later drop
     @WrapMethod(method = "dropAllDeathLoot")
-    private void iceandfire$captureDrops(ServerLevel level, DamageSource source, Operation<Void> original) {
+    private void iceandfire$captureDrops(DamageSource source, Operation<Void> original) {
         LivingEntity self = (LivingEntity) (Object) this;
         DropCapture.start(self);
         List<ItemEntity> drops;
         try {
-            original.call(level, source);
+            original.call(source);
         } finally {
             drops = DropCapture.stop(self);
         }
         if (drops != null && !IafBus.post(new LivingDropsEvent(self, source, drops, this.lastHurtByPlayerTime > 0))) {
-            drops.forEach(level::addFreshEntity);
+            drops.forEach(self.level()::addFreshEntity);
         }
     }
 
@@ -114,7 +114,7 @@ public abstract class LivingEntityMixin {
     // NeoForge's IItemExtension#canDisableShield: vanilla disables shields only for axes
     @Inject(method = "canDisableShield", at = @At("HEAD"), cancellable = true)
     private void iceandfire$disableShield(CallbackInfoReturnable<Boolean> cir) {
-        if (((LivingEntity) (Object) this).getWeaponItem().getItem() instanceof ItemAmphithereMacuahuitl) {
+        if (((LivingEntity) (Object) this).getMainHandItem().getItem() instanceof ItemAmphithereMacuahuitl) {
             cir.setReturnValue(true);
         }
     }

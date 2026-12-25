@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageDragonControl implements CustomPacketPayload {
-    public static final Type<MessageDragonControl> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "dragon_control"));
+    public static final Type<MessageDragonControl> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "dragon_control"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageDragonControl> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageDragonControl::read);
 
     @Override

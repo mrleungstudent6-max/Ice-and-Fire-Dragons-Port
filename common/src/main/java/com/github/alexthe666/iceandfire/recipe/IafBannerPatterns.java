@@ -31,6 +31,6 @@ public class IafBannerPatterns {
     public static final ResourceKey<BannerPattern> PATTERN_DREAD = key("dread");
 
     private static ResourceKey<BannerPattern> key(String name) {
-        return ResourceKey.create(Registries.BANNER_PATTERN, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, name));
+        return ResourceKey.create(Registries.BANNER_PATTERN, new ResourceLocation(IceAndFire.MODID, name));
     }
 }

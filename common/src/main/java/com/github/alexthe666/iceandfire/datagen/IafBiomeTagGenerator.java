@@ -16,7 +16,7 @@ public final class IafBiomeTagGenerator {
     private IafBiomeTagGenerator() {
     }
 
-    public static final TagKey<Biome> HAS_GORGON_TEMPLE = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "has_structure/gorgon_temple"));
-    public static final TagKey<Biome> HAS_MAUSOLEUM = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "has_structure/mausoleum"));
-    public static final TagKey<Biome> HAS_GRAVEYARD = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "has_structure/graveyard"));
+    public static final TagKey<Biome> HAS_GORGON_TEMPLE = TagKey.create(Registries.BIOME, new ResourceLocation(IceAndFire.MODID, "has_structure/gorgon_temple"));
+    public static final TagKey<Biome> HAS_MAUSOLEUM = TagKey.create(Registries.BIOME, new ResourceLocation(IceAndFire.MODID, "has_structure/mausoleum"));
+    public static final TagKey<Biome> HAS_GRAVEYARD = TagKey.create(Registries.BIOME, new ResourceLocation(IceAndFire.MODID, "has_structure/graveyard"));
 }

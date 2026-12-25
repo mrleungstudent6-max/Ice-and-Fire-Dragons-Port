@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageMyrmexSettings implements CustomPacketPayload {
-    public static final Type<MessageMyrmexSettings> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "myrmex_settings"));
+    public static final Type<MessageMyrmexSettings> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "myrmex_settings"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageMyrmexSettings> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageMyrmexSettings::read);
 
     @Override

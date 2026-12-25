@@ -20,7 +20,7 @@ import dev.vladeezyy.iceandfire.platform.Tags;
 import org.jetbrains.annotations.NotNull;
 
 public class WorldGenFireDragonRoosts extends WorldGenDragonRoosts {
-    private static final ResourceKey<LootTable> DRAGON_CHEST = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("iceandfire", "chest/fire_dragon_roost"));
+    private static final ResourceKey<LootTable> DRAGON_CHEST = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation("iceandfire", "chest/fire_dragon_roost"));
 
     public WorldGenFireDragonRoosts(final Codec<NoneFeatureConfiguration> configuration) {
         super(configuration, IafBlockRegistry.GOLD_PILE.get());

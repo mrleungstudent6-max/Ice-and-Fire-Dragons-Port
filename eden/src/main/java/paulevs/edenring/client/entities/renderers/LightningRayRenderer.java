@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import paulevs.edenring.entities.LightningRayEntity;
 
 public class LightningRayRenderer extends EntityRenderer<LightningRayEntity> {
-	private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/guardian_beam.png");
+	private static final ResourceLocation TEXTURE = new ResourceLocation("textures/entity/guardian_beam.png");
 	private static final RenderType BEAM = RenderType.entityTranslucent(TEXTURE);
 	private static final Vec3 SIDE = new Vec3(1, 0, 0);
 	private static final Vec3 UP = new Vec3(0, 1, 0);
@@ -54,6 +54,6 @@ public class LightningRayRenderer extends EntityRenderer<LightningRayEntity> {
 	}
 
 	private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, Vec3 pos, float u, float v) {
-		consumer.addVertex(pose, (float) pos.x, (float) pos.y, (float) pos.z).setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 1, 0);
+		consumer.vertex(pose, (float) pos.x, (float) pos.y, (float) pos.z).color(-1).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(0, 1, 0).endVertex();
 	}
 }

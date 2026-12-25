@@ -64,10 +64,10 @@ public final class IafItemTags {
     public static TagKey<Item> TEMPT_HIPPOGRYPH = createKey("tempt_hippogryph");
 
     public static TagKey<Item> createKey(final String name) {
-        return TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, name));
+        return TagKey.create(net.minecraft.core.registries.Registries.ITEM, new ResourceLocation(IceAndFire.MODID, name));
     }
 
     public static TagKey<Item> createForgeKey(final String name) {
-        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", name));
+        return TagKey.create(Registries.ITEM, new ResourceLocation("c", name));
     }
 }

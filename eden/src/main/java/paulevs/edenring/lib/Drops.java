@@ -1,11 +1,8 @@
 package paulevs.edenring.lib;
 
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.Holder;
-import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ShearsItem;
 
@@ -15,11 +12,7 @@ public final class Drops {
 
 	public static boolean silk(ItemStack tool) {
 		if (tool == null) return false;
-		ItemEnchantments enchantments = tool.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-		for (Holder<Enchantment> enchantment : enchantments.keySet()) {
-			if (enchantment.is(Enchantments.SILK_TOUCH) && enchantments.getLevel(enchantment) > 0) return true;
-		}
-		return false;
+		return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0;
 	}
 
 	public static boolean shears(ItemStack tool) {

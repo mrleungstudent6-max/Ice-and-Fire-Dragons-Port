@@ -66,7 +66,7 @@ public final class IceAndFireFabricClient implements ClientModInitializer {
         // the pathfinding debug lines (NeoForge: RenderLevelStageEvent after the cutout blocks)
         WorldRenderEvents.BEFORE_ENTITIES.register(context -> {
             if (context.matrixStack() != null) {
-                IafBus.post(new RenderLevelStageEvent(RenderLevelStageEvent.Stage.AFTER_CUTOUT_MIPPED_BLOCKS_BLOCKS, context.matrixStack(), context.tickCounter()));
+                IafBus.post(new RenderLevelStageEvent(RenderLevelStageEvent.Stage.AFTER_CUTOUT_MIPPED_BLOCKS_BLOCKS, context.matrixStack(), context.tickDelta()));
             }
         });
     }

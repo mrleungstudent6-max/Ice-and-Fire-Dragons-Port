@@ -18,7 +18,7 @@ public class DiskwingEntityRenderer extends MobRenderer<DiskwingEntity, Diskwing
 		this.addLayer(new RenderLayer<DiskwingEntity, DiskwingEntityModel>(this) {
 			@Override
 			public void render(PoseStack poseStack, MultiBufferSource buffers, int light, DiskwingEntity entity, float walk, float walkSpeed, float partialTicks, float age, float yRot, float xRot) {
-				getParentModel().renderToBuffer(poseStack, buffers.getBuffer(RenderType.eyes(entity.getVariant().getGlow())), light, OverlayTexture.NO_OVERLAY);
+				getParentModel().renderToBuffer(poseStack, buffers.getBuffer(RenderType.eyes(entity.getVariant().getGlow())), light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
 			}
 		});
 	}

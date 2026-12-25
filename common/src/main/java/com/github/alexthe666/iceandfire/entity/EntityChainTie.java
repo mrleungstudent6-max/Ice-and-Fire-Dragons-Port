@@ -13,7 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.decoration.BlockAttachedEntity;
+import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -26,13 +26,13 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class EntityChainTie extends BlockAttachedEntity {
+public class EntityChainTie extends HangingEntity {
 
-    public EntityChainTie(EntityType<? extends BlockAttachedEntity> type, Level worldIn) {
+    public EntityChainTie(EntityType<? extends HangingEntity> type, Level worldIn) {
         super(type, worldIn);
     }
 
-    public EntityChainTie(EntityType<? extends BlockAttachedEntity> type, Level worldIn, BlockPos hangingPositionIn) {
+    public EntityChainTie(EntityType<? extends HangingEntity> type, Level worldIn, BlockPos hangingPositionIn) {
         super(type, worldIn, hangingPositionIn);
         this.setPos(hangingPositionIn.getX() + 0.5D, hangingPositionIn.getY(), hangingPositionIn.getZ() + 0.5D);
     }
@@ -85,6 +85,16 @@ public class EntityChainTie extends BlockAttachedEntity {
             return super.hurt(source, amount);
         }
         return false;
+    }
+
+    @Override
+    public int getWidth() {
+        return 9;
+    }
+
+    @Override
+    public int getHeight() {
+        return 9;
     }
 
     @Override

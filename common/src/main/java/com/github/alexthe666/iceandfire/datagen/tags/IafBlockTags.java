@@ -30,6 +30,6 @@ public final class IafBlockTags {
     public static TagKey<Block> DRAGON_BLOCK_BREAK_NO_DROPS = createKey("dragon_block_break_no_drops");
 
     private static TagKey<Block> createKey(final String name) {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, name));
+        return TagKey.create(Registries.BLOCK, new ResourceLocation(IceAndFire.MODID, name));
     }
 }

@@ -24,6 +24,6 @@ public final class IafParticleSprites {
         }
         // the particle atlas belongs to the particle engine, which registers it with the texture manager (not in ModelManager's atlases on 1.21.1)
         TextureAtlas atlas = (TextureAtlas) Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES);
-        return atlas.getSprite(ResourceLocation.fromNamespaceAndPath(texture.getNamespace(), path));
+        return atlas.getSprite(new ResourceLocation(texture.getNamespace(), path));
     }
 }

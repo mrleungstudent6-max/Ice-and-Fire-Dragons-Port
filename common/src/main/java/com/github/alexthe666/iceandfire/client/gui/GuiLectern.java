@@ -35,8 +35,8 @@ import java.util.List;
 import java.util.Random;
 
 public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
-    private static final ResourceLocation ENCHANTMENT_TABLE_GUI_TEXTURE = ResourceLocation.parse("iceandfire:textures/gui/lectern.png");
-    private static final ResourceLocation ENCHANTMENT_TABLE_BOOK_TEXTURE = ResourceLocation.parse("iceandfire:textures/models/lectern_book.png");
+    private static final ResourceLocation ENCHANTMENT_TABLE_GUI_TEXTURE = new ResourceLocation("iceandfire:textures/gui/lectern.png");
+    private static final ResourceLocation ENCHANTMENT_TABLE_BOOK_TEXTURE = new ResourceLocation("iceandfire:textures/models/lectern_book.png");
     private static BookModel bookModel;
     private final Random random = new Random();
     private final Component nameable;
@@ -142,7 +142,7 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
         bookModel.setupAnim(0, f3, f4, f1);
         MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
         VertexConsumer vertexconsumer = multibuffersource$buffersource.getBuffer(bookModel.renderType(ENCHANTMENT_TABLE_BOOK_TEXTURE));
-        bookModel.renderToBuffer(ms.pose(), vertexconsumer, 15728880, OverlayTexture.NO_OVERLAY, -1);
+        bookModel.renderToBuffer(ms.pose(), vertexconsumer, 15728880, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         multibuffersource$buffersource.endBatch();
         ms.pose().popPose();
         RenderSystem.viewport(0, 0, this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
@@ -272,7 +272,7 @@ public class GuiLectern extends AbstractContainerScreen<ContainerLectern> {
         this.open = Mth.clamp(this.open, 0.0F, 1.0F);
         float f1 = (this.flipT - this.flip) * 0.4F;
         if (flapTimer > 0) {
-            f1 = (ticks + this.minecraft.getTimer().getGameTimeDeltaPartialTick(false)) * 0.5F;
+            f1 = (ticks + this.minecraft.getFrameTime()) * 0.5F;
             flapTimer--;
         }
         f1 = Mth.clamp(f1, -0.2F, 0.2F);

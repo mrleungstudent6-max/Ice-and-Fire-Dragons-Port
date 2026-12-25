@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 public class DragonSteelTier {
 
     // Tiers are ordered by tags since 1.20.5: dragonsteel mines everything netherite does
-    public static final TagKey<Block> DRAGONSTEEL_TIER_TAG = TagKey.create(net.minecraft.core.registries.Registries.BLOCK, ResourceLocation.parse("iceandfire:needs_dragonsteel"));
+    public static final TagKey<Block> DRAGONSTEEL_TIER_TAG = TagKey.create(net.minecraft.core.registries.Registries.BLOCK, new ResourceLocation("iceandfire:needs_dragonsteel"));
     public static final Tier DRAGONSTEEL_TIER_FIRE = createTierWithRepairItem(() -> Ingredient.of(IafItemRegistry.DRAGONSTEEL_FIRE_INGOT.get()));
     public static final Tier DRAGONSTEEL_TIER_ICE = createTierWithRepairItem(() -> Ingredient.of(IafItemRegistry.DRAGONSTEEL_ICE_INGOT.get()));
     public static final Tier DRAGONSTEEL_TIER_LIGHTNING = createTierWithRepairItem(() -> Ingredient.of(IafItemRegistry.DRAGONSTEEL_LIGHTNING_INGOT.get()));

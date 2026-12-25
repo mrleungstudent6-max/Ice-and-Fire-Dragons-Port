@@ -1,15 +1,14 @@
 package dev.vladeezyy.iceandfire.bus;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.DeltaTracker;
 
 /** A stage of the level rendering; only the stages the mod draws in */
 public class RenderLevelStageEvent extends Event {
     private final Stage stage;
     private final PoseStack poseStack;
-    private final DeltaTracker partialTick;
+    private final float partialTick;
 
-    public RenderLevelStageEvent(Stage stage, PoseStack poseStack, DeltaTracker partialTick) {
+    public RenderLevelStageEvent(Stage stage, PoseStack poseStack, float partialTick) {
         this.stage = stage;
         this.poseStack = poseStack;
         this.partialTick = partialTick;
@@ -23,7 +22,7 @@ public class RenderLevelStageEvent extends Event {
         return this.poseStack;
     }
 
-    public DeltaTracker getPartialTick() {
+    public float getPartialTick() {
         return this.partialTick;
     }
 

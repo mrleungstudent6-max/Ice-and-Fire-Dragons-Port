@@ -77,7 +77,7 @@ public final class EdenSkyRenderer {
 		if (!EdenRingClient.CLIENT_CONFIG.renderSky() || fluid == FogType.POWDER_SNOW || fluid == FogType.LAVA) return;
 		if (context.camera().getEntity() instanceof LivingEntity entity && (entity.hasEffect(MobEffects.BLINDNESS) || entity.hasEffect(MobEffects.DARKNESS))) return;
 		if (background == null) init();
-		float partialTicks = context.tickCounter().getGameTimeDeltaPartialTick(false);
+		float partialTicks = context.tickDelta();
 		playerY = minecraft.player == null ? 128 : minecraft.player.position().y;
 		dayTime = EdenTime.getTimeOfDay(level);
 		projection = context.projectionMatrix();
@@ -113,10 +113,10 @@ public final class EdenSkyRenderer {
 		sun = build(buffer -> makeHorizontal(buffer, 30, 100));
 		rings = build(buffer -> makeHorizontal(buffer, 130, 0));
 		ringsFront = build(buffer -> {
-			buffer.addVertex(-130.0F, 0.001F,   0.0F).setUv(0.0F, 0.5F);
-			buffer.addVertex( 130.0F, 0.001F,   0.0F).setUv(1.0F, 0.5F);
-			buffer.addVertex( 130.0F, 0.001F, 130.0F).setUv(1.0F, 1.0F);
-			buffer.addVertex(-130.0F, 0.001F, 130.0F).setUv(0.0F, 1.0F);
+			buffer.vertex(-130.0F, 0.001F,   0.0F).uv(0.0F, 0.5F).endVertex();
+			buffer.vertex( 130.0F, 0.001F,   0.0F).uv(1.0F, 0.5F).endVertex();
+			buffer.vertex( 130.0F, 0.001F, 130.0F).uv(1.0F, 1.0F).endVertex();
+			buffer.vertex(-130.0F, 0.001F, 130.0F).uv(0.0F, 1.0F).endVertex();
 		});
 		planet = build(buffer -> makeVertical(buffer, 140, 0.0F, 1.0F));
 		for (int frame = 0; frame < MOON_FRAMES; frame++) {
@@ -221,11 +221,11 @@ public final class EdenSkyRenderer {
 	}
 
 	private static VertexBuffer build(VertexFormat format, Consumer<BufferBuilder> maker) {
-		BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, format);
+		BufferBuilder builder = Tesselator.getInstance().getBuilder();		builder.begin(VertexFormat.Mode.QUADS, format);
 		maker.accept(builder);
 		VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
 		buffer.bind();
-		buffer.upload(builder.buildOrThrow());
+		buffer.upload(builder.end());
 		return buffer;
 	}
 
@@ -233,35 +233,35 @@ public final class EdenSkyRenderer {
 		float s = 100.0F;
 		for (int side = -1; side <= 1; side += 2) {
 			float d = side * s;
-			buffer.addVertex(-s, -s, d).setColor(-1);
-			buffer.addVertex( s, -s, d).setColor(-1);
-			buffer.addVertex( s,  s, d).setColor(-1);
-			buffer.addVertex(-s,  s, d).setColor(-1);
+			buffer.vertex(-s, -s, d).color(-1).endVertex();
+			buffer.vertex( s, -s, d).color(-1).endVertex();
+			buffer.vertex( s,  s, d).color(-1).endVertex();
+			buffer.vertex(-s,  s, d).color(-1).endVertex();
 
-			buffer.addVertex(-s, d, -s).setColor(-1);
-			buffer.addVertex( s, d, -s).setColor(-1);
-			buffer.addVertex( s, d,  s).setColor(-1);
-			buffer.addVertex(-s, d,  s).setColor(-1);
+			buffer.vertex(-s, d, -s).color(-1).endVertex();
+			buffer.vertex( s, d, -s).color(-1).endVertex();
+			buffer.vertex( s, d,  s).color(-1).endVertex();
+			buffer.vertex(-s, d,  s).color(-1).endVertex();
 
-			buffer.addVertex(d, -s, -s).setColor(-1);
-			buffer.addVertex(d,  s, -s).setColor(-1);
-			buffer.addVertex(d,  s,  s).setColor(-1);
-			buffer.addVertex(d, -s,  s).setColor(-1);
+			buffer.vertex(d, -s, -s).color(-1).endVertex();
+			buffer.vertex(d,  s, -s).color(-1).endVertex();
+			buffer.vertex(d,  s,  s).color(-1).endVertex();
+			buffer.vertex(d, -s,  s).color(-1).endVertex();
 		}
 	}
 
 	private static void makeHorizontal(BufferBuilder buffer, float size, float y) {
-		buffer.addVertex(-size, y, -size).setUv(0.0F, 0.0F);
-		buffer.addVertex( size, y, -size).setUv(1.0F, 0.0F);
-		buffer.addVertex( size, y,  size).setUv(1.0F, 1.0F);
-		buffer.addVertex(-size, y,  size).setUv(0.0F, 1.0F);
+		buffer.vertex(-size, y, -size).uv(0.0F, 0.0F).endVertex();
+		buffer.vertex( size, y, -size).uv(1.0F, 0.0F).endVertex();
+		buffer.vertex( size, y,  size).uv(1.0F, 1.0F).endVertex();
+		buffer.vertex(-size, y,  size).uv(0.0F, 1.0F).endVertex();
 	}
 
 	private static void makeVertical(BufferBuilder buffer, float size, float v0, float v1) {
-		buffer.addVertex(-size,  size, 0.0F).setUv(0.0F, v0);
-		buffer.addVertex( size,  size, 0.0F).setUv(1.0F, v0);
-		buffer.addVertex( size, -size, 0.0F).setUv(1.0F, v1);
-		buffer.addVertex(-size, -size, 0.0F).setUv(0.0F, v1);
+		buffer.vertex(-size,  size, 0.0F).uv(0.0F, v0).endVertex();
+		buffer.vertex( size,  size, 0.0F).uv(1.0F, v0).endVertex();
+		buffer.vertex( size, -size, 0.0F).uv(1.0F, v1).endVertex();
+		buffer.vertex(-size, -size, 0.0F).uv(0.0F, v1).endVertex();
 	}
 
 	private static void makeCylinder(BufferBuilder buffer, int segments, double height, double radius) {
@@ -276,10 +276,10 @@ public final class EdenSkyRenderer {
 			float u0 = (float) i / (float) segments;
 			float u1 = (float) (i + 1) / (float) segments;
 
-			buffer.addVertex((float) px1, (float) -height, (float) pz1).setUv(u0, 0);
-			buffer.addVertex((float) px1, (float) height, (float) pz1).setUv(u0, 1);
-			buffer.addVertex((float) px2, (float) height, (float) pz2).setUv(u1, 1);
-			buffer.addVertex((float) px2, (float) -height, (float) pz2).setUv(u1, 0);
+			buffer.vertex((float) px1, (float) -height, (float) pz1).uv(u0, 0).endVertex();
+			buffer.vertex((float) px1, (float) height, (float) pz1).uv(u0, 1).endVertex();
+			buffer.vertex((float) px2, (float) height, (float) pz2).uv(u1, 1).endVertex();
+			buffer.vertex((float) px2, (float) -height, (float) pz2).uv(u1, 0).endVertex();
 		}
 	}
 	private static void makeStars(BufferBuilder buffer, double minSize, double maxSize, int count, int verticalCount, long seed) {
@@ -323,7 +323,7 @@ public final class EdenSkyRenderer {
 					float texU = (pos >> 1) & 1;
 					float texV = (float) (((pos + 1) >> 1) & 1) / verticalCount + minV;
 					pos++;
-					buffer.addVertex((float) (j + af), (float) (k + ad), (float) (l + ah)).setUv(texU, texV);
+					buffer.vertex((float) (j + af), (float) (k + ad), (float) (l + ah)).uv(texU, texV).endVertex();
 				}
 			}
 		}

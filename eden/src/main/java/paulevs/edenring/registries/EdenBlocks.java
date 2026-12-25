@@ -148,12 +148,18 @@ public class EdenBlocks {
 		}
 		for (WoodSet set : List.of(AURITIS_MATERIAL, BALLOON_MUSHROOM_MATERIAL, PULSE_TREE_MATERIAL, BRAIN_TREE_MATERIAL)) {
 			set.init();
-			BlockEntityType.BARREL.addSupportedBlock(set.getBlock("barrel"));
-			BlockEntityType.SIGN.addSupportedBlock(set.getBlock("sign"));
-			BlockEntityType.SIGN.addSupportedBlock(set.getBlock("wall_sign"));
-			BlockEntityType.HANGING_SIGN.addSupportedBlock(set.getBlock("hanging_sign"));
-			BlockEntityType.HANGING_SIGN.addSupportedBlock(set.getBlock("wall_hanging_sign"));
+			support(BlockEntityType.BARREL, set, "barrel");
+			support(BlockEntityType.SIGN, set, "sign");
+			support(BlockEntityType.SIGN, set, "wall_sign");
+			support(BlockEntityType.HANGING_SIGN, set, "hanging_sign");
+			support(BlockEntityType.HANGING_SIGN, set, "wall_hanging_sign");
 		}
+	}
+
+	private static void support(BlockEntityType<?> type, WoodSet set, String... names) {
+		java.util.Set<Block> blocks = new java.util.HashSet<>(type.validBlocks);
+		for (String name : names) blocks.add(set.getBlock(name));
+		type.validBlocks = java.util.Set.copyOf(blocks);
 	}
 
 	private static final class Early {

@@ -14,8 +14,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class WorldGenFireDragonCave extends WorldGenDragonCave {
-    public static ResourceKey<LootTable> FIRE_DRAGON_CHEST = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "chest/fire_dragon_female_cave"));
-    public static ResourceKey<LootTable> FIRE_DRAGON_CHEST_MALE = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "chest/fire_dragon_male_cave"));
+    public static ResourceKey<LootTable> FIRE_DRAGON_CHEST = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation(IceAndFire.MODID, "chest/fire_dragon_female_cave"));
+    public static ResourceKey<LootTable> FIRE_DRAGON_CHEST_MALE = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation(IceAndFire.MODID, "chest/fire_dragon_male_cave"));
 
     public WorldGenFireDragonCave(final Codec<NoneFeatureConfiguration> configuration) {
         super(configuration);

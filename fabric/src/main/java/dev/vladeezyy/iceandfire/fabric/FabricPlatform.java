@@ -80,12 +80,11 @@ public final class FabricPlatform implements Platform {
     static MinecraftServer server;
 
     /** The original's capability "iceandfire:entity_data", saved with the entity */
-    static final AttachmentType<EntityData> ENTITY_DATA = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "entity_data"),
-        builder -> builder.initializer(EntityData::new).persistent(CompoundTag.CODEC.xmap(tag -> {
+    static final AttachmentType<EntityData> ENTITY_DATA = AttachmentRegistry.<EntityData>builder().initializer(EntityData::new).persistent(CompoundTag.CODEC.xmap(tag -> {
             EntityData data = new EntityData();
             data.deserialize(tag);
             return data;
-        }, EntityData::serialize)));
+        }, EntityData::serialize)).buildAndRegister(new ResourceLocation(IceAndFire.MODID, "entity_data"));
 
     /** Registers the queued entries: attributes, data components, armor materials, then vanilla order, then modded registries */
     @SuppressWarnings({"unchecked", "rawtypes"})

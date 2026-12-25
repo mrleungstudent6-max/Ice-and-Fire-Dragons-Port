@@ -77,8 +77,8 @@ public class EdenRingClient implements ClientModInitializer {
 		VoxelShape shape = state.getShape(minecraft.level, pos, CollisionContext.of(minecraft.player));
 		new SubmitNodeCollector(context.consumers()).submitCustomGeometry(poseStack, RenderType.lines(), (pose, lines) -> shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
 			Vector3f normal = new Vector3f((float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1)).normalize();
-			lines.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(0x80B3748E).setNormal(pose, normal.x, normal.y, normal.z);
-			lines.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(0x80B3748E).setNormal(pose, normal.x, normal.y, normal.z);
+			lines.vertex(pose, (float) x1, (float) y1, (float) z1).color(0x80B3748E).normal(pose, normal.x, normal.y, normal.z).endVertex();
+			lines.vertex(pose, (float) x2, (float) y2, (float) z2).color(0x80B3748E).normal(pose, normal.x, normal.y, normal.z).endVertex();
 		}));
 		poseStack.popPose();
 	}

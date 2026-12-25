@@ -14,8 +14,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class WorldGenIceDragonCave extends WorldGenDragonCave {
-    public static ResourceKey<LootTable> ICE_DRAGON_CHEST = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "chest/ice_dragon_female_cave"));
-    public static ResourceKey<LootTable> ICE_DRAGON_CHEST_MALE = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "chest/ice_dragon_male_cave"));
+    public static ResourceKey<LootTable> ICE_DRAGON_CHEST = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation(IceAndFire.MODID, "chest/ice_dragon_female_cave"));
+    public static ResourceKey<LootTable> ICE_DRAGON_CHEST_MALE = ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation(IceAndFire.MODID, "chest/ice_dragon_male_cave"));
 
     public WorldGenIceDragonCave(final Codec<NoneFeatureConfiguration> configuration) {
         super(configuration);

@@ -397,11 +397,10 @@ public final class Fuzz {
             safe("interactLiving", () -> stack.interactLivingEntity(player, zombie, hand));
             safe("inventoryTick", () -> stack.inventoryTick(level, player, 0, true));
             safe("hurtEnemy", () -> stack.getItem().hurtEnemy(stack, zombie, player));
-            safe("postHurtEnemy", () -> stack.getItem().postHurtEnemy(stack, zombie, player));
             safe("mine", () -> stack.getItem().mineBlock(stack, level, Blocks.STONE.defaultBlockState(), floor, player));
             player.startUsingItem(hand);
             safe("tick player using", player::tick);
-            safe("releaseUsing " + charge, () -> stack.getItem().releaseUsing(stack, level, player, stack.getUseDuration(player) - charge));
+            safe("releaseUsing " + charge, () -> stack.getItem().releaseUsing(stack, level, player, stack.getUseDuration() - charge));
             safe("finishUsing", () -> stack.getItem().finishUsingItem(stack.copy(), level, player));
             player.stopUsingItem();
             safe("attack zombie", () -> player.attack(zombie));

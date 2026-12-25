@@ -19,7 +19,7 @@ import java.util.Set;
  * Message to sync the reached positions over to the client for rendering.
  */
 public class MessageSyncPathReached implements CustomPacketPayload {
-    public static final Type<MessageSyncPathReached> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "sync_path_reached"));
+    public static final Type<MessageSyncPathReached> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "sync_path_reached"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageSyncPathReached> CODEC = StreamCodec.of((buf, message) -> message.write(buf), MessageSyncPathReached::read);
 
     @Override

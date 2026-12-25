@@ -41,14 +41,14 @@ public class EntityDreadLichSkull extends AbstractArrow {
 
     public EntityDreadLichSkull(EntityType<? extends AbstractArrow> type, Level worldIn, LivingEntity shooter,
                                 double x, double y, double z) {
-        super(type, shooter, worldIn, new ItemStack(Items.ARROW), null);
+        super(type, shooter, worldIn, new ItemStack(Items.ARROW));
         this.pickup = Pickup.DISALLOWED;
         this.setBaseDamage(6);
     }
 
     public EntityDreadLichSkull(EntityType<? extends AbstractArrow> type, Level worldIn, LivingEntity shooter,
                                 double dmg) {
-        super(type, shooter, worldIn, new ItemStack(Items.ARROW), null);
+        super(type, shooter, worldIn, new ItemStack(Items.ARROW));
         this.pickup = Pickup.DISALLOWED;
         this.setBaseDamage(dmg);
     }

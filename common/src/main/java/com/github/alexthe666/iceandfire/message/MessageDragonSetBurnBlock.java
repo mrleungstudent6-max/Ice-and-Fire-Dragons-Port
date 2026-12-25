@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageDragonSetBurnBlock implements CustomPacketPayload {
-    public static final Type<MessageDragonSetBurnBlock> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "dragon_set_burn_block"));
+    public static final Type<MessageDragonSetBurnBlock> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "dragon_set_burn_block"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageDragonSetBurnBlock> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageDragonSetBurnBlock::read);
 
     @Override

@@ -63,13 +63,13 @@ public class EdenPainting extends HangingEntity {
 		recalculateBoundingBox();
 	}
 
-	/** In blocks. The original took the pixels (16 per block) for blocks, a painting then had a box of 16 to 32 blocks */
+	/** In pixels, 16 per block */
 	public int getWidth() {
-		return Math.max(1, getPainting().getWidth() / 16);
+		return getPainting().getWidth();
 	}
 
 	public int getHeight() {
-		return Math.max(1, getPainting().getHeight() / 16);
+		return getPainting().getHeight();
 	}
 
 	@Override
@@ -97,9 +97,17 @@ public class EdenPainting extends HangingEntity {
 	}
 
 	@Override
-	protected AABB calculateBoundingBox(BlockPos pos, Direction direction) {
-		int width = getWidth();
-		int height = getHeight();
+	protected void recalculateBoundingBox() {
+		if (direction == null) return;
+		AABB box = calculateBoundingBox(pos, direction);
+		Vec3 center = box.getCenter();
+		setPosRaw(center.x, center.y, center.z);
+		setBoundingBox(box);
+	}
+
+	private AABB calculateBoundingBox(BlockPos pos, Direction direction) {
+		int width = Math.max(1, getWidth() / 16);
+		int height = Math.max(1, getHeight() / 16);
 		Vec3 center = Vec3.atCenterOf(pos).relative(direction, -0.46875)
 			.relative(direction.getCounterClockWise(), width % 2 == 0 ? 0.5 : 0.0)
 			.relative(Direction.UP, height % 2 == 0 ? 0.5 : 0.0);
@@ -149,7 +157,7 @@ public class EdenPainting extends HangingEntity {
 	}
 
 	@Override
-	public Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity serverEntity) {
+	public Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket() {
 		return new ClientboundAddEntityPacket(this, getDirection().get3DDataValue(), getPos());
 	}
 

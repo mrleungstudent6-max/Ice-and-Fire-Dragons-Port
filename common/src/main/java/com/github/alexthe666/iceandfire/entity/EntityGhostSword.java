@@ -45,7 +45,7 @@ public class EntityGhostSword extends AbstractArrow {
 
     public EntityGhostSword(EntityType<? extends AbstractArrow> type, Level worldIn, LivingEntity shooter,
                             double dmg) {
-        super(type, shooter, worldIn, new ItemStack(Items.ARROW), null);
+        super(type, shooter, worldIn, new ItemStack(Items.ARROW));
         this.pickup = Pickup.DISALLOWED;
         this.setBaseDamage(dmg);
     }

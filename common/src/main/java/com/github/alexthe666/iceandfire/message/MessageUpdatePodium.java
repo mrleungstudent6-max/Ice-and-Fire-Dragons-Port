@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 
 public class MessageUpdatePodium implements CustomPacketPayload {
-    public static final Type<MessageUpdatePodium> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "update_podium"));
+    public static final Type<MessageUpdatePodium> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "update_podium"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageUpdatePodium> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageUpdatePodium::read);
 
     @Override

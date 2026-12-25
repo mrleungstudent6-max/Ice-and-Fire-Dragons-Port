@@ -44,7 +44,7 @@ public class IafArmorMaterial {
                     }
                 }),
                 getEnchantmentValue(), this.sound, this::getRepairIngredient,
-                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, id))),
+                List.of(new ArmorMaterial.Layer(new ResourceLocation(IceAndFire.MODID, id))),
                 getToughness(), getKnockbackResistance()));
     }
 

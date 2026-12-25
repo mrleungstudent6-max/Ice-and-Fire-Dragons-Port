@@ -117,7 +117,7 @@ public final class Film {
 
 	public static void beforeFrame(Minecraft mc) {
 		if (script == null || mc.player == null) return;
-		double time = clientTicks + mc.getTimer().getGameTimeDeltaPartialTick(true);
+		double time = clientTicks + mc.getFrameTime();
 		if (camera != null) {
 			double[] c = camera.at(time);
 			if (c == null) return;
@@ -299,9 +299,9 @@ public final class Film {
 				for (int cx = -11; cx <= 11; cx++) for (int cz = -11; cz <= 11; cz++) {
 					var chunk = mc.level.getChunk(mc.player.chunkPosition().x + cx, mc.player.chunkPosition().z + cz);
 					int[] sum = {0, 0, 0, 0};
-					for (var section : chunk.getSections()) if (section.maybeHas(st -> st.is(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(a[1]))))) {
+					for (var section : chunk.getSections()) if (section.maybeHas(st -> st.is(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(new net.minecraft.resources.ResourceLocation(a[1]))))) {
 						int base = mc.level.getSectionYFromSectionIndex(java.util.Arrays.asList(chunk.getSections()).indexOf(section)) * 16;
-						for (int i = 0; i < 4096; i++) if (section.getBlockState(i & 15, i >> 8, i >> 4 & 15).is(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(a[1])))) {
+						for (int i = 0; i < 4096; i++) if (section.getBlockState(i & 15, i >> 8, i >> 4 & 15).is(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(new net.minecraft.resources.ResourceLocation(a[1])))) {
 							sum[0]++; sum[1] += chunk.getPos().getMinBlockX() + (i & 15); sum[2] += base + (i >> 8); sum[3] += chunk.getPos().getMinBlockZ() + (i >> 4 & 15);
 						}
 					}
@@ -418,7 +418,7 @@ public final class Film {
 				for (EntityDragonBase d : p.serverLevel().getEntitiesOfClass(EntityDragonBase.class, p.getBoundingBox().inflate(300), e -> e.getTags().contains(a[1]))) {
 					String[] parts = {"head", "neck", "body", "tail"};
 					for (int i = 0; i < 4; i++) {
-						var id = net.minecraft.resources.ResourceLocation.parse("iceandfire:dragonarmor_" + a[2] + "_" + parts[i]);
+						var id = new net.minecraft.resources.ResourceLocation("iceandfire:dragonarmor_" + a[2] + "_" + parts[i]);
 						if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(id)) LOG.error("[film] no item {}", id);
 						d.dragonInventory.setItem(i + 1, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id)));
 					}

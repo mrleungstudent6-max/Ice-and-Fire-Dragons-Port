@@ -235,7 +235,7 @@ public class SpriteGrid {
 		
 		private void vertex(PoseStack.Pose pose, VertexConsumer consumer, Quaternionf rotation, float x, float y, float u, float v) {
 			Vector3f corner = new Vector3f(x, y, 0.0F).rotate(rotation).add(pos);
-			consumer.addVertex(pose, corner.x(), corner.y(), corner.z()).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0.0F, 1.0F, 0.0F);
+			consumer.vertex(pose, corner.x(), corner.y(), corner.z()).color(color).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose, 0.0F, 1.0F, 0.0F).endVertex();
 		}
 	}
 	

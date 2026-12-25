@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageHippogryphArmor implements CustomPacketPayload {
-    public static final Type<MessageHippogryphArmor> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "hippogryph_armor"));
+    public static final Type<MessageHippogryphArmor> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "hippogryph_armor"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageHippogryphArmor> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageHippogryphArmor::read);
 
     @Override

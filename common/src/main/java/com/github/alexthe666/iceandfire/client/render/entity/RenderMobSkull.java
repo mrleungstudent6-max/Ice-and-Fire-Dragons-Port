@@ -148,7 +148,7 @@ public class RenderMobSkull extends EntityRenderer<EntityMobSkull> {
         String s = "iceandfire:textures/models/skulls/skull_" + skull.name().toLowerCase(Locale.ROOT) + ".png";
         ResourceLocation resourcelocation = SKULL_TEXTURE_CACHE.get(s);
         if (resourcelocation == null) {
-            resourcelocation = ResourceLocation.parse(s);
+            resourcelocation = new ResourceLocation(s);
             SKULL_TEXTURE_CACHE.put(s, resourcelocation);
         }
         return resourcelocation;

@@ -34,7 +34,7 @@ public class Registrar<R> {
     }
 
     public <T extends R> RegistryEntry<R, T> register(String name, Supplier<? extends T> factory) {
-        return this.add(name, factory, new RegistryEntry<>(this.registryKey, ResourceLocation.fromNamespaceAndPath(this.modId, name)));
+        return this.add(name, factory, new RegistryEntry<>(this.registryKey, new ResourceLocation(this.modId, name)));
     }
 
     /** Queues {@code entry} (made for {@code name}) with the loader */
@@ -60,7 +60,7 @@ public class Registrar<R> {
 
         @Override
         public <T extends net.minecraft.world.item.Item> ItemEntry<T> register(String name, Supplier<? extends T> factory) {
-            return this.add(name, factory, new ItemEntry<>(ResourceLocation.fromNamespaceAndPath(this.modId(), name)));
+            return this.add(name, factory, new ItemEntry<>(new ResourceLocation(this.modId(), name)));
         }
 
         public <T extends net.minecraft.world.item.Item> ItemEntry<T> registerItem(String name, Function<net.minecraft.world.item.Item.Properties, ? extends T> factory, net.minecraft.world.item.Item.Properties properties) {
@@ -84,12 +84,12 @@ public class Registrar<R> {
 
         @Override
         public <T extends net.minecraft.world.level.block.Block> BlockEntry<T> register(String name, Supplier<? extends T> factory) {
-            return this.add(name, factory, new BlockEntry<>(ResourceLocation.fromNamespaceAndPath(this.modId(), name)));
+            return this.add(name, factory, new BlockEntry<>(new ResourceLocation(this.modId(), name)));
         }
     }
 
     public <T extends R> RegistryEntry<R, T> register(String name, Function<ResourceLocation, ? extends T> factory) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(this.modId, name);
+        ResourceLocation id = new ResourceLocation(this.modId, name);
         return this.register(name, () -> factory.apply(id));
     }
 

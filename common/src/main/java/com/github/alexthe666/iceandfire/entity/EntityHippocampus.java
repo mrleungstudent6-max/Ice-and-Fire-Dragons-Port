@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 
 import dev.vladeezyy.iceandfire.platform.transfer.ItemHandler;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import dev.vladeezyy.rampart.animation.Animation;
 import dev.vladeezyy.rampart.animation.AnimationHandler;
 import dev.vladeezyy.rampart.animation.IAnimatedEntity;
@@ -142,7 +141,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     }
 
     @Override
-    protected int getBaseExperienceReward() {
+    public int getExperienceReward() {
         return 2;
     }
 
@@ -222,7 +221,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         if (inventory != null && !this.level().isClientSide) {
             for (int i = 0; i < this.inventory.getContainerSize(); ++i) {
                 ItemStack itemstack = this.inventory.getItem(i);
-                if (!itemstack.isEmpty() && !EnchantmentHelper.has(itemstack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
+                if (!itemstack.isEmpty() && !EnchantmentHelper.hasVanishingCurse(itemstack)) {
                     this.spawnAtLocation(itemstack);
                 }
             }
@@ -470,7 +469,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     }
 
     @Override
-    public void equipSaddle(@NotNull ItemStack stack, @Nullable SoundSource pSource) {
+    public void equipSaddle(@Nullable SoundSource pSource) {
         this.inventory.setItem(0, new ItemStack(Items.SADDLE));
     }
 

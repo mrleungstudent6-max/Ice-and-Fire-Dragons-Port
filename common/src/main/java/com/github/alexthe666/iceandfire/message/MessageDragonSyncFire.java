@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageDragonSyncFire implements CustomPacketPayload {
-    public static final Type<MessageDragonSyncFire> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "dragon_sync_fire"));
+    public static final Type<MessageDragonSyncFire> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "dragon_sync_fire"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageDragonSyncFire> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageDragonSyncFire::read);
     /**
      * syncType that ends a breath on the clients. The breath is synced only when it starts, moves or every 10

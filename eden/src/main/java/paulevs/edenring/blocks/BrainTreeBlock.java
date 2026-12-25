@@ -167,7 +167,7 @@ public class BrainTreeBlock extends BaseBlock {
 				
 				float resistance = 0;
 				for (EquipmentSlot slot : EquipmentSlot.values()) {
-					if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR) continue;
+					if (slot.getType() != EquipmentSlot.Type.ARMOR) continue;
 					if (entity.getItemBySlot(slot).getItem() instanceof ArmorItem armor && PROTECTIVE.contains(armor.getMaterial())) {
 						resistance += 0.25F;
 					}

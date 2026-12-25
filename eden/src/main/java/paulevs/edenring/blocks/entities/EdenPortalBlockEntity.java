@@ -18,7 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
+import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import paulevs.edenring.EdenRing;
@@ -112,7 +113,7 @@ public class EdenPortalBlockEntity extends BlockEntity {
 				else {
 					Vec3 target = new Vec3(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
 					if (!(e instanceof ServerPlayer)) e.ejectPassengers();
-					Entity moved = e.changeDimension(new DimensionTransition(destination, target, Vec3.ZERO, e.getYRot(), e.getXRot(), DimensionTransition.DO_NOTHING));
+					Entity moved = FabricDimensions.teleport(e, destination, new PortalInfo(target, Vec3.ZERO, e.getYRot(), e.getXRot()));
 					if (moved != null) ((EdenPortable) moved).setPortalTimeout(e instanceof ServerPlayer ? 20 : 100);
 				}
 			}

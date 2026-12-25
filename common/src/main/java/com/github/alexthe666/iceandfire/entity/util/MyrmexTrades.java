@@ -4,8 +4,6 @@ import net.minecraft.world.item.component.SuspiciousStewEffects;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.core.Holder;
-import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.core.registries.Registries;
 import java.util.Optional;
 import net.minecraft.world.item.trading.ItemCost;
 import com.github.alexthe666.iceandfire.util.ItemNbt;
@@ -303,7 +301,7 @@ public class MyrmexTrades {
         @Override
         public MerchantOffer getOffer(@NotNull Entity trader, RandomSource rand) {
             int lvt_3_1_ = 5 + rand.nextInt(15);
-            ItemStack lvt_4_1_ = EnchantmentHelper.enchantItem(rand, new ItemStack(this.sellingStack.getItem()), lvt_3_1_, trader.level().registryAccess(), trader.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getTag(EnchantmentTags.ON_TRADED_EQUIPMENT));
+            ItemStack lvt_4_1_ = EnchantmentHelper.enchantItem(trader.level().enabledFeatures(), rand, new ItemStack(this.sellingStack.getItem()), lvt_3_1_, false);
             int lvt_5_1_ = Math.min(this.emeraldCount + lvt_3_1_, 64);
             ItemStack lvt_6_1_ = new ItemStack(IafItemRegistry.MYRMEX_DESERT_RESIN.get(), lvt_5_1_);
             return new MerchantOffer(new ItemCost(lvt_6_1_.getItem(), lvt_6_1_.getCount()), lvt_4_1_, this.maxUses, this.xpValue, this.priceMultiplier);
@@ -485,7 +483,7 @@ public class MyrmexTrades {
         @Override
         public MerchantOffer getOffer(@NotNull Entity trader, RandomSource rand) {
             int lvt_3_1_ = 5 + rand.nextInt(15);
-            ItemStack lvt_4_1_ = EnchantmentHelper.enchantItem(rand, new ItemStack(this.sellingStack.getItem()), lvt_3_1_, trader.level().registryAccess(), trader.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getTag(EnchantmentTags.ON_TRADED_EQUIPMENT));
+            ItemStack lvt_4_1_ = EnchantmentHelper.enchantItem(trader.level().enabledFeatures(), rand, new ItemStack(this.sellingStack.getItem()), lvt_3_1_, false);
             int lvt_5_1_ = Math.min(this.emeraldCount + lvt_3_1_, 64);
             ItemStack lvt_6_1_ = new ItemStack(IafItemRegistry.MYRMEX_JUNGLE_RESIN.get(), lvt_5_1_);
             return new MerchantOffer(new ItemCost(lvt_6_1_.getItem(), lvt_6_1_.getCount()), lvt_4_1_, this.maxUses, this.xpValue, this.priceMultiplier);

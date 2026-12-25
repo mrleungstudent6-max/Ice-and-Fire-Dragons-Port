@@ -114,7 +114,7 @@ public class DiskwingEntity extends Animal {
 	}
 
 	@Override
-	public boolean canBeLeashed() {
+	public boolean canBeLeashed(net.minecraft.world.entity.player.Player player) {
 		return false;
 	}
 	

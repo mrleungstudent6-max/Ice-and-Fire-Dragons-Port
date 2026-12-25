@@ -57,7 +57,7 @@ final class ThaumaturgeScene {
     }
 
     private static ItemStack stack(String id) {
-        return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, id)));
+        return new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation(IceAndFire.MODID, id)));
     }
 
     /** Thaumaturge's AspectIndexAccess.of(stack).aspects() by reflection (no compile dependency on it) */

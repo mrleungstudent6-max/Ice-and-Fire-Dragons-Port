@@ -70,7 +70,7 @@ public final class EdenSprites {
 		MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
 		SubmitNodeCollector collector = new SubmitNodeCollector(buffers);
 		boolean improved = context.advancedTranslucency();
-		float partialTicks = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+		float partialTicks = minecraft.getFrameTime();
 		int distance = minecraft.options.getEffectiveRenderDistance() << 1 | 1;
 		if (minecraft.options.cloudStatus().get() != CloudStatus.OFF) {
 			CLOUD_GRID.update(level, camera, distance, partialTicks, true);

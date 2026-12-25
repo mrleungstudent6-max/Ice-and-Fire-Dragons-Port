@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageUpdateDragonforge implements CustomPacketPayload {
-    public static final Type<MessageUpdateDragonforge> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "update_dragonforge"));
+    public static final Type<MessageUpdateDragonforge> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "update_dragonforge"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageUpdateDragonforge> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageUpdateDragonforge::read);
 
     @Override

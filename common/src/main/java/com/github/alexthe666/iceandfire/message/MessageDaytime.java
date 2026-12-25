@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 public class MessageDaytime implements CustomPacketPayload {
-    public static final Type<MessageDaytime> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "daytime"));
+    public static final Type<MessageDaytime> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "daytime"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageDaytime> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageDaytime::read);
 
     @Override

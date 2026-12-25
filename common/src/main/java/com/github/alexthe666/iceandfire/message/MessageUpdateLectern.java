@@ -17,7 +17,7 @@ import dev.vladeezyy.iceandfire.bus.Dist;
 
 
 public class MessageUpdateLectern implements CustomPacketPayload {
-    public static final Type<MessageUpdateLectern> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IceAndFire.MODID, "update_lectern"));
+    public static final Type<MessageUpdateLectern> TYPE = new Type<>(new ResourceLocation(IceAndFire.MODID, "update_lectern"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageUpdateLectern> CODEC = StreamCodec.of((buf, message) -> write(message, buf), MessageUpdateLectern::read);
 
     @Override
