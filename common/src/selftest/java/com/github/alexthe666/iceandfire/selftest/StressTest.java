@@ -51,16 +51,25 @@ public class StressTest {
     }
 
     public static void onStarted(net.minecraft.server.MinecraftServer server) {
+        if (ModeBench.ENABLED) {
+            ModeBench.onStarted(server);
+            return;
+        }
         if (ENABLED) {
             tick = 0;
         }
     }
 
     public static void onTickStart(net.minecraft.server.MinecraftServer server) {
+        ModeBench.onTickStart(server);
         tickStart = System.nanoTime();
     }
 
     public static void onTick(net.minecraft.server.MinecraftServer server) {
+        if (ModeBench.ENABLED) {
+            ModeBench.onTick(server);
+            return;
+        }
         if (tick < 0) {
             return;
         }

@@ -10,7 +10,7 @@
 2026-12-22 用 Rampart `98e7eae` build 同測試（Minecraft 1.21.1）：
 
 - `./gradlew build`：NeoForge 同 Fabric 都成功。
-- Server self-test：NeoForge 102/102，Fabric 101/101（2026-12-25 重跑，包括下面全部 config 選項嘅測試）。
+- Server self-test：NeoForge 106/106，Fabric 105/105（2026-12-25 重跑，包括下面全部 config 選項嘅測試）。
 - 真按鍵騎龍飛行測試（獨立 server 加真 client，三種龍）：NeoForge 39/39，Fabric 39/39。
 - Client 場景（軟件渲染，2026-12-24）：NeoForge 52/52，Fabric 52/52。
 - 未測試：聲音、真人長時間遊玩、多個真人連線、由 1.20.1 升級真實存檔。
@@ -39,6 +39,32 @@ Build 方法：先喺 Rampart 行 `./gradlew publishToMavenLocal`，再喺呢度
 
 原版 registry class 入面嘅 item、block、entity、block entity、sound、container、recipe 名稱，同埋 `IafConfig` 嘅欄位，全部搵到。
 Myrmex 系列齊全。欠缺嘅 tag 係 1.21 改名或者取消（例如 `tools/bows` → `tools/bow`）。
+
+### 效能模式
+
+`config/iceandfire-common.toml` 嘅 `["Performance"]` → `Performance Mode = true`（預設 `false`，即係原版行為；舊 config 會自動加返呢項）。多人遊戲以 server 嗰份為準。開咗會：
+
+- **冇事做嘅野生龍同成年 Myrmex（蟻后除外）喺 64 格內冇玩家時休息**：每 79 tick 只醒 20 tick。要企定或者瞓緊、冇目標、冇受傷、冇騎乘先會休息；玩家行近、受傷就會即刻醒。龍嘅年齡同飢餓照常計。代價：遠處嘅龍最多遲 3 秒先會對周圍有反應（例如自己搵獵物）。馴服咗嘅龍唔受影響。
+- `Dragon Breath Block Interval` 最少 5、`Animal Fear Check Interval` 最少 20、`Myrmex Forage Pause` 最少 100、`Limit Wild Dragon Search Height` 開。
+- 鎖鏈、Gorgon head、權杖、dragon forge 嘅規則唔會變。
+
+另外，唔使開任何設定：龍身邊全部係空氣時，唔再逐格問方塊有冇效果（火、蜘蛛網、傳送門等）；有任何方塊就照遊戲原本做法，結果一樣。
+
+每 tick 用幾多毫秒（平均；**改之前 / 而家預設 / 效能模式**）：
+
+| 場景 | NeoForge | Fabric |
+|---|---|---|
+| 12 條成年野生龍瞓緊 | 2.08 / 1.93 / 1.01 | 1.81 / 1.44 / 0.67 |
+| 8 條成年龍醒住飛行（下面有 120 隻洞穴怪） | 1.95 / 2.15 / 1.91 | 1.66 / 1.51 / 1.32 |
+| 3 條成年龍不停噴火拆牆 | 0.69 / 0.77 / 0.61 | 0.55 / 0.53 / 0.55 |
+| 200 隻農場動物加一條龍 | 3.64 / 3.68 / 3.23 | 3.36 / 3.70 / 3.52 |
+| 40 隻 Myrmex 工蟻 | 1.63 / 1.73 / 1.26 | 1.36 / 1.37 / 1.26 |
+| 冇生物嘅底線 | 0.33 / 0.40 / 0.34 | 0.33 / 0.34 / 0.31 |
+
+三種做法喺同一個 server 輪流行。數字係整個 server 嘅 tick，包括底線；重跑時會有 0.1 至 0.4 ms 上落（農場最大），所以農場、Myrmex 工蟻同噴火**冇可靠嘅改善**。喺 1.21.1「身邊全部係空氣」嗰項都量度唔到穩定得益（1.21.1 本身嘅檢查較輕）。穩定見到嘅係冇玩家喺附近嘅龍。你部機嘅毫秒會唔同。冇同其他移植版比較過。
+順帶修正（1.20.1 原版都有）：Hydra 喺兩個 tick 之間俾 `/data` 之類改咗頭數、而新頭正噴毒，會令 server crash。
+
+重做測量：`IAF_BENCH=1 sh tools/stresstest.sh`（`LOADER=fabric` 或 `neoforge`）。
 
 ### 可以喺 config 揀嘅行為（預設係原版）
 

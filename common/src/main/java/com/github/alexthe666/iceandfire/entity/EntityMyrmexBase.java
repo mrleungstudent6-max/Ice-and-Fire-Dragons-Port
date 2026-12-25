@@ -243,6 +243,11 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
 
     @Override
     public void tick() {
+        // larvae and the queen (her eggs, the hive) keep their time
+        if (IafConfig.farCreaturesRest && this.getGrowthStage() > 1 && !(this instanceof EntityMyrmexQueen)
+            && com.github.alexthe666.iceandfire.entity.util.FarRest.rests(this)) {
+            return;
+        }
         super.tick();
         this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1);
         if (level().getDifficulty() == Difficulty.PEACEFUL && this.getTarget() instanceof Player) {

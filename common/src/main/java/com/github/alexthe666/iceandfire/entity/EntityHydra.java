@@ -126,6 +126,11 @@ public class EntityHydra extends Monster implements IAnimatedEntity, IMultipartE
 
     @Override
     public void aiStep() {
+        if (prevHeadCount != this.getHeadCount()) {
+            // Changed since the last tick (/data): a new head that breathes had no box yet and crashed the server
+            resetParts();
+            prevHeadCount = this.getHeadCount();
+        }
         super.aiStep();
         LivingEntity attackTarget = this.getTarget();
         if (attackTarget != null && this.hasLineOfSight(attackTarget)) {
