@@ -8,8 +8,8 @@ import java.util.function.Supplier;
 
 public class AnimationMessage {
 
-    private final int entityID;
-    private final int index;
+    private int entityID;
+    private int index;
 
     public AnimationMessage(int entityID, int index) {
         this.entityID = entityID;
@@ -21,7 +21,8 @@ public class AnimationMessage {
         }
 
         public static void handle(AnimationMessage message, Supplier<NetworkEvent.Context> context) {
-            IceAndFire.PROXY.handleAnimationPacket(message.entityID, message.index);
+            // not on the network thread, where the entity of the packet before may not be there yet
+            context.get().enqueueWork(() -> IceAndFire.PROXY.handleAnimationPacket(message.entityID, message.index));
             context.get().setPacketHandled(true);
         }
     }
