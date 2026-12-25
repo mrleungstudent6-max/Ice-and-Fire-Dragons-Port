@@ -2,6 +2,11 @@
 
 揀啱你嘅 Minecraft 版本；放入 `mods` 資料夾，server 同每個玩家都要裝。
 
+**2026-12-25 更新（二）：效能模式**——1.21.1 至 26.4.1 全部有新 JAR，世界同設定照用（1.20.1 同 1.19.2 Fabric 暫時冇呢個模式）：
+- `config/iceandfire-common.toml` 嘅 `["Performance"]` → `Performance Mode = true`。預設係 `false`，即係 1.20.1 原版行為
+- 開咗之後，冇玩家喺 64 格內嘅野生龍同成年 Myrmex，冇事做就會休息。12 條瞓緊嘅成年龍，扣除空世界底線後，每 tick 用時少咗大約 52–59%（26.3）同 61–76%（1.21.1）。農場、Myrmex 工蟻同噴火冇可靠改善。完整數字同代價見各版本嘅 PORTING.md
+- 修正：用 `/data` 之類改 Hydra 頭數，有機會令 server crash
+
 **2026-12-25 更新**：新增 Minecraft 26.4、26.3、26.2、26.1.2、1.21.11。以下舊 JAR 請換新，世界照用：
 - **26.4.1（NeoForge 同 Fabric）——重要**：舊 JAR 一俾海妖歌聲迷惑，就會將玩家踢出世界；冰龍同 Dread 生物會受粉雪冰凍；精靈罐放低之後唔見咗精靈。全部已修正
 - **1.21.1 Fabric**：發射器識用 mod 嘅生怪蛋（NeoForge 版冇改）
@@ -23,7 +28,7 @@
 需要 Java 25。用舊世界之前請先 backup。設定、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1/PORTING.md)。
 
 來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；移植到 26.3 嘅係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire)，26.4.1 由呢個 fork 做。
-對應 source commit：[`83ad8a0fd`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/83ad8a0fd)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) 加 [rampart-26.4.1.patch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1/rampart-26.4.1.patch) build。
+對應 source commit：[`5f21a5a2e`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/5f21a5a2e)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) 加 [rampart-26.4.1.patch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4.1/rampart-26.4.1.patch) build。
 
 # Minecraft 26.4（2.1.13-beta.19）
 
@@ -33,7 +38,7 @@
 需要 Java 25。用舊世界之前請先 backup。設定、同上游唔同嘅地方、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.4/PORTING.md)。
 
 來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；26.4 嘅移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 做（上游都有出呢個版本），呢度加咗原版行為設定同修正。
-對應 source commit：[`76e027b41`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/76e027b41)；入面嘅 Rampart 1.1.0 由 [`662d7bf`](https://github.com/Vladeezyy/rampart/commit/662d7bfe44ec0ace3746e396bc5e06cc4942fe88) build，未改動。
+對應 source commit：[`4c8659373`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/4c8659373)；入面嘅 Rampart 1.1.0 由 [`662d7bf`](https://github.com/Vladeezyy/rampart/commit/662d7bfe44ec0ace3746e396bc5e06cc4942fe88) build，未改動。
 
 # Minecraft 26.3（2.1.13-beta.19）
 
@@ -43,7 +48,7 @@
 需要 Java 25。用舊世界之前請先 backup。設定、同上游唔同嘅地方、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.3/PORTING.md)。
 
 來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；26.3 嘅移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 做（上游都有出呢個版本），呢度加咗原版行為設定同修正。
-對應 source commit：[`421e6740d`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/421e6740d)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) build，未改動。
+對應 source commit：[`1c9afc826`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/1c9afc826)；入面嘅 Rampart 1.1.0 由 [`16cffe0`](https://github.com/Vladeezyy/rampart/commit/16cffe031e553cfac2511c62103474d2e43d8be4) build，未改動。
 
 # Minecraft 26.2（2.1.13-beta.19）
 
@@ -53,7 +58,7 @@
 需要 Java 25。用舊世界之前請先 backup。設定、同上游唔同嘅地方、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.2/PORTING.md)。
 
 來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；26.2 嘅移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 做（上游都有出呢個版本），呢度加咗原版行為設定同修正。
-對應 source commit：[`677953233`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/677953233)；入面嘅 Rampart 1.1.0 由 [`cecaf51`](https://github.com/Vladeezyy/rampart/commit/cecaf51053e48fb20c30fc3f896d3017abcc3924) build，未改動。
+對應 source commit：[`082245c12`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/082245c12)；入面嘅 Rampart 1.1.0 由 [`cecaf51`](https://github.com/Vladeezyy/rampart/commit/cecaf51053e48fb20c30fc3f896d3017abcc3924) build，未改動。
 
 # Minecraft 26.1.2（2.1.13-beta.19）
 
@@ -63,7 +68,7 @@
 需要 Java 25。用舊世界之前請先 backup。設定、同上游唔同嘅地方、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/26.1.2/PORTING.md)。
 
 來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；26.1.2 嘅移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 做（上游都有出呢個版本），呢度加咗原版行為設定同修正。
-對應 source commit：[`c2d3918d4`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/c2d3918d4)；入面嘅 Rampart 1.1.0 由 [`62255f6`](https://github.com/Vladeezyy/rampart/commit/62255f6b973c2e6fb68ae37de136bc9a5a816359) build，未改動。
+對應 source commit：[`795d7d135`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/795d7d135)；入面嘅 Rampart 1.1.0 由 [`62255f6`](https://github.com/Vladeezyy/rampart/commit/62255f6b973c2e6fb68ae37de136bc9a5a816359) build，未改動。
 
 # Minecraft 1.21.11（2.1.13-beta.19）
 
@@ -73,7 +78,7 @@
 需要 Java 21。用舊世界之前請先 backup。設定、同上游唔同嘅地方、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.21.11/PORTING.md)。
 
 來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；1.21.11 嘅移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 做（上游都有出呢個版本），呢度加咗原版行為設定同修正。
-對應 source commit：[`9b84c914f`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/9b84c914f)；入面嘅 Rampart 1.1.0 由 [`dbe6c6a`](https://github.com/Vladeezyy/rampart/commit/dbe6c6a74f16d99c3a71cd44cb958984efda31f5) build，未改動。
+對應 source commit：[`5c9f3079f`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/5c9f3079f)；入面嘅 Rampart 1.1.0 由 [`dbe6c6a`](https://github.com/Vladeezyy/rampart/commit/dbe6c6a74f16d99c3a71cd44cb958984efda31f5) build，未改動。
 
 # Minecraft 1.21.8（2.1.13-beta.19）
 
@@ -83,7 +88,7 @@
 需要 Java 21。用舊世界之前請先 backup。設定、測試結果同未測試嘅項目：[PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.21.8/PORTING.md)。
 
 來源（LGPL-3.0）：原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)；移植到 1.21.11 嘅係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire)，1.21.8 由呢個 fork 做。
-對應 source commit：[`566f0cafd`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/566f0cafd)；入面嘅 Rampart 1.1.0 由 [`dbe6c6a`](https://github.com/Vladeezyy/rampart/commit/dbe6c6a74f16d99c3a71cd44cb958984efda31f5) 加 [rampart-1.21.8.patch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.21.8/rampart-1.21.8.patch) build。
+對應 source commit：[`702412177`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/702412177)；入面嘅 Rampart 1.1.0 由 [`dbe6c6a`](https://github.com/Vladeezyy/rampart/commit/dbe6c6a74f16d99c3a71cd44cb958984efda31f5) 加 [rampart-1.21.8.patch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.21.8/rampart-1.21.8.patch) build。
 
 # Minecraft 1.21.1（2.1.13-beta.19）
 
@@ -99,7 +104,7 @@
 預設係 1.20.1 原版行為；可以喺 `config/iceandfire-common.toml` 嘅 `["Original Behaviour"]` 改。選項見 [PORTING.md](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/blob/1.21.1/PORTING.md)。
 
 ## 測試
-Server 自動測試：NeoForge 102/102，Fabric 101/101（2026-12-25）。
+Server 自動測試：NeoForge 106/106，Fabric 105/105（2026-12-25）。
 Client 場景測試：兩個都係 52/52。真按鍵騎龍飛行測試：兩個都係 39/39。
 未測試：聲音、多個真人一齊玩、升級真實 1.20.1 存檔。
 
@@ -110,7 +115,7 @@ Client 場景測試：兩個都係 52/52。真按鍵騎龍飛行測試：兩個�
 
 呢個係非官方 fork，有問題請唔好搵原作者。
 
-合併版 JAR 對應 source commit：NeoForge [`df529d90d`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/df529d90d)，Fabric [`59e2c1a21`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/59e2c1a21)
+合併版 JAR 對應 source commit：[`ebb88a7d8`](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/ebb88a7d8)
 
 ## 舊嘅分開版本（beta.17，未有 2026-12-24 嘅修正，建議用上面嘅合併版；兩個都要裝）
 
