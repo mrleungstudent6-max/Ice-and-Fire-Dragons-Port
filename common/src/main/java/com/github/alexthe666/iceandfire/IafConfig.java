@@ -155,6 +155,9 @@ public class IafConfig {
     public static int villagerHouseWeight = 5;
     public static boolean allowAttributeOverriding = true;
 
+    /** Off: every setting counts as written. On: see {@link #applyPerformanceMode} */
+    public static boolean performanceMode = false;
+
     // Where this port behaves differently from 1.20.1: the defaults are the original behaviour
     public static boolean chainsBindPlayers = true;
     public static boolean chainsBindOthersPets = true;
@@ -188,8 +191,26 @@ public class IafConfig {
         }
     }
 
+    /**
+     * One switch for the settings that only decide how much work the server does: at least as light as the values below,
+     * a lighter value of the config stays. What players and mobs may do (chains, gorgon head, forge) is not touched.
+     */
+    /** Set by the performance mode only, see {@link com.github.alexthe666.iceandfire.entity.util.FarRest} */
+    public static boolean farCreaturesRest = false;
+
+    private static void applyPerformanceMode() {
+        dragonBreathBlockInterval = Math.max(dragonBreathBlockInterval, 5);
+        animalFearCheckInterval = Math.max(animalFearCheckInterval, 20);
+        myrmexForagePause = Math.max(myrmexForagePause, 100);
+        limitWildDragonSearchHeight = true;
+        farCreaturesRest = true;
+        IceAndFire.LOGGER.info("Ice and Fire performance mode is on: breath changes blocks every {} ticks, animals look for danger every {} ticks, myrmex workers pause {} ticks without food, wild dragons search 32 blocks up and down, wild dragons and myrmex with nothing to do rest while no player is near.",
+            dragonBreathBlockInterval, animalFearCheckInterval, myrmexForagePause);
+    }
+
     public static void bakeServer() {
         try {
+            farCreaturesRest = false;
             generateDragonSkeletons = ConfigHolder.SERVER.generateDragonSkeletons.get();
             generateDragonSkeletonChance = ConfigHolder.SERVER.generateDragonSkeletonChance.get();
             generateDragonCaves = ConfigHolder.SERVER.generateDragonCaves.get();
@@ -343,6 +364,10 @@ public class IafConfig {
             dragonBreathBlockInterval = ConfigHolder.SERVER.dragonBreathBlockInterval.get();
             animalFearCheckInterval = ConfigHolder.SERVER.animalFearCheckInterval.get();
             myrmexForagePause = ConfigHolder.SERVER.myrmexForagePause.get();
+            performanceMode = ConfigHolder.SERVER.performanceMode.get();
+            if (performanceMode) {
+                applyPerformanceMode();
+            }
             warnAboveHealthLimit();
         } catch (Exception e) {
             IceAndFire.LOGGER.warn("An exception was caused trying to load the common config for Ice and Fire.");
