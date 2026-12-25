@@ -2,6 +2,8 @@ package paulevs.edenring.entities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -140,5 +142,22 @@ public class EdenPainting extends HangingEntity {
 	@Override
 	public void playPlacementSound() {
 		playSound(SoundEvents.PAINTING_PLACE, 1.0F, 1.0F);
+	}
+
+	// as the game's own painting: the client gets the block and the side, not the middle of the painting, which is another block when it is 2 wide or high
+	@Override
+	public Vec3 trackingPosition() {
+		return Vec3.atLowerCornerOf(getPos());
+	}
+
+	@Override
+	public Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity serverEntity) {
+		return new ClientboundAddEntityPacket(this, getDirection().get3DDataValue(), getPos());
+	}
+
+	@Override
+	public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+		super.recreateFromPacket(packet);
+		setDirection(Direction.from3DDataValue(packet.getData()));
 	}
 }
