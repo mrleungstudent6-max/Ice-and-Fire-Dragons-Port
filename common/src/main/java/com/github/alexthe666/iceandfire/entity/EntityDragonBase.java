@@ -1390,13 +1390,20 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
 
     /**
      * The original's isChained() was inverted (true for a dragon without a chain), so a wild dragon never counted as
-     * stuck: it never dug (dragonDigWhenStuck) nor teleported out (the navigator's stuck handler). Kept so with the fixed
-     * isChained(): a chained dragon does neither either, it would break off its chain.
+     * stuck: it never dug (dragonDigWhenStuck) nor teleported out (the navigator's stuck handler), while a wild dragon with
+     * a chain did. Config: with fixDragonChainCheck a chained dragon does neither either, it would break off its chain.
      */
-    public static final boolean WILD_DRAGONS_HANDLE_STUCK = false;
+    public boolean skipsStuckHandling() {
+        return isTame() || IafConfig.fixDragonChainCheck || !isChained();
+    }
+
+    /** Whether the dragon wants to land early because of its chain; in 1.20.1 it was the dragon without one that did */
+    private boolean landsEarly() {
+        return isChained() == IafConfig.fixDragonChainCheck;
+    }
 
     private boolean isStuck() {
-        boolean skip = isChained() || isTame() || !WILD_DRAGONS_HANDLE_STUCK;
+        boolean skip = skipsStuckHandling();
 
         if (skip) {
             return false;
@@ -1552,7 +1559,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IPassabi
     }
 
     public boolean doesWantToLand() {
-        return this.flyTicks > 6000 || isGoingDown() || flyTicks > 40 && this.flyProgress == 0 || this.isChained() && flyTicks > 100;
+        return this.flyTicks > 6000 || isGoingDown() || flyTicks > 40 && this.flyProgress == 0 || flyTicks > 100 && this.landsEarly();
     }
 
     public abstract String getVariantName(int variant);
