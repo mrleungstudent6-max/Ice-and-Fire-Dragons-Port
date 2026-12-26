@@ -7,7 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 
 public class EntityAttributeCreationEvent extends Event {
-    public void put(EntityType<? extends LivingEntity> entity, AttributeSupplier attributes) {
+    public void put(EntityType<? extends LivingEntity> entity, AttributeSupplier.Builder attributes) {
         FabricDefaultAttributeRegistry.register(entity, attributes);
     }
 }

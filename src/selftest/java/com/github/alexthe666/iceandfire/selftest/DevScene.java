@@ -925,7 +925,9 @@ public final class DevScene {
         ServerLevel level = level(player);
         net.minecraft.world.damagesource.DamageSource kill = new net.minecraft.world.damagesource.EntityDamageSource("player", player) {
             {
-                this.bypassArmor().bypassMagic().bypassInvul();
+                this.bypassArmor();
+                this.bypassMagic();
+                this.bypassInvul();
             }
         };
         fightHydra.hurt(kill, Float.MAX_VALUE);

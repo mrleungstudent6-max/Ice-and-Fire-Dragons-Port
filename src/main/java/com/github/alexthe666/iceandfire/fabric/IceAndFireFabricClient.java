@@ -23,7 +23,6 @@ public final class IceAndFireFabricClient implements ClientModInitializer {
         channel.toServer = buf -> ClientPlayNetworking.send(channel.name(), buf);
         ClientPlayNetworking.registerGlobalReceiver(channel.name(), (client, handler, buf, sender) -> channel.receiveOnClient(buf, client));
 
-        IafClientSetup.setupShaders();
         IafClientSetup.setupClient();
         IceAndFire.PROXY.clientInit();
         ClientItems.register();
