@@ -42,6 +42,7 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 | 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書 | 同其他版本對圖一致 |
 | Limphium 畫掛牆：東南西北四面牆，10 款逐幅掛，再用物品掛 | 51 幅全部掛到；server 同 client 嘅位置、方向、款式一致 |
 | 獨立 server ＋ client 用 `both` 騎龍飛行 | 正常 |
+| 正式 client（唔係開發環境）用出好嘅 JAR 入正式 server（連 JEI 31.17.0.103；2026-12-26） | 入到；龍、Eden Ring 維度、透明方塊正常 |
 | 舊世界換上呢個 JAR；再轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
 
 **未測試**：聲音（測試機冇音效裝置）、真顯示卡、幾個真人一齊玩、同其他 mod（Sodium、Iris 等）一齊用。
