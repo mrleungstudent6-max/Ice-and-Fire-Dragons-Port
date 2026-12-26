@@ -383,7 +383,7 @@ public class NetTest {
         private static void countVehicleMotion(Object packet) {
             if (packet instanceof net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket motion && motion.getId() == vehicleId) {
                 vehicleMotions++;
-                lastVehicleMotion = String.format("(%.3f, %.3f, %.3f)", motion.getXa(), motion.getYa(), motion.getZa());
+                lastVehicleMotion = String.format("(%.3f, %.3f, %.3f)", motion.getXa() / 8000.0, motion.getYa() / 8000.0, motion.getZa() / 8000.0);
             }
         }
 

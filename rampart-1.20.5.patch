@@ -1,0 +1,191 @@
+diff --git a/common/src/main/java/dev/vladeezyy/rampart/Rampart.java b/common/src/main/java/dev/vladeezyy/rampart/Rampart.java
+index 9928e64..d7def5e 100644
+--- a/common/src/main/java/dev/vladeezyy/rampart/Rampart.java
++++ b/common/src/main/java/dev/vladeezyy/rampart/Rampart.java
+@@ -15,6 +15,6 @@ public final class Rampart {
+     private Rampart() {}
+ 
+     public static ResourceLocation id(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
++        return new ResourceLocation(MOD_ID, path);
+     }
+ }
+diff --git a/common/src/main/java/dev/vladeezyy/rampart/client/model/AdvancedModelBox.java b/common/src/main/java/dev/vladeezyy/rampart/client/model/AdvancedModelBox.java
+index a60e9c8..e63c98e 100644
+--- a/common/src/main/java/dev/vladeezyy/rampart/client/model/AdvancedModelBox.java
++++ b/common/src/main/java/dev/vladeezyy/rampart/client/model/AdvancedModelBox.java
+@@ -277,7 +277,7 @@ public class AdvancedModelBox extends BasicModelPart {
+                 float nx = scratch.x, ny = scratch.y, nz = scratch.z;
+                 for (TabulaModelRenderUtils.PositionTextureVertex vertex : quad.vertexPositions) {
+                     matrix.transformPosition(vertex.position.x() / 16.0F, vertex.position.y() / 16.0F, vertex.position.z() / 16.0F, scratch);
+-                    buffer.addVertex(scratch.x, scratch.y, scratch.z, color, vertex.textureU, vertex.textureV, packedOverlay, packedLight, nx, ny, nz);
++                    buffer.vertex(scratch.x, scratch.y, scratch.z, (color >> 16 & 255) / 255.0F, (color >> 8 & 255) / 255.0F, (color & 255) / 255.0F, (color >>> 24) / 255.0F, vertex.textureU, vertex.textureV, packedOverlay, packedLight, nx, ny, nz);
+                 }
+             }
+         }
+diff --git a/common/src/main/java/dev/vladeezyy/rampart/client/model/ModelAnimator.java b/common/src/main/java/dev/vladeezyy/rampart/client/model/ModelAnimator.java
+index 2302208..c4835d9 100644
+--- a/common/src/main/java/dev/vladeezyy/rampart/client/model/ModelAnimator.java
++++ b/common/src/main/java/dev/vladeezyy/rampart/client/model/ModelAnimator.java
+@@ -159,7 +159,7 @@ public class ModelAnimator {
+                 }
+             } else {
+                 // the partial tick, as Citadel's 1.20 getFrameTime(); Citadel 1.21 took the frame delta (getGameTimeDeltaTicks), which jitters
+-                float frameTime = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
++                float frameTime = Minecraft.getInstance().getFrameTime();
+                 float tick = (animationTick - this.prevTempTick + frameTime) / (this.tempTick - this.prevTempTick);
+                 float inc = Mth.sin((float) (tick * Math.PI / 2.0F)), dec = 1.0F - inc;
+                 for (AdvancedModelBox box : this.prevTransformMap.keySet()) {
+diff --git a/common/src/main/java/dev/vladeezyy/rampart/client/model/TabulaModelHandler.java b/common/src/main/java/dev/vladeezyy/rampart/client/model/TabulaModelHandler.java
+index b80feaa..e3761df 100644
+--- a/common/src/main/java/dev/vladeezyy/rampart/client/model/TabulaModelHandler.java
++++ b/common/src/main/java/dev/vladeezyy/rampart/client/model/TabulaModelHandler.java
+@@ -155,13 +155,13 @@ public enum TabulaModelHandler implements JsonDeserializationContext {
+     public IUnbakedModel loadModel(ResourceLocation modelLocation) throws Exception {
+         String modelPath = modelLocation.getPath();
+         modelPath = modelPath.substring(0, modelPath.lastIndexOf('.')) + ".json";
+-        IResource resource = this.manager.getResource(ResourceLocation.parse(modelLocation.getPath(), modelPath));
++        IResource resource = this.manager.getResource(new ResourceLocation(modelLocation.getPath(), modelPath));
+         InputStreamReader jsonStream = new InputStreamReader(resource.getInputStream());
+         JsonElement json = this.parser.parse(jsonStream);
+         jsonStream.close();
+         TabulaModelBlock TabulaModelBlock = this.TabulaModelBlockDeserializer.deserialize(json, TabulaModelBlock.class, this);
+         String tblLocationStr = json.getAsJsonObject().get("tabula").getAsString() + ".tbl";
+-        ResourceLocation tblLocation = ResourceLocation.parse(tblLocationStr);
++        ResourceLocation tblLocation = new ResourceLocation(tblLocationStr);
+         IResource tblResource = this.manager.getResource(tblLocation);
+         InputStream modelStream = this.getModelJsonStream(tblLocation.toString(), tblResource.getInputStream());
+         TabulaModelContainer modelJson = TabulaModelHandler.INSTANCE.loadTabulaModel(modelStream);
+@@ -170,10 +170,10 @@ public enum TabulaModelHandler implements JsonDeserializationContext {
+         int layer = 0;
+         String texture;
+         while ((texture = TabulaModelBlock.textures.get("layer" + layer++)) != null) {
+-            builder.add(ResourceLocation.parse(texture));
++            builder.add(new ResourceLocation(texture));
+         }
+         String particle = TabulaModelBlock.textures.get("particle");
+-        return new VanillaTabulaModel(modelJson, particle != null ? ResourceLocation.parse(particle) : null, builder.build(), PerspectiveMapWrapper.getTransforms(TabulaModelBlock.getAllTransforms()));
++        return new VanillaTabulaModel(modelJson, particle != null ? new ResourceLocation(particle) : null, builder.build(), PerspectiveMapWrapper.getTransforms(TabulaModelBlock.getAllTransforms()));
+     }
+ 
+    */
+diff --git a/common/src/main/java/dev/vladeezyy/rampart/client/model/basic/BasicEntityModel.java b/common/src/main/java/dev/vladeezyy/rampart/client/model/basic/BasicEntityModel.java
+index beae89a..80e7a42 100644
+--- a/common/src/main/java/dev/vladeezyy/rampart/client/model/basic/BasicEntityModel.java
++++ b/common/src/main/java/dev/vladeezyy/rampart/client/model/basic/BasicEntityModel.java
+@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
+ import net.minecraft.client.model.EntityModel;
+ import net.minecraft.client.renderer.RenderType;
+ import net.minecraft.resources.ResourceLocation;
++import net.minecraft.util.FastColor;
+ import net.minecraft.world.entity.Entity;
+ 
+ import java.util.function.Function;
+@@ -22,7 +23,16 @@ public abstract class BasicEntityModel<T extends Entity> extends EntityModel<T>
+     }
+ 
+ 
++    /** Vanilla's call of this version, with the colour in floats; the models draw with a packed colour (ARGB) */
+     @Override
++    public final void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
++        this.renderToBuffer(poseStack, vertexConsumer, packedLightIn, packedOverlayIn, FastColor.ARGB32.color(FastColor.as8BitChannel(alpha), FastColor.as8BitChannel(red), FastColor.as8BitChannel(green), FastColor.as8BitChannel(blue)));
++    }
++
++    public final void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLightIn, int packedOverlayIn) {
++        this.renderToBuffer(poseStack, vertexConsumer, packedLightIn, packedOverlayIn, -1);
++    }
++
+     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLightIn, int packedOverlayIn, int color) {
+         this.parts().forEach((part) -> part.render(poseStack, vertexConsumer, packedLightIn, packedOverlayIn, color));
+     }
+diff --git a/common/src/main/java/dev/vladeezyy/rampart/client/model/basic/BasicModelPart.java b/common/src/main/java/dev/vladeezyy/rampart/client/model/basic/BasicModelPart.java
+index 79da2ca..0b53f39 100644
+--- a/common/src/main/java/dev/vladeezyy/rampart/client/model/basic/BasicModelPart.java
++++ b/common/src/main/java/dev/vladeezyy/rampart/client/model/basic/BasicModelPart.java
+@@ -161,7 +161,7 @@ public class BasicModelPart {
+                 float nx = scratch.x, ny = scratch.y, nz = scratch.z;
+                 for (BasicModelPart.PositionTextureVertex vertex : quad.vertexPositions) {
+                     matrix.transformPosition(vertex.position.x() / 16.0F, vertex.position.y() / 16.0F, vertex.position.z() / 16.0F, scratch);
+-                    buffer.addVertex(scratch.x, scratch.y, scratch.z, color, vertex.textureU, vertex.textureV, packedOverlay, packedLight, nx, ny, nz);
++                    buffer.vertex(scratch.x, scratch.y, scratch.z, (color >> 16 & 255) / 255.0F, (color >> 8 & 255) / 255.0F, (color & 255) / 255.0F, (color >>> 24) / 255.0F, vertex.textureU, vertex.textureV, packedOverlay, packedLight, nx, ny, nz);
+                 }
+             }
+         }
+diff --git a/common/src/main/java/dev/vladeezyy/rampart/client/model/container/JsonUtils.java b/common/src/main/java/dev/vladeezyy/rampart/client/model/container/JsonUtils.java
+index 5870a40..8015ab0 100644
+--- a/common/src/main/java/dev/vladeezyy/rampart/client/model/container/JsonUtils.java
++++ b/common/src/main/java/dev/vladeezyy/rampart/client/model/container/JsonUtils.java
+@@ -110,7 +110,7 @@ public class JsonUtils
+     public static Item getByNameOrId(String id)
+     {
+ 
+-        return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
++        return BuiltInRegistries.ITEM.get(new ResourceLocation(id));
+     }
+ 
+     public static Item getItem(JsonElement json, String memberName)
+diff --git a/common/src/main/java/dev/vladeezyy/rampart/client/model/container/TabulaModelBlock.java b/common/src/main/java/dev/vladeezyy/rampart/client/model/container/TabulaModelBlock.java
+index 93c7d58..e80daa8 100644
+--- a/common/src/main/java/dev/vladeezyy/rampart/client/model/container/TabulaModelBlock.java
++++ b/common/src/main/java/dev/vladeezyy/rampart/client/model/container/TabulaModelBlock.java
+@@ -242,7 +242,7 @@ public class TabulaModelBlock
+             }
+ 
+             List<ItemOverride> list1 = this.getItemOverrides(p_deserialize_3_, jsonobject);
+-            ResourceLocation resourcelocation = s.isEmpty() ? null : ResourceLocation.parse(s);
++            ResourceLocation resourcelocation = s.isEmpty() ? null : new ResourceLocation(s);
+             return new TabulaModelBlock(resourcelocation, list, map, flag, true, itemcameratransforms, list1);
+         }
+ 
+diff --git a/common/src/main/java/dev/vladeezyy/rampart/config/biome/SpawnBiomeConfig.java b/common/src/main/java/dev/vladeezyy/rampart/config/biome/SpawnBiomeConfig.java
+index 38f9489..c49fd9b 100644
+--- a/common/src/main/java/dev/vladeezyy/rampart/config/biome/SpawnBiomeConfig.java
++++ b/common/src/main/java/dev/vladeezyy/rampart/config/biome/SpawnBiomeConfig.java
+@@ -20,7 +20,7 @@ public class SpawnBiomeConfig {
+ 
+     private SpawnBiomeConfig(ResourceLocation fileName) {
+         if (!fileName.getNamespace().endsWith(".json")) {
+-            this.fileName = ResourceLocation.fromNamespaceAndPath(fileName.getNamespace(), fileName.getPath() + ".json");
++            this.fileName = new ResourceLocation(fileName.getNamespace(), fileName.getPath() + ".json");
+         } else {
+             this.fileName = fileName;
+         }
+diff --git a/gradle.properties b/gradle.properties
+index e497394..7dde046 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,4 +1,4 @@
+-org.gradle.jvmargs=-Xmx3G
++org.gradle.jvmargs=-Xmx2500M
+ org.gradle.daemon=true
+ org.gradle.parallel=true
+ org.gradle.caching=true
+@@ -16,20 +16,20 @@ license=LGPL-3.0-only
+ java_version=21
+ 
+ # Common
+-minecraft_version=1.21.1
+-minecraft_version_range=[1.21.1]
++minecraft_version=1.20.5
++minecraft_version_range=[1.20.5]
+ # NeoForm (vanilla Minecraft for the common project) and ParchmentMC
+-neo_form_version=1.21.1-20240808.144430
+-parchment_minecraft=1.21.1
+-parchment_version=2024.11.17
++neo_form_version=1.20.5-20241215.200814
++parchment_minecraft=1.20.6
++parchment_version=2024.06.16
+ 
+ # NeoForge
+-neo_version=21.1.259
++neo_version=20.5.21-beta
+ # The oldest NeoForge the jar runs on
+-neo_version_range=[21.1.197,)
++neo_version_range=[20.5.21-beta,)
+ 
+ # Fabric
+-fabric_version=0.116.17+1.21.1
++fabric_version=0.97.8+1.20.5
+ fabric_loader_version=0.16.14
+ 
+ # Compatibility runs only (-Pwith_compat)

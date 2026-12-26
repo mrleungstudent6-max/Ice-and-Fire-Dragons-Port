@@ -1,9 +1,11 @@
-# 關於呢個 fork / About this fork
+# 關於呢個 fork / About this fork — Minecraft 1.20.5
 
 - 原版 Original: [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire) 2.1.13 (1.20.1, LGPL-3.0)，喺 `main` branch。
 - 呢個 branch 以 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 `multiloader` branch (commit `c897b5302`, 2.1.13-beta.19, LGPL-3.0) 為基礎，
-  支援 Minecraft 1.21.1 (NeoForge / Fabric)。1.21.1 移植工作嘅功勞屬於 Vladeezyy。
+  1.21.1 移植工作嘅功勞屬於 Vladeezyy；1.21.1 → 1.20.6 → 1.20.5（向後移植）由呢個 fork 做，上游未有 1.20.5。
 - [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。
+  由 Rampart commit `98e7eae5d95725cd93cdddf8e9b1620a4fd3a99b` 改到 1.20.5，改動喺 [rampart-1.20.5.patch](rampart-1.20.5.patch)。
+- 需要：Java 21；Fabric Loader 0.19.5 + Fabric API 0.97.8+1.20.5。**只限 Fabric**：NeoForge 嘅 source 仲喺度，但呢個版本冇編譯、冇測試。
 
 ## 合併版：Ice and Fire ＋ Eden Ring（只限 Fabric）
 
@@ -33,30 +35,31 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 - 修正：導覽書插圖（1.21.1 會貼錯圖）；limphium 畫嘅碰撞箱（原版大咗 16 倍）。
 - 刪除：原版一個用唔到嘅 `gravilite_block_recipe`。
 
-### 合併版測試（1.21.1 Fabric，2026-12-25）
+### 合併版測試（1.20.5 Fabric，2026-12-26）
 
 | 測試 | 結果 |
 |---|---|
 | 正式 Fabric server（唔係開發環境），`ice_and_fire`／`eden_ring`／`both` 各開一次 | 三個都正常開關；Eden Ring 維度生成到，生物召喚到 |
-| 自動測試，`ice_and_fire` 同 `both` 各一次 | 105/105、105/105 |
+| 自動測試，`both` 同 `ice_and_fire` 各一次 | 106/106、106/106 |
 | 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書 | 同其他版本對圖一致 |
 | Limphium 畫掛牆：東南西北四面牆，10 款逐幅掛，再用物品掛 | 51 幅全部掛到；server 同 client 嘅位置、方向、款式一致 |
 | 獨立 server ＋ client 用 `both` 騎龍飛行 | 正常 |
-| 舊世界換上呢個 JAR；再轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
+| 正式 client（唔係開發環境）用出好嘅 JAR 入正式 server | 入到；龍、Eden Ring 維度、透明方塊正常 |
+| `ice_and_fire` 開嘅世界轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
 
 **未測試**：聲音（測試機冇音效裝置）、真顯示卡、幾個真人一齊玩、同其他 mod（Sodium、Iris 等）一齊用。
 
-## 狀態
+## 由 1.20.6 搬去 1.20.5 改咗啲乜
 
-2026-12-22 用 Rampart `98e7eae` build 同測試（Minecraft 1.21.1）：
+- 1.20.5 同 1.20.6 差唔多一樣；換咗版本同一個網絡方法。
+- JEI 冇出 1.20.5 版本，所以冇 JEI 配方頁；其他內容冇少。
 
-- `./gradlew build`：NeoForge 同 Fabric 都成功。
-- Server self-test：NeoForge 106/106，Fabric 105/105（2026-12-25 重跑，包括下面全部 config 選項嘅測試）。
-- 真按鍵騎龍飛行測試（獨立 server 加真 client，三種龍）：NeoForge 39/39，Fabric 39/39。
-- Client 場景（軟件渲染，2026-12-24）：NeoForge 52/52，Fabric 52/52。
-- 未測試：聲音、真人長時間遊玩、多個真人連線、由 1.20.1 升級真實存檔。
+## 由 1.21.1 搬去 1.20.6 改咗啲乜
 
-Build 方法：先喺 Rampart 行 `./gradlew publishToMavenLocal`，再喺呢度行 `./gradlew build`。
+- 資料夾名：1.20.6 仲用眾數（`recipes`、`loot_tables`、`tags/items`…）。
+- 附魔：1.20.6 未係資料檔，用返 `Enchantment` 物件；Ice and Fire 自己嘅附魔效果同 1.20.1 一樣。
+- 盔甲、傷害計算、實體屬性、網絡登記同繪圖頂點格式用返 1.20.6 嘅寫法。
+- Eden Ring：木牌、吊牌、維度傳送用返 1.20.6 嘅寫法。
 
 ## 合併上游 2.1.13-beta.19（2026-12-24）
 
