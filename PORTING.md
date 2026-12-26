@@ -68,6 +68,11 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 - 大型生物嘅出現距離係原版數值；`["Original Behaviour"]` config 選項、寵物擊殺、單一 JAR 同其他版本一樣。
 - 其餘係改名：`minecraft:chain`、game rules、`ResourceLocation`、容器同方塊方法等。
 
+## 後補修正（2026-12-26）
+
+- 藍寶石礦、銀礦同龍冰刺：用有任何附魔（例如 Fortune）嘅工具挖，之前會當做 Silk Touch，跌返方塊本身；而家只有 Silk Touch 先會，Fortune 正常加倍，同原版一樣。
+- Eden Ring 嘅椅：坐低之後玩家低咗四分一格，而家返到原來高度。
+
 ## 後補修正：騎乘（2026-12-25）
 
 - 騎龍（同其他騎得嘅飛行生物）：伺服器太慢、龍飛出有 tick 嘅區塊之後，玩家會卡喺龍上落唔到龍（原版同 Minecraft 自己嘅限制）；而家區塊會跟住玩家載入，隨時落得。
