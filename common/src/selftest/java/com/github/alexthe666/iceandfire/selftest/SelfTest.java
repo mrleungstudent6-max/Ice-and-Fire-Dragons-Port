@@ -496,6 +496,20 @@ public class SelfTest {
         check("experience for the kill of a tamed dragon, not of a wild one", orbs[0] == 0 && orbs[1] > 0, orbs[0] + ", " + orbs[1]);
     }
 
+    /** Only Silk Touch gives the ore block itself, any other enchantment does not */
+    private static void checkOreDrops(ServerLevel level, BlockPos pos, ItemStack fast, ItemStack silk) {
+        StringBuilder wrong = new StringBuilder();
+        for (net.minecraft.world.level.block.Block ore : java.util.List.of(com.github.alexthe666.iceandfire.block.IafBlockRegistry.SILVER_ORE.get(),
+            com.github.alexthe666.iceandfire.block.IafBlockRegistry.DEEPSLATE_SILVER_ORE.get(), com.github.alexthe666.iceandfire.block.IafBlockRegistry.SAPPHIRE_ORE.get())) {
+            boolean kept = net.minecraft.world.level.block.Block.getDrops(ore.defaultBlockState(), level, pos, null, null, silk).stream().anyMatch(stack -> stack.is(ore.asItem()));
+            java.util.List<ItemStack> mined = net.minecraft.world.level.block.Block.getDrops(ore.defaultBlockState(), level, pos, null, null, fast);
+            if (!kept || mined.isEmpty() || mined.stream().anyMatch(stack -> stack.is(ore.asItem()))) {
+                wrong.append(ore).append(' ').append(kept).append(' ').append(mined).append("; ");
+            }
+        }
+        check("ore drops: the block with Silk Touch only", wrong.length() == 0, wrong);
+    }
+
     /** Infinity keeps dragonbone arrows, the macuahuitl disables shields, a hopper takes pixie dust out of a jar */
     private static void checkItemHooks(ServerLevel level, BlockPos pos) {
         checkTamedKill(level, pos.above(3));
@@ -504,6 +518,11 @@ public class SelfTest {
         ItemStack bow = new ItemStack(net.minecraft.world.item.Items.BOW);
         ItemStack plainBow = bow.copy();
         bow.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.INFINITY), 1);
+        ItemStack fast = new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+        ItemStack silk = fast.copy();
+        fast.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY), 1);
+        silk.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+        checkOreDrops(level, pos, fast, silk);
         int kept = -1;
         int used = -1;
         try {
