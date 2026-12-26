@@ -1,7 +1,7 @@
 package paulevs.edenring.wood;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
+import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeRegistry;
 import paulevs.edenring.EdenRing;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
@@ -55,7 +55,7 @@ public class WoodSet {
 	public WoodSet(String name, MapColor woodColor, MapColor planksColor, boolean metal) {
 		this.name = name;
 		BlockSetType set = BlockSetType.OAK;
-		this.type = WoodTypeBuilder.copyOf(WoodType.OAK).register(EdenRing.makeID(name), set);
+		this.type = WoodTypeRegistry.register(EdenRing.makeID(name), set);
 
 		Supplier<Properties> bark = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_LOG).explosionResistance(3.0F).mapColor(woodColor);
 		Supplier<Properties> base = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_PLANKS).mapColor(planksColor);
@@ -71,7 +71,7 @@ public class WoodSet {
 		add("gate", () -> new FenceGateBlock(P.copy(planks).noOcclusion(), type));
 		add("button", () -> new ButtonBlock(P.copy(planks).noOcclusion().noCollission().strength(0.5F), set, 30, true));
 		add("plate", () -> new PressurePlateBlock(PressurePlateBlock.Sensitivity.EVERYTHING, P.copy(planks).noCollission().noOcclusion().strength(0.5F), set));
-		add("trapdoor", () -> new TrapDoorBlock(P.wood(planksColor).strength(3.0F).noOcclusion().isValidSpawn(Blocks::never), set));
+		add("trapdoor", () -> new TrapDoorBlock(P.wood(planksColor).strength(3.0F).noOcclusion().isValidSpawn((state, level, pos, type) -> false), set));
 		add("door", () -> new DoorBlock(P.copy(planks).strength(3.0F, 3.0F).noOcclusion(), set));
 		add("ladder", () -> new LadderBlock(P.copy(planks).noOcclusion()));
 
