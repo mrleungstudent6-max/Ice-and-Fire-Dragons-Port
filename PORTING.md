@@ -1,13 +1,13 @@
-# Ice and Fire 2.1.13：Fabric 1.20.1 移植
+# Ice and Fire 2.1.13：Fabric 1.20.4 移植
 
-由原版 Forge 1.20.1 source（`main` branch）直接移植。目標係原版行為：生物、數值、AI、生成、配方、設定檔都沿用原版程式碼同資料。
+由呢個 fork 嘅 1.20.1 Fabric 版 改做 1.20.4；1.20.1 版係由原版 Forge source 直接移植。目標係原版行為：生物、數值、AI、生成、配方、設定檔都沿用原版程式碼同資料。
 
 ## 安裝
 
-- Minecraft 1.20.1、Java 17 或以上、Fabric Loader 0.16.14 或以上、Fabric API（用 0.92.13+1.20.1 測試）
+- Minecraft 1.20.4、Java 17 或以上、Fabric Loader 0.16.14 或以上、Fabric API（用 0.97.3+1.20.4 測試）
 - 一個 JAR 就夠：Citadel（只限用到嘅部分）同 Forge Config API Port 已經包埋，**唔使**另外裝
 - Server 同每個玩家都要裝
-- JEI 係可選；JEI 15.75.0.244 要 Fabric Loader 0.19.4 或以上
+- JEI 係可選（用 17.3.1.5 測試）
 - 設定檔同 Forge 版一樣：`config/iceandfire-common.toml`、`config/iceandfire-client.toml`，可以直接搬過嚟
 
 ## 合併版：Ice and Fire ＋ Eden Ring
@@ -24,7 +24,7 @@
 
 **Eden Ring 係邊個做：** 原作 [paulevs](https://github.com/paulevsGitch/EdenRing)（code、美術），y3z0n（音樂、音效）、Firel（音樂）；
 移植 [Eden Ring Reforked](https://github.com/ErzeKawek/EdenRing-Reforked)：Erzekawek、ChristopherJ123、OpenBagTwo、Villhume。MIT 授權，見 `LICENSE_edenring`。
-Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.20.1，寫法參考原版 1.19.2 嘅 code。
+Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.20.4，寫法參考原版 1.19.2 嘅 code。
 
 **BCLib 同 WorldWeaver 冇包入去**：佢哋有部份檔案唔准咁樣轉載（All Rights Reserved／CC BY-NC-SA）。只抄咗 MIT 授權而又用到嘅少量 code（`paulevs.edenring.lib`），傢俬、梯、活板門模型由呢個 fork 重新畫。所以玩家唔使另外裝呢兩個 mod。
 
@@ -39,18 +39,28 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.20.1，寫法參考�
 - 刪除：原版一個用唔到嘅 `gravilite_block_recipe`。
 - 熔爐一次燒出多過一件嘢：呢個 Minecraft 版本本身唔支援，所以加咗自己嘅配方類型 `edenring:smelting`，只有 slime ball 一個配方用。
 
-### 合併版測試（1.20.1 Fabric，2026-12-25）
+### 合併版測試（1.20.4 Fabric，2026-12-26）
 
 | 測試 | 結果 |
 |---|---|
 | 正式 Fabric server（唔係開發環境），`ice_and_fire`／`eden_ring`／`both` 各開一次 | 三個都正常開關；Eden Ring 維度生成到，生物召喚到 |
-| 自動測試，`ice_and_fire` 同 `both` 各一次 | 104/104、104/104 |
+| 自動測試，`both` 同 `ice_and_fire` 各一次（包括世界生成） | 100/100、100/100 |
+| Client 畫面同操作：生物、龍、GUI、圖鑑、粒子；九頭蛇戰 | 全部通過 |
 | 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書 | 同其他版本對圖一致 |
 | Limphium 畫掛牆：東南西北四面牆，10 款逐幅掛，再用物品掛 | 51 幅全部掛到；server 同 client 嘅位置、方向、款式一致 |
-| 獨立 server ＋ client 用 `both` 騎龍飛行 | 正常 |
-| 舊世界換上呢個 JAR；再轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
+| 獨立 server ＋ client 連線、騎龍飛行 | 正常 |
+| 正式 client（唔係開發環境）用出好嘅 JAR 入正式 server（連 JEI 17.3.1.5） | 入到；龍同畫面正常 |
 
 **未測試**：聲音（測試機冇音效裝置）、真顯示卡、幾個真人一齊玩、同其他 mod（Sodium、Iris 等）一齊用。
+
+
+## 由 1.20.1 搬去 1.20.4 改咗啲乜
+
+- 配方、戰利品函數：1.20.2 起改用新格式（codec），`edenring:smelting` 同龍鍛造配方照用，資料檔內容一樣。
+- 方塊全部加返 1.20.4 要求嘅登記資料；短草改名做 `short_grass`。
+- 坐騎位置：Minecraft 改咗計法，數值換算過，玩家坐嘅高度同 1.20.1 一樣。
+- 水中生物唔會浸死：改用 `can_breathe_under_water` 標籤（1.20.4 唔可以再用程式碼改）。
+- 召喚水晶、Myrmex 蟻穴等世界資料用返同一個檔案格式。
 
 ## 點樣移植
 
@@ -69,7 +79,7 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.20.1，寫法參考�
 - Forge 主選單嘅額外文字（mod 數量、更新提示）唔會出現；Ice and Fire 自己嘅主選單有
 - 創造模式分頁喺第二頁（Fabric API 嘅排法）
 - 海馬唔會浸死，由 `canBreatheUnderwater` 做；原版用 Forge 嘅 `canDrownInFluidType`
-- Tinkers' Construct 喺 Fabric 1.20.1 冇對應版本，所以冇做相關兼容
+- Tinkers' Construct 喺 Fabric 1.20.4 冇對應版本，所以冇做相關兼容
 
 修正咗嘅原版問題：
 
@@ -106,30 +116,6 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.20.1，寫法參考�
 - 龍、海蛇、Amphithere 等大型生物喺遠處出現嘅距離改返原版數值（128／256 個 chunk 上限，實際由 server 視距決定）；之前係 8–10 個 chunk
 - 騎龍時按 X 可以落地：Forge 會將按鍵傳俾同一個鍵嘅全部功能，原版 Minecraft 只傳俾其中一個，而 X 亦係「載入快捷欄」。之前嘅 JAR 冇補返呢個 Forge 改動
 
-## 測試
-
-用軟件渲染，喺 Linux 自動測試：
-
-| 測試 | 結果 |
-|---|---|
-| Server 自動測試（`tools/selftest.sh`） | 104/104 |
-| Client 畫面同操作：生物、龍、石像、GUI、圖鑑、粒子（`tools/scenetest.sh`） | 55/55 |
-| Client：九頭蛇戰、騎龍飛行同噴火、護甲、方塊（`tools/scenetest.sh hydra`） | 18/18 |
-| 獨立伺服器加真 client 連線，包括 JEI 分類（`tools/nettest.sh`） | server 12/12，client 10/10 |
-| 真按鍵騎龍飛行：起飛、撞爛樹葉、前進、轉彎、X 下降、落龍，三種龍（`IAF_NETTEST=flight tools/nettest.sh`） | 39/39 |
-| 正式 JAR 喺非開發環境嘅 server 同 client（`tools/prodtest.sh`） | 連到、生到龍、畫面正常 |
-| 原版 2.1.13-beta-5 喺 NeoForge 47.1.106 開嘅世界，用呢個版本載入（`tools/worldcmp.py`） | 93 項實體同方塊資料、123 種方塊一致；只有計時器、屬性次序、會過期嘅藥水效果同 Forge 專用欄位有別 |
-
-粒子檢查喺機器好忙時試過失敗（背景牆未畫好），之後重跑通過。
-
-**未測試**：
-
-- 聲音（測試機冇音效裝置）
-- 真 GPU、Windows 同 macOS
-- 多個真人玩家長時間一齊玩
-- 其他 mod（JEI 除外），包括 Sodium、Iris 等渲染 mod
-- 玩家自己嘅舊 Forge 世界；上面嘅存檔測試係細細個、專登整嘅世界。用舊世界之前請先 backup
-
 ## Build
 
 ```bash
@@ -142,5 +128,5 @@ Gradle 要用 Java 25 或以上行（JAR 本身 Java 17 就行到）；JAR 喺 `
 
 - 原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)：LGPL-3.0
 - [Citadel](https://github.com/AlexModGuy/Citadel) 1.20 branch，commit `8c09dce8a1574d210de72eb0bf5874fe1dc6532e`：LGPL-3.0，package 改名放入 `citadel/`
-- [Forge Config API Port](https://github.com/Fuzss/forgeconfigapiport) 8.0.3：MPL-2.0，原封不動包喺 JAR 入面
+- [Forge Config API Port](https://github.com/Fuzss/forgeconfigapiport) 20.4.3：MPL-2.0，原封不動包喺 JAR 入面
 - 部分測試同 Fabric 接駁碼來自 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 1.21.1 移植：LGPL-3.0
