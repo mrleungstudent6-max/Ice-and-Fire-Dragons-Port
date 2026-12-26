@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
@@ -16,7 +15,6 @@ public class BlockBurntTorch extends TorchBlock implements IDreadBlock, IWallBlo
 
     public BlockBurntTorch() {
         super(
-            ParticleTypes.SMOKE,
             Properties.of()
                     .mapColor(MapColor.WOOD)
                     .ignitedByLava()
@@ -24,7 +22,8 @@ public class BlockBurntTorch extends TorchBlock implements IDreadBlock, IWallBlo
                     .sound(SoundType.WOOD)
                     .noOcclusion()
                     .dynamicShape()
-                    .noCollission()
+                    .noCollission(),
+            DustParticleOptions.REDSTONE
         );
     }
 

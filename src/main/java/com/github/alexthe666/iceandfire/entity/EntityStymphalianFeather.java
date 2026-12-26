@@ -23,11 +23,11 @@ import org.jetbrains.annotations.NotNull;
 public class EntityStymphalianFeather extends AbstractArrow {
 
     public EntityStymphalianFeather(EntityType<? extends AbstractArrow> t, Level worldIn) {
-        super(t, worldIn, new ItemStack(IafItemRegistry.STYMPHALIAN_BIRD_FEATHER.get()));
+        super(t, worldIn);
     }
 
     public EntityStymphalianFeather(EntityType<? extends AbstractArrow> t, Level worldIn, LivingEntity shooter) {
-        super(t, shooter, worldIn, new ItemStack(IafItemRegistry.STYMPHALIAN_BIRD_FEATHER.get()));
+        super(t, shooter, worldIn);
         this.setBaseDamage(IafConfig.stymphalianBirdFeatherAttackStength);
     }
 

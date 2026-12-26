@@ -35,7 +35,7 @@ public final class P {
 	}
 
 	public static Properties copy(BlockBehaviour source) {
-		return Properties.ofFullCopy(source);
+		return Properties.copy(source);
 	}
 
 	/** BCLib BehaviourBuilders.createPlant */

@@ -1,5 +1,4 @@
 package paulevs.edenring.blocks;
-import com.mojang.serialization.MapCodec;
 import paulevs.edenring.lib.P;
 
 import net.fabricmc.api.EnvType;
@@ -26,13 +25,6 @@ import paulevs.edenring.blocks.entities.EdenPortalBlockEntity;
 import java.util.Optional;
 
 public class EdenPortalCenterBlock extends BaseEntityBlock {
-	private static final MapCodec<EdenPortalCenterBlock> CODEC = simpleCodec(properties -> new EdenPortalCenterBlock());
-
-	@Override
-	protected MapCodec<? extends BaseEntityBlock> codec() {
-		return CODEC;
-	}
-
 	public EdenPortalCenterBlock() {
 		super(P.copy(Blocks.BARRIER).mapColor(MapColor.NONE).lightLevel(state -> 15).noCollission().noOcclusion());
 	}

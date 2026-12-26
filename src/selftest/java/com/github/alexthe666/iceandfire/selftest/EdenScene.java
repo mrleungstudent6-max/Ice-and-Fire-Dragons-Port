@@ -50,7 +50,7 @@ public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
 			} else if (mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
 				opened = true;
 				LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.NORMAL, true, new net.minecraft.world.level.GameRules(), WorldDataConfiguration.DEFAULT);
-				mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(5L, false, false), WorldPresets::createNormalWorldDimensions, mc.screen);
+				mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(5L, false, false), WorldPresets::createNormalWorldDimensions);
 			}
 			return;
 		}

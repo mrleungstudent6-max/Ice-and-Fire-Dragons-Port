@@ -68,15 +68,15 @@ public class WoodSet {
 		add("stairs", () -> new StairBlock(planks.defaultBlockState(), P.copy(planks)));
 		add("slab", () -> new SlabBlock(P.copy(planks)));
 		add("fence", () -> new FenceBlock(P.copy(planks).noOcclusion()));
-		add("gate", () -> new FenceGateBlock(type, P.copy(planks).noOcclusion()));
-		add("button", () -> new ButtonBlock(set, 30, P.copy(planks).noOcclusion().noCollission().strength(0.5F)));
-		add("plate", () -> new PressurePlateBlock(set, P.copy(planks).noCollission().noOcclusion().strength(0.5F)));
-		add("trapdoor", () -> new TrapDoorBlock(set, P.wood(planksColor).strength(3.0F).noOcclusion().isValidSpawn(Blocks::never)));
-		add("door", () -> new DoorBlock(set, P.copy(planks).strength(3.0F, 3.0F).noOcclusion()));
+		add("gate", () -> new FenceGateBlock(P.copy(planks).noOcclusion(), type));
+		add("button", () -> new ButtonBlock(P.copy(planks).noOcclusion().noCollission().strength(0.5F), set, 30, true));
+		add("plate", () -> new PressurePlateBlock(PressurePlateBlock.Sensitivity.EVERYTHING, P.copy(planks).noCollission().noOcclusion().strength(0.5F), set));
+		add("trapdoor", () -> new TrapDoorBlock(P.wood(planksColor).strength(3.0F).noOcclusion().isValidSpawn(Blocks::never), set));
+		add("door", () -> new DoorBlock(P.copy(planks).strength(3.0F, 3.0F).noOcclusion(), set));
 		add("ladder", () -> new LadderBlock(P.copy(planks).noOcclusion()));
 
-		Block sign = blockOnly("sign", () -> new StandingSignBlock(type, sign(planksColor)));
-		Block wallSign = blockOnly("wall_sign", () -> new WallSignBlock(type, sign(planksColor).dropsLike(sign)) {
+		Block sign = blockOnly("sign", () -> new StandingSignBlock(sign(planksColor), type));
+		Block wallSign = blockOnly("wall_sign", () -> new WallSignBlock(sign(planksColor).dropsLike(sign), type) {
 			@Override
 			public String getDescriptionId() {
 				return sign.getDescriptionId();
@@ -88,8 +88,8 @@ public class WoodSet {
 		add("crafting_table", () -> new CraftingTableBlock(P.copy(planks)));
 		add("bookshelf", () -> new Block(P.copy(planks)));
 		add("composter", () -> new ComposterBlock(P.copy(planks)));
-		Block hanging = blockOnly("hanging_sign", () -> new CeilingHangingSignBlock(type, sign(planksColor)));
-		Block wallHanging = blockOnly("wall_hanging_sign", () -> new WallHangingSignBlock(type, sign(planksColor).dropsLike(hanging)) {
+		Block hanging = blockOnly("hanging_sign", () -> new CeilingHangingSignBlock(sign(planksColor), type));
+		Block wallHanging = blockOnly("wall_hanging_sign", () -> new WallHangingSignBlock(sign(planksColor).dropsLike(hanging), type) {
 			@Override
 			public String getDescriptionId() {
 				return hanging.getDescriptionId();

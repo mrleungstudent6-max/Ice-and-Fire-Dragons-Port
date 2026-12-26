@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
 
-import com.mojang.serialization.MapCodec;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.DragonType;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforge;
@@ -33,11 +32,6 @@ import org.jetbrains.annotations.Nullable;
 import static com.github.alexthe666.iceandfire.entity.tile.IafTileEntityRegistry.DRAGONFORGE_INPUT;
 
 public class BlockDragonforgeInput extends BaseEntityBlock implements IDragonProof {
-
-    @Override
-    protected @NotNull MapCodec<? extends BlockDragonforgeInput> codec() {
-        return MapCodec.unit(this);
-    }
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     private final int dragonType;
 

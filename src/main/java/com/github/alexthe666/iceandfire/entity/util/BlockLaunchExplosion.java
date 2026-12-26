@@ -39,7 +39,7 @@ public class BlockLaunchExplosion extends Explosion {
     }
 
     public BlockLaunchExplosion(Level world, Mob entity, DamageSource source, double x, double y, double z, float size, BlockInteraction mode) {
-        super(world, entity, source, null, x, y, z, size, false, mode, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE);
+        super(world, entity, source, null, x, y, z, size, false, mode);
         this.world = world;
         this.size = size;
         this.x = x;

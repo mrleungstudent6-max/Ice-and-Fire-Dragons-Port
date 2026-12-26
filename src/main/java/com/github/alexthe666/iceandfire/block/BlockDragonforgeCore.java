@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
 
-import com.mojang.serialization.MapCodec;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.DragonType;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforge;
@@ -30,11 +29,6 @@ import org.jetbrains.annotations.Nullable;
 import static com.github.alexthe666.iceandfire.entity.tile.IafTileEntityRegistry.DRAGONFORGE_CORE;
 
 public class BlockDragonforgeCore extends BaseEntityBlock implements IDragonProof, INoTab {
-
-    @Override
-    protected @NotNull MapCodec<? extends BlockDragonforgeCore> codec() {
-        return MapCodec.unit(this);
-    }
     private static boolean keepInventory;
     private final int isFire;
     private final boolean activated;

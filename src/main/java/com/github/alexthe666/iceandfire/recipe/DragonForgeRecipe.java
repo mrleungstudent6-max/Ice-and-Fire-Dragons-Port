@@ -103,7 +103,7 @@ public class DragonForgeRecipe implements Recipe<TileEntityDragonforge> {
         private static final Codec<DragonForgeRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Ingredient.CODEC.fieldOf("input").forGetter(recipe -> recipe.input),
                 Ingredient.CODEC.fieldOf("blood").forGetter(recipe -> recipe.blood),
-                ItemStack.ITEM_WITH_COUNT_CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
+                net.minecraft.world.item.crafting.CraftingRecipeCodecs.ITEMSTACK_OBJECT_CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
                 Codec.STRING.fieldOf("dragon_type").forGetter(recipe -> recipe.dragonType),
                 Codec.INT.fieldOf("cook_time").forGetter(recipe -> recipe.cookTime)
         ).apply(instance, DragonForgeRecipe::new));

@@ -15,7 +15,7 @@ public final class CountedSmelting implements RecipeSerializer<SmeltingRecipe> {
 	private static final Codec<SmeltingRecipe> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 		Codec.STRING.optionalFieldOf("group", "").forGetter(SmeltingRecipe::getGroup),
 		Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.getIngredients().get(0)),
-		ItemStack.ITEM_WITH_COUNT_CODEC.fieldOf("result").forGetter(recipe -> recipe.getResultItem(null)),
+		net.minecraft.world.item.crafting.CraftingRecipeCodecs.ITEMSTACK_OBJECT_CODEC.fieldOf("result").forGetter(recipe -> recipe.getResultItem(null)),
 		Codec.FLOAT.optionalFieldOf("experience", 0.0F).forGetter(AbstractCookingRecipe::getExperience),
 		Codec.INT.optionalFieldOf("cookingtime", 200).forGetter(AbstractCookingRecipe::getCookingTime)
 	).apply(instance, (group, ingredient, result, experience, time) ->

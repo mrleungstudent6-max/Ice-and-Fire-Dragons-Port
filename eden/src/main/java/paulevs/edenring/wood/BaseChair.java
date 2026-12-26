@@ -78,10 +78,10 @@ public class BaseChair extends AbstractChair {
 	}
 
 	@Override
-	public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
+	public void playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
 		if (player.isCreative() && state.getValue(TOP) && world.getBlockState(pos.below()).getBlock() == this) {
 			world.setBlockAndUpdate(pos.below(), Blocks.AIR.defaultBlockState());
 		}
-		return super.playerWillDestroy(world, pos, state, player);
+		super.playerWillDestroy(world, pos, state, player);
 	}
 }

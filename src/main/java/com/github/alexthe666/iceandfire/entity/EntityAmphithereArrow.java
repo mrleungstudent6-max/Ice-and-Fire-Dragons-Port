@@ -17,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
 public class EntityAmphithereArrow extends AbstractArrow {
 
     public EntityAmphithereArrow(EntityType<? extends AbstractArrow> type, Level worldIn) {
-        super(type, worldIn, new ItemStack(IafItemRegistry.AMPHITHERE_ARROW.get()));
+        super(type, worldIn);
         this.setBaseDamage(2.5F);
     }
 
@@ -30,7 +30,7 @@ public class EntityAmphithereArrow extends AbstractArrow {
 
 
     public EntityAmphithereArrow(EntityType type, LivingEntity shooter, Level worldIn) {
-        super(type, shooter, worldIn, new ItemStack(IafItemRegistry.AMPHITHERE_ARROW.get()));
+        super(type, shooter, worldIn);
         this.setBaseDamage(2.5F);
     }
 

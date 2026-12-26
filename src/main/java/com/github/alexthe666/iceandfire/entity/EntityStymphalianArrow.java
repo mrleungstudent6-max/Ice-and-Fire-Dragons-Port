@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 public class EntityStymphalianArrow extends AbstractArrow {
 
     public EntityStymphalianArrow(EntityType<? extends AbstractArrow> t, Level worldIn) {
-        super(t, worldIn, new ItemStack(IafItemRegistry.STYMPHALIAN_ARROW.get()));
+        super(t, worldIn);
         this.setBaseDamage(3.5F);
     }
 
@@ -33,7 +33,7 @@ public class EntityStymphalianArrow extends AbstractArrow {
     }
 
     public EntityStymphalianArrow(EntityType t, Level worldIn, LivingEntity shooter) {
-        super(t, shooter, worldIn, new ItemStack(IafItemRegistry.STYMPHALIAN_ARROW.get()));
+        super(t, shooter, worldIn);
         this.setBaseDamage(3.5F);
     }
 

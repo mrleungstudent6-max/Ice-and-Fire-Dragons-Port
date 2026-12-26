@@ -15,13 +15,13 @@ import org.jetbrains.annotations.NotNull;
 public class EntityDragonArrow extends AbstractArrow {
 
     public EntityDragonArrow(EntityType<? extends AbstractArrow> typeIn, Level worldIn) {
-        super(typeIn, worldIn, new ItemStack(IafItemRegistry.DRAGONBONE_ARROW.get()));
+        super(typeIn, worldIn);
         this.setBaseDamage(10);
     }
 
     public EntityDragonArrow(EntityType<? extends AbstractArrow> typeIn, double x, double y, double z,
                              Level world) {
-        super(typeIn, x, y, z, world, new ItemStack(IafItemRegistry.DRAGONBONE_ARROW.get()));
+        super(typeIn, x, y, z, world);
         this.setBaseDamage(10);
     }
 
@@ -32,7 +32,7 @@ public class EntityDragonArrow extends AbstractArrow {
     }
 
     public EntityDragonArrow(EntityType<? extends AbstractArrow> typeIn, LivingEntity shooter, Level worldIn) {
-        super(typeIn, shooter, worldIn, new ItemStack(IafItemRegistry.DRAGONBONE_ARROW.get()));
+        super(typeIn, shooter, worldIn);
         this.setBaseDamage(10.0F);
     }
 

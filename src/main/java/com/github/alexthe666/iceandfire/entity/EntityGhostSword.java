@@ -30,7 +30,7 @@ import java.util.List;
 public class EntityGhostSword extends AbstractArrow {
 
     public EntityGhostSword(EntityType<? extends AbstractArrow> type, Level worldIn) {
-        super(type, worldIn, ItemStack.EMPTY);
+        super(type, worldIn);
         this.setBaseDamage(9F);
     }
 
@@ -43,7 +43,7 @@ public class EntityGhostSword extends AbstractArrow {
 
     public EntityGhostSword(EntityType<? extends AbstractArrow> type, Level worldIn, LivingEntity shooter,
                             double dmg) {
-        super(type, shooter, worldIn, ItemStack.EMPTY);
+        super(type, shooter, worldIn);
         this.setBaseDamage(dmg);
     }
 

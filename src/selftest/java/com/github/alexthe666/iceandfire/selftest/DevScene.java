@@ -1018,10 +1018,10 @@ public final class DevScene {
         if (!opened && mc.screen instanceof TitleScreen) {
             opened = true;
             if (mc.getLevelSource().levelExists(WORLD)) {
-                mc.createWorldOpenFlows().checkForBackupAndLoad(WORLD, () -> mc.setScreen(new TitleScreen()));
+                mc.createWorldOpenFlows().loadLevel(new TitleScreen(), WORLD);
             } else {
                 LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
-                mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(1234L, false, false), WorldPresets::createNormalWorldDimensions, mc.screen);
+                mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(1234L, false, false), WorldPresets::createNormalWorldDimensions);
             }
             return;
         }

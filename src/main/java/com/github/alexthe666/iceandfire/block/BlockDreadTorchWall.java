@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
 
-import net.minecraft.core.particles.ParticleTypes;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.enums.EnumParticles;
 import net.minecraft.core.BlockPos;
@@ -19,7 +18,6 @@ public class BlockDreadTorchWall extends WallTorchBlock implements IDreadBlock {
 
     public BlockDreadTorchWall() {
         super(
-            ParticleTypes.SMOKE,
             Properties
                 .of()
                 .mapColor(MapColor.WOOD)
@@ -30,7 +28,8 @@ public class BlockDreadTorchWall extends WallTorchBlock implements IDreadBlock {
                 .noOcclusion()
                 .dynamicShape()
                 .noCollission()
-                .dropsLike(IafBlockRegistry.DREAD_TORCH.get())
+                .dropsLike(IafBlockRegistry.DREAD_TORCH.get()),
+            DustParticleOptions.REDSTONE
         );
     }
 

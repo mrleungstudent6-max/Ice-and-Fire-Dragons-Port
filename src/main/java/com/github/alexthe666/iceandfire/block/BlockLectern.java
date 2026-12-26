@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.block;
 
-import com.mojang.serialization.MapCodec;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityLectern;
 import net.minecraft.core.BlockPos;
@@ -32,13 +31,6 @@ import org.jetbrains.annotations.Nullable;
 import static com.github.alexthe666.iceandfire.entity.tile.IafTileEntityRegistry.IAF_LECTERN;
 
 public class BlockLectern extends BaseEntityBlock {
-    public static final MapCodec<BlockLectern> CODEC = simpleCodec(properties -> new BlockLectern());
-
-    @Override
-    protected @NotNull MapCodec<? extends BlockLectern> codec() {
-        return CODEC;
-    }
-
     public static final DirectionProperty FACING = DirectionProperty.create("facing", Direction.Plane.HORIZONTAL);
     protected static final VoxelShape AABB = Block.box(4, 0, 4, 12, 19, 12);
 

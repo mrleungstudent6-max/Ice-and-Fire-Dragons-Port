@@ -1,5 +1,5 @@
 #!/bin/bash
-# The finished jar + Fabric API (and JEI in the client) in a real, not a dev, 1.20.4 server and client: the client joins the
+# The finished jar + Fabric API (and JEI in the client) in a real, not a dev, 1.20.2 server and client: the client joins the
 # server, a dragon is summoned there; screenshots of the main menu and the game in run-prodclient. Needs Xvfb and ImageMagick.
 cd "$(dirname "$0")/.."
 PORT=25580 LOADER=0.19.4

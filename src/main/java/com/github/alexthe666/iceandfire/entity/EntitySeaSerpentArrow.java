@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 public class EntitySeaSerpentArrow extends AbstractArrow {
 
     public EntitySeaSerpentArrow(EntityType<? extends AbstractArrow> t, Level worldIn) {
-        super(t, worldIn, new ItemStack(IafItemRegistry.SEA_SERPENT_ARROW.get()));
+        super(t, worldIn);
         this.setBaseDamage(3F);
     }
 
@@ -34,7 +34,7 @@ public class EntitySeaSerpentArrow extends AbstractArrow {
 
 
     public EntitySeaSerpentArrow(EntityType t, Level worldIn, LivingEntity shooter) {
-        super(t, shooter, worldIn, new ItemStack(IafItemRegistry.SEA_SERPENT_ARROW.get()));
+        super(t, shooter, worldIn);
         this.setBaseDamage(3F);
     }
 
