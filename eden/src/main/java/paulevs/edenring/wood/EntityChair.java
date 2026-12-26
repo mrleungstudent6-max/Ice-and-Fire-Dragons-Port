@@ -77,7 +77,8 @@ public class EntityChair extends Entity {
 
 	@Override
 	protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
-		return Vec3.ZERO;
+		// a player sits 0.6 under this point, it was 0.35 until 1.20.1
+		return new Vec3(0, 0.25, 0);
 	}
 
 	@Override
