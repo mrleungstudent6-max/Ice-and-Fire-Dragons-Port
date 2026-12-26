@@ -68,7 +68,7 @@ loom {
         netclient {
             client(); name 'Net Test Client'; source sourceSets.selftest
             vmArg '-Diceandfire.nettest=client'; runDir('run-netclient')
-            programArgs '--quickPlayMultiplayer', "127.0.0.1:${System.getenv('IAF_NETPORT') ?: 25570}"
+            programArgs '--server', '127.0.0.1', '--port', System.getenv('IAF_NETPORT') ?: '25570'
         }
         // EDEN_SCRIPT=/path/script ./gradlew runEdenScene
         edenScene {
@@ -113,7 +113,7 @@ tasks.register('prodServer', net.fabricmc.loom.task.prod.ServerProductionRunTask
 tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
     runDir = file('run-prodclient')
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
-    if (System.getenv('PROD_JOIN') != null) programArgs.addAll('--quickPlayMultiplayer', System.getenv('PROD_JOIN'))
+    if (System.getenv('PROD_JOIN') != null) programArgs.addAll('--server', System.getenv('PROD_JOIN').split(':')[0], '--port', System.getenv('PROD_JOIN').split(':')[1])
 }
 dependencies {
     productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_version}"

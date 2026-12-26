@@ -1,4 +1,4 @@
-> **Fabric 1.20.1 移植版（非官方 fork）**：設定、差異、測試結果同未測試嘅項目見 [PORTING.md](PORTING.md)；下載見 [`downloads` branch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/downloads)。有問題請唔好搵原作者。
+> **Fabric 1.19.4 移植版（非官方 fork）**：設定、差異、測試結果同未測試嘅項目見 [PORTING.md](PORTING.md)；下載見 [`downloads` branch](https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/tree/downloads)。有問題請唔好搵原作者。
 >
 > **呢個 branch 另外包埋 [Eden Ring](https://github.com/paulevsGitch/EdenRing)**（MIT；paulevs、y3z0n、Firel；移植基於 [Eden Ring Reforked](https://github.com/ErzeKawek/EdenRing-Reforked)）：`config/iceandfire-common.toml` 嘅 `content = "ice_and_fire" | "eden_ring" | "both"`，見 [PORTING.md](PORTING.md)。
 
