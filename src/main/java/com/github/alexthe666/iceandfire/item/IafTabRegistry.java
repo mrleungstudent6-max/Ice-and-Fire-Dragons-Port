@@ -31,7 +31,7 @@ public class IafTabRegistry {
             // Set icon of creative tab
             .icon(() -> new ItemStack(IafBlockRegistry.DRAGON_SCALE_RED.get()))
             // Add default items to tab
-            .displayItems((params, output) -> {
+            .displayItems((params, output, operator) -> {
                 TAB_BLOCKS_LIST.forEach(block -> output.accept(block.get()));
             })
             .build();
@@ -42,7 +42,7 @@ public class IafTabRegistry {
             // Set icon of creative tab
             .icon(() -> new ItemStack(IafItemRegistry.DRAGON_SKULL_FIRE.get()))
             // Add default items to tab
-            .displayItems((params, output) -> {
+            .displayItems((params, output, operator) -> {
                 TAB_ITEMS_LIST.forEach(block -> output.accept(block.get()));
             })
             .build();

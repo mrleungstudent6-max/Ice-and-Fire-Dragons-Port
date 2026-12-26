@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 
+import net.minecraft.world.damagesource.DamageSource;
 import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeItem;
 import com.github.alexthe666.iceandfire.client.render.tile.RenderDeathWormGauntlet;
 import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
@@ -155,7 +156,7 @@ public class ItemDeathwormGauntlet extends Item implements IForgeItem {
 
                         if (canSee) {
                             specialDamage++;
-                            livingEntity.hurt(entity.level.damageSources().playerAttack((Player) entity), 3F);
+                            livingEntity.hurt(DamageSource.playerAttack((Player) entity), 3F);
                             livingEntity.knockback(0.5F, livingEntity.getX() - player.getX(), livingEntity.getZ() - player.getZ());
                         }
                     }

@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 
+import net.minecraft.world.damagesource.DamageSource;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.entity.EntityFireDragon;
 import com.github.alexthe666.iceandfire.entity.EntityIceDragon;
@@ -30,14 +31,14 @@ public class ItemAlchemySword extends SwordItem {
     public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
         if (this == IafItemRegistry.DRAGONBONE_SWORD_FIRE.get() && IafConfig.dragonWeaponFireAbility) {
             if (target instanceof EntityIceDragon) {
-                target.hurt(attacker.level.damageSources().inFire(), 13.5F);
+                target.hurt(DamageSource.IN_FIRE, 13.5F);
             }
             target.setSecondsOnFire(5);
             target.knockback(1F, attacker.getX() - target.getX(), attacker.getZ() - target.getZ());
         }
         if (this == IafItemRegistry.DRAGONBONE_SWORD_ICE.get() && IafConfig.dragonWeaponIceAbility) {
             if (target instanceof EntityFireDragon) {
-                target.hurt(attacker.level.damageSources().drown(), 13.5F);
+                target.hurt(DamageSource.DROWN, 13.5F);
             }
 
             EntityDataProvider.getCapability(target).ifPresent(data -> data.frozenData.setFrozen(target, 200));
@@ -62,7 +63,7 @@ public class ItemAlchemySword extends SwordItem {
                 }
             }
             if (target instanceof EntityFireDragon || target instanceof EntityIceDragon) {
-                target.hurt(attacker.level.damageSources().lightningBolt(), 9.5F);
+                target.hurt(DamageSource.LIGHTNING_BOLT, 9.5F);
             }
             target.knockback(1F, attacker.getX() - target.getX(), attacker.getZ() - target.getZ());
         }

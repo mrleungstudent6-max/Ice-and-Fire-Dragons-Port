@@ -498,7 +498,7 @@ public final class DevScene {
     private static void grabPixels(Minecraft mc, Consumer<int[]> sink) {
         try (com.mojang.blaze3d.platform.NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             particleWidth = image.getWidth();
-            sink.accept(image.getPixelsRGBA());
+            sink.accept(image.makePixelArray());
         }
     }
 
@@ -704,7 +704,7 @@ public final class DevScene {
             ServerLevel level = level(p);
             List<net.minecraft.world.item.ArmorItem> helmets = new ArrayList<>();
             for (var item : BuiltInRegistries.ITEM) {
-                if (item instanceof net.minecraft.world.item.ArmorItem armor && armor.getEquipmentSlot() == EquipmentSlot.HEAD && BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(IceAndFire.MODID)) {
+                if (item instanceof net.minecraft.world.item.ArmorItem armor && armor.getSlot() == EquipmentSlot.HEAD && BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(IceAndFire.MODID)) {
                     helmets.add(armor);
                 }
             }
@@ -713,8 +713,8 @@ public final class DevScene {
                 Entity stand = place(level, EntityType.ARMOR_STAND, stage.offset(-12 + i % 13 * 2, i / 13, -i / 13 * 2), 0);
                 stand.setNoGravity(true);
                 for (var item : BuiltInRegistries.ITEM) {
-                    if (item instanceof net.minecraft.world.item.ArmorItem armor && armor.getMaterial() == helmet.getMaterial() && (armor == helmet || armor.getEquipmentSlot() != EquipmentSlot.HEAD)) {
-                        stand.setItemSlot(armor.getEquipmentSlot(), new ItemStack(armor));
+                    if (item instanceof net.minecraft.world.item.ArmorItem armor && armor.getMaterial() == helmet.getMaterial() && (armor == helmet || armor.getSlot() != EquipmentSlot.HEAD)) {
+                        stand.setItemSlot(armor.getSlot(), new ItemStack(armor));
                     }
                 }
                 i++;
@@ -926,8 +926,11 @@ public final class DevScene {
             return;
         }
         ServerLevel level = level(player);
-        net.minecraft.world.damagesource.DamageSource kill = new net.minecraft.world.damagesource.DamageSource(
-            level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getOrThrow(net.minecraft.world.damagesource.DamageTypes.OUT_OF_WORLD), player);
+        net.minecraft.world.damagesource.DamageSource kill = new net.minecraft.world.damagesource.EntityDamageSource("player", player) {
+            {
+                this.bypassArmor().bypassMagic().bypassInvul();
+            }
+        };
         fightHydra.hurt(kill, Float.MAX_VALUE);
         check("hydra died on the server", fightHydra.isDeadOrDying(), fightHydra.getHealth());
     }
@@ -1006,12 +1009,6 @@ public final class DevScene {
         Minecraft mc = Minecraft.getInstance();
         // NeoForge lists the loading warnings of other mods (deprecated fields) on a screen that waits for a click
         if (!opened && mc.screen != null && mc.screen.getClass().getSimpleName().equals("LoadingErrorScreen")) {
-            mc.setScreen(new TitleScreen());
-            return;
-        }
-        if (!opened && mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) {
-            mc.options.onboardAccessibility = false;
-            mc.options.save();
             mc.setScreen(new TitleScreen());
             return;
         }

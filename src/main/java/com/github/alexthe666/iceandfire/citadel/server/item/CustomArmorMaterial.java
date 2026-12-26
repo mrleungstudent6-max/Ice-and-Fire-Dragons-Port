@@ -1,17 +1,17 @@
 package com.github.alexthe666.iceandfire.citadel.server.item;
 
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
 
 public class CustomArmorMaterial implements ArmorMaterial {
-    private final String name;
-    private final int durability;
-    private final int[] damageReduction;
-    private final int encantability;
-    private final SoundEvent sound;
-    private final float toughness;
+    private String name;
+    private int durability;
+    private int[] damageReduction;
+    private int encantability;
+    private SoundEvent sound;
+    private float toughness;
     private Ingredient ingredient = null;
     public float knockbackResistance = 0.0F;
 
@@ -26,13 +26,13 @@ public class CustomArmorMaterial implements ArmorMaterial {
     }
 
     @Override
-    public int getDurabilityForType(ArmorItem.Type slotIn) {
+    public int getDurabilityForSlot(EquipmentSlot slotIn) {
         return durability;
     }
 
     @Override
-    public int getDefenseForType(ArmorItem.Type slotIn) {
-        return damageReduction[slotIn.ordinal()];
+    public int getDefenseForSlot(EquipmentSlot slotIn) {
+        return damageReduction[slotIn.getIndex()];
     }
 
     @Override
@@ -50,7 +50,7 @@ public class CustomArmorMaterial implements ArmorMaterial {
         return ingredient == null ? Ingredient.EMPTY : ingredient;
     }
 
-    public void setRepairMaterial(Ingredient ingredient) {
+    public void setRepairMaterial(Ingredient ingredient){
         this.ingredient = ingredient;
     }
 

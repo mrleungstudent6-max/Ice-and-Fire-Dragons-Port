@@ -861,25 +861,31 @@ public class GuiBestiary extends Screen {
         int k = (this.width - X + 84) / 2;
         int l = (this.height - Y + 40) / 2;
         ms.pushPose();
-        ms.translate(x, y, 0.0D);
+        ms.translate(k + x, l + y, 0.0D);
         ms.scale(scale, scale, scale);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         ms.popPose();
+        PoseStack poseStack = RenderSystem.getModelViewStack();
         for (int i = 0; i < 9; i++) {
-            ms.pushPose();
-            ms.translate(44, 20, 32.0D);
-            ms.translate(((x + (i % 3 * 22) * scale)), ((y + (i / 3 * 22) * scale)), 0.0D);
-            ms.scale(scale, scale, scale);
-            itemRenderer.renderAndDecorateItem(ms, ingredients[i], 0, 0);
-            ms.popPose();
+            poseStack.pushPose();
+            poseStack.translate(k, l, 32.0D);
+            poseStack.translate(((x + (i % 3 * 22) * scale)), ((y + (i / 3 * 22) * scale)), 0.0D);
+            poseStack.scale(scale, scale, scale);
+            itemRenderer.blitOffset = 100;
+            itemRenderer.renderAndDecorateItem(ingredients[i], 0, 0);
+            itemRenderer.blitOffset = 0;
+            poseStack.popPose();
         }
-        ms.pushPose();
-        ms.translate(40, 20, 32.0D);
+        poseStack.pushPose();
+        poseStack.translate(k, l, 32.0D);
         float finScale = scale * 1.5F;
-        ms.translate((x + 70.0F * finScale), (y + 10.0F * finScale), 0.0D);
-        ms.scale(finScale, finScale, finScale);
-        itemRenderer.renderAndDecorateItem(ms, result, 0, 0);
-        ms.popPose();
-
+        poseStack.translate((x + 70.0F * finScale), (y + 10.0F * finScale), 0.0D);
+        poseStack.scale(finScale, finScale, finScale);
+        itemRenderer.blitOffset = 100;
+        itemRenderer.renderAndDecorateItem(result, 0, 0);
+        itemRenderer.blitOffset = 0;
+        poseStack.popPose();
+        RenderSystem.applyModelViewMatrix();
         ms.pushPose();
         ms.translate(x, y, 0);
         ms.scale(scale, scale, 0);
@@ -946,18 +952,38 @@ public class GuiBestiary extends Screen {
     }
 
     private void drawItemStack(PoseStack ms, ItemStack stack, int x, int y, float scale) {
+        int cornerX = (width - X) / 2;
+        int cornerY = (height - Y) / 2;
+
         ms.pushPose();
-        ms.scale(scale, scale, scale);
-        itemRenderer.renderAndDecorateItem(ms, stack, x, y);
+        PoseStack poseStack = RenderSystem.getModelViewStack();
+        poseStack.pushPose();
+        poseStack.translate(cornerX, cornerY, 0.0D);
+        poseStack.scale(scale, scale, scale);
+        itemRenderer.blitOffset = -100;
+        itemRenderer.renderAndDecorateItem(stack, x, y);
+        itemRenderer.blitOffset = 0;
+        poseStack.popPose();
         ms.popPose();
+        RenderSystem.applyModelViewMatrix();
     }
 
 
     private void drawBlockStack(PoseStack ms, ItemStack stack, int x, int y, float scale, int zScale) {
+        int cornerX = (width - X) / 2;
+        int cornerY = (height - Y) / 2;
+
         ms.pushPose();
-        ms.scale(scale, scale, scale);
-        ms.translate(0, 0, zScale * 10);
-        itemRenderer.renderAndDecorateItem(ms, stack, x, y);
+        PoseStack poseStack = RenderSystem.getModelViewStack();
+        poseStack.pushPose();
+        poseStack.translate(cornerX, cornerY, 0.0D);
+        poseStack.scale(scale, scale, scale);
+        itemRenderer.blitOffset = -100 + zScale * 10;
+        itemRenderer.renderAndDecorateItem(stack, x, y);
+        itemRenderer.blitOffset = 0;
+        poseStack.popPose();
         ms.popPose();
+        RenderSystem.applyModelViewMatrix();
+
     }
 }

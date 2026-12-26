@@ -12,6 +12,7 @@ import com.github.alexthe666.iceandfire.entity.util.*;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
 import com.github.alexthe666.iceandfire.pathfinding.PathNavigateFlyingCreature;
+import com.github.alexthe666.iceandfire.util.WorldUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -23,7 +24,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -34,7 +34,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
@@ -48,7 +47,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
@@ -106,7 +104,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
             pitch_buffer = new IFChainBuffer();
             tail_buffer = new IFChainBuffer();
         }
-        this.setMaxUpStep(1F);
+        maxUpStep = 1;
         switchNavigator(0);
     }
 
@@ -159,7 +157,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
         float angle = (0.01745329251F * possibleOrbitRadius);
         double extraX = radius * Mth.sin((float) (Math.PI + angle));
         double extraZ = radius * Mth.cos(angle);
-        BlockPos radialPos = BlockPos.containing(orbit.getX() + extraX, orbit.getY(), orbit.getZ() + extraZ);
+        BlockPos radialPos = new BlockPos(orbit.getX() + extraX, orbit.getY(), orbit.getZ() + extraZ);
         entity.orbitRadius = possibleOrbitRadius;
         return radialPos;
     }
@@ -237,6 +235,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
 
     @Override
     protected void registerGoals() {
+//        this.goalSelector.addGoal(0, new DragonAIRide(this));
         this.goalSelector.addGoal(0, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(1, new AmphithereAIAttackMelee(this, 1.0D, true));
@@ -267,7 +266,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
             this.navigation = new PathNavigateFlyingCreature(this, level);
             this.navigatorType = 1;
         } else {
-            this.moveControl = new FlyingMoveControl(this, 20, false);
+            this.moveControl = new IafDragonFlightManager.PlayerFlightMoveHelper<>(this);
             this.navigation = new PathNavigateFlyingCreature(this, level);
             this.navigatorType = 2;
         }
@@ -280,7 +279,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
 
     @Override
     public boolean hurt(@NotNull DamageSource source, float damage) {
-        if (!this.isTame() && this.isFlying() && !isOnGround() && source.is(DamageTypeTags.IS_PROJECTILE) && !level.isClientSide) {
+        if (!this.isTame() && this.isFlying() && !isOnGround() && source.isProjectile() && !level.isClientSide) {
             this.isFallen = true;
         }
         if (source.getEntity() instanceof LivingEntity && source.getEntity().isPassengerOfSameVehicle(this) && this.isTame() && this.isOwnedBy((LivingEntity) source.getEntity())) {
@@ -293,14 +292,15 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
     public void positionRider(@NotNull Entity passenger) {
         super.positionRider(passenger);
         if (this.hasPassenger(passenger) && this.isTame()) {
-            this.setYBodyRot(passenger.getYRot());
-            this.setYHeadRot(passenger.getYHeadRot());
+            // TODO: remove, or add a 360 check
+//            this.setYBodyRot(passenger.getYRot());
+//            this.setYHeadRot(passenger.getYHeadRot());
         }
         if (!this.level.isClientSide && !this.isTame() && passenger instanceof Player && this.getAnimation() == NO_ANIMATION && random.nextInt(15) == 0) {
             this.setAnimation(ANIMATION_BITE_RIDER);
         }
         if (!this.level.isClientSide && this.getAnimation() == ANIMATION_BITE_RIDER && this.getAnimationTick() == 6 && !this.isTame()) {
-            passenger.hurt(this.level.damageSources().mobAttack(this), 1);
+            passenger.hurt(DamageSource.mobAttack(this), 1);
         }
         float pitch_forward = 0;
         if (this.getXRot() > 0 && this.isFlying()) {
@@ -328,7 +328,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
         if (level.getDifficulty() == Difficulty.PEACEFUL && this.getTarget() instanceof Player) {
             this.setTarget(null);
         }
-        if (this.isInWater() && this.jumping) {
+        if (this.isInWater() && this.jumping && this.getControllingPassenger() == null) {
             this.setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y + 0.1D, this.getDeltaMovement().z);
         }
         if (this.isBaby() && this.getTarget() != null) {
@@ -402,17 +402,17 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
             this.setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y + 0.5D, this.getDeltaMovement().z);
             this.setFlying(true);
         }
-        if (this.getControllingPassenger() != null && this.isFlying() && !this.isOnGround()) {
-
-            if (this.getControllingPassenger().getXRot() > 25 && this.getDeltaMovement().y > -1.0F) {
-                this.setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y - 0.1D, this.getDeltaMovement().z);
-
-            }
-            if (this.getControllingPassenger().getXRot() < -25 && this.getDeltaMovement().y < 1.0F) {
-                this.setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y + 0.1D, this.getDeltaMovement().z);
-
-            }
-        }
+//        if (this.getControllingPassenger() != null && this.isFlying() && !this.onGround) {
+//
+//            if (this.getControllingPassenger().getXRot() > 25 && this.getDeltaMovement().y > -1.0F) {
+//                this.setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y - 0.1D, this.getDeltaMovement().z);
+//
+//            }
+//            if (this.getControllingPassenger().getXRot() < -25 && this.getDeltaMovement().y < 1.0F) {
+//                this.setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y + 0.1D, this.getDeltaMovement().z);
+//
+//            }
+//        }
         if (notGrounded && groundProgress > 0.0F) {
             groundProgress -= 2F;
         } else if (!notGrounded && groundProgress < 20.0F) {
@@ -423,7 +423,9 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
         } else if (!diving && diveProgress > 0.0F) {
             diveProgress -= 1F;
         }
-
+        if (this.isFlying() && this.getControllingPassenger() == null) {
+            this.setDeltaMovement(this.getDeltaMovement().x, this.getDeltaMovement().y + 0.08D, this.getDeltaMovement().z);
+        }
         if (this.isFallen && this.flightBehavior != FlightBehavior.NONE) {
             this.flightBehavior = FlightBehavior.NONE;
         }
@@ -579,7 +581,6 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
                 .add(Attributes.MOVEMENT_SPEED, 0.4D)
                 //ATTACK
                 .add(Attributes.ATTACK_DAMAGE, IafConfig.amphithereAttackStrength)
-                .add(Attributes.FLYING_SPEED, IafConfig.amphithereFlightSpeed)
                 //FOLLOW RANGE
                 .add(Attributes.FOLLOW_RANGE, 32.0D);
     }
@@ -588,7 +589,6 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
     public void setConfigurableAttributes() {
         this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(IafConfig.amphithereMaxHealth);
         this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(IafConfig.amphithereAttackStrength);
-        this.getAttribute(Attributes.FLYING_SPEED).setBaseValue(IafConfig.amphithereFlightSpeed);
     }
 
     @Override
@@ -638,7 +638,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
         int j = Mth.floor(this.getBoundingBox().minY);
         int k = Mth.floor(this.getZ());
         BlockPos blockpos = new BlockPos(i, j, k);
-        Block block = this.level.getBlockState(blockpos.below()).getBlock();
+//        Block block = this.level.getBlockState(blockpos.below()).getBlock(); // TODO :: Unused
         return this.level.canSeeSkyFromBelowWater(blockpos.above());
     }
 
@@ -650,7 +650,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
             double dist = this.distanceToSqr(target);
             if (dist < 10) {
                 target.knockback(0.6F, Mth.sin(this.getYRot() * 0.017453292F), -Mth.cos(this.getYRot() * 0.017453292F));
-                target.hurt(this.level.damageSources().mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
+                target.hurt(DamageSource.mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
             }
         }
         if (this.getAnimation() == ANIMATION_WING_BLAST && this.getAnimationTick() == 5) {
@@ -663,7 +663,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
 
             double dist = this.distanceToSqr(target);
             if (dist < 25) {
-                target.hurt(this.level.damageSources().mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue() / 2));
+                target.hurt(DamageSource.mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue() / 2));
                 target.hasImpulse = true;
                 if (!(this.random.nextDouble() < this.getAttribute(Attributes.KNOCKBACK_RESISTANCE).getValue())) {
                     this.hasImpulse = true;
@@ -682,9 +682,9 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
         if (this.getAnimation() == ANIMATION_TAIL_WHIP && target != null && this.getAnimationTick() == 7) {
             double dist = this.distanceToSqr(target);
             if (dist < 10) {
-                target.hurt(this.level.damageSources().mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
+                target.hurt(DamageSource.mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
                 target.hasImpulse = true;
-                float f = Mth.sqrt((float) (0.5 * 0.5 + 0.5 * 0.5));
+//                float f = Mth.sqrt((float) (0.5 * 0.5 + 0.5 * 0.5)); // TODO :: Unused
                 double d0;
                 double d1 = target.getX() - this.getX();
                 for (d0 = target.getZ() - this.getZ(); d1 * d1 + d0 * d0 < 1.0E-4D; d0 = (Math.random() - Math.random()) * 0.01D) {
@@ -698,6 +698,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
         }
         if (this.isGoingUp() && !level.isClientSide) {
             if (!this.isFlying()) {
+                // TODO: separate take off with rider logic
                 this.setDeltaMovement(this.getDeltaMovement().add(0, 1, 0));
                 this.setFlying(true);
             }
@@ -707,7 +708,7 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
         }
         if (this.dismountIAF()) {
             if (this.isFlying()) {
-                if (this.isOnGround()) {
+                if (this.onGround) {
                     this.setFlying(false);
                 }
             }
@@ -725,13 +726,13 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
                 this.setAnimation(ANIMATION_BITE);
             }
             if (riderTarget != null) {
-                riderTarget.hurt(this.level.damageSources().mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
+                riderTarget.hurt(DamageSource.mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
             }
         }
         if (target != null && this.isOwnedBy(target)) {
             this.setTarget(null);
         }
-        if (target != null && this.isOnGround() && this.isFlying() && ticksFlying > 40) {
+        if (target != null && this.onGround && this.isFlying() && ticksFlying > 40) {
             this.setFlying(false);
         }
     }
@@ -747,6 +748,11 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
             return true;
         }
         return false;
+    }
+
+    // FIXME :: Unused
+    public boolean isRidingPlayer(Player player) {
+        return getRidingPlayer() != null && player != null && getRidingPlayer().getUUID().equals(player.getUUID());
     }
 
     @Override
@@ -932,63 +938,209 @@ public class EntityAmphithere extends TamableAnimal implements ISyncMount, IAnim
         return world.getBlockState(pos).getBlock() instanceof LeavesBlock;
     }
 
-    // FIXME: I don't know what's is overriding the flight speed (I assume it's on the server side)
     @Override
-    protected float getRiddenSpeed(@NotNull LivingEntity pPlayer) {
-        return (this.isFlying() || this.isHovering()) ? (float) this.getAttributeValue(Attributes.FLYING_SPEED) * 2F : (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.5F;
+    public void setDeltaMovement(double pX, double pY, double pZ) {
+        super.setDeltaMovement(pX, pY, pZ);
     }
 
+    public boolean allowLocalMotionControl = true;
+    public boolean allowMousePitchControl = true;
+    protected boolean gliding = false;
+    protected float glidingSpeedBonus = 0;
+    public double minimumSpeed = .2f;
+    public double maximumSpeed = .6f;
     @Override
-    public void travel(@NotNull Vec3 travelVector) {
-        if (this.isControlledByLocalInstance()) {
-            if (this.isInWater()) {
-                this.moveRelative(0.02F, travelVector);
-                this.move(MoverType.SELF, this.getDeltaMovement());
-                this.setDeltaMovement(this.getDeltaMovement().scale(0.8F));
-            } else if (this.isInLava()) {
-                this.moveRelative(0.02F, travelVector);
-                this.move(MoverType.SELF, this.getDeltaMovement());
-                this.setDeltaMovement(this.getDeltaMovement().scale(0.5D));
-            } else if (this.isFlying() || this.isHovering()) {
-                this.moveRelative(0.1F, travelVector);
-                this.move(MoverType.SELF, this.getDeltaMovement());
-                this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
-            } else {
-                super.travel(travelVector);
+    public void travel(@NotNull Vec3 pTravelVector) {
+        if (!this.canMove() && !this.isVehicle()) {
+            super.travel(pTravelVector.multiply(0, 1, 0));
+            return;
+        }
+
+        // TODO: add pitch animation
+        // TODO: how to use fliesLikeElytra flag
+        // TODO: match original speed
+
+        // Player riding controls
+        // Note: when motion is handled by the client no server side setDeltaMovement() should be called
+        // otherwise the movement will halt
+        // Todo: move wrongly fix
+        if (allowLocalMotionControl && this.getControllingPassenger() != null) {
+            LivingEntity rider = (LivingEntity) this.getControllingPassenger();
+            if (rider == null) {
+                super.travel(pTravelVector);
+                return;
             }
-        } else {
-            super.travel(travelVector);
-        }
-    }
 
-    @Override
-    protected void tickRidden(@NotNull LivingEntity player, @NotNull Vec3 travelVector) {
-        super.tickRidden(player, travelVector);
-        Vec2 vec2 = this.getRiddenRotation(player);
-        this.setRot(vec2.y, vec2.x);
-        this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
-        if (this.isControlledByLocalInstance()) {
-            Vec3 vec3 = this.getDeltaMovement();
-            float vertical = this.isGoingUp() ? 0.2F : this.isGoingDown() ? -0.2F : 0F;
-            if (!this.isFlying() && !this.isHovering()) {
-                vertical = (float) travelVector.y;
+
+//            final int i = rider.getPassengers().indexOf(this);
+//            final float radius = (i == 2 ? -0.2F : 0.5F) + (((Player) rider).isFallFlying() ? 2 : 0);
+//            final float angle = (0.01745329251F * ((Player) rider).yBodyRot) + (i == 1 ? 90 : i == 0 ? -90 : 0);
+//            final double extraX = radius * Mth.sin((float) (Math.PI + angle));
+//            final double extraZ = radius * Mth.cos(angle);
+//            final double extraY = (rider.isShiftKeyDown() ? 1.2D : 1.4D) + (i == 2 ? 0.4D : 0D);
+//            this.yHeadRot = ((Player) rider).yHeadRot;
+//            this.setYRot(((Player) rider).yHeadRot);
+            this.setYRot(rider.getYRot());
+            this.yRotO = this.getYRot();
+//            this.yHeadRotO = this.getYRot();
+//            this.yBodyRotO = this.getYRot();
+            this.setXRot(rider.getXRot() * 0.5F);
+            this.setRot(this.getYRot(), this.getXRot());
+            this.yBodyRot = this.getYRot();
+
+            this.yHeadRotO = this.yHeadRot;
+            this.yHeadRot = this.yBodyRot;
+
+            // Flying control, include flying through waterfalls
+            if (isHovering() || isFlying()) {
+//                double forward = rider.zza;
+                double forward = 1f;
+                double strafing = rider.xxa;
+                double vertical = 0;
+                float speed = (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED) * .5f;
+                // Bigger difference in speed for young and elder dragons
+//                float airSpeedModifier = (float) (5.2f + 1.0f * Mth.map(Math.min(this.getAgeInDays(), 125), 0, 125, 0f, 1.5f));
+                float airSpeedModifier = (float) (5.2f + 1.0f * Mth.map(speed, this.minimumSpeed, this.maximumSpeed, 0f, 1.5f));
+                // Apply speed mod
+                speed *= airSpeedModifier;
+                // Set flag for logic and animation
+//                if (forward > 0) {
+//                    this.setFlying(true);
+//                }
+
+                gliding = allowMousePitchControl && rider.isSprinting();
+                gliding = true;
+                if (!gliding) {
+                    // Mouse controlled yaw
+                    speed += glidingSpeedBonus * (rider.isSprinting() ? 1.5f : 1.0f);
+                    // Slower on going astern
+                    forward *= rider.zza > 0 ? 1.0f : 0.5f;
+                    // Slower on going sideways
+                    strafing *= 0.4f;
+                    if (isGoingUp() && !isGoingDown()) {
+                        vertical = 1f;
+                    } else if (isGoingDown() && !isGoingUp()) {
+                        vertical = -1f;
+                    }
+                    // Damp the vertical motion so the dragon's head is more responsive to the control
+                    else if (isControlledByLocalInstance()) {
+//                        this.setDeltaMovement(this.getDeltaMovement().multiply(1.0f, 0.8f, 1.0f));
+                    }
+                } else {
+                    // Mouse controlled yaw and pitch
+                    speed *= 1.5f;
+                    strafing *= 0.1f;
+                    // Diving is faster
+                    // Todo: a new and better algorithm much like elytra flying
+                    glidingSpeedBonus = (float) Mth.clamp(glidingSpeedBonus + this.getDeltaMovement().y * -0.05d, -0.8d, 1.5d);
+                    speed += glidingSpeedBonus;
+                    // Try to match the moving vector to the rider's look vector
+                    forward = Mth.abs(Mth.cos(this.getXRot() * ((float) Math.PI / 180F)));
+                    vertical = Mth.abs(Mth.sin(this.getXRot() * ((float) Math.PI / 180F)));
+                    // Pitch is still responsive to spacebar and x key
+                    if (isGoingUp() && !isGoingDown()) {
+                        vertical = Math.max(vertical, 0.5);
+                    } else if (isGoingDown() && !isGoingUp()) {
+                        vertical = Math.min(vertical, -0.5);
+                    } else if (isGoingUp() && isGoingDown()) {
+                        vertical = 0;
+                    }
+                    // X rotation takes minus on looking upward
+                    else if (this.getXRot() < 0) {
+                        vertical *= 1;
+                    } else if (this.getXRot() > 0) {
+                        vertical *= -1;
+                    } else if (isControlledByLocalInstance()) {
+//                        this.setDeltaMovement(this.getDeltaMovement().multiply(1.0f, 0.8f, 1.0f));
+                    }
+                }
+                // Speed bonus damping
+                glidingSpeedBonus -= glidingSpeedBonus * 0.01d;
+
+                if (this.isControlledByLocalInstance()) {
+                    // Vanilla friction on Y axis is smaller, which will influence terminal speed for climbing and diving
+                    // use same friction coefficient on all axis simplifies how travel vector is computed
+                    this.flyingSpeed = speed * 0.1F;
+                    this.setSpeed(speed);
+
+                    this.moveRelative(flyingSpeed, new Vec3(strafing, vertical, forward));
+                    this.move(MoverType.SELF, this.getDeltaMovement());
+                    this.setDeltaMovement(this.getDeltaMovement().multiply(new Vec3(0.9, 0.9, 0.9)));
+
+                    Vec3 currentMotion = this.getDeltaMovement();
+                    if (this.horizontalCollision) {
+                        currentMotion = new Vec3(currentMotion.x, 0.1D, currentMotion.z);
+                    }
+                    this.setDeltaMovement(currentMotion);
+
+                    this.calculateEntityAnimation(this, false);
+                } else {
+                    this.setDeltaMovement(Vec3.ZERO);
+                }
+                this.tryCheckInsideBlocks();
+                return;
             }
-            this.setDeltaMovement(vec3.add(0, vertical, 0));
-        }
-    }
+            // In water move control, for those that can't swim
+            else if (isInWater() || isInLava()) {
+                double forward = rider.zza;
+                double strafing = rider.xxa;
+                double vertical = 0;
+                float speed = (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED);
 
-    @Override
-    protected @NotNull Vec3 getRiddenInput(LivingEntity player, @NotNull Vec3 travelVector) {
-        float f = player.xxa * 0.5F;
-        float f1 = player.zza;
-        if (f1 <= 0.0F) {
-            f1 *= 0.25F;
-        }
+                if (isGoingUp() && !isGoingDown()) {
+                    vertical = 0.5f;
+                } else if (isGoingDown() && !isGoingUp()) {
+                    vertical = -0.5f;
+                }
 
-        return new Vec3(f, 0.0D, f1);
-    }
-    protected Vec2 getRiddenRotation(LivingEntity entity) {
-        return new Vec2(entity.getXRot() * 0.5F, entity.getYRot());
+                this.flyingSpeed = speed;
+                // Float in water for those can't swim is done in LivingEntity#aiStep on server side
+                // Leave this handled by both side before we have a better solution
+                this.setSpeed(speed);
+                // Overwrite the zza in setSpeed
+                this.setZza((float) forward);
+                // Vanilla in water behavior includes float on water and moving very slow
+                // in lava behavior includes moving slow and sink
+                super.travel(pTravelVector.add(strafing, vertical, forward));
+
+                return;
+            }
+            // Walking control
+            else {
+                double forward = rider.zza;
+                double strafing = rider.xxa;
+                // Inherit y motion for dropping
+                double vertical = pTravelVector.y;
+                float speed = (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED);
+
+                float groundSpeedModifier = (float) (1.8F * this.getFlightSpeedModifier());
+                speed *= groundSpeedModifier;
+                // Try to match the original riding speed
+                forward *= speed;
+                // Faster sprint
+                forward *= rider.isSprinting() ? 1.2f : 1.0f;
+                // Slower going back
+                forward *= rider.zza > 0 ? 1.0f : 0.2f;
+                // Slower going sideway
+                strafing *= 0.05f;
+
+                if (this.isControlledByLocalInstance()) {
+                    this.flyingSpeed = speed * 0.1F;
+                    this.setSpeed(speed);
+
+                    // Vanilla walking behavior includes going up steps
+                    super.travel(new Vec3(strafing, vertical, forward));
+                } else {
+                    this.setDeltaMovement(Vec3.ZERO);
+                }
+                this.tryCheckInsideBlocks();
+                return;
+            }
+        }
+        // No rider move control
+        else {
+            super.travel(pTravelVector);
+        }
     }
 
     public boolean canMove() {

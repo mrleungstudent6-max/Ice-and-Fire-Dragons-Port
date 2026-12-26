@@ -56,7 +56,7 @@ public class GuideBookScreen extends Screen {
 		arrowNext = new Point();
 		arrowBack = new Point();
 		
-		String code = Minecraft.getInstance().getLanguageManager().getSelected();
+		String code = Minecraft.getInstance().getLanguageManager().getSelected().getCode();
 		book = getBook(code);
 	}
 	
@@ -461,7 +461,7 @@ public class GuideBookScreen extends Screen {
 			modelView.translate(posSide + 8, posHeight + 8, 0);
 			modelView.scale(height / 16.0F, height / 16.0F, 1.0F);
 			RenderSystem.applyModelViewMatrix();
-			Minecraft.getInstance().getItemRenderer().renderGuiItem(poseStack, item, -8, -8);
+			Minecraft.getInstance().getItemRenderer().renderGuiItem(item, -8, -8);
 			modelView.popPose();
 			RenderSystem.applyModelViewMatrix();
 			return posY + height;

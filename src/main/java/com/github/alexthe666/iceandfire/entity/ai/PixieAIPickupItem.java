@@ -98,7 +98,7 @@ public class PixieAIPickupItem<T extends ItemEntity> extends TargetGoal {
                 if (this.targetEntity.getItem().is(IafItemTags.HEAL_PIXIE)) {
                     pixie.heal(5);
                 } else if (this.targetEntity.getItem().is(IafItemTags.TAME_PIXIE)) {
-                    if (!pixie.isTame() && this.targetEntity.getOwner() instanceof Player player) {
+                    if (!pixie.isTame() && this.targetEntity.getThrowingEntity() instanceof Player player) {
                         pixie.tame(player);
                         pixie.setPixieSitting(true);
                         pixie.setOnGround(true);  //  Entity.onGround = true

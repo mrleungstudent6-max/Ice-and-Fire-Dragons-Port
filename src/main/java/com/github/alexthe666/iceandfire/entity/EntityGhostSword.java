@@ -185,11 +185,11 @@ public class EntityGhostSword extends AbstractArrow {
         }
 
         Entity entity1 = this.getOwner();
-        DamageSource damagesource = level.damageSources().magic();
+        DamageSource damagesource = DamageSource.MAGIC;
 
         if (entity1 != null) {
             if (entity1 instanceof LivingEntity) {
-                damagesource = level.damageSources().indirectMagic(this, entity1);
+                damagesource = DamageSource.indirectMagic(this, entity1);
                 ((LivingEntity) entity1).setLastHurtMob(entity);
             }
         }

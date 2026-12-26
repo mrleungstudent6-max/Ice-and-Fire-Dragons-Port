@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 
 public class ItemCopperArmor extends ArmorItem implements IForgeItem {
 
-    public ItemCopperArmor(ArmorMaterial material, ArmorItem.Type slot) {
+    public ItemCopperArmor(ArmorMaterial material, EquipmentSlot slot) {
         super(material, slot, new Item.Properties()/*.tab(IceAndFire.TAB_ITEMS)*/);
     }
 

@@ -174,7 +174,7 @@ public class BrainTreeBlock extends BaseBlock {
 				}
 				
 				if (resistance < 1) {
-					entity.hurt(world.damageSources().lightningBolt(), (1 - resistance) * 3F);
+					entity.hurt(DamageSource.LIGHTNING_BOLT, (1 - resistance) * 3F);
 				}
 			}
 		}

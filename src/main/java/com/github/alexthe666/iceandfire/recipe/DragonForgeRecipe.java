@@ -4,7 +4,6 @@ import com.github.alexthe666.iceandfire.citadel.client.model.container.JsonUtils
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforge;
 import com.google.gson.JsonObject;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -65,16 +64,12 @@ public class DragonForgeRecipe implements Recipe<TileEntityDragonforge> {
     }
 
     @Override
-    public @NotNull ItemStack getResultItem(RegistryAccess registryAccess) {
-        return result;
-    }
-
     public @NotNull ItemStack getResultItem() {
         return result;
     }
 
     @Override
-    public @NotNull ItemStack assemble(@NotNull TileEntityDragonforge dragonforge, RegistryAccess registryAccess) {
+    public @NotNull ItemStack assemble(@NotNull TileEntityDragonforge dragonforge) {
         return result;
     }
 

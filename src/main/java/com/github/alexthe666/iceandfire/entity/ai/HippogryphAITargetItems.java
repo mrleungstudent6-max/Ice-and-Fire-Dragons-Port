@@ -54,7 +54,9 @@ public class HippogryphAITargetItems<T extends ItemEntity> extends TargetGoal {
     }
 
     private boolean updateList() {
-        list = this.mob.level.getEntitiesOfClass(ItemEntity.class, this.getTargetableArea(this.getFollowDistance()), this.targetEntitySelector);
+        if (this.mob.level.getGameTime() % 4 == 0) // only update the list every 4 ticks
+            list = this.mob.level.getEntitiesOfClass(ItemEntity.class, this.getTargetableArea(this.getFollowDistance()), this.targetEntitySelector);
+
         if (list.isEmpty()) {
             return false;
         } else {
@@ -86,14 +88,11 @@ public class HippogryphAITargetItems<T extends ItemEntity> extends TargetGoal {
             hippo.setAnimation(EntityHippogryph.ANIMATION_EAT);
             hippo.feedings++;
             hippo.heal(4);
-            if (hippo.feedings > 3 && (hippo.feedings > 7 || hippo.getRandom().nextInt(3) == 0) && !hippo.isTame() && this.targetEntity.getOwner() instanceof Player) {
-                Player owner = (Player) this.targetEntity.getOwner();
-                if (owner != null) {
-                    hippo.tame(owner);
+            if (hippo.feedings > 3 && (hippo.feedings > 7 || hippo.getRandom().nextInt(3) == 0) && !hippo.isTame() && this.targetEntity.getThrowingEntity() instanceof Player player) {
+                    hippo.tame(player);
                     hippo.setTarget(null);
                     hippo.setCommand(1);
                     hippo.setOrderedToSit(true);
-                }
             }
             stop();
         } else {

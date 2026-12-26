@@ -15,9 +15,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -188,10 +186,10 @@ public class EntityMyrmexEgg extends LivingEntity implements IBlacklistedFromSta
 
     @Override
     public boolean hurt(@NotNull DamageSource dmg, float var2) {
-        if (dmg.is(DamageTypes.IN_WALL) || dmg.is(DamageTypes.FALL)) {
+        if (dmg == DamageSource.IN_WALL || dmg == DamageSource.FALL) {
             return false;
         }
-        if (!level.isClientSide && !dmg.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (!level.isClientSide && !dmg.isBypassInvul()) {
             this.spawnAtLocation(this.getItem(), 0);
         }
         this.remove(RemovalReason.KILLED);

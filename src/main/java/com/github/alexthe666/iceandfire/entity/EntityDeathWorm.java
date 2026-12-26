@@ -13,6 +13,7 @@ import com.github.alexthe666.iceandfire.message.MessageDeathWormHitbox;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
 import com.github.alexthe666.iceandfire.pathfinding.PathNavigateDeathWormLand;
 import com.github.alexthe666.iceandfire.pathfinding.PathNavigateDeathWormSand;
+import com.github.alexthe666.iceandfire.util.WorldUtil;
 import com.google.common.base.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,7 +37,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -49,12 +49,8 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
@@ -105,7 +101,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
         if (worldIn.isClientSide) {
             tail_buffer = new ChainBuffer();
         }
-        this.setMaxUpStep(1F);
+        this.maxUpStep = 1;
         this.switchNavigator(false);
     }
 
@@ -425,7 +421,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
 
     @Override
     public @NotNull InteractionResult mobInteract(Player player, @NotNull InteractionHand hand) {
-        ItemStack itemstack = player.getItemInHand(hand);
+//        ItemStack itemstack = player.getItemInHand(hand);
         if (this.getWormAge() > 4 && player.getVehicle() == null && player.getMainHandItem().getItem() == Items.FISHING_ROD && player.getOffhandItem().getItem() == Items.FISHING_ROD && !this.level.isClientSide) {
             player.startRiding(this);
             return InteractionResult.SUCCESS;
@@ -447,7 +443,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
 
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
-        if (source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.FALLING_BLOCK)) {
+        if (source == DamageSource.IN_WALL || "fallingBlock".equals(source.getMsgId())) {
             return false;
         }
         if (this.isVehicle() && source.getEntity() != null && this.getControllingPassenger() != null && source.getEntity() == this.getControllingPassenger()) {
@@ -625,7 +621,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
             }*/
         if (this.getTarget() != null && this.distanceTo(this.getTarget()) < Math.min(4, 4D * getScale()) && this.getAnimation() == ANIMATION_BITE && this.getAnimationTick() == 5) {
             float f = (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue();
-            this.getTarget().hurt(this.level.damageSources().mobAttack(this), f);
+            this.getTarget().hurt(DamageSource.mobAttack(this), f);
             this.setDeltaMovement(this.getDeltaMovement().add(0, -0.4F, 0));
         }
 
@@ -633,7 +629,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
 
     public int getWormBrightness(boolean sky) {
         Vec3 vec3 = this.getEyePosition(1.0F);
-        BlockPos eyePos = BlockPos.containing(vec3);
+        BlockPos eyePos = new BlockPos(vec3);
         while (eyePos.getY() < 256 && !level.isEmptyBlock(eyePos)) {
             eyePos = eyePos.above();
         }
@@ -689,7 +685,7 @@ public class EntityDeathWorm extends TamableAnimal implements ISyncMount, ICusto
                 }
             }
             if (target != null) {
-                target.hurt(this.level.damageSources().mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
+                target.hurt(DamageSource.mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
             }
         }
         if (this.isInSand()) {

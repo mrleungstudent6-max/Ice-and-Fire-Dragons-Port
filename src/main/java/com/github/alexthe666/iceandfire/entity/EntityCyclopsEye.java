@@ -1,10 +1,10 @@
 package com.github.alexthe666.iceandfire.entity;
 
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.level.Level;
 
 public class EntityCyclopsEye extends EntityMutlipartPart {
@@ -22,8 +22,8 @@ public class EntityCyclopsEye extends EntityMutlipartPart {
     @Override
     public boolean hurt(DamageSource source, float damage) {
         Entity parent = this.getParent();
-        if (parent instanceof EntityCyclops && source.is(DamageTypes.ARROW)) {
-            ((EntityCyclops) parent).onHitEye(source, damage);
+        if (parent instanceof EntityCyclops entityCyclops && (source.getDirectEntity() instanceof Arrow || source.getMsgId().contains("arrow"))) {
+            entityCyclops.onHitEye(source, damage);
             return true;
         } else {
             return parent != null && parent.hurt(source, damage);

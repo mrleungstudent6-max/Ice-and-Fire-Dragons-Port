@@ -26,8 +26,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageSources;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -565,7 +563,7 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
         List<Entity> list = level.getEntities(this, this.getBoundingBox().inflate(getWidth, getWidth * 0.5D, getWidth), NOT_SEA_SERPENT);
         for (Entity entity : list) {
             if (entity instanceof LivingEntity && DragonUtils.isAlive((LivingEntity) entity)) {
-                entity.hurt(this.level.damageSources().mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
+                entity.hurt(DamageSource.mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
                 destroyBoat(entity);
                 double xRatio = this.getX() - entity.getX();
                 double zRatio = this.getZ() - entity.getZ();
@@ -579,8 +577,7 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
     }
 
     public void destroyBoat(Entity sailor) {
-        if (sailor.getVehicle() != null && sailor.getVehicle() instanceof Boat && !level.isClientSide) {
-            Boat boat = (Boat) sailor.getVehicle();
+        if (sailor.getVehicle() != null && sailor.getVehicle() instanceof Boat boat && !level.isClientSide) {
             boat.remove(RemovalReason.KILLED);
             if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                 for (int i = 0; i < 3; ++i) {
@@ -603,7 +600,7 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
 
     private void hurtMob(LivingEntity entity) {
         if (this.getAnimation() == ANIMATION_BITE && entity != null && this.getAnimationTick() == 6) {
-            this.getTarget().hurt(this.level.damageSources().mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
+            this.getTarget().hurt(DamageSource.mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
             EntitySeaSerpent.this.attackDecision = this.getRandom().nextBoolean();
         }
     }
@@ -869,10 +866,9 @@ public class EntitySeaSerpent extends Animal implements IAnimatedEntity, IMultip
 
     @Override
     public boolean isInvulnerableTo(@NotNull DamageSource source) {
-        DamageSources damageSources = this.level.damageSources();
-        return source == damageSources.fall() || source == damageSources.drown() || source == damageSources.inWall()
-                || (source.getEntity() != null && source == damageSources.fallingBlock(source.getEntity()))
-                || source == damageSources.lava() || source.is(DamageTypes.IN_FIRE) || super.isInvulnerableTo(source);
+        return source == DamageSource.FALL || source == DamageSource.DROWN || source == DamageSource.IN_WALL
+                || "fallingBlock".equals(source.getMsgId())
+                || source == DamageSource.LAVA || source.isFire() || super.isInvulnerableTo(source);
     }
 
     public class SwimmingMoveHelper extends MoveControl {

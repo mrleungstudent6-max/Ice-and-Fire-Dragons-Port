@@ -29,6 +29,7 @@ import com.github.alexthe666.iceandfire.pathfinding.raycoms.AdvancedPathNavigate
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.IPassabilityNavigator;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.PathingStuckHandler;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.pathjobs.ICustomSizeNavigator;
+import com.github.alexthe666.iceandfire.util.WorldUtil;
 import com.github.alexthe666.iceandfire.world.DragonPosWorldData;
 import com.google.common.base.Predicate;
 import net.minecraft.core.BlockPos;
@@ -53,7 +54,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
@@ -61,7 +61,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
-import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
@@ -71,14 +70,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -232,6 +230,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
 
     public EntityDragonBase(EntityType t, Level world, DragonType type, double minimumDamage, double maximumDamage, double minimumHealth, double maximumHealth, double minimumSpeed, double maximumSpeed) {
         super(t, world);
+        setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
         this.dragonType = type;
         this.minimumDamage = minimumDamage;
         this.maximumDamage = maximumDamage;
@@ -307,7 +306,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
         this.goalSelector.addGoal(3, new DragonAIReturnToRoost(this, 1.0D));
         this.goalSelector.addGoal(4, new DragonAIEscort(this, 1.0D));
         this.goalSelector.addGoal(5, new DragonAIAttackMelee(this, 1.5D, false));
-        this.goalSelector.addGoal(6, new TemptGoal(this, 1.0D, Ingredient.of(IafItemTags.TEMPT_DRAGON), false));
+        this.goalSelector.addGoal(6, new net.minecraft.world.entity.ai.goal.TemptGoal(this, 1.0D, net.minecraft.world.item.crafting.Ingredient.of(IafItemTags.TEMPT_DRAGON), false));
         this.goalSelector.addGoal(7, new DragonAIWander(this, 1.0D));
         this.goalSelector.addGoal(8, new DragonAIWatchClosest(this, LivingEntity.class, 6.0F));
         this.goalSelector.addGoal(8, new DragonAILookIdle(this));
@@ -1296,8 +1295,8 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
 
     public ItemStack getItemFromLootTable() {
         LootTable loottable = this.level.getServer().getLootTables().get(getDeadLootTable());
-        LootContext.Builder lootparams$builder = (new LootContext.Builder((ServerLevel) this.level)).withParameter(LootContextParams.THIS_ENTITY, this).withParameter(LootContextParams.ORIGIN, this.position()).withParameter(LootContextParams.DAMAGE_SOURCE, this.level.damageSources().generic());
-        for (ItemStack itemstack : loottable.getRandomItems(lootparams$builder.create(LootContextParamSets.ENTITY))) {
+        LootContext.Builder lootcontext$builder = this.createLootContext(false, DamageSource.GENERIC);
+        for (ItemStack itemstack : loottable.getRandomItems(lootcontext$builder.create(LootContextParamSets.ENTITY))) {
             return itemstack;
         }
         return ItemStack.EMPTY;
@@ -1388,7 +1387,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
     }
 
     private boolean isOverAirLogic() {
-        return level.isEmptyBlock(BlockPos.containing(this.getBlockX(), this.getBoundingBox().minY - 1, this.getBlockZ()));
+        return level.isEmptyBlock(new BlockPos(this.getBlockX(), this.getBoundingBox().minY - 1, this.getBlockZ()));
     }
 
     public boolean isDiving() {
@@ -1422,8 +1421,9 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
         final float hardness = IafConfig.dragonGriefing == 1 || this.getDragonStage() <= 3 ? 2.0F : 5.0F;
         if (isBreakable(position, state, hardness, this)) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.6F, 1, 0.6F));
+
             if (!level.isClientSide()) {
-                level.destroyBlock(position, !state.is(IafBlockTags.DRAGON_BLOCK_BREAK_NO_DROPS) && random.nextFloat() <= IafConfig.dragonBlockBreakingDropChance );
+                level.destroyBlock(position, !state.is(IafBlockTags.DRAGON_BLOCK_BREAK_NO_DROPS) && random.nextFloat() <= IafConfig.dragonBlockBreakingDropChance);
             }
         }
     }
@@ -1493,7 +1493,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
                     final double extraX = radius * Mth.sin((float) (Math.PI + angle));
                     final double extraY = 0.8F;
                     final double extraZ = radius * Mth.cos(angle);
-                    final BlockPos ground = getGround(BlockPos.containing(this.getX() + extraX, this.getY() + extraY - 1, this.getZ() + extraZ));
+                    final BlockPos ground = getGround(new BlockPos(this.getX() + extraX, this.getY() + extraY - 1, this.getZ() + extraZ));
                     final BlockState BlockState = this.level.getBlockState(ground);
                     if (BlockState.isAir()) {
                         final double motionX = getRandom().nextGaussian() * 0.07D;
@@ -1567,7 +1567,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
         if (this.getAnimation() == ANIMATION_SHAKEPREY && this.getAnimationTick() > 55 && prey != null) {
             float baseDamage = (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue();
             float damage = baseDamage * 2;
-            boolean didDamage = prey.hurt(this.level.damageSources().mobAttack(this), damage);
+            boolean didDamage = prey.hurt(DamageSource.mobAttack(this), damage);
 
             if (didDamage && IafConfig.canDragonsHealFromBiting) {
                 heal(damage * 0.5f);
@@ -1639,18 +1639,18 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
 
     @Override
     public boolean hurt(@NotNull DamageSource dmg, float i) {
-        if (this.isModelDead() && dmg != this.level.damageSources().outOfWorld()) {
+        if (this.isModelDead() && dmg != DamageSource.OUT_OF_WORLD) {
             return false;
         }
         if (this.isVehicle() && dmg.getEntity() != null && this.getControllingPassenger() != null && dmg.getEntity() == this.getControllingPassenger()) {
             return false;
         }
 
-        if ((dmg.type().msgId().contains("arrow") || getVehicle() != null && dmg.getEntity() != null && dmg.getEntity().is(this.getVehicle())) && this.isPassenger()) {
+        if ((dmg.getMsgId().contains("arrow") || getVehicle() != null && dmg.getEntity() != null && dmg.getEntity().is(this.getVehicle())) && this.isPassenger()) {
             return false;
         }
 
-        if (dmg.is(DamageTypes.IN_WALL) || dmg.is(DamageTypes.FALLING_BLOCK) || dmg.is(DamageTypes.CRAMMING)) {
+        if (dmg == DamageSource.IN_WALL || "fallingBlock".equals(dmg.getMsgId()) || dmg == DamageSource.CRAMMING) {
             return false;
         }
         if (!level.isClientSide && dmg.getEntity() != null && this.getRandom().nextInt(4) == 0) {
@@ -1688,11 +1688,6 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
         lastScale = scale;
     }
 
-    @Override
-    public float maxUpStep() {
-        return getStepHeight();
-    }
-
     public float getStepHeight() {
         return Math.max(1.2F, 1.2F + (Math.min(this.getAgeInDays(), 125) - 25) * 1.8F / 100F);
     }
@@ -1704,11 +1699,11 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
         updateParts();
         this.prevDragonPitch = getDragonPitch();
         level.getProfiler().push("dragonLogic");
-        this.setMaxUpStep(getStepHeight());
+        this.maxUpStep = getStepHeight();
         isOverAir = isOverAirLogic();
         logic.updateDragonCommon();
         if (this.isModelDead()) {
-            if (!level.isClientSide && level.isEmptyBlock(BlockPos.containing(this.getBlockX(), this.getBoundingBox().minY, this.getBlockZ())) && this.getY() > -1) {
+            if (!level.isClientSide && level.isEmptyBlock(new BlockPos(this.getBlockX(), this.getBoundingBox().minY, this.getBlockZ())) && this.getY() > -1) {
                 this.move(MoverType.SELF, new Vec3(0, -0.2F, 0));
             }
             this.setBreathingFire(false);
@@ -1734,7 +1729,6 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
         if (useFlyingPathFinder() && !level.isClientSide /*&& isControlledByLocalInstance()*/) {
             this.flightManager.update();
         }
-        level.getProfiler().pop();
         level.getProfiler().pop();
 
         if (!level.isClientSide() && IafConfig.dragonDigWhenStuck && isStuck()) {
@@ -1810,7 +1804,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
             return false;
         }
 
-        final boolean flag = entityIn.hurt(this.level.damageSources().mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
+        final boolean flag = entityIn.hurt(DamageSource.mobAttack(this), ((int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
 
         if (flag) {
             this.doEnchantDamageEffects(this, entityIn);
@@ -1843,6 +1837,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
             final double extraY = (riding.isShiftKeyDown() ? 1.2D : 1.4D) + (i == 2 ? 0.4D : 0D);
             this.yHeadRot = ((Player) riding).yHeadRot;
             this.setYRot(((Player) riding).yHeadRot);
+            // TODO: consider removing this, up and down is handled in travel()
             this.setPos(riding.getX() + extraX, riding.getY() + extraY, riding.getZ() + extraZ);
             if ((this.getControlState() == 1 << 4 || ((Player) riding).isFallFlying()) && !riding.isPassenger()) {
                 this.stopRiding();
@@ -1994,6 +1989,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
         return super.isInWater() && this.getFluidHeight(FluidTags.WATER) > Mth.floor(this.getDragonStage() / 2.0f);
     }
 
+    public final boolean IGNORE_PHYSICS_ON_SERVER = false;
     public boolean allowLocalMotionControl = true;
     public boolean allowMousePitchControl = true;
     protected boolean gliding = false;
@@ -2011,7 +2007,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
         // Note: when motion is handled by the client no server side setDeltaMovement() should be called
         // otherwise the movement will halt
         // Todo: move wrongly fix
-        float flyingSpeed; // FIXME :: Why overlay the flyingSpeed variable from LivingEntity
+
         if (allowLocalMotionControl && this.getControllingPassenger() != null) {
             LivingEntity rider = this.getControllingPassenger();
             if (rider == null) {
@@ -2025,8 +2021,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
                 double strafing = rider.xxa;
                 double vertical = 0;
                 float speed = (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED);
-                // Bigger difference in speed for young and elder dragons
-//                float airSpeedModifier = (float) (5.2f + 1.0f * Mth.map(Math.min(this.getAgeInDays(), 125), 0, 125, 0f, 1.5f));
+
                 float airSpeedModifier = (float) (5.2f + 1.0f * Mth.map(speed, this.minimumSpeed, this.maximumSpeed, 0f, 1.5f));
                 // Apply speed mod
                 speed *= airSpeedModifier;
@@ -2109,7 +2104,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
                     }
                     this.setDeltaMovement(currentMotion);
 
-                    this.calculateEntityAnimation(false);
+                    this.calculateEntityAnimation(this, false);
                 } else {
                     this.setDeltaMovement(Vec3.ZERO);
                 }
@@ -2284,7 +2279,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
                 if (this.tacklingTicks == 40) {
                     this.tacklingTicks = 0;
                 }
-                if (!this.isFlying() && this.isOnGround()) {
+                if (!this.isFlying() && isOnGround()) {
                     this.tacklingTicks = 0;
                     this.setTackling(false);
                 }
@@ -2409,6 +2404,8 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
                 }
                 super.move(pType, pPos);
             } else {
+                // Use noPhysics tag to disable server side collision check
+                this.noPhysics = IGNORE_PHYSICS_ON_SERVER;
                 super.move(pType, pPos);
             }
 
@@ -2431,6 +2428,11 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
                 this.setTarget(player);
             }
         }
+    }
+
+    @Override // TODO :: Maybe only for ice dragons?
+    public boolean rideableUnderWater() {
+        return true;
     }
 
     public boolean isDirectPathBetweenPoints(Vec3 vec1, Vec3 vec2) {
@@ -2494,7 +2496,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
                     if (entity instanceof LivingEntity living && !isStrongerDragon) {
                         if (this.isOwnedBy(living) || this.isOwnersPet(living)) {
                             living.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 30 * size));
-                        } else {
+                        } else { // TODO :: No earplug check?
                             living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30 * size));
                         }
                     }
@@ -2799,7 +2801,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
 
     @Override
     public void playSound(@NotNull SoundEvent soundIn, float volume, float pitch) {
-        if (soundIn == SoundEvents.GENERIC_EAT || soundIn == this.getAmbientSound() || soundIn == this.getHurtSound(this.level.damageSources().generic()) || soundIn == this.getDeathSound() || soundIn == this.getRoarSound()) {
+        if (soundIn == SoundEvents.GENERIC_EAT || soundIn == this.getAmbientSound() || soundIn == this.getHurtSound(DamageSource.GENERIC) || soundIn == this.getDeathSound() || soundIn == this.getRoarSound()) {
             if (!this.isSilent() && this.headPart != null) {
                 this.level.playSound(null, this.headPart.getX(), this.headPart.getY(), this.headPart.getZ(), soundIn, this.getSoundSource(), volume, pitch);
             }
@@ -2814,7 +2816,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
     }
 
     public boolean hasFlightClearance() {
-        BlockPos topOfBB = BlockPos.containing(this.getBlockX(), this.getBoundingBox().maxY, this.getBlockZ());
+        BlockPos topOfBB = new BlockPos(this.getBlockX(), this.getBoundingBox().maxY, this.getBlockZ());
         for (int i = 1; i < 4; i++) {
             if (!level.isEmptyBlock(topOfBB.above(i))) {
                 return false;

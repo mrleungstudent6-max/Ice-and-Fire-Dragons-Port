@@ -23,7 +23,7 @@ public class StymphalianBirdAIAirTarget extends Goal {
                 bird.flock.setTarget(bird.airTarget);
             }
         } else {
-            return BlockPos.containing(bird.getTarget().getBlockX(), bird.getTarget().getY() + bird.getTarget().getEyeHeight(), bird.getTarget().getBlockZ());
+            return new BlockPos(bird.getTarget().getBlockX(), bird.getTarget().getY() + bird.getTarget().getEyeHeight(), bird.getTarget().getBlockZ());
         }
         return bird.blockPosition();
     }
@@ -49,7 +49,7 @@ public class StymphalianBirdAIAirTarget extends Goal {
                 if (vec == null) {
                     return false;
                 } else {
-                    bird.airTarget = BlockPos.containing(vec);
+                    bird.airTarget = new BlockPos(vec);
                     return true;
                 }
             }

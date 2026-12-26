@@ -11,6 +11,7 @@ import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.message.MessageDragonSyncFire;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
 import com.github.alexthe666.iceandfire.misc.IafTagRegistry;
+import com.github.alexthe666.iceandfire.util.WorldUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -49,6 +50,7 @@ public class EntityFireDragon extends EntityDragonBase {
 
     public EntityFireDragon(EntityType<?> t, Level worldIn) {
         super(t, worldIn, DragonType.FIRE, 1, 1 + IafConfig.dragonAttackDamage, IafConfig.dragonHealth * 0.04, IafConfig.dragonHealth, 0.15F, 0.4F);
+        this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 0.0F);
         this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, 0.0F);
         this.setPathfindingMalus(BlockPathTypes.LAVA, 8.0F);
         ANIMATION_SPEAK = Animation.create(20);
@@ -167,7 +169,7 @@ public class EntityFireDragon extends EntityDragonBase {
             if (this.getBoundingBox().inflate(2.5F + this.getRenderSize() * 0.33F, 2.5F + this.getRenderSize() * 0.33F, 2.5F + this.getRenderSize() * 0.33F).intersects(attackTarget.getBoundingBox())) {
                 doHurtTarget(attackTarget);
             }
-            if (this.groundAttack == IafDragonAttacks.Ground.FIRE && (usingGroundAttack || this.isOnGround())) {
+            if (this.groundAttack == IafDragonAttacks.Ground.FIRE && (usingGroundAttack || isOnGround())) {
                 shootFireAtMob(attackTarget);
             }
             if (this.airAttack == IafDragonAttacks.Air.TACKLE && !usingGroundAttack && this.distanceToSqr(attackTarget) < 100) {
@@ -302,7 +304,7 @@ public class EntityFireDragon extends EntityDragonBase {
                     }
                     this.setDeltaMovement(currentMotion.scale(0.7D));
 
-                    this.calculateEntityAnimation(false);
+                    this.calculateEntityAnimation(this, false);
                 } else {
                     this.setDeltaMovement(Vec3.ZERO);
                 }
@@ -481,7 +483,7 @@ public class EntityFireDragon extends EntityDragonBase {
                 if (!level.isClientSide) {
                     HitResult result = this.level.clip(new ClipContext(new Vec3(this.getX(), this.getY() + this.getEyeHeight(), this.getZ()), new Vec3(progressX, progressY, progressZ), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
                     Vec3 vec3 = result.getLocation();
-                    BlockPos pos = BlockPos.containing(vec3);
+                    BlockPos pos = new BlockPos(vec3);
                     IafDragonDestructionManager.destroyAreaBreath(level, pos, this);
                 }
             }
@@ -491,7 +493,7 @@ public class EntityFireDragon extends EntityDragonBase {
             double spawnY = burnY + (random.nextFloat() * 3.0) - 1.5;
             double spawnZ = burnZ + (random.nextFloat() * 3.0) - 1.5;
             if (!level.isClientSide) {
-                IafDragonDestructionManager.destroyAreaBreath(level, BlockPos.containing(spawnX, spawnY, spawnZ), this);
+                IafDragonDestructionManager.destroyAreaBreath(level, new BlockPos(spawnX, spawnY, spawnZ), this);
             }
         }
     }

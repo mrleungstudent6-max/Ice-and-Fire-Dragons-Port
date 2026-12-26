@@ -87,7 +87,7 @@ public class EntitySheepAIFollowCyclops extends Goal {
         PathNavigation navi = entityIn.getNavigation();
         Vec3 Vector3d = DefaultRandomPos.getPosTowards(entityIn, 2, 7, cyclops.position(), (float) Math.PI / 2F);
         if (Vector3d != null) {
-            BlockPos blockpos = BlockPos.containing(Vector3d);
+            BlockPos blockpos = new BlockPos(Vector3d);
             return navi.createPath(blockpos, 0);
         }
         return null;

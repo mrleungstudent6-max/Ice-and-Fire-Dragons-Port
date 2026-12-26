@@ -6,14 +6,15 @@ import com.github.alexthe666.iceandfire.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.datagen.tags.IafItemTags;
-import com.github.alexthe666.iceandfire.entity.ai.AquaticAIFindWaterTarget;
-import com.github.alexthe666.iceandfire.entity.ai.AquaticAIGetInWater;
-import com.github.alexthe666.iceandfire.entity.ai.HippocampusAIWander;
+import com.github.alexthe666.iceandfire.entity.ai.*;
 import com.github.alexthe666.iceandfire.entity.util.ChainBuffer;
 import com.github.alexthe666.iceandfire.entity.util.ICustomMoveController;
 import com.github.alexthe666.iceandfire.entity.util.ISyncMount;
 import com.github.alexthe666.iceandfire.inventory.HippocampusContainerMenu;
 import com.github.alexthe666.iceandfire.misc.IafSoundRegistry;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -39,24 +40,21 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
-import net.minecraft.world.entity.ai.goal.TemptGoal;
-import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import com.github.alexthe666.iceandfire.forge.common.util.LazyOptional;
 import com.github.alexthe666.iceandfire.forge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
 import org.jetbrains.annotations.Nullable;
+import java.util.function.Predicate;
 
 public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAnimatedEntity, ICustomMoveController, ContainerListener, Saddleable {
 
@@ -81,15 +79,16 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
 
     public SimpleContainer inventory;
     public float sitProgress;
+    public int airBorneCounter;
     private int animationTick;
     private Animation currentAnimation;
+    private boolean isLandNavigator;
 
-    public EntityHippocampus(EntityType<? extends EntityHippocampus> entityType, Level worldIn) {
-        super(entityType, worldIn);
+    public EntityHippocampus(EntityType<EntityHippocampus> t, Level worldIn) {
+        super(t, worldIn);
         ANIMATION_SPEAK = Animation.create(15);
-        this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
-        this.moveControl = new EntityHippocampus.HippoMoveControl(this);
-        this.setMaxUpStep(1F);
+        this.switchNavigator(true);
+        this.maxUpStep = 1;
         if (worldIn.isClientSide) {
             tail_buffer = new ChainBuffer();
         }
@@ -109,11 +108,6 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         return 0;
     }
 
-    @Override
-    protected @NotNull PathNavigation createNavigation(@NotNull Level level) {
-        return new AmphibiousPathNavigation(this, level);
-    }
-
     public static AttributeSupplier.Builder bakeAttributes() {
         return Mob.createMobAttributes()
                 //HEALTH
@@ -126,16 +120,12 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
 
     @Override
     protected void registerGoals() {
+        //this.goalSelector.addGoal(0, new HippocampusAIRide(this));
+        this.goalSelector.addGoal(0, new TemptGoal(this, 1.0D, Ingredient.of(IafItemTags.TEMPT_HIPPOCAMPUS), false));
         this.goalSelector.addGoal(1, new AquaticAIFindWaterTarget(this, 10, true));
         this.goalSelector.addGoal(2, new AquaticAIGetInWater(this, 1.0D));
         this.goalSelector.addGoal(3, new HippocampusAIWander(this, 1));
         this.goalSelector.addGoal(4, new BreedGoal(this, 1.0D));
-
-        this.addBehaviourGoals();
-    }
-
-    protected void addBehaviourGoals() {
-        this.goalSelector.addGoal(0, new TemptGoal(this, 1.0D, Ingredient.of(IafItemTags.TEMPT_HIPPOCAMPUS), false));
     }
 
     @Override
@@ -153,15 +143,21 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         return MobType.WATER;
     }
 
-    // Forge: canDrownInFluidType
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
     @Override
     public boolean isPushedByFluid() {
         return false;
+    }
+
+    private void switchNavigator(boolean onLand) {
+        if (onLand) {
+            this.moveControl = new MoveControl(this);
+            this.navigation = new AmphibiousPathNavigation(this, level);
+            this.isLandNavigator = true;
+        } else {
+            this.moveControl = new EntityHippocampus.SwimmingMoveHelper();
+            this.navigation = new WaterBoundPathNavigation(this,level);
+            this.isLandNavigator = false;
+        }
     }
 
     @Override
@@ -195,19 +191,12 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     @Override
     @Nullable
     public LivingEntity getControllingPassenger() {
-        Entity entity = this.getFirstPassenger();
-        if (entity instanceof Mob) {
-            return (Mob) entity;
-        } else {
-            if (this.isSaddled()) {
-                entity = this.getFirstPassenger();
-                if (entity instanceof Player) {
-                    return (Player) entity;
-                }
+        for (Entity passenger : this.getPassengers()) {
+            if (passenger instanceof Player player && this.getTarget() != player) {
+                return player;
             }
-
-            return null;
         }
+        return null;
     }
 
     @Override
@@ -274,7 +263,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     }
 
     @Override
-    public boolean canRide(@NotNull Entity rider) {
+    public boolean canRide(Entity rider) {
         return true;
     }
 
@@ -298,17 +287,37 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
             }
         }
         AnimationHandler.INSTANCE.updateAnimations(this);
-        if (getControllingPassenger() != null && this.tickCount % 20 == 0) {
+        if (getControllingPassenger() instanceof LivingEntity && this.tickCount % 20 == 0) {
             (getControllingPassenger()).addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 30, 0, true, false));
         }
-
+        if (!isOnGround()) {
+            airBorneCounter++;
+        } else {
+            airBorneCounter = 0;
+        }
         if (level.isClientSide) {
             tail_buffer.calculateChainSwingBuffer(40, 10, 1F, this);
         }
-        boolean inWater = this.isInWater();
-        if (!inWater && onLandProgress < 20.0F) {
+        if (this.up()) {
+            if (!this.isInWater() && this.airBorneCounter == 0 && isOnGround()) {
+                this.jumpFromGround();
+            } else if (this.isInWater()) {
+//                this.setDeltaMovement(this.getDeltaMovement().add(0, 0.4D, 0));
+            }
+        }
+//        if (this.down()) {
+//            this.setDeltaMovement(this.getDeltaMovement().add(0, -0.4D, 0));
+//        }
+        if (this.isInWater() && this.isLandNavigator) {
+            switchNavigator(false);
+        }
+        if (!this.isInWater() && !this.isLandNavigator) {
+            switchNavigator(true);
+        }
+        boolean inWater = !this.isInWater();
+        if (inWater && onLandProgress < 20.0F) {
             onLandProgress += 1F;
-        } else if (inWater && onLandProgress > 0.0F) {
+        } else if (!inWater && onLandProgress > 0.0F) {
             onLandProgress -= 1F;
         }
         boolean sitting = isOrderedToSit();
@@ -319,58 +328,11 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         }
     }
 
-    @Override
-    protected void tickRidden(@NotNull LivingEntity player, @NotNull Vec3 travelVector) {
-        super.tickRidden(player, travelVector);
-        Vec2 vec2 = this.getRiddenRotation(player);
-        this.setRot(vec2.y, vec2.x);
-        this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
-        if (this.isControlledByLocalInstance()) {
-            Vec3 vec3 = this.getDeltaMovement();
-
-            if (this.isGoingUp()) {
-                if (!this.isInWater() && this.isOnGround()) {
-                    this.jumpFromGround();
-                } else if (this.isInWater()) {
-                    this.setDeltaMovement(vec3.add(0, 0.04F, 0));
-                }
-            }
-            if (this.isGoingDown() && this.isInWater()) {
-                this.setDeltaMovement(vec3.add(0, -0.025F, 0));
-            }
-        }
-    }
-
-    protected @NotNull Vec3 getRiddenInput(LivingEntity player, @NotNull Vec3 travelVector) {
-        float f = player.xxa * 0.5F;
-        float f1 = player.zza;
-        if (f1 <= 0.0F) {
-            f1 *= 0.25F;
-        }
-
-        return new Vec3(f, 0.0D, f1);
-
-    }
-
-    protected Vec2 getRiddenRotation(LivingEntity entity) {
-        return new Vec2(entity.getXRot() * 0.5F, entity.getYRot());
-    }
-
-    protected float getRiddenSpeed(@NotNull LivingEntity player) {
-        float speed = (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.6F;
-        if (this.isInWater())
-            speed *= (float) IafConfig.hippocampusSwimSpeedMod;
-        else
-            speed *= 0.2F;
-        return speed;
-    }
-
-
-    public boolean isGoingUp() {
+    public boolean up() {
         return (entityData.get(CONTROL_STATE) & 1) == 1;
     }
 
-    public boolean isGoingDown() {
+    public boolean down() {
         return (entityData.get(CONTROL_STATE) >> 1 & 1) == 1;
     }
 
@@ -420,6 +382,26 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         return this.isChested() ? 18 : 3;
     }
 
+    private SlotAccess createEquipmentSlotAccess(final int pSlot, final Predicate<ItemStack> pStackFilter) {
+        return new SlotAccess() {
+            @Override
+            public ItemStack get() {
+                return EntityHippocampus.this.inventory.getItem(pSlot);
+            }
+
+            @Override
+            public boolean set(ItemStack p_149528_) {
+                if (!pStackFilter.test(p_149528_)) {
+                    return false;
+                } else {
+                    EntityHippocampus.this.inventory.setItem(pSlot, p_149528_);
+                    EntityHippocampus.this.updateContainerEquipment();
+                    return true;
+                }
+            }
+        };
+    }
+
     protected void createInventory() {
         SimpleContainer simplecontainer = this.inventory;
         this.inventory = new SimpleContainer(this.getInventorySize());
@@ -455,12 +437,12 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
 
     @Override
     public boolean isSaddleable() {
-        return this.isAlive() && !this.isBaby() && this.isTame();
+        return false;
     }
 
     @Override
     public void equipSaddle(@Nullable SoundSource pSource) {
-        this.inventory.setItem(0, new ItemStack(Items.SADDLE));
+
     }
 
     @Override
@@ -550,14 +532,94 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     }
 
     @Override
-    public void travel(@NotNull Vec3 pTravelVector) {
-        if (this.isControlledByLocalInstance() && this.isInWater()) {
-            this.moveRelative(0.1F, pTravelVector);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
-        } else {
-            super.travel(pTravelVector);
+    public boolean canBreatheUnderwater() {
+        return true;
+    }
+
+    @Override
+    public void travel(@NotNull final Vec3 travelVector) {
+        if (this.isOrderedToSit()) {
+            super.travel(Vec3.ZERO);
+            return;
         }
+
+        Player rider = getRidingPlayer();
+
+        if (rider != null) {
+            // Vanilla (AbstractHorse)
+            setYRot(rider.getYRot());
+            yRotO = getYRot();
+            setXRot(rider.getXRot() * 0.5F);
+            setRot(getYRot(), getXRot());
+            yBodyRot = getYRot();
+            yHeadRot = yBodyRot;
+
+            double strafe = rider.xxa * 0.5;
+            double forward = rider.zza;
+
+            // Custom
+            double y = up() ? 0.5F : down() ? -0.5F : 0F;
+            float speed = (float) (this.getAttributeValue(Attributes.MOVEMENT_SPEED) * getRideSpeedModifier());
+
+            if (rider.isSprinting()) {
+                speed *= 1.5f;
+            }
+
+            if (this.isControlledByLocalInstance()) {
+                this.setSpeed(speed);
+
+                Vec3 playerTravel = new Vec3(strafe, y, forward);
+
+                if (isInWater()) {
+                    // Either handle water movement ourselves or add: swim speed attribute / dolphins grace / depth strider
+                    speed = applyDepthStriderBonus(speed);
+                    this.moveRelative(speed, playerTravel);
+                    this.move(MoverType.SELF, this.getDeltaMovement());
+                    this.setDeltaMovement(this.getDeltaMovement().multiply(speed * 0.9D, speed * 0.9D, speed * 0.9D));
+                } else {
+                    super.travel(playerTravel);
+                }
+            } else {
+                this.setDeltaMovement(Vec3.ZERO);
+            }
+
+            calculateEntityAnimation(this, false);
+            tryCheckInsideBlocks();
+        } else {
+            // Speed should be already reset by the movement controller
+            if (this.isEffectiveAi()) {
+                if (this.isInWater()) {
+                    this.moveRelative(0.1F, travelVector);
+                    float speed = applyDepthStriderBonus(0.6f);
+                    this.move(MoverType.SELF, this.getDeltaMovement());
+                    this.setDeltaMovement(this.getDeltaMovement().multiply(speed * 0.9D, speed * 0.9D, speed * 0.9D));
+                } else {
+                    super.travel(travelVector);
+                }
+
+                this.animationSpeedOld = this.animationSpeed;
+                double deltaX = this.getX() - this.xo;
+                double deltaZ = this.getZ() - this.zo;
+                double deltaY = this.getY() - this.yo;
+                float delta = Math.min(1.0f, Mth.sqrt((float) (deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ)) * 4.0F);
+                this.animationSpeed += (delta - this.animationSpeed) * 0.4F;
+                this.animationPosition += this.animationSpeed;
+            }
+        }
+    }
+
+    private float applyDepthStriderBonus(float speed) {
+        float depthStrider = Math.min(3, EnchantmentHelper.getDepthStrider(this));
+
+        if (!isOnGround()) {
+            depthStrider *= 0.5f;
+        }
+
+        if (depthStrider > 0) {
+            speed += (0.54600006F - speed) * depthStrider / 3.0F;
+        }
+
+        return speed;
     }
 
     @Override
@@ -699,6 +761,11 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         return true;
     }
 
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+
     @Nullable
     public Player getRidingPlayer() {
         if (this.getControllingPassenger() instanceof Player player) {
@@ -707,12 +774,16 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         return null;
     }
 
+    public double getRideSpeedModifier() {
+        return this.isInWater() ? 0.75f * IafConfig.hippocampusSwimSpeedMod : 0.2f;
+    }
+
     public int getInventoryColumns() {
         return 5; // TODO :: Introduce upgrade item?
     }
 
     @Override
-    public void containerChanged(@NotNull Container pInvBasic) {
+    public void containerChanged(Container pInvBasic) {
         boolean flag = this.isSaddled();
         this.updateContainerEquipment();
         if (this.tickCount > 20 && !flag && this.isSaddled()) {
@@ -721,49 +792,51 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
 
     }
 
-    /**
-     * Only called Server side
-     */
-    class HippoMoveControl extends MoveControl {
+    /** Only called Server side */
+    class SwimmingMoveHelper extends MoveControl {
         private final EntityHippocampus hippo = EntityHippocampus.this;
 
-        public HippoMoveControl(EntityHippocampus entityHippocampus) {
-            super(entityHippocampus);
-        }
-
-        private void updateSpeed() {
-            if (this.hippo.isInWater()) {
-                this.hippo.setDeltaMovement(this.hippo.getDeltaMovement().add(0.0D, 0.005D, 0.0D));
-
-            } else if (this.hippo.isOnGround()) {
-                this.hippo.setSpeed(Math.max(this.hippo.getSpeed() / 4.0F, 0.06F));
-            }
+        public SwimmingMoveHelper() {
+            super(EntityHippocampus.this);
         }
 
         @Override
         public void tick() {
-            this.updateSpeed();
-            if (this.operation == MoveControl.Operation.MOVE_TO && !this.hippo.getNavigation().isDone()) {
-                double d0 = this.wantedX - this.hippo.getX();
-                double d1 = this.wantedY - this.hippo.getY();
-                double d2 = this.wantedZ - this.hippo.getZ();
-                double distance = Math.sqrt(d0 * d0 + d1 * d1 + d2 * d2);
-                if (distance < (double) 1.0E-5F) {
-                    this.mob.setSpeed(0.0F);
-                } else {
-                    d1 /= distance;
-                    float minRotation = (float) (Mth.atan2(d2, d0) * (double) (180F / (float) Math.PI)) - 90.0F;
-                    this.hippo.setYRot(this.rotlerp(this.hippo.getYRot(), minRotation, 90.0F));
-                    this.hippo.yBodyRot = this.hippo.getYRot();
-                    float maxSpeed = (float) (this.speedModifier * this.hippo.getAttributeValue(Attributes.MOVEMENT_SPEED));
-                    maxSpeed *= 0.6F;
-                    if (this.hippo.isInWater()) {
-                        maxSpeed *= (float) IafConfig.hippocampusSwimSpeedMod;
-                    } else {
-                        maxSpeed *= 0.2F;
-                    }
-                    this.hippo.setSpeed(Mth.lerp(0.125F, this.hippo.getSpeed(), maxSpeed));
-                    this.hippo.setDeltaMovement(this.hippo.getDeltaMovement().add(0.0D, (double) this.hippo.getSpeed() * d1 * 0.1D, 0.0D));
+            if (this.hippo.isVehicle()) {
+                double speed = hippo.getRideSpeedModifier() * this.hippo.getAttributeValue(Attributes.MOVEMENT_SPEED);
+                Vec3 position = hippo.position();
+                Vec3 targetPosition = new Vec3(wantedX, wantedY, wantedZ);
+                Vec3 normalized = targetPosition.subtract(position).normalize();
+                double distance = position.distanceTo(targetPosition);
+                hippo.setDeltaMovement(normalized.x * speed, normalized.y * speed, normalized.z * speed);
+                if (distance > 2.5E-7) {
+                    float yaw = (float) Math.toDegrees(Math.PI * 2 - Math.atan2(normalized.x, normalized.y));
+                    hippo.setYRot(rotlerp(hippo.getYRot(), yaw, 5));
+                    hippo.setSpeed((float) (speedModifier));
+                }
+                hippo.move(MoverType.SELF, hippo.getDeltaMovement());
+            } else if (this.operation == MoveControl.Operation.MOVE_TO && !this.hippo.getNavigation().isDone()) {
+                double distanceX = this.wantedX - this.hippo.getX();
+                double distanceY = this.wantedY - this.hippo.getY();
+                double distanceZ = this.wantedZ - this.hippo.getZ();
+                double distance = Math.abs(distanceX * distanceX + distanceZ * distanceZ);
+                double distanceWithY = Math.sqrt(distanceX * distanceX + distanceY * distanceY + distanceZ * distanceZ);
+                distanceY = distanceY / distanceWithY;
+                float angle = (float) (Math.atan2(distanceZ, distanceX) * 180.0D / Math.PI) - 90.0F;
+                this.hippo.setYRot(this.rotlerp(this.hippo.getYRot(), angle, 30.0F));
+                this.hippo.setSpeed(1F);
+                float f1 = 0;
+                float f2 = 0;
+                if (distance < Math.max(1.0F, this.hippo.getBbWidth())) {
+                    float f = this.hippo.getYRot() * 0.017453292F;
+                    f1 -= (double) (Mth.sin(f) * 0.35F);
+                    f2 += (double) (Mth.cos(f) * 0.35F);
+                }
+                this.hippo.setDeltaMovement(this.hippo.getDeltaMovement().add(f1, this.hippo.getSpeed() * distanceY * 0.1D, f2));
+            } else if (this.operation == MoveControl.Operation.JUMPING) {
+                this.hippo.setSpeed((float) (this.speedModifier * this.hippo.getAttribute(Attributes.MOVEMENT_SPEED).getValue()));
+                if (this.hippo.isOnGround()) {
+                    this.operation = MoveControl.Operation.WAIT;
                 }
             } else {
                 this.hippo.setSpeed(0.0F);
@@ -771,4 +844,8 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         }
     }
 
+    @Override
+    public boolean rideableUnderWater() {
+        return true;
+    }
 }

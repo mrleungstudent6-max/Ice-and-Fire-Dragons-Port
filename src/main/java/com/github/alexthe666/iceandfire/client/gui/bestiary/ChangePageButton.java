@@ -19,7 +19,7 @@ public class ChangePageButton extends Button {
     }
 
     @Override
-    public void renderWidget(@NotNull PoseStack matrixStack, int mouseX, int mouseY, float partial) {
+    public void renderButton(@NotNull PoseStack matrixStack, int mouseX, int mouseY, float partial) {
         if (this.active) {
             ResourceLocation resourceLocation = new ResourceLocation("iceandfire:textures/gui/bestiary/widgets.png");
             boolean flag = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;

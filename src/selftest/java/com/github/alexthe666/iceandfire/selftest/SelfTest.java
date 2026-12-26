@@ -281,7 +281,7 @@ public final class SelfTest implements ModInitializer {
         check("every recipe file loaded", recipes == recipeFiles && recipes > 300, recipes + " of " + recipeFiles);
         List<String> emptyRecipes = new ArrayList<>();
         server.getRecipeManager().getRecipes().stream().filter(r -> r.getId().getNamespace().equals(IceAndFire.MODID)).forEach(r -> {
-            if (r.getResultItem(server.registryAccess()).isEmpty() && !r.isSpecial() || r.getIngredients().stream().anyMatch(i -> i != Ingredient.EMPTY && i.getItems().length == 0
+            if (r.getResultItem().isEmpty() && !r.isSpecial() || r.getIngredients().stream().anyMatch(i -> i != Ingredient.EMPTY && i.getItems().length == 0
                 || Arrays.stream(i.getItems()).anyMatch(s -> s.is(Items.BARRIER)))) {
                 emptyRecipes.add(r.getId().getPath());
             }
@@ -409,8 +409,7 @@ public final class SelfTest implements ModInitializer {
     }
 
     private static void damage() {
-        var types = level.damageSources();
-        DamageSource arrow = types.arrow(EntityType.ARROW.create(level), null);
+                DamageSource arrow = DamageSource.arrow(EntityType.ARROW.create(level), null);
         DamageSource breath = IafDamageRegistry.causeDragonFireDamage(add(IafEntityRegistry.FIRE_DRAGON.get(), 10, 10));
         var zombie = add(EntityType.PIG, 2, 0);
         zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
@@ -418,13 +417,13 @@ public final class SelfTest implements ModInitializer {
         // LivingHurtEvent: pieces of troll armour each take their share of projectile damage; armour points aside (bypass)
         zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
         float leather = TestPlayer.damage(zombie, arrow, 100);
-        ItemStack troll = new ItemStack(BuiltInRegistries.ITEM.stream().filter(i -> i instanceof com.github.alexthe666.iceandfire.item.ItemTrollArmor a && a.getEquipmentSlot() == EquipmentSlot.CHEST).findFirst().orElseThrow());
+        ItemStack troll = new ItemStack(BuiltInRegistries.ITEM.stream().filter(i -> i instanceof com.github.alexthe666.iceandfire.item.ItemTrollArmor a && a.getSlot() == EquipmentSlot.CHEST).findFirst().orElseThrow());
         zombie.setItemSlot(EquipmentSlot.CHEST, troll);
         float worn = TestPlayer.damage(zombie, arrow, 100);
         check("troll armour against projectiles", plain == 100 && worn < 0.75F * plain, "bare " + plain + ", leather " + leather + ", troll " + worn);
         zombie.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         float bare = TestPlayer.damage(zombie, breath, 100);
-        ItemStack scale = new ItemStack(BuiltInRegistries.ITEM.stream().filter(i -> i instanceof com.github.alexthe666.iceandfire.item.ItemScaleArmor a && a.getEquipmentSlot() == EquipmentSlot.CHEST).findFirst().orElseThrow());
+        ItemStack scale = new ItemStack(BuiltInRegistries.ITEM.stream().filter(i -> i instanceof com.github.alexthe666.iceandfire.item.ItemScaleArmor a && a.getSlot() == EquipmentSlot.CHEST).findFirst().orElseThrow());
         zombie.setItemSlot(EquipmentSlot.CHEST, scale);
         float scaled = TestPlayer.damage(zombie, breath, 100);
         check("dragon scale armour against breath", bare > 0 && scaled <= bare * 0.71F, "bare " + bare + ", scales " + scaled);
@@ -438,20 +437,20 @@ public final class SelfTest implements ModInitializer {
         // LivingAttackEvent: a charmed attacker does no harm
         var lover = add(EntityType.ZOMBIE, 3, 3);
         EntityDataProvider.getCapability(lover).ifPresent(d -> d.miscData.setLoveTicks(100));
-        float charmed = TestPlayer.damage(zombie, types.mobAttack(lover), 10);
-        float charmedPlayer = TestPlayer.damage(player, types.mobAttack(lover), 10);
+        float charmed = TestPlayer.damage(zombie, DamageSource.mobAttack(lover), 10);
+        float charmedPlayer = TestPlayer.damage(player, DamageSource.mobAttack(lover), 10);
         EntityDataProvider.getCapability(lover).ifPresent(d -> d.miscData.setLoveTicks(0));
-        float free = TestPlayer.damage(player, types.mobAttack(lover), 10);
+        float free = TestPlayer.damage(player, DamageSource.mobAttack(lover), 10);
         check("a charmed mob does no damage", charmed == 0 && charmedPlayer == 0 && free > 0, "mob " + charmed + ", player " + charmedPlayer + ", free " + free);
 
         // LivingFallEvent: no damage right after a dismount, once
         EntityDataProvider.getCapability(player).ifPresent(d -> d.miscData.setDismounted(true));
         player.setHealth(20);
         player.invulnerableTime = 0;
-        player.causeFallDamage(10, 1, types.fall());
+        player.causeFallDamage(10, 1, DamageSource.FALL);
         float first = player.getHealth();
         player.invulnerableTime = 0;
-        player.causeFallDamage(10, 1, types.fall());
+        player.causeFallDamage(10, 1, DamageSource.FALL);
         check("no fall damage after a dragon dismount", first == 20 && player.getHealth() < 20, first + ", then " + player.getHealth());
     }
 
@@ -459,7 +458,7 @@ public final class SelfTest implements ModInitializer {
         int bones = 0;
         for (int i = 0; i < 12; i++) {
             var wither = add(EntityType.WITHER_SKELETON, 3, 3);
-            wither.hurt(level.damageSources().generic(), 1000);
+            wither.hurt(net.minecraft.world.damagesource.DamageSource.GENERIC, 1000);
         }
         bones = dropped(IafItemRegistry.WITHERBONE.get());
         check("wither skeletons drop wither bones", bones > 0 && bones <= 12, bones + " of 12, all " + drops());
@@ -467,7 +466,7 @@ public final class SelfTest implements ModInitializer {
         var tamed = add(IafEntityRegistry.FIRE_DRAGON.get(), 12, 12);
         int[] orbs = new int[2];
         for (int i = 0; i < 2; i++) {
-            add(EntityType.ZOMBIE, 3, 3).hurt(level.damageSources().mobAttack(tamed), 1000);
+            add(EntityType.ZOMBIE, 3, 3).hurt(net.minecraft.world.damagesource.DamageSource.mobAttack(tamed), 1000);
             orbs[i] = level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, new AABB(BASE).inflate(30)).size();
             tamed.tame(player);
         }
@@ -475,7 +474,7 @@ public final class SelfTest implements ModInitializer {
         tamed.discard();
         var chained = add(EntityType.COW, 3, 3);
         EntityDataProvider.getCapability(chained).ifPresent(d -> d.chainData.attachChain(player));
-        chained.hurt(level.damageSources().generic(), 1000);
+        chained.hurt(net.minecraft.world.damagesource.DamageSource.GENERIC, 1000);
         check("a chained mob drops its chain", dropped(IafItemRegistry.CHAIN.get()) == 1, drops());
         check("no drop lost or doubled", dropped(Items.BEEF) >= 1 && dropped(Items.BEEF) <= 3, dropped(Items.BEEF));
         // MAKE_ITEM_DROPS_FIREIMMUNE: the drops of a flamed weapon survive fire
@@ -489,7 +488,7 @@ public final class SelfTest implements ModInitializer {
         // a dragon does not vanish: it dies into a body for the skull and the bones
         var dragon = add(IafEntityRegistry.ICE_DRAGON.get(), 6, 0);
         dragon.setAgeInDays(75);
-        dragon.hurt(level.damageSources().playerAttack(player), 100000);
+        dragon.hurt(net.minecraft.world.damagesource.DamageSource.playerAttack(player), 100000);
         for (int i = 0; i < 40; i++) {
             dragon.tick();
         }
@@ -578,7 +577,7 @@ public final class SelfTest implements ModInitializer {
         fox.setTarget(chicken);
         check("cockatrice defends a chicken from a target", cockatrice.getTarget() == fox, cockatrice.getTarget());
         cockatrice.setTarget(null);
-        chicken.hurt(level.damageSources().playerAttack(player), 1);
+        chicken.hurt(net.minecraft.world.damagesource.DamageSource.playerAttack(player), 1);
         check("cockatrice defends a hurt chicken", cockatrice.getTarget() == player, cockatrice.getTarget());
         var amphithere = add(IafEntityRegistry.AMPHITHERE.get(), 5, -5);
         var villager = add(EntityType.VILLAGER, 0, -5);
@@ -669,7 +668,7 @@ public final class SelfTest implements ModInitializer {
         player.getInventory().tick();
         check("blindfold blinds", player.hasEffect(MobEffects.BLINDNESS), player.getActiveEffects());
         player.removeAllEffects();
-        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(BuiltInRegistries.ITEM.stream().filter(i -> i instanceof com.github.alexthe666.iceandfire.item.ItemSeaSerpentArmor a && a.getEquipmentSlot() == EquipmentSlot.HEAD).findFirst().orElseThrow()));
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(BuiltInRegistries.ITEM.stream().filter(i -> i instanceof com.github.alexthe666.iceandfire.item.ItemSeaSerpentArmor a && a.getSlot() == EquipmentSlot.HEAD).findFirst().orElseThrow()));
         player.getInventory().tick();
         check("sea serpent helmet gives water breathing", player.hasEffect(MobEffects.WATER_BREATHING), player.getActiveEffects());
         player.removeAllEffects();
@@ -899,7 +898,8 @@ public final class SelfTest implements ModInitializer {
         check("dragonsteel pickaxe mines like netherite", new ItemStack(IafItemRegistry.DRAGONSTEEL_FIRE_PICKAXE.get()).isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState())
             && !new ItemStack(IafItemRegistry.SILVER_PICKAXE.get()).isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState())
             && new ItemStack(IafItemRegistry.SILVER_PICKAXE.get()).isCorrectToolForDrops(Blocks.IRON_ORE.defaultBlockState()), "");
-        check("step height of a dragon", dragon.maxUpStep() > 0.6F, dragon.maxUpStep());
+        dragon.tick();
+        check("step height of a dragon", dragon.maxUpStep > 0.6F, dragon.maxUpStep);
     }
 
     private static void forge() throws Throwable {
@@ -910,7 +910,7 @@ public final class SelfTest implements ModInitializer {
         core.setItem(0, new ItemStack(Items.IRON_INGOT));
         core.setItem(1, new ItemStack(IafItemRegistry.FIRE_DRAGON_BLOOD.get()));
         var recipe = core.getCurrentRecipe();
-        check("dragon forge recipe", recipe.isPresent() && recipe.get().getResultItem(level.registryAccess()).is(IafItemRegistry.DRAGONSTEEL_FIRE_INGOT.get()), recipe);
+        check("dragon forge recipe", recipe.isPresent() && recipe.get().getResultItem().is(IafItemRegistry.DRAGONSTEEL_FIRE_INGOT.get()), recipe);
         core.smeltItem();
         check("dragon forge smelts", core.getItem(2).is(IafItemRegistry.DRAGONSTEEL_FIRE_INGOT.get()) && core.getItem(0).isEmpty(), core.getItem(2));
         core.clearContent();
@@ -954,7 +954,7 @@ public final class SelfTest implements ModInitializer {
                     grid.setItem(i, options[0].copy());
                 }
             }
-            if (recipe.matches(grid, level) && !recipe.assemble(grid, level.registryAccess()).isEmpty()) {
+            if (recipe.matches(grid, level) && !recipe.assemble(grid).isEmpty()) {
                 results++;
                 recipe.getRemainingItems(grid);
             } else {
@@ -1018,7 +1018,7 @@ public final class SelfTest implements ModInitializer {
                 if (entity instanceof LivingEntity living) {
                     living.moveTo(BASE.getX(), BASE.getY(), BASE.getZ(), 0, 0);
                     level.addFreshEntity(living);
-                    living.die(level.damageSources().generic());
+                    living.die(net.minecraft.world.damagesource.DamageSource.GENERIC);
                     died++;
                 }
             } catch (Throwable t) {

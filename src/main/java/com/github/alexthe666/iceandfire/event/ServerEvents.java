@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.event;
 
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
@@ -27,12 +28,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.CombatEntry;
 import net.minecraft.world.damagesource.CombatTracker;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.Animal;
@@ -231,7 +230,7 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onEntityDamage(LivingHurtEvent event) {
-        if (event.getSource().is(DamageTypeTags.IS_PROJECTILE)) {
+        if (event.getSource().isProjectile()) {
             float multi = 1;
             if (event.getEntity().getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ItemTrollArmor) {
                 multi -= 0.1f;
@@ -247,7 +246,7 @@ public class ServerEvents {
             }
             event.setAmount(event.getAmount() * multi);
         }
-        if (event.getSource().is(IafDamageRegistry.DRAGON_FIRE_TYPE) || event.getSource().is(IafDamageRegistry.DRAGON_ICE_TYPE) || event.getSource().is(IafDamageRegistry.DRAGON_LIGHTNING_TYPE)) {
+        if (IafDamageRegistry.DRAGON_FIRE_TYPE.equals(event.getSource().getMsgId()) || IafDamageRegistry.DRAGON_ICE_TYPE.equals(event.getSource().getMsgId()) || IafDamageRegistry.DRAGON_LIGHTNING_TYPE.equals(event.getSource().getMsgId())) {
             float multi = 1;
             if (event.getEntity().getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ItemScaleArmor ||
                     event.getEntity().getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ItemDragonsteelArmor) {
@@ -421,7 +420,7 @@ public class ServerEvents {
             if (attacker instanceof Player && event.getEntity().getRandom().nextInt(3) == 0) {
                 CombatTracker combat = event.getEntity().getCombatTracker();
                 CombatEntry entry = combat.getMostSignificantFall();
-                boolean flag = entry != null && (entry.getSource().is(DamageTypes.FALL) || entry.getSource().is(DamageTypes.DROWN) || entry.getSource().is(DamageTypes.LAVA));
+                boolean flag = entry != null && (entry.getSource() == DamageSource.FALL || entry.getSource() == DamageSource.DROWN || entry.getSource() == DamageSource.LAVA);
                 if (event.getEntity().hasEffect(MobEffects.POISON)) {
                     flag = true;
                 }

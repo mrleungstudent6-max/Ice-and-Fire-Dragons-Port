@@ -175,7 +175,7 @@ public final class NetTest {
             case 380 -> {
                 player.getInventory().setItem(3, new ItemStack(Items.TOTEM_OF_UNDYING));
                 EntityDataProvider.getCapability(player).ifPresent(d -> d.miscData.setLoveTicks(77));
-                player.hurt(level.damageSources().outOfWorld(), 1000);
+                player.hurt(net.minecraft.world.damagesource.DamageSource.OUT_OF_WORLD, 1000);
             }
             case 440 -> {
                 ServerPlayer now = server.getPlayerList().getPlayer(player.getUUID());

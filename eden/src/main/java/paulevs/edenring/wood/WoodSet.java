@@ -2,7 +2,6 @@ package paulevs.edenring.wood;
 
 import net.minecraft.world.level.material.Material;
 import net.minecraft.world.entity.LivingEntity;
-import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
 import paulevs.edenring.EdenRing;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
@@ -13,7 +12,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -27,7 +26,6 @@ import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
-import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.block.SoundType;
@@ -55,8 +53,8 @@ public class WoodSet {
 	/** @param metal the brain tree: iron properties for all blocks that copy the planks */
 	public WoodSet(String name, MaterialColor woodColor, MaterialColor planksColor, boolean metal) {
 		this.name = name;
-		BlockSetType set = BlockSetType.OAK;
-		this.type = WoodTypeBuilder.copyOf(WoodType.OAK).register(EdenRing.makeID(name), set);
+		// no colon: the game makes the texture minecraft:entity/signs/<name> and the name of the model layer of it
+		this.type = WoodType.register(new WoodType(EdenRing.MOD_ID + "_" + name) {});
 
 		Supplier<Properties> bark = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_LOG).explosionResistance(3.0F).color(woodColor);
 		Supplier<Properties> base = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_PLANKS).color(planksColor);
@@ -69,11 +67,11 @@ public class WoodSet {
 		add("stairs", () -> new StairBlock(planks.defaultBlockState(), P.copy(planks)));
 		add("slab", () -> new SlabBlock(P.copy(planks)));
 		add("fence", () -> new FenceBlock(P.copy(planks).noOcclusion()));
-		add("gate", () -> new FenceGateBlock(P.copy(planks).noOcclusion(), type));
-		add("button", () -> new ButtonBlock(P.copy(planks).noOcclusion().noCollission().strength(0.5F), set, 30, true));
-		add("plate", () -> new PressurePlateBlock(PressurePlateBlock.Sensitivity.EVERYTHING, P.copy(planks).noCollission().noOcclusion().strength(0.5F), set));
-		add("trapdoor", () -> new TrapDoorBlock(P.wood(planksColor).strength(3.0F).noOcclusion().isValidSpawn(Blocks::never), set));
-		add("door", () -> new DoorBlock(P.copy(planks).strength(3.0F, 3.0F).noOcclusion(), set));
+		add("gate", () -> new FenceGateBlock(P.copy(planks).noOcclusion(), SoundEvents.FENCE_GATE_CLOSE, SoundEvents.FENCE_GATE_OPEN));
+		add("button", () -> new ButtonBlock(P.copy(planks).noOcclusion().noCollission().strength(0.5F), 30, true, SoundEvents.WOODEN_BUTTON_CLICK_OFF, SoundEvents.WOODEN_BUTTON_CLICK_ON));
+		add("plate", () -> new PressurePlateBlock(PressurePlateBlock.Sensitivity.EVERYTHING, P.copy(planks).noCollission().noOcclusion().strength(0.5F), SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_ON));
+		add("trapdoor", () -> new TrapDoorBlock(P.wood(planksColor).strength(3.0F).noOcclusion().isValidSpawn((state, level, pos, entity) -> false), SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundEvents.WOODEN_TRAPDOOR_OPEN));
+		add("door", () -> new DoorBlock(P.copy(planks).strength(3.0F, 3.0F).noOcclusion(), SoundEvents.WOODEN_DOOR_CLOSE, SoundEvents.WOODEN_DOOR_OPEN));
 		add("ladder", () -> new LadderBlock(P.copy(planks).noOcclusion()));
 
 		Block sign = blockOnly("sign", () -> new StandingSignBlock(sign(planksColor), type));
@@ -141,7 +139,7 @@ public class WoodSet {
 	/** An axe on a log or wood */
 	public static InteractionResult strip(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
 		ItemStack stack = player.getItemInHand(hand);
-		if (player.isSpectator() || !stack.is(ItemTags.AXES)) return InteractionResult.PASS;
+		if (player.isSpectator() || !(stack.getItem() instanceof AxeItem)) return InteractionResult.PASS;
 		BlockPos pos = hit.getBlockPos();
 		BlockState state = level.getBlockState(pos);
 		Block stripped = STRIPPED.get(state.getBlock());

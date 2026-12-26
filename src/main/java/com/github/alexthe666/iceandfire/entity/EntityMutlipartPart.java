@@ -1,21 +1,19 @@
 package com.github.alexthe666.iceandfire.entity;
 
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeEntity;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.message.MessageMultipartInteract;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -203,11 +201,9 @@ public abstract class EntityMutlipartPart extends Entity implements IForgeEntity
 
     public Entity getParent() {
         UUID id = getParentId();
-
-        if (id != null && level instanceof ServerLevel serverLevel) {
-            return serverLevel.getEntity(id);
+        if (id != null && !level.isClientSide) {
+            return ((ServerLevel)level).getEntity(id);
         }
-
         return null;
     }
 
@@ -273,7 +269,7 @@ public abstract class EntityMutlipartPart extends Entity implements IForgeEntity
 
     @Override
     public boolean isInvulnerableTo(@NotNull DamageSource source) {
-        return source.is(DamageTypes.FALL) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.FALLING_BLOCK) || source.is(DamageTypes.LAVA) || source.is(DamageTypeTags.IS_FIRE) || super.isInvulnerableTo(source);
+        return source == DamageSource.FALL || source == DamageSource.DROWN || source == DamageSource.IN_WALL || "fallingBlock".equals(source.getMsgId()) || source == DamageSource.LAVA || source.isFire() || super.isInvulnerableTo(source);
     }
 
     private boolean addedToWorld;

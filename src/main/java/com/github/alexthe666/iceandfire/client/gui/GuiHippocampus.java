@@ -58,7 +58,7 @@ public class GuiHippocampus extends AbstractContainerScreen<HippocampusContainer
             if (hippo.isChested()) {
                 blit(ms, i + 79, j + 17, 0, this.imageHeight, 5 * 18, 54);
             }
-            InventoryScreen.renderEntityInInventoryFollowsMouse(ms, i + 51, j + 60, 17, i + 51 - this.mousePosx, j + 75 - 50 - this.mousePosY, hippo);
+            InventoryScreen.renderEntityInInventory(i + 51, j + 60, 17, i + 51 - this.mousePosx, j + 75 - 50 - this.mousePosY, hippo);
         }
     }
 }

@@ -1,7 +1,6 @@
 package paulevs.edenring.mixin.common;
 
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
@@ -14,16 +13,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(AbstractFurnaceBlockEntity.class)
 public class AbstractFurnaceBlockEntityMixin {
 	@Inject(method = "canBurn", at = @At("RETURN"), cancellable = true)
-	private static void eden_canBurn(RegistryAccess registries, Recipe<?> recipe, NonNullList<ItemStack> items, int maxStackSize, CallbackInfoReturnable<Boolean> info) {
+	private static void eden_canBurn(Recipe<?> recipe, NonNullList<ItemStack> items, int maxStackSize, CallbackInfoReturnable<Boolean> info) {
 		if (!info.getReturnValueZ() || recipe == null) return;
-		int count = recipe.getResultItem(registries).getCount();
+		int count = recipe.getResultItem().getCount();
 		ItemStack slot = items.get(2);
 		if (count > 1 && !slot.isEmpty() && slot.getCount() + count > Math.min(maxStackSize, slot.getMaxStackSize())) info.setReturnValue(false);
 	}
 
 	@Inject(method = "burn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;grow(I)V"))
-	private static void eden_burn(RegistryAccess registries, Recipe<?> recipe, NonNullList<ItemStack> items, int maxStackSize, CallbackInfoReturnable<Boolean> info) {
-		int count = recipe.getResultItem(registries).getCount();
+	private static void eden_burn(Recipe<?> recipe, NonNullList<ItemStack> items, int maxStackSize, CallbackInfoReturnable<Boolean> info) {
+		int count = recipe.getResultItem().getCount();
 		if (count > 1) items.get(2).grow(count - 1);
 	}
 }

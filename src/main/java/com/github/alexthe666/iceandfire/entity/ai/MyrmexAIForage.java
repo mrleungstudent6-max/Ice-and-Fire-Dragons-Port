@@ -218,7 +218,7 @@ public class MyrmexAIForage extends Goal {
         }
         Vec3 vec = DefaultRandomPos.getPos(this.myrmex, wanderRadius, 7);
         if (vec != null) {
-            this.targetBlock = BlockPos.containing(vec);
+            this.targetBlock = new BlockPos(vec);
         }
         if (this.targetBlock != null) {
             this.path = ((AdvancedPathNavigate) this.myrmex.getNavigation()).moveToXYZ(targetBlock.getX(),

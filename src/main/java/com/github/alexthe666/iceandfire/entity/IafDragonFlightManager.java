@@ -81,7 +81,7 @@ public class IafDragonFlightManager {
             }
 
         } else if (target == null || dragon.distanceToSqr(target.x, target.y, target.z) < 4
-                || !dragon.level.isEmptyBlock(BlockPos.containing(target.x, target.y, target.z))
+                || !dragon.level.isEmptyBlock(new BlockPos(target.x, target.y, target.z))
                         && (dragon.isHovering() || dragon.isFlying())
                 || dragon.getCommand() == 2 && dragon.shouldTPtoOwner()) {
             BlockPos viewBlock = null;
@@ -218,7 +218,7 @@ public class IafDragonFlightManager {
                 }
                 this.mob.setYRot(this.rotlerp(this.mob.getYRot(), targetDegree, changeRange));
                 this.mob.setSpeed((float) (this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)));
-                if (d2 > (double) this.mob.maxUpStep() && d0 * d0 + d1 * d1 < (double) Math.max(1.0F, this.mob.getBbWidth() / 2)) {
+                if (d2 > (double) this.mob.maxUpStep && d0 * d0 + d1 * d1 < (double) Math.max(1.0F, this.mob.getBbWidth() / 2)) {
                     this.mob.getJumpControl().jump();
                     this.operation = Operation.JUMPING;
                 }

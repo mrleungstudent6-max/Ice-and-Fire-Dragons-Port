@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 
+import net.minecraft.world.damagesource.DamageSource;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.entity.EntityDeathWorm;
 import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
@@ -63,16 +64,16 @@ public interface DragonSteelOverrides<T extends TieredItem> {
     default void hurtEnemy(T item, ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (item.getTier() == IafItemRegistry.SILVER_TOOL_MATERIAL) {
             if (target.getMobType() == MobType.UNDEAD) {
-                target.hurt(attacker.level.damageSources().magic(), getAttackDamage(item) + 3.0F);
+                target.hurt(DamageSource.MAGIC, getAttackDamage(item) + 3.0F);
             }
         }
 
         if (item.getTier() == IafItemRegistry.MYRMEX_CHITIN_TOOL_MATERIAL) {
             if (target.getMobType() != MobType.ARTHROPOD) {
-                target.hurt(attacker.level.damageSources().generic(), getAttackDamage(item) + 5.0F);
+                target.hurt(DamageSource.GENERIC, getAttackDamage(item) + 5.0F);
             }
             if (target instanceof EntityDeathWorm) {
-                target.hurt(attacker.level.damageSources().generic(), getAttackDamage(item) + 5.0F);
+                target.hurt(DamageSource.GENERIC, getAttackDamage(item) + 5.0F);
             }
         }
         if (isDragonsteelFire(item.getTier()) && IafConfig.dragonWeaponFireAbility) {

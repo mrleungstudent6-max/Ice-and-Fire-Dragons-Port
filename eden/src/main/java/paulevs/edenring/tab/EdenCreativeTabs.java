@@ -14,7 +14,7 @@ public class EdenCreativeTabs {
 		FabricItemGroup.builder(EdenRing.makeID("edenring"))
 			.title(Component.translatable("itemGroup.edenring.edenring"))
 			.icon(() -> new ItemStack(EdenBlocks.EDEN_MOSS))
-			.displayItems((parameters, output) -> EdenItems.getModItems().forEach(output::accept))
+			.displayItems((features, output, operator) -> EdenItems.getModItems().forEach(output::accept))
 			.build();
 	}
 }

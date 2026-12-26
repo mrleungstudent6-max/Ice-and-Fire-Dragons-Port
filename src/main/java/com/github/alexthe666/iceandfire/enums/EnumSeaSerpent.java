@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.enums;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import com.github.alexthe666.iceandfire.citadel.server.item.CustomArmorMaterial;
 import com.github.alexthe666.iceandfire.block.BlockSeaSerpentScales;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
@@ -48,13 +49,13 @@ public enum EnumSeaSerpent {
             color.scale = IafItemRegistry.registerItem("sea_serpent_scales_" + color.resourceName, () ->
                 new ItemSeaSerpentScales(color.resourceName, color.color));
             color.helmet = IafItemRegistry.registerItem("tide_" + color.resourceName + "_helmet", () ->
-                new ItemSeaSerpentArmor(color, color.armorMaterial, ArmorItem.Type.HELMET));
+                new ItemSeaSerpentArmor(color, color.armorMaterial, EquipmentSlot.HEAD));
             color.chestplate = IafItemRegistry.registerItem("tide_" + color.resourceName + "_chestplate", () ->
-                new ItemSeaSerpentArmor(color, color.armorMaterial, ArmorItem.Type.CHESTPLATE));
+                new ItemSeaSerpentArmor(color, color.armorMaterial, EquipmentSlot.CHEST));
             color.leggings = IafItemRegistry.registerItem("tide_" + color.resourceName + "_leggings", () ->
-                new ItemSeaSerpentArmor(color, color.armorMaterial, ArmorItem.Type.LEGGINGS));
+                new ItemSeaSerpentArmor(color, color.armorMaterial, EquipmentSlot.LEGS));
             color.boots = IafItemRegistry.registerItem("tide_" + color.resourceName + "_boots", () ->
-                new ItemSeaSerpentArmor(color, color.armorMaterial, ArmorItem.Type.BOOTS));
+                new ItemSeaSerpentArmor(color, color.armorMaterial, EquipmentSlot.FEET));
         }
     }
 }

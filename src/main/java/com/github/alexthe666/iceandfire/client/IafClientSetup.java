@@ -156,7 +156,6 @@ public class IafClientSetup {
         BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PODIUM_CRIMSON.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PODIUM_WARPED.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PODIUM_MANGROVE.get(), RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.PODIUM_CHERRY.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.FIRE_LILY.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.FROST_LILY.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(IafBlockRegistry.LIGHTNING_LILY.get(), RenderType.cutout());

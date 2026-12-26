@@ -183,7 +183,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
             passabilityNavigator = (IPassabilityNavigator) entity;
             maxRange = passabilityNavigator.maxSearchNodes();
         }
-        maxJumpHeight = (float) Math.floor(entity.maxUpStep() - 0.2F) + 1.3F;
+        maxJumpHeight = (float) Math.floor(entity.maxUpStep - 0.2F) + 1.3F;
         this.entity = new WeakReference<>(entity);
     }
 
@@ -216,7 +216,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
             passabilityNavigator = (IPassabilityNavigator) entity;
             maxRange = passabilityNavigator.maxSearchNodes();
         }
-        maxJumpHeight = (float) Math.floor(entity.maxUpStep() - 0.2F) + 1.3F;
+        maxJumpHeight = (float) Math.floor(entity.maxUpStep - 0.2F) + 1.3F;
     }
 
     /**

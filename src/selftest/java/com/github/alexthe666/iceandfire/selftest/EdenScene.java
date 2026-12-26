@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.world.Difficulty;
@@ -44,10 +43,7 @@ public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
 
 	private static void onTick(Minecraft mc) {
 		if (!opened) {
-			if (mc.screen instanceof AccessibilityOnboardingScreen) {
-				mc.options.onboardAccessibility = false;
-				mc.setScreen(new TitleScreen());
-			} else if (mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
+			if (mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
 				opened = true;
 				LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.NORMAL, true, new net.minecraft.world.level.GameRules(), WorldDataConfiguration.DEFAULT);
 				mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(5L, false, false), WorldPresets::createNormalWorldDimensions);

@@ -177,7 +177,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
 
     @Override
     public boolean hurt(@NotNull DamageSource dmg, float i) {
-        if (dmg == this.level.damageSources().inWall() && this.getGrowthStage() < 2) {
+        if (dmg == DamageSource.IN_WALL && this.getGrowthStage() < 2) {
             return false;
         }
         if (this.getGrowthStage() < 2) {
@@ -224,7 +224,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
     @Override
     public void tick() {
         super.tick();
-        this.setMaxUpStep(1);
+        this.maxUpStep = 1;
         if (level.getDifficulty() == Difficulty.PEACEFUL && this.getTarget() instanceof Player) {
             this.setTarget(null);
         }

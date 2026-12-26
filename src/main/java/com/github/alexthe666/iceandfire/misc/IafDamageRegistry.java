@@ -1,12 +1,8 @@
 package com.github.alexthe666.iceandfire.misc;
 
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.EntityDamageSource;
+import net.minecraft.world.damagesource.IndirectEntityDamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
@@ -14,14 +10,14 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 
-public class IafDamageRegistry {
-    public static final ResourceKey<DamageType> GORGON_DMG_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation("iceandfire:gorgon"));
-    public static final ResourceKey<DamageType> DRAGON_FIRE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation("iceandfire:dragon_fire"));
-    public static final ResourceKey<DamageType> DRAGON_ICE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation("iceandfire:dragon_ice"));
-    public static final ResourceKey<DamageType> DRAGON_LIGHTNING_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation("iceandfire:dragon_lightning"));
+public class IafDamageRegistry { // TODO 1.19.2
+    public static final String GORGON_DMG_TYPE = "gorgon";
+    public static final String DRAGON_FIRE_TYPE = "dragon_fire";
+    public static final String DRAGON_ICE_TYPE = "dragon_ice";
+    public static final String DRAGON_LIGHTNING_TYPE = "dragon_lightning";
 
-    static class CustomEntityDamageSource extends DamageSource {
-        public CustomEntityDamageSource(Holder<DamageType> damageTypeIn, @Nullable Entity damageSourceEntityIn) {
+    static class CustomEntityDamageSource extends EntityDamageSource {
+        public CustomEntityDamageSource(String damageTypeIn, @NotNull Entity damageSourceEntityIn) {
             super(damageTypeIn, damageSourceEntityIn);
         }
 
@@ -36,9 +32,9 @@ public class IafDamageRegistry {
         }
     }
 
-    static class CustomIndirectEntityDamageSource extends DamageSource {
+    static class CustomIndirectEntityDamageSource extends IndirectEntityDamageSource {
 
-        public CustomIndirectEntityDamageSource(Holder<DamageType> damageTypeIn, Entity source, @Nullable Entity indirectEntityIn) {
+        public CustomIndirectEntityDamageSource(String damageTypeIn, Entity source, @Nullable Entity indirectEntityIn) {
             super(damageTypeIn, source, indirectEntityIn);
         }
 
@@ -54,38 +50,30 @@ public class IafDamageRegistry {
     }
 
     public static CustomEntityDamageSource causeGorgonDamage(@Nullable Entity entity) {
-        Holder<DamageType> holder = entity.level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(GORGON_DMG_TYPE).get();
-        return new CustomEntityDamageSource(holder, entity);
+        return (CustomEntityDamageSource) new CustomEntityDamageSource(GORGON_DMG_TYPE, entity).bypassArmor().bypassMagic();
     }
 
     public static CustomEntityDamageSource causeDragonFireDamage(@Nullable Entity entity) {
-        Holder<DamageType> holder = entity.level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(DRAGON_FIRE_TYPE).get();
-        return new CustomEntityDamageSource(holder, entity);
+        return new CustomEntityDamageSource(DRAGON_FIRE_TYPE, entity);
     }
 
     public static CustomIndirectEntityDamageSource causeIndirectDragonFireDamage(Entity source, @Nullable Entity indirectEntityIn) {
-        Holder<DamageType> holder = indirectEntityIn.level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(DRAGON_FIRE_TYPE).get();
-        return new CustomIndirectEntityDamageSource(holder, source, indirectEntityIn);
+        return new CustomIndirectEntityDamageSource(DRAGON_FIRE_TYPE, source, indirectEntityIn);
     }
 
     public static CustomEntityDamageSource causeDragonIceDamage(@Nullable Entity entity) {
-        Holder<DamageType> holder = entity.level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(DRAGON_ICE_TYPE).get();
-        return new CustomEntityDamageSource(holder, entity);
+        return new CustomEntityDamageSource(DRAGON_ICE_TYPE, entity);
     }
 
     public static CustomIndirectEntityDamageSource causeIndirectDragonIceDamage(Entity source, @Nullable Entity indirectEntityIn) {
-        Holder<DamageType> holder = indirectEntityIn.level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(DRAGON_ICE_TYPE).get();
-        return new CustomIndirectEntityDamageSource(holder, source, indirectEntityIn);
+        return new CustomIndirectEntityDamageSource(DRAGON_ICE_TYPE, source, indirectEntityIn);
     }
 
     public static CustomEntityDamageSource causeDragonLightningDamage(@Nullable Entity entity) {
-        Holder<DamageType> holder = entity.level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(DRAGON_LIGHTNING_TYPE).get();
-        return new CustomEntityDamageSource(holder, entity);
+        return new CustomEntityDamageSource(DRAGON_LIGHTNING_TYPE, entity);
     }
 
     public static CustomIndirectEntityDamageSource causeIndirectDragonLightningDamage(Entity source, @Nullable Entity indirectEntityIn) {
-        Holder<DamageType> holder = indirectEntityIn.level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(DRAGON_LIGHTNING_TYPE).get();
-        return new CustomIndirectEntityDamageSource(holder, source, indirectEntityIn);
+        return new CustomIndirectEntityDamageSource(DRAGON_LIGHTNING_TYPE, source, indirectEntityIn);
     }
-
 }

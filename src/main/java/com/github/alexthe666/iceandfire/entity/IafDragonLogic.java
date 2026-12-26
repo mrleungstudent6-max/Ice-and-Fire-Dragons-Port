@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.entity;
 
+import net.minecraft.world.damagesource.DamageSource;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
@@ -280,9 +281,9 @@ public class IafDragonLogic {
 
     public boolean attackTarget(Entity target, Player ridingPlayer, float damage) {
         if (ridingPlayer == null)
-            return target.hurt(target.level.damageSources().mobAttack(dragon), damage);
+            return target.hurt(DamageSource.mobAttack(dragon), damage);
         else
-            return target.hurt(target.level.damageSources().indirectMagic(dragon, ridingPlayer), damage);
+            return target.hurt(DamageSource.indirectMagic(dragon, ridingPlayer), damage);
     }
 
     /*

@@ -29,7 +29,7 @@ public class TrollAIFleeSun extends Goal {
     public boolean canUse() {
         if (!this.world.isDay()) {
             return false;
-        } else if (!this.world.canSeeSky(BlockPos.containing(this.troll.getBlockX(), this.troll.getBoundingBox().minY, this.troll.getBlockZ()))) {
+        } else if (!this.world.canSeeSky(new BlockPos(this.troll.getBlockX(), this.troll.getBoundingBox().minY, this.troll.getBlockZ()))) {
             return false;
         } else {
             Vec3 Vector3d = this.findPossibleShelter();
@@ -64,7 +64,7 @@ public class TrollAIFleeSun extends Goal {
     @Nullable
     private Vec3 findPossibleShelter() {
         RandomSource random = this.troll.getRandom();
-        BlockPos blockpos = BlockPos.containing(this.troll.getBlockX(), this.troll.getBoundingBox().minY, this.troll.getBlockZ());
+        BlockPos blockpos = new BlockPos(this.troll.getBlockX(), this.troll.getBoundingBox().minY, this.troll.getBlockZ());
 
         for (int i = 0; i < 10; ++i) {
             BlockPos blockpos1 = blockpos.offset(random.nextInt(20) - 10, random.nextInt(6) - 3, random.nextInt(20) - 10);

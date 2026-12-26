@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.message;
 
+import net.minecraft.world.damagesource.DamageSource;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
@@ -55,7 +56,7 @@ public class MessageMultipartInteract {
 
                         if (dist < 100) {
                             if (message.dmg > 0F) {
-                                livingEntity.hurt(player.level.damageSources().mobAttack(player), message.dmg);
+                                livingEntity.hurt(DamageSource.mobAttack(player), message.dmg);
                             } else {
                                 livingEntity.interact(player, InteractionHand.MAIN_HAND);
                             }

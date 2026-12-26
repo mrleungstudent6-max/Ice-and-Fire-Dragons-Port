@@ -69,7 +69,7 @@ public class EntityPixie extends TamableAnimal {
     }
 
     public static BlockPos getPositionRelativetoGround(Entity entity, Level world, double x, double z, RandomSource rand) {
-        BlockPos pos = BlockPos.containing(x, entity.getBlockY(), z);
+        BlockPos pos = new BlockPos(x, entity.getBlockY(), z);
         for (int yDown = 0; yDown < 3; yDown++) {
             if (!world.isEmptyBlock(pos.below(yDown))) {
                 return pos.above(yDown);
@@ -142,7 +142,7 @@ public class EntityPixie extends TamableAnimal {
             this.stealCooldown = STEAL_COOLDOWN;
             return true;
         }
-        if (this.isOwnerClose() && ((source.getEntity() != null && source == this.level.damageSources().fallingBlock(source.getEntity())) || source == this.level.damageSources().inWall() || this.getOwner() != null && source.getEntity() == this.getOwner())) {
+        if (this.isOwnerClose() && ((source.getEntity() != null && source == DamageSource.fallingBlock(source.getEntity())) || source == DamageSource.IN_WALL || this.getOwner() != null && source.getEntity() == this.getOwner())) {
             return false;
         }
         return super.hurt(source, amount);

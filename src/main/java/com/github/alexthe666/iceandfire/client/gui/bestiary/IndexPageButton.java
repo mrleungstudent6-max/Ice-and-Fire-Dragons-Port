@@ -22,7 +22,7 @@ public class IndexPageButton extends Button {
     }
 
     @Override
-    public void renderWidget(PoseStack ms, int mouseX, int mouseY, float partial) {
+    public void renderButton(PoseStack ms, int mouseX, int mouseY, float partial) {
         if (this.active) {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

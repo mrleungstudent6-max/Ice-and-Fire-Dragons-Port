@@ -206,7 +206,7 @@ public class IafDragonDestructionManager {
         } else if (dragon.dragonType == DragonType.LIGHTNING) {
             return player != null ? IafDamageRegistry.causeIndirectDragonLightningDamage(dragon, player) : IafDamageRegistry.causeDragonLightningDamage(dragon);
         } else {
-            return dragon.level.damageSources().mobAttack(dragon);
+            return DamageSource.mobAttack(dragon);
         }
     }
 

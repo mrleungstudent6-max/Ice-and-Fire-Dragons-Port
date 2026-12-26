@@ -163,13 +163,13 @@ public class GuiMyrmexStaff extends Screen {
             MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
             if (!ClientProxy.getReferedClientHive().colonyName.isEmpty()) {
                 String title = I18n.get("myrmex.message.colony_named", ClientProxy.getReferedClientHive().colonyName);
-                this.minecraft.font.drawInBatch(title, i + 40 - title.length() / 2, j - 3, color, false, ms.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
+                this.minecraft.font.drawInBatch(title, i + 40 - title.length() / 2, j - 3, color, false, ms.last().pose(), bufferSource, false, 0, 15728880);
             } else {
-                this.minecraft.font.drawInBatch(I18n.get("myrmex.message.colony"), i + 80, j - 3, color, false, ms.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
+                this.minecraft.font.drawInBatch(I18n.get("myrmex.message.colony"), i + 80, j - 3, color, false, ms.last().pose(), bufferSource, false, 0, 15728880);
             }
             int opinion = ClientProxy.getReferedClientHive().getPlayerReputation(Minecraft.getInstance().player.getUUID());
-            this.minecraft.font.drawInBatch(I18n.get("myrmex.message.hive_opinion", opinion), i, j + 12, color, false, ms.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
-            this.minecraft.font.drawInBatch(I18n.get("myrmex.message.rooms"), i, j + 25, color, false, ms.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
+            this.minecraft.font.drawInBatch(I18n.get("myrmex.message.hive_opinion", opinion), i, j + 12, color, false, ms.last().pose(), bufferSource, false, 0, 15728880);
+            this.minecraft.font.drawInBatch(I18n.get("myrmex.message.rooms"), i, j + 25, color, false, ms.last().pose(), bufferSource, false, 0, 15728880);
             // the original left the text in the buffer: it was drawn with the next world frame, under the screen
             bufferSource.endBatch();
             /*int hiveCount = 0;
@@ -203,7 +203,7 @@ public class GuiMyrmexStaff extends Screen {
 
     private void drawRoomInfo(PoseStack ms, String type, BlockPos pos, int i, int j, int color) {
         String translate = "myrmex.message.room." + type;
-        this.minecraft.font.drawInBatch(I18n.get(translate, pos.getX(), pos.getY(), pos.getZ()), i, j + 36 + hiveCount * 22, color, false, ms.last().pose(), this.minecraft.renderBuffers().bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
+        this.minecraft.font.drawInBatch(I18n.get(translate, pos.getX(), pos.getY(), pos.getZ()), i, j + 36 + hiveCount * 22, color, false, ms.last().pose(), this.minecraft.renderBuffers().bufferSource(), false, 0, 15728880);
         hiveCount++;
     }
 

@@ -120,7 +120,7 @@ public class EntityLightningDragon extends EntityDragonBase {
     }
     @Override
     public boolean isInvulnerableTo(DamageSource i) {
-        if (i.getMsgId().equals(this.level.damageSources().lightningBolt().getMsgId())) {
+        if (i.getMsgId().equals(DamageSource.LIGHTNING_BOLT.getMsgId())) {
             this.heal(15F);
             this.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20, 1));
             return true;
@@ -451,7 +451,7 @@ public class EntityLightningDragon extends EntityDragonBase {
                         new Vec3(progressX, progressY, progressZ), ClipContext.Block.COLLIDER,
                         ClipContext.Fluid.NONE, this));
                     Vec3 vec3 = result.getLocation();
-                    BlockPos pos = BlockPos.containing(vec3);
+                    BlockPos pos = new BlockPos(vec3);
                     IafDragonDestructionManager.destroyAreaBreath(level, pos, this);
                     setHasLightningTarget(true);
                     setLightningTargetVec((float) result.getLocation().x, (float) result.getLocation().y, (float) result.getLocation().z);
@@ -465,7 +465,7 @@ public class EntityLightningDragon extends EntityDragonBase {
             setHasLightningTarget(true);
             setLightningTargetVec((float) spawnX, (float) spawnY, (float) spawnZ);
             if (!level.isClientSide) {
-                IafDragonDestructionManager.destroyAreaBreath(level, BlockPos.containing(spawnX, spawnY, spawnZ), this);
+                IafDragonDestructionManager.destroyAreaBreath(level, new BlockPos(spawnX, spawnY, spawnZ), this);
             }
         }
     }

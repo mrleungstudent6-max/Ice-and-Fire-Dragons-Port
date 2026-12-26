@@ -42,6 +42,7 @@ public class EdenBiomeSource extends BiomeSource {
 	private volatile HexBiomeMap mapCave;
 
 	public EdenBiomeSource(HolderGetter<Biome> getter) {
+		super(Stream.of(LAND, VOID, CAVE).flatMap(List::stream).map(getter::getOrThrow));
 		this.getter = getter;
 	}
 
@@ -117,10 +118,5 @@ public class EdenBiomeSource extends BiomeSource {
 		boolean v2 = cell.get(pos.setY(pos.getY() + 12), false) > 0.0F;
 		boolean v3 = cell.get(pos.setY(pos.getY() - 16), false) > 0.0F;
 		return v1 && v2 && v3;
-	}
-
-	@Override
-	protected Stream<Holder<Biome>> collectPossibleBiomes() {
-		return Stream.of(LAND, VOID, CAVE).flatMap(List::stream).map(getter::getOrThrow);
 	}
 }

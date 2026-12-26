@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.item;
 
+import net.minecraft.world.damagesource.DamageSource;
 import com.github.alexthe666.iceandfire.entity.EntityGorgon;
 import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
@@ -141,7 +142,7 @@ public class ItemCockatriceScepter extends Item {
 
                 if (caster.tickCount % 20 == 0) {
                     specialWeaponDmg++;
-                    target.hurt(caster.level.damageSources().wither(), 2);
+                    target.hurt(DamageSource.WITHER, 2);
                 }
 
                 drawParticleBeam(caster, target);

@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 
 public class ItemSilverArmor extends ArmorItem implements IForgeItem{
 
-    public ItemSilverArmor(ArmorMaterial material, ArmorItem.Type slot) {
+    public ItemSilverArmor(ArmorMaterial material, EquipmentSlot slot) {
         super(material, slot, new Item.Properties()/*.tab(IceAndFire.TAB_ITEMS)*/);
     }
 

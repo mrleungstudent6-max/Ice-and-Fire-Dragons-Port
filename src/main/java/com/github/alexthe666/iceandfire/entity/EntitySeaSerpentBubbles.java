@@ -157,7 +157,7 @@ public class EntitySeaSerpentBubbles extends Fireball implements IDragonProjecti
                     if (dragon.isAlliedTo(entity) || dragon.is(entity)) {
                         return;
                     }
-                    entity.hurt(level.damageSources().mobAttack(dragon), 6.0F);
+                    entity.hurt(DamageSource.mobAttack(dragon), 6.0F);
 
                 }
             }
