@@ -59,8 +59,8 @@ public class PixieAIPickupItem<T extends ItemEntity> extends TargetGoal {
         EntityPixie pixie = (EntityPixie) this.mob;
         if (pixie.isPixieSitting()) return false;
 
-        if (this.mob.level().getGameTime() % 4 == 0) // only update the list every 4 ticks
-            list = this.mob.level().getEntitiesOfClass(ItemEntity.class, this.getTargetableArea(this.getFollowDistance()), this.targetEntitySelector);
+        if (this.mob.level.getGameTime() % 4 == 0) // only update the list every 4 ticks
+            list = this.mob.level.getEntitiesOfClass(ItemEntity.class, this.getTargetableArea(this.getFollowDistance()), this.targetEntitySelector);
 
         if (list.isEmpty()) {
             return false;

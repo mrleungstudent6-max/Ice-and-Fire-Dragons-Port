@@ -134,7 +134,7 @@ public class EdenPainting extends HangingEntity {
 
 	@Override
 	public void dropItem(@Nullable Entity causedBy) {
-		if (!level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) return;
+		if (!level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) return;
 		playSound(SoundEvents.PAINTING_BREAK, 1.0F, 1.0F);
 		if (causedBy instanceof Player player && player.getAbilities().instabuild) return;
 		spawnAtLocation(EdenItems.LIMPHIUM_PAINTING);

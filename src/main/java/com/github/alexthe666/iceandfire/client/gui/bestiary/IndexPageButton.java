@@ -3,10 +3,11 @@ package com.github.alexthe666.iceandfire.client.gui.bestiary;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -21,17 +22,16 @@ public class IndexPageButton extends Button {
     }
 
     @Override
-    public void renderWidget(GuiGraphics pGuiGraphics, int mouseX, int mouseY, float partial) {
+    public void renderWidget(PoseStack ms, int mouseX, int mouseY, float partial) {
         if (this.active) {
-            pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, this.alpha);
-            RenderSystem.enableBlend();
-            RenderSystem.enableDepthTest();
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             Font font = IafConfig.useVanillaFont ? Minecraft.getInstance().font : (Font) IceAndFire.PROXY.getFontRenderer();
             boolean flag = isHoveredOrFocused();
-            pGuiGraphics.blit(new ResourceLocation("iceandfire:textures/gui/bestiary/widgets.png"), this.getX(), this.getY(), 0, flag ? 32 : 0, this.width, this.height);
-            pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int i = this.active ? 16777215 : 10526880;
-            this.renderString(pGuiGraphics, font, i | Mth.ceil(this.alpha * 255.0F) << 24);
+            RenderSystem.setShaderTexture(0, new ResourceLocation("iceandfire:textures/gui/bestiary/widgets.png"));
+            blit(ms, this.getX(), this.getY(), 0, flag ? 32 : 0, this.width, this.height);
+            int i = flag ? 0XFAE67D : 0X303030;
+            font.draw(ms, this.getMessage().getVisualOrderText(), (this.getX() + this.width / 2 - font.width(this.getMessage().getString()) / 2), this.getY() + (this.height - 8) / 2, i | Mth.ceil(this.alpha * 255.0F) << 24);
         }
     }
 }

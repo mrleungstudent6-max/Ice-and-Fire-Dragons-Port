@@ -61,7 +61,7 @@ final class EdenDump {
 		}
 		o.addProperty("solid", !shape.isEmpty() && (shape.bounds().getSize() >= 0.7291666666666666 || shape.bounds().getYsize() >= 1));
 		o.addProperty("dynamic", s.getBlock().hasDynamicShape());
-		o.addProperty("replaceable", s.is(net.minecraft.tags.BlockTags.REPLACEABLE));
+		o.addProperty("replaceable", s.getMaterial().isReplaceable());
 	}
 
 	private static JsonObject dump() {
@@ -97,7 +97,7 @@ final class EdenDump {
 				x.addProperty("push", s.getPistonPushReaction().toString());
 				x.addProperty("lb", s.getLightBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO));
 				x.addProperty("sky", s.propagatesSkylightDown(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO));
-				x.addProperty("lava", s.ignitedByLava());
+				x.addProperty("lava", s.getMaterial().isFlammable());
 				x.addProperty("tick", s.isRandomlyTicking());
 				x.addProperty("air", s.isAir());
 				x.addProperty("shape", shape(s.getShape(e, z)));

@@ -24,7 +24,7 @@ public class ChainData {
 
     public void tickChain(final LivingEntity entity) {
         if (!isInitialized) {
-            initialize(entity.level());
+            initialize(entity.level);
         }
 
         if (chainedTo == null) {

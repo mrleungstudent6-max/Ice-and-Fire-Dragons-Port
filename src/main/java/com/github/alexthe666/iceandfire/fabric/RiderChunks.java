@@ -17,7 +17,7 @@ final class RiderChunks {
     static void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             Entity mount = player.getVehicle();
-            if (mount instanceof ICustomMoveController && player.level() instanceof ServerLevel level && !level.isPositionEntityTicking(mount.blockPosition())) {
+            if (mount instanceof ICustomMoveController && player.level instanceof ServerLevel level && !level.isPositionEntityTicking(mount.blockPosition())) {
                 if (player.isShiftKeyDown()) {
                     player.stopRiding();
                     player.setShiftKeyDown(false);

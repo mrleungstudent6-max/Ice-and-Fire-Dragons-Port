@@ -46,7 +46,7 @@ public class FrozenData {
         if (isFrozen && !(entity instanceof Player player && player.isCreative())) {
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.25F, 1, 0.25F));
 
-            if (!(entity instanceof EnderDragon) && !entity.onGround()) {
+            if (!(entity instanceof EnderDragon) && !entity.isOnGround()) {
                 entity.setDeltaMovement(entity.getDeltaMovement().add(0, -0.2, 0));
             }
         }
@@ -64,7 +64,7 @@ public class FrozenData {
 
     private void clearFrozen(final LivingEntity entity) {
         for (int i = 0; i < 15; i++) {
-            entity.level().addParticle(
+            entity.level.addParticle(
                     new BlockParticleOption(ParticleTypes.BLOCK,
                             IafBlockRegistry.DRAGON_ICE.get().defaultBlockState()),
                     entity.getX() + ((entity.getRandom().nextDouble() - 0.5D) * entity.getBbWidth()),

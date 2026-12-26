@@ -63,16 +63,16 @@ public interface DragonSteelOverrides<T extends TieredItem> {
     default void hurtEnemy(T item, ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (item.getTier() == IafItemRegistry.SILVER_TOOL_MATERIAL) {
             if (target.getMobType() == MobType.UNDEAD) {
-                target.hurt(attacker.level().damageSources().magic(), getAttackDamage(item) + 3.0F);
+                target.hurt(attacker.level.damageSources().magic(), getAttackDamage(item) + 3.0F);
             }
         }
 
         if (item.getTier() == IafItemRegistry.MYRMEX_CHITIN_TOOL_MATERIAL) {
             if (target.getMobType() != MobType.ARTHROPOD) {
-                target.hurt(attacker.level().damageSources().generic(), getAttackDamage(item) + 5.0F);
+                target.hurt(attacker.level.damageSources().generic(), getAttackDamage(item) + 5.0F);
             }
             if (target instanceof EntityDeathWorm) {
-                target.hurt(attacker.level().damageSources().generic(), getAttackDamage(item) + 5.0F);
+                target.hurt(attacker.level.damageSources().generic(), getAttackDamage(item) + 5.0F);
             }
         }
         if (isDragonsteelFire(item.getTier()) && IafConfig.dragonWeaponFireAbility) {
@@ -91,13 +91,13 @@ public interface DragonSteelOverrides<T extends TieredItem> {
                     flag = false;
                 }
             }
-            if (!attacker.level().isClientSide && flag) {
-                LightningBolt lightningboltentity = EntityType.LIGHTNING_BOLT.create(target.level());
+            if (!attacker.level.isClientSide && flag) {
+                LightningBolt lightningboltentity = EntityType.LIGHTNING_BOLT.create(target.level);
                 lightningboltentity.getTags().add(ServerEvents.BOLT_DONT_DESTROY_LOOT);
                 lightningboltentity.getTags().add(attacker.getStringUUID());
                 lightningboltentity.moveTo(target.position());
-                if (!target.level().isClientSide) {
-                    target.level().addFreshEntity(lightningboltentity);
+                if (!target.level.isClientSide) {
+                    target.level.addFreshEntity(lightningboltentity);
                 }
             }
             target.knockback(1F, attacker.getX() - target.getX(), attacker.getZ() - target.getZ());

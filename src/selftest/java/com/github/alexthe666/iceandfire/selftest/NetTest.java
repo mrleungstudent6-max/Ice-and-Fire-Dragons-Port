@@ -88,22 +88,22 @@ public final class NetTest {
     }
 
     private static <T extends Entity> T add(EntityType<T> type, double x, double z) {
-        T entity = type.create(player.serverLevel());
+        T entity = type.create(player.getLevel());
         entity.moveTo(BASE.getX() + 0.5 + x, BASE.getY(), BASE.getZ() + 0.5 + z, 0, 0);
         if (entity instanceof Mob mob) {
             mob.setNoAi(true);
             mob.setPersistenceRequired();
         }
-        player.serverLevel().addFreshEntity(entity);
+        player.getLevel().addFreshEntity(entity);
         return entity;
     }
 
     private static void stand(double x, double z, float yaw) {
-        player.teleportTo(player.serverLevel(), BASE.getX() + 0.5 + x, BASE.getY(), BASE.getZ() + 0.5 + z, yaw, 0);
+        player.teleportTo(player.getLevel(), BASE.getX() + 0.5 + x, BASE.getY(), BASE.getZ() + 0.5 + z, yaw, 0);
     }
 
     private static void serverTick(MinecraftServer server) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.getLevel();
         switch (tick) {
             case 20 -> {
                 server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
@@ -175,7 +175,7 @@ public final class NetTest {
             case 380 -> {
                 player.getInventory().setItem(3, new ItemStack(Items.TOTEM_OF_UNDYING));
                 EntityDataProvider.getCapability(player).ifPresent(d -> d.miscData.setLoveTicks(77));
-                player.hurt(level.damageSources().genericKill(), 1000);
+                player.hurt(level.damageSources().outOfWorld(), 1000);
             }
             case 440 -> {
                 ServerPlayer now = server.getPlayerList().getPlayer(player.getUUID());
@@ -190,13 +190,13 @@ public final class NetTest {
             }
             case 470 -> {
                 player.getInventory().clearContent(); // the drops of the death lie here, and only an empty hand lifts it
-                hatchling = IafEntityRegistry.ICE_DRAGON.get().create(player.serverLevel());
+                hatchling = IafEntityRegistry.ICE_DRAGON.get().create(player.getLevel());
                 hatchling.moveTo(player.getX() + 1, player.getY(), player.getZ()); // there from the start: the client only seats it when near
                 hatchling.setNoAi(true);
                 hatchling.setPersistenceRequired();
                 hatchling.tame(player);
                 hatchling.setAgeInDays(5);
-                player.serverLevel().addFreshEntity(hatchling);
+                player.getLevel().addFreshEntity(hatchling);
             }
             case 510 -> {
                 IceAndFire.LOGGER.info("[nettest] hand {}, hatchling under water {}", player.getMainHandItem(), hatchling.isUnderWater());

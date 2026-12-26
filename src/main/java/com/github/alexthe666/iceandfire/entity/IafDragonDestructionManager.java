@@ -206,7 +206,7 @@ public class IafDragonDestructionManager {
         } else if (dragon.dragonType == DragonType.LIGHTNING) {
             return player != null ? IafDamageRegistry.causeIndirectDragonLightningDamage(dragon, player) : IafDamageRegistry.causeDragonLightningDamage(dragon);
         } else {
-            return dragon.level().damageSources().mobAttack(dragon);
+            return dragon.level.damageSources().mobAttack(dragon);
         }
     }
 
@@ -246,7 +246,7 @@ public class IafDragonDestructionManager {
 
         BlockState stateAbove = level.getBlockState(position.above());
 
-        if (doPlaceBlock && transformed.isSolid() && stateAbove.getFluidState().isEmpty() && !stateAbove.canOcclude() && state.canOcclude() && DragonUtils.canDragonBreak(stateAbove, dragon)) {
+        if (doPlaceBlock && transformed.getMaterial().isSolid() && stateAbove.getFluidState().isEmpty() && !stateAbove.canOcclude() && state.canOcclude() && DragonUtils.canDragonBreak(stateAbove, dragon)) {
             level.setBlockAndUpdate(position.above(), elementalBlock.defaultBlockState());
         }
     }

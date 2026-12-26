@@ -52,7 +52,7 @@ public class MessageUpdatePodium {
                 if (player != null) {
                     BlockPos pos = BlockPos.of(message.blockPos);
 
-                    if (player.level().getBlockEntity(pos) instanceof TileEntityPodium podium) {
+                    if (player.level.getBlockEntity(pos) instanceof TileEntityPodium podium) {
                         podium.setItem(0, message.heldStack);
                     }
                 }

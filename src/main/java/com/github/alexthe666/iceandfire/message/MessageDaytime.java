@@ -47,7 +47,7 @@ public class MessageDaytime {
                 }
 
                 if (player != null) {
-                    Entity entity = player.level().getEntity(message.dragonId);
+                    Entity entity = player.level.getEntity(message.dragonId);
 
                     if (entity instanceof EntityDragonBase dragon) {
                         dragon.isDaytime = message.isDay;

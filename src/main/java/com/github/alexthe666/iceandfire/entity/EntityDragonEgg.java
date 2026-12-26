@@ -129,7 +129,7 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide()) {
+        if (!this.level.isClientSide()) {
             this.setAirSupply(200);
             updateEggCondition();
         }
@@ -139,17 +139,17 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
         DragonType dragonType = getEggType().dragonType;
 
         if (dragonType == DragonType.FIRE) {
-            if (ForgeBlocks.isBurning(level().getBlockState(blockPosition()))) {
+            if (ForgeBlocks.isBurning(level.getBlockState(blockPosition()))) {
                 setDragonAge(getDragonAge() + 1);
             }
         } else if (dragonType == DragonType.ICE) {
-            BlockState state = level().getBlockState(blockPosition());
+            BlockState state = level.getBlockState(blockPosition());
 
             if (state.is(Blocks.WATER) && getRandom().nextInt(500) == 0) {
-                level().setBlockAndUpdate(blockPosition(), IafBlockRegistry.EGG_IN_ICE.get().defaultBlockState());
-                level().playLocalSound(getX(), getY() + getEyeHeight(), getZ(), SoundEvents.GLASS_BREAK, getSoundSource(), 2.5F, 1.0F, false);
+                level.setBlockAndUpdate(blockPosition(), IafBlockRegistry.EGG_IN_ICE.get().defaultBlockState());
+                level.playLocalSound(getX(), getY() + getEyeHeight(), getZ(), SoundEvents.GLASS_BREAK, getSoundSource(), 2.5F, 1.0F, false);
 
-                if (level().getBlockEntity(blockPosition()) instanceof TileEntityEggInIce eggInIce) {
+                if (level.getBlockEntity(blockPosition()) instanceof TileEntityEggInIce eggInIce) {
                     eggInIce.type = getEggType();
                     eggInIce.ownerUUID = getOwnerId();
                 }
@@ -158,16 +158,16 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
             }
         } else if (dragonType == DragonType.LIGHTNING) {
             BlockPos.MutableBlockPos mutablePosition = new BlockPos.MutableBlockPos(getX(), getY(), getZ());
-            boolean isRainingAt = level().isRainingAt(mutablePosition) || level().isRainingAt(mutablePosition.set(getX(), getY() + (double) getBbHeight(), getZ()));
+            boolean isRainingAt = level.isRainingAt(mutablePosition) || level.isRainingAt(mutablePosition.set(getX(), getY() + (double) getBbHeight(), getZ()));
 
-            if (level().canSeeSky(blockPosition().above()) && isRainingAt) {
+            if (level.canSeeSky(blockPosition().above()) && isRainingAt) {
                 setDragonAge(getDragonAge() + 1);
             }
         }
 
         if (getDragonAge() > IafConfig.dragonEggTime) {
-            level().setBlockAndUpdate(blockPosition(), Blocks.AIR.defaultBlockState());
-            EntityDragonBase dragon = dragonType.getEntity().create(level());
+            level.setBlockAndUpdate(blockPosition(), Blocks.AIR.defaultBlockState());
+            EntityDragonBase dragon = dragonType.getEntity().create(level);
 
             if (hasCustomName()) {
                 dragon.setCustomName(getCustomName());
@@ -183,8 +183,8 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
             dragon.setPos(blockPosition().getX() + 0.5, blockPosition().getY() + 1, blockPosition().getZ() + 0.5);
             dragon.setHunger(50);
 
-            if (!level().isClientSide()) {
-                level().addFreshEntity(dragon);
+            if (!level.isClientSide()) {
+                level.addFreshEntity(dragon);
             }
 
             if (hasCustomName()) { // FIXME :: Why do this again?
@@ -195,20 +195,20 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
             dragon.setOwnerUUID(getOwnerId());
 
             if (dragonType == DragonType.LIGHTNING) {
-                LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level());
+                LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
                 bolt.setPos(getX(), getY(), getZ());
                 bolt.setVisualOnly(true);
 
-                if (!level().isClientSide()) {
-                    level().addFreshEntity(bolt);
+                if (!level.isClientSide()) {
+                    level.addFreshEntity(bolt);
                 }
 
-                level().playLocalSound(getX(), getY() + getEyeHeight(), getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, getSoundSource(), 2.5F, 1.0F, false);
+                level.playLocalSound(getX(), getY() + getEyeHeight(), getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, getSoundSource(), 2.5F, 1.0F, false);
             } else if (dragonType == DragonType.FIRE) {
-                level().playLocalSound(getX(), getY() + getEyeHeight(), getZ(), SoundEvents.FIRE_EXTINGUISH, getSoundSource(), 2.5F, 1.0F, false);
+                level.playLocalSound(getX(), getY() + getEyeHeight(), getZ(), SoundEvents.FIRE_EXTINGUISH, getSoundSource(), 2.5F, 1.0F, false);
             }
 
-            level().playLocalSound(getX(), getY() + getEyeHeight(), getZ(), IafSoundRegistry.EGG_HATCH, getSoundSource(), 2.5F, 1.0F, false);
+            level.playLocalSound(getX(), getY() + getEyeHeight(), getZ(), IafSoundRegistry.EGG_HATCH, getSoundSource(), 2.5F, 1.0F, false);
             remove(Entity.RemovalReason.DISCARDED);
         }
     }
@@ -237,7 +237,7 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
     public boolean hurt(@NotNull DamageSource var1, float var2) {
         if (var1.is(DamageTypeTags.IS_FIRE) && getEggType().dragonType == DragonType.FIRE)
             return false;
-        if (!this.level().isClientSide && !var1.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !isRemoved()) {
+        if (!this.level.isClientSide && !var1.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !isRemoved()) {
             this.spawnAtLocation(this.getItem().getItem(), 1);
         }
         this.remove(RemovalReason.KILLED);

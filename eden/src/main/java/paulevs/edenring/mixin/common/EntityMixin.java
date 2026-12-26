@@ -17,19 +17,19 @@ public abstract class EntityMixin implements EdenPortable {
 	private int eden_PortalTimeout = 0;
 
 	@Shadow
-	public abstract Level level();
+	public Level level;
 
-	@Inject(method = "checkBelowWorld", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "checkOutOfWorld", at = @At("HEAD"), cancellable = true)
 	public void eden_checkOutOfWorld(CallbackInfo info) {
 		Entity entity = Entity.class.cast(this);
-		if (entity.level().dimension() == EdenRing.EDEN_RING_KEY && entity.getY() > entity.level().getMaxBuildHeight() - 1 + 1 + 64) {
-			onBelowWorld();
+		if (entity.level.dimension() == EdenRing.EDEN_RING_KEY && entity.getY() > entity.level.getMaxBuildHeight() - 1 + 1 + 64) {
+			outOfWorld();
 			info.cancel();
 		}
 	}
 
 	@Shadow
-	protected void onBelowWorld() {}
+	protected void outOfWorld() {}
 
 	@Override
 	public int getPortalTimeout() {

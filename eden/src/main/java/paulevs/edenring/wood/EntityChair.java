@@ -25,14 +25,14 @@ public class EntityChair extends Entity {
 
 	@Override
 	public void tick() {
-		if (!(this.level().getBlockState(this.blockPosition()).getBlock() instanceof AbstractChair)) {
+		if (!(this.level.getBlockState(this.blockPosition()).getBlock() instanceof AbstractChair)) {
 			this.ejectPassengers();
 			this.discard();
 			return;
 		}
 		super.tick();
-		if (this.level().isClientSide() || this.getControllingPassenger() instanceof Player) return;
-		for (Entity entity : this.level().getEntities(this, this.getBoundingBox().inflate(0.7F, -0.01F, 0.7F), EntitySelector.pushableBy(this))) {
+		if (this.level.isClientSide() || this.getControllingPassenger() instanceof Player) return;
+		for (Entity entity : this.level.getEntities(this, this.getBoundingBox().inflate(0.7F, -0.01F, 0.7F), EntitySelector.pushableBy(this))) {
 			if (entity.hasPassenger(this)) continue;
 			if (this.getPassengers().isEmpty() && !entity.isPassenger() && entity instanceof LivingEntity && !(entity instanceof WaterAnimal) && !(entity instanceof Player)) {
 				entity.startRiding(this);
@@ -80,7 +80,7 @@ public class EntityChair extends Entity {
 	@Override
 	public InteractionResult interact(Player player, InteractionHand hand) {
 		if (player.isSecondaryUseActive()) return InteractionResult.PASS;
-		if (!this.level().isClientSide()) return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
+		if (!this.level.isClientSide()) return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
 		return InteractionResult.SUCCESS;
 	}
 

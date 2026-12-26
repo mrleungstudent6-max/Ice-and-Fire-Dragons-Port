@@ -26,7 +26,7 @@ public record SyncEntityData(int entityId, CompoundTag tag) {
                 Player localPlayer = CapabilityHandler.getLocalPlayer();
 
                 if (localPlayer != null) {
-                    EntityDataProvider.getCapability(localPlayer.level().getEntity(message.entityId)).ifPresent(data -> data.deserialize(message.tag));
+                    EntityDataProvider.getCapability(localPlayer.level.getEntity(message.entityId)).ifPresent(data -> data.deserialize(message.tag));
                 }
             });
         }

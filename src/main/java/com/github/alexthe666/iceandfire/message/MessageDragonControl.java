@@ -70,7 +70,7 @@ public class MessageDragonControl {
                 }
 
                 if (player != null) {
-                    Entity entity = player.level().getEntity(message.dragonId);
+                    Entity entity = player.level.getEntity(message.dragonId);
 
                     if (ServerEvents.isRidingOrBeingRiddenBy(entity, player)) {
                         /*

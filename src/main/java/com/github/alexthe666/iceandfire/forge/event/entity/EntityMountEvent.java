@@ -15,7 +15,7 @@ public class EntityMountEvent extends EntityEvent {
     }
 
     public net.minecraft.world.level.Level getLevel() {
-        return this.getEntity().level();
+        return this.getEntity().level;
     }
 
     public Entity getEntityMounting() {

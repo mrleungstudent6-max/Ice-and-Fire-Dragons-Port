@@ -1,5 +1,6 @@
 package paulevs.edenring.wood;
 
+import net.minecraft.world.level.material.Material;
 import net.minecraft.world.entity.LivingEntity;
 import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
 import paulevs.edenring.EdenRing;
@@ -30,7 +31,7 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.MaterialColor;
 import paulevs.edenring.lib.P;
 import paulevs.edenring.registries.EdenBlocks;
 import paulevs.edenring.registries.EdenItems;
@@ -52,13 +53,13 @@ public class WoodSet {
 	private final Map<String, Block> blocks = new LinkedHashMap<>();
 
 	/** @param metal the brain tree: iron properties for all blocks that copy the planks */
-	public WoodSet(String name, MapColor woodColor, MapColor planksColor, boolean metal) {
+	public WoodSet(String name, MaterialColor woodColor, MaterialColor planksColor, boolean metal) {
 		this.name = name;
 		BlockSetType set = BlockSetType.OAK;
 		this.type = WoodTypeBuilder.copyOf(WoodType.OAK).register(EdenRing.makeID(name), set);
 
-		Supplier<Properties> bark = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_LOG).explosionResistance(3.0F).mapColor(woodColor);
-		Supplier<Properties> base = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_PLANKS).mapColor(planksColor);
+		Supplier<Properties> bark = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_LOG).explosionResistance(3.0F).color(woodColor);
+		Supplier<Properties> base = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_PLANKS).color(planksColor);
 
 		add("stripped_log", () -> new RotatedPillarBlock(base.get()));
 		add("stripped_bark", () -> new RotatedPillarBlock(base.get()));
@@ -101,12 +102,12 @@ public class WoodSet {
 		add("chair", () -> new BaseChair(planks));
 	}
 
-	private static Properties iron(MapColor color) {
-		return P.copy(Blocks.IRON_BLOCK).sound(SoundType.NETHERITE_BLOCK).mapColor(color).ignitedByLava();
+	private static Properties iron(MaterialColor color) {
+		return P.copy(Blocks.IRON_BLOCK).sound(SoundType.NETHERITE_BLOCK).color(color);
 	}
 
-	private static Properties sign(MapColor color) {
-		return P.of().mapColor(color).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava();
+	private static Properties sign(MaterialColor color) {
+		return P.of(Material.WOOD).color(color).noCollission().strength(1.0F);
 	}
 
 	private Block blockOnly(String suffix, Supplier<Block> factory) {

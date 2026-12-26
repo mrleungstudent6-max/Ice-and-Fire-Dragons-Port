@@ -305,12 +305,12 @@ public abstract class AbstractPathJob implements Callable<Path> {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(entity.getBlockX(),
             entity.getBlockY(),
             entity.getBlockZ());
-        final Level world = entity.level();
+        final Level world = entity.level;
 
         BlockState bs = world.getBlockState(pos);
         // 1 Up when we're standing within this collision shape
         final VoxelShape collisionShape = bs.getBlockSupportShape(world, pos);
-        if (bs.blocksMotion() && collisionShape.max(Direction.Axis.X) > 0) {
+        if (bs.getMaterial().blocksMotion() && collisionShape.max(Direction.Axis.X) > 0) {
             final double relPosX = Math.abs(entity.getX() % 1);
             final double relPosZ = Math.abs(entity.getZ() % 1);
 
@@ -326,7 +326,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
         }
 
         BlockState down = world.getBlockState(pos.below());
-        while (!bs.blocksMotion() && !down.blocksMotion() && !ForgeBlocks.isLadder(down) && bs.getFluidState().isEmpty()) {
+        while (!bs.getMaterial().blocksMotion() && !down.getMaterial().blocksMotion() && !ForgeBlocks.isLadder(down) && bs.getFluidState().isEmpty()) {
             pos.move(Direction.DOWN, 1);
             bs = down;
             down = world.getBlockState(pos.below());
@@ -343,7 +343,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
                 pos.set(pos.getX(), pos.getY() + 1, pos.getZ());
                 bs = world.getBlockState(pos);
             }
-        } else if (b instanceof FenceBlock || b instanceof WallBlock || bs.isSolid()) {
+        } else if (b instanceof FenceBlock || b instanceof WallBlock || bs.getMaterial().isSolid()) {
             //Push away from fence
             final double dX = entity.getX() - Math.floor(entity.getX());
             final double dZ = entity.getZ() - Math.floor(entity.getZ());
@@ -721,7 +721,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
      * @return true if so.
      */
     public boolean isLiquid(final BlockState state) {
-        return state.liquid() || (!state.blocksMotion() && !state.getFluidState().isEmpty());
+        return state.getMaterial().isLiquid() || (!state.getMaterial().blocksMotion() && !state.getFluidState().isEmpty());
     }
 
     /**
@@ -1067,7 +1067,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
 
         for (int i = 2; i <= 10; i++) {
             final BlockState below = world.getBlockState(pos.below(i));
-            if (isWalkableSurface(below, pos) == SurfaceType.WALKABLE && i <= 4 || below.liquid()) {
+            if (isWalkableSurface(below, pos) == SurfaceType.WALKABLE && i <= 4 || below.getMaterial().isLiquid()) {
                 //  Level path
                 return pos.getY() - i + 1;
             } else if (below.isAir()) {
@@ -1276,7 +1276,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
 
         if (!block.isAir()) {
             final VoxelShape shape = block.getBlockSupportShape(world, pos);
-            if (block.blocksMotion() && !(shape.isEmpty() || shape.max(Direction.Axis.Y) <= 0.1)) {
+            if (block.getMaterial().blocksMotion() && !(shape.isEmpty() || shape.max(Direction.Axis.Y) <= 0.1)) {
                 if (block.getBlock() instanceof TrapDoorBlock) {
                     final BlockPos dir = pos.subtract(parentPos);
                     if (dir.getY() != 0 && dir.getX() == 0 && dir.getZ() == 0) {
@@ -1450,7 +1450,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
             return SurfaceType.DROPABLE;
         }
 
-        if (blockState.isSolid()
+        if (blockState.getMaterial().isSolid()
             || (blockState.getBlock() == Blocks.SNOW && blockState.getValue(SnowLayerBlock.LAYERS) > 1)
             || block instanceof WoolCarpetBlock) {
             return SurfaceType.WALKABLE;

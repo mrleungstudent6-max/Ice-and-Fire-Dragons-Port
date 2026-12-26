@@ -21,9 +21,9 @@ public abstract class VexMixin {
 	@Inject(method = "tick()V", at = @At("HEAD"), cancellable = true)
 	private void eden_considerConvertingToAllay(CallbackInfo ci) {
 		Vex self = (Vex) (Object) this;
-		if (self.level().dimension() != EdenRing.EDEN_RING_KEY) return;
+		if (self.level.dimension() != EdenRing.EDEN_RING_KEY) return;
 		if (hasLimitedLife && limitedLifeTicks < 20) limitedLifeTicks = 20;
-		if (!self.level().isClientSide() && !self.isRemoved() && !EdenTime.isNight(self.level())
+		if (!self.level.isClientSide() && !self.isRemoved() && !EdenTime.isNight(self.level)
 				&& self.convertTo(EntityType.ALLAY, true) != null) {
 			ci.cancel();
 		}

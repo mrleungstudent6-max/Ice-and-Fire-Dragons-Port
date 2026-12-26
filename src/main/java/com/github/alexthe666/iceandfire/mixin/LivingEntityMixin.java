@@ -134,7 +134,7 @@ public abstract class LivingEntityMixin implements EntityDataProvider.Holder {
             drops = DropCapture.stop(self);
         }
         if (drops != null && !MinecraftForge.EVENT_BUS.post(new LivingDropsEvent(self, source, drops))) {
-            drops.forEach(self.level()::addFreshEntity);
+            drops.forEach(self.level::addFreshEntity);
         }
     }
 

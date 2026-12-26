@@ -51,7 +51,7 @@ public class MessageGetMyrmexHive {
                 IceAndFire.PROXY.setReferencedHive(serverHive);
 
                 if (player != null) {
-                    MyrmexHive realHive = MyrmexWorldData.get(player.level()).getHiveFromUUID(serverHive.hiveUUID);
+                    MyrmexHive realHive = MyrmexWorldData.get(player.level).getHiveFromUUID(serverHive.hiveUUID);
                     realHive.readVillageDataFromNBT(serverHive.toNBT());
                 }
             });

@@ -27,7 +27,7 @@ public abstract class InventoryMixin {
     private void iceandfire$armorTick(CallbackInfo ci) {
         for (ItemStack stack : this.armor) {
             if (stack.getItem() instanceof IForgeItem item) {
-                item.onArmorTick(stack, this.player.level(), this.player);
+                item.onArmorTick(stack, this.player.level, this.player);
             }
         }
     }

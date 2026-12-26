@@ -54,7 +54,7 @@ public class MessageUpdatePixieHouse {
 
                 if (player != null) {
                     BlockPos pos = BlockPos.of(message.blockPos);
-                    BlockEntity blockEntity = player.level().getBlockEntity(pos);
+                    BlockEntity blockEntity = player.level.getBlockEntity(pos);
 
                     if (blockEntity instanceof TileEntityPixieHouse house) {
                         house.hasPixie = message.hasPixie;

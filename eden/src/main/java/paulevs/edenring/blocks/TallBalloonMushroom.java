@@ -1,4 +1,6 @@
 package paulevs.edenring.blocks;
+
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.item.ItemStack;
 import paulevs.edenring.lib.Drops;
 import paulevs.edenring.lib.P;
@@ -27,7 +29,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 import paulevs.edenring.EdenRing;
@@ -89,7 +91,7 @@ public class TallBalloonMushroom extends BasePlantBlock {
 	
 	
 	@Override
-	public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+	public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
 		ItemStack tool = builder.getParameter(LootContextParams.TOOL);
 		if (Drops.shearsOrSilk(tool)) {
 			return Lists.newArrayList(new ItemStack(this));

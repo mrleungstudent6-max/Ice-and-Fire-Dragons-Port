@@ -40,9 +40,9 @@ public class ItemGhostSword extends SwordItem {
             totalDmg += modifier.getAmount();
         }
         playerEntity.playSound(SoundEvents.ZOMBIE_INFECT, 1, 1);
-        EntityGhostSword shot = new EntityGhostSword(IafEntityRegistry.GHOST_SWORD.get(), playerEntity.level(), playerEntity, totalDmg * 0.5F);
+        EntityGhostSword shot = new EntityGhostSword(IafEntityRegistry.GHOST_SWORD.get(), playerEntity.level, playerEntity, totalDmg * 0.5F);
         shot.shootFromRotation(playerEntity, playerEntity.getXRot(), playerEntity.getYRot(), 0.0F, 1, 0.5f);
-        playerEntity.level().addFreshEntity(shot);
+        playerEntity.level.addFreshEntity(shot);
         stack.hurtAndBreak(1, playerEntity, entity -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         playerEntity.getCooldowns().addCooldown(stack.getItem(), 10);
     }

@@ -1,5 +1,6 @@
 package com.github.alexthe666.iceandfire.client.gui;
 
+import net.minecraft.client.gui.Font;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.ClientProxy;
 import com.github.alexthe666.iceandfire.client.gui.bestiary.ChangePageButton;
@@ -9,11 +10,11 @@ import com.github.alexthe666.iceandfire.message.MessageGetMyrmexHive;
 import com.github.alexthe666.iceandfire.world.gen.WorldGenMyrmexHive;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -44,6 +45,10 @@ public class GuiMyrmexStaff extends Screen {
         this.jungle = staff.getItem() == IafItemRegistry.MYRMEX_JUNGLE_STAFF.get();
     }
 
+    private static Button button(int x, int y, int width, int height, Component message, Button.OnPress onPress) {
+        return Button.builder(message, onPress).bounds(x, y, width, height).build();
+    }
+
     @Override
     protected void init() {
         super.init();
@@ -58,16 +63,16 @@ public class GuiMyrmexStaff extends Screen {
             return;
         }
         populateRoomMap();
-        this.addRenderableWidget(
-                Button.builder(
-                        ClientProxy.getReferedClientHive().reproduces ? Component.translatable("myrmex.message.disablebreeding") : Component.translatable("myrmex.message.enablebreeding"), (p_214132_1_) -> {
-                            boolean opposite = !ClientProxy.getReferedClientHive().reproduces;
-                            ClientProxy.getReferedClientHive().reproduces = opposite;
+        this.addRenderableWidget(button(
+                i + 124, j + 15,
+                120, 20,
+                ClientProxy.getReferedClientHive().reproduces ? Component.translatable("myrmex.message.disablebreeding") : Component.translatable("myrmex.message.enablebreeding"),
+                (p_214132_1_) -> {
+                    boolean opposite = !ClientProxy.getReferedClientHive().reproduces;
+                    ClientProxy.getReferedClientHive().reproduces = opposite;
                     this.rebuildWidgets();
-                    })
-                        .pos(i + 124, j + 15)
-                        .size(120, 20)
-                        .build());
+                }
+                ));
         this.addRenderableWidget(
             this.previousPage = new ChangePageButton(i + 5, j + 150, false, this.jungle ? 2 : 1, (p_214132_1_) -> {
                 if (this.currentPage > 0) {
@@ -125,16 +130,17 @@ public class GuiMyrmexStaff extends Screen {
     }
 
     @Override
-    public void renderBackground(@NotNull GuiGraphics ms) {
+    public void renderBackground(@NotNull PoseStack ms) {
         super.renderBackground(ms);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, jungle ? JUNGLE_TEXTURE : DESERT_TEXTURE);
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
-        ms.blit(jungle ? JUNGLE_TEXTURE : DESERT_TEXTURE, i, j, 0, 0, 248, 166);
+        blit(ms, i, j, 0, 0, 248, 166);
     }
 
     @Override
-    public void render(@NotNull GuiGraphics ms, int mouseX, int mouseY, float partialTicks) {
+    public void render(@NotNull PoseStack ms, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(ms);
         // the original built the buttons anew every frame and never drew them (addWidget)
         if (this.shownHive != ClientProxy.getReferedClientHive()) {
@@ -154,15 +160,18 @@ public class GuiMyrmexStaff extends Screen {
             }
         }
         if (ClientProxy.getReferedClientHive() != null) {
+            MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
             if (!ClientProxy.getReferedClientHive().colonyName.isEmpty()) {
                 String title = I18n.get("myrmex.message.colony_named", ClientProxy.getReferedClientHive().colonyName);
-                this.minecraft.font.drawInBatch(title, i + 40 - title.length() / 2, j - 3, color, false, ms.pose().last().pose(), ms.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
+                this.minecraft.font.drawInBatch(title, i + 40 - title.length() / 2, j - 3, color, false, ms.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
             } else {
-                this.minecraft.font.drawInBatch(I18n.get("myrmex.message.colony"), i + 80, j - 3, color, false, ms.pose().last().pose(), ms.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
+                this.minecraft.font.drawInBatch(I18n.get("myrmex.message.colony"), i + 80, j - 3, color, false, ms.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
             }
             int opinion = ClientProxy.getReferedClientHive().getPlayerReputation(Minecraft.getInstance().player.getUUID());
-            this.minecraft.font.drawInBatch(I18n.get("myrmex.message.hive_opinion", opinion), i, j + 12, color, false, ms.pose().last().pose(), ms.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
-            this.minecraft.font.drawInBatch(I18n.get("myrmex.message.rooms"), i, j + 25, color, false, ms.pose().last().pose(), ms.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
+            this.minecraft.font.drawInBatch(I18n.get("myrmex.message.hive_opinion", opinion), i, j + 12, color, false, ms.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
+            this.minecraft.font.drawInBatch(I18n.get("myrmex.message.rooms"), i, j + 25, color, false, ms.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
+            // the original left the text in the buffer: it was drawn with the next world frame, under the screen
+            bufferSource.endBatch();
             /*int hiveCount = 0;
             for (WorldGenMyrmexHive.RoomType type : ROOMS) {
                 List<BlockPos> roomPos = ClientProxy.getReferedClientHive().getRooms(type);
@@ -192,9 +201,9 @@ public class GuiMyrmexStaff extends Screen {
     }
 
 
-    private void drawRoomInfo(GuiGraphics ms, String type, BlockPos pos, int i, int j, int color) {
+    private void drawRoomInfo(PoseStack ms, String type, BlockPos pos, int i, int j, int color) {
         String translate = "myrmex.message.room." + type;
-        this.minecraft.font.drawInBatch(I18n.get(translate, pos.getX(), pos.getY(), pos.getZ()), i, j + 36 + hiveCount * 22, color, false, ms.pose().last().pose(), ms.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
+        this.minecraft.font.drawInBatch(I18n.get(translate, pos.getX(), pos.getY(), pos.getZ()), i, j + 36 + hiveCount * 22, color, false, ms.last().pose(), this.minecraft.renderBuffers().bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
         hiveCount++;
     }
 

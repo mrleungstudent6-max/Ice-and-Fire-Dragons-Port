@@ -54,7 +54,7 @@ public class HippogryphAITargetItems<T extends ItemEntity> extends TargetGoal {
     }
 
     private boolean updateList() {
-        list = this.mob.level().getEntitiesOfClass(ItemEntity.class, this.getTargetableArea(this.getFollowDistance()), this.targetEntitySelector);
+        list = this.mob.level.getEntitiesOfClass(ItemEntity.class, this.getTargetableArea(this.getFollowDistance()), this.targetEntitySelector);
         if (list.isEmpty()) {
             return false;
         } else {

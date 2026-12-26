@@ -51,7 +51,7 @@ public class MessageUpdateDragonforge {
                 if (player != null) {
                     BlockPos pos = BlockPos.of(message.blockPos);
 
-                    if (player.level().getBlockEntity(pos) instanceof TileEntityDragonforge forge) {
+                    if (player.level.getBlockEntity(pos) instanceof TileEntityDragonforge forge) {
                         forge.cookTime = message.cookTime;
 
                         if (message.cookTime > 0) {

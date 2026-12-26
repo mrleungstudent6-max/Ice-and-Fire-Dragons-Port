@@ -1,5 +1,6 @@
 package paulevs.edenring.lib;
 
+import net.minecraft.world.level.material.Material;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -9,7 +10,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
-import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.MaterialColor;
 import net.minecraft.world.level.material.PushReaction;
 
 import java.util.function.Supplier;
@@ -30,8 +31,8 @@ public final class P {
 		return new Item.Properties();
 	}
 
-	public static Properties of() {
-		return Properties.of();
+	public static Properties of(Material material) {
+		return Properties.of(material);
 	}
 
 	public static Properties copy(BlockBehaviour source) {
@@ -40,26 +41,27 @@ public final class P {
 
 	/** BCLib BehaviourBuilders.createPlant */
 	public static Properties plant() {
-		return of()
-			.mapColor(MapColor.PLANT)
+		return plant(Material.PLANT);
+	}
+
+	/** @param material REPLACEABLE_PLANT: a block placed there takes its place */
+	public static Properties plant(Material material) {
+		return of(material)
 			.noOcclusion()
 			.instabreak()
 			.sound(SoundType.GRASS)
-			.pushReaction(PushReaction.DESTROY)
 			.noCollission();
 	}
 
 	/** BCLib BehaviourBuilders.createWood */
-	public static Properties wood(MapColor color) {
-		return of()
-			.mapColor(color)
-			.instrument(NoteBlockInstrument.BASS)
+	public static Properties wood(MaterialColor color) {
+		return of(Material.WOOD)
+			.color(color)
 			.strength(2.0F)
-			.sound(SoundType.WOOD)
-			.ignitedByLava();
+			.sound(SoundType.WOOD);
 	}
 
 	public static Properties wood() {
-		return wood(MapColor.WOOD);
+		return wood(MaterialColor.WOOD);
 	}
 }

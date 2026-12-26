@@ -153,9 +153,9 @@ public final class DevScene {
             mc.options.hideGui = false;
             mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
         });
-        at(550, mc -> selectTab(mc, IafTabRegistry.TAB_ITEMS.get()));
+        at(550, mc -> selectTab(mc, IafTabRegistry.TAB_ITEMS));
         at(570, mc -> shot(mc, "tab_items"));
-        at(575, mc -> selectTab(mc, IafTabRegistry.TAB_BLOCKS.get()));
+        at(575, mc -> selectTab(mc, IafTabRegistry.TAB_BLOCKS));
         at(595, mc -> shot(mc, "tab_blocks"));
         at(600, mc -> mc.setScreen(null));
         // Bestiary with every page
@@ -927,7 +927,7 @@ public final class DevScene {
         }
         ServerLevel level = level(player);
         net.minecraft.world.damagesource.DamageSource kill = new net.minecraft.world.damagesource.DamageSource(
-            level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getOrThrow(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL), player);
+            level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getOrThrow(net.minecraft.world.damagesource.DamageTypes.OUT_OF_WORLD), player);
         fightHydra.hurt(kill, Float.MAX_VALUE);
         check("hydra died on the server", fightHydra.isDeadOrDying(), fightHydra.getHealth());
     }
@@ -961,11 +961,11 @@ public final class DevScene {
     }
 
     private static ServerLevel level(ServerPlayer player) {
-        return player.serverLevel();
+        return player.getLevel();
     }
 
     private static void closeUp(ServerPlayer player, EntityType<?> type) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.getLevel();
         if (lastCloseUp != null) {
             lastCloseUp.discard();
         }
@@ -1118,7 +1118,7 @@ public final class DevScene {
         double dz = target.getZ() - eye.getZ();
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
         float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-        player.teleportTo(player.serverLevel(), eye.getX() + 0.5, eye.getY() - 1.62, eye.getZ() + 0.5, yaw, pitch);
+        player.teleportTo(player.getLevel(), eye.getX() + 0.5, eye.getY() - 1.62, eye.getZ() + 0.5, yaw, pitch);
     }
 
     private static void setup(ServerPlayer player) {
@@ -1127,13 +1127,13 @@ public final class DevScene {
         server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
         server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
         server.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
-        player.serverLevel().setDayTime(6000);
-        player.serverLevel().setWeatherParameters(6000, 0, false, false);
+        player.getLevel().setDayTime(6000);
+        player.getLevel().setWeatherParameters(6000, 0, false, false);
     }
 
     /** Flat grass stage 90 x 90 at the spawn. */
     private static void buildStage(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.getLevel();
         BlockPos spawn = level.getSharedSpawnPos();
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ());
         stage = new BlockPos(spawn.getX(), y, spawn.getZ());
@@ -1164,7 +1164,7 @@ public final class DevScene {
 
     /** The three dragons, adult (100 days), side by side and facing the camera. */
     private static void dragons(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.getLevel();
         int i = -1;
         int count = 0;
         for (EntityType<?> type : List.of(IafEntityRegistry.FIRE_DRAGON.get(), IafEntityRegistry.ICE_DRAGON.get(), IafEntityRegistry.LIGHTNING_DRAGON.get())) {
@@ -1180,7 +1180,7 @@ public final class DevScene {
 
     /** Every other living creature of the mod in rows behind the dragons. */
     private static void creatures(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.getLevel();
         int x = -36;
         int z = -6;
         int count = 0;
@@ -1212,7 +1212,7 @@ public final class DevScene {
 
     /** A statue of every living entity type (the player's own too) in rows, the creatures themselves removed. */
     private static void statues(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.getLevel();
         level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(stage).inflate(64, 30, 64), e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
         level.setDayTime(6000);
         List<net.minecraft.world.entity.LivingEntity> sources = new ArrayList<>();
@@ -1271,7 +1271,7 @@ public final class DevScene {
 
     /** A gorgon with its AI among a few mobs it turns to stone (blind mobs and the player in creative are not targets). */
     private static void gorgonVictims(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.getLevel();
         level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(stage).inflate(64, 30, 64), e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
         BlockPos center = statueField();
         // At night: the gorgon flees the sun and the undead burn

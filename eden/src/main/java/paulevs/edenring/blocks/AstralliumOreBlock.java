@@ -1,7 +1,9 @@
 package paulevs.edenring.blocks;
+
+import net.minecraft.world.level.material.Material;
 import paulevs.edenring.lib.P;
 
-import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,8 +22,7 @@ import java.util.List;
 
 
 public class AstralliumOreBlock extends Block {
-    public static BlockBehaviour.Properties PROPERTIES = P.of().instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().sound(SoundType.STONE).strength(30f, 10f).lightLevel(s -> 2).requiresCorrectToolForDrops()
-            .pushReaction(PushReaction.BLOCK);
+    public static BlockBehaviour.Properties PROPERTIES = P.of(Material.STONE).requiresCorrectToolForDrops().sound(SoundType.STONE).strength(30f, 10f).lightLevel(s -> 2).requiresCorrectToolForDrops();
 
     public AstralliumOreBlock() {
         super(PROPERTIES);
@@ -43,11 +44,16 @@ public class AstralliumOreBlock extends Block {
     }
 
     @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+    public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
         List<ItemStack> dropsOriginal = super.getDrops(state, builder);
         if (!dropsOriginal.isEmpty())
             return dropsOriginal;
         return Collections.singletonList(new ItemStack(EdenItems.ASTRALLIUM));
     }
 
+
+    @Override
+    public PushReaction getPistonPushReaction(BlockState state) {
+        return PushReaction.BLOCK;
+    }
 }

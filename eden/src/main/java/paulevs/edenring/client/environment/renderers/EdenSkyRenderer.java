@@ -15,7 +15,6 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
@@ -146,8 +145,8 @@ public final class EdenSkyRenderer {
 
 		// Nebulas and stars
 		poseStack.pushPose();
-		poseStack.mulPose(Axis.XP.rotation(-0.4F));
-		poseStack.mulPose(Axis.YP.rotation((float) Math.PI * 0.5F - dayTime * (float) Math.PI * 2.0F));
+		poseStack.mulPose(com.mojang.math.Axis.XP.rotation(-0.4F));
+		poseStack.mulPose(com.mojang.math.Axis.YP.rotation((float) Math.PI * 0.5F - dayTime * (float) Math.PI * 2.0F));
 		draw(Blend.TRANSLUCENT, STARS, stars, poseStack, 1.0F, 1.0F, 1.0F, skyBlend * 0.25F + 0.75F);
 		float nebulaBlend = skyBlend * 0.75F + 0.25F;
 		draw(Blend.TRANSLUCENT, NEBULA1, nebula1, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend * 0.15F);
@@ -155,7 +154,7 @@ public final class EdenSkyRenderer {
 		draw(Blend.TRANSLUCENT, HORIZON, horizon, poseStack, 1.0F, 1.0F, 1.0F, nebulaBlend);
 
 		// Sun
-		poseStack.mulPose(Axis.ZP.rotation((float) Math.PI * 0.5F));
+		poseStack.mulPose(com.mojang.math.Axis.ZP.rotation((float) Math.PI * 0.5F));
 		draw(Blend.TRANSLUCENT, SUN_FADE, sunFade, poseStack, skyR, skyG, skyB, 1.0F);
 		float color = Mth.clamp((float) Math.cos(dayTime * Math.PI * 2) * 1.1F, 0.3F, 1.0F);
 		draw(Blend.ADDITIVE, SUN, sun, poseStack, 1.0F, color, color, 1.0F);
@@ -164,7 +163,7 @@ public final class EdenSkyRenderer {
 		// Rings, behind the planet
 		poseStack.pushPose();
 		poseStack.translate(0, 0, -100);
-		poseStack.mulPose(Axis.XP.rotation(angle));
+		poseStack.mulPose(com.mojang.math.Axis.XP.rotation(angle));
 		draw(Blend.TRANSLUCENT, RINGS_SOFT_TEXTURE, rings, poseStack, 1.0F, 1.0F, 1.0F, 1.0F);
 		poseStack.popPose();
 
@@ -181,7 +180,7 @@ public final class EdenSkyRenderer {
 		if (py > 0) {
 			poseStack.pushPose();
 			poseStack.translate(0, 0, -100);
-			poseStack.mulPose(Axis.XP.rotation(angle));
+			poseStack.mulPose(com.mojang.math.Axis.XP.rotation(angle));
 			draw(Blend.TRANSLUCENT, RINGS_TEXTURE, ringsFront, poseStack, 1.0F, 1.0F, 1.0F, py > 0.5F ? 0.5F : (float) py);
 			poseStack.popPose();
 		}
@@ -224,7 +223,7 @@ public final class EdenSkyRenderer {
 		BufferBuilder builder = Tesselator.getInstance().getBuilder();
 		builder.begin(VertexFormat.Mode.QUADS, format);
 		maker.accept(builder);
-		VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
+		VertexBuffer buffer = new VertexBuffer();
 		buffer.bind();
 		buffer.upload(builder.end());
 		return buffer;

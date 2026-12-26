@@ -76,7 +76,7 @@ public class ItemChain extends Item {
                 double i = playerIn.getX();
                 double j = playerIn.getY();
                 double k = playerIn.getZ();
-                List<LivingEntity> nearbyEntities = playerIn.level().getEntitiesOfClass(LivingEntity.class, new AABB(i - d0, j - d0, k - d0, i + d0, j + d0, k + d0));
+                List<LivingEntity> nearbyEntities = playerIn.level.getEntitiesOfClass(LivingEntity.class, new AABB(i - d0, j - d0, k - d0, i + d0, j + d0, k + d0));
 
                 if (playerIn.isCrouching()) {
                     targetData.chainData.clearChains();

@@ -25,7 +25,7 @@ public class EntityData {
         triggerClientUpdate = sirenData.doesClientNeedUpdate() || triggerClientUpdate;
         triggerClientUpdate = miscData.doesClientNeedUpdate() || triggerClientUpdate;
 
-        if (triggerClientUpdate && !entity.level().isClientSide()) {
+        if (triggerClientUpdate && !entity.level.isClientSide()) {
             if (entity instanceof ServerPlayer serverPlayer) {
                 IceAndFire.NETWORK_WRAPPER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> serverPlayer), new SyncEntityData(entity.getId(), serialize()));
             } else {

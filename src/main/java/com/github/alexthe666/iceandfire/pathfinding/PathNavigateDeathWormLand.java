@@ -37,7 +37,7 @@ public class PathNavigateDeathWormLand extends PathNavigation {
      */
     @Override
     protected boolean canUpdatePath() {
-        return this.mob.onGround() || this.worm.isInSand() || this.mob.isPassenger();
+        return this.mob.isOnGround() || this.worm.isInSand() || this.mob.isPassenger();
     }
 
     @Override
@@ -67,12 +67,12 @@ public class PathNavigateDeathWormLand extends PathNavigation {
             pos = blockpos;
         }
 
-        if (!this.level.getBlockState(pos).isSolid()) {
+        if (!this.level.getBlockState(pos).getMaterial().isSolid()) {
             return super.createPath(pos, i);
         } else {
             BlockPos blockpos1;
 
-            for (blockpos1 = pos.above(); blockpos1.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockpos1).isSolid(); blockpos1 = blockpos1.above()) {
+            for (blockpos1 = pos.above(); blockpos1.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockpos1).getMaterial().isSolid(); blockpos1 = blockpos1.above()) {
             }
 
             return super.createPath(blockpos1, i);
@@ -252,7 +252,7 @@ public class PathNavigateDeathWormLand extends PathNavigation {
             if (d0 * p_179692_8_ + d1 * p_179692_10_ >= 0.0D) {
                 Block block = this.level.getBlockState(blockpos).getBlock();
 
-                if (this.level.getBlockState(blockpos).blocksMotion() || this.level.getBlockState(blockpos).is(BlockTags.SAND)) {
+                if (this.level.getBlockState(blockpos).getMaterial().blocksMotion() || this.level.getBlockState(blockpos).is(BlockTags.SAND)) {
                     return false;
                 }
             }

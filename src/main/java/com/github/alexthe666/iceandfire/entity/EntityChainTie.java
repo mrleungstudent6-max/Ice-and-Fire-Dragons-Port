@@ -126,15 +126,15 @@ public class EntityChainTie extends HangingEntity {
         super.remove(removalReason);
         double d0 = 30D;
 
-        List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, new AABB(this.getX() - d0, this.getY() - d0, this.getZ() - d0, this.getX() + d0, this.getY() + d0, this.getZ() + d0));
+        List<LivingEntity> list = this.level.getEntitiesOfClass(LivingEntity.class, new AABB(this.getX() - d0, this.getY() - d0, this.getZ() - d0, this.getX() + d0, this.getY() + d0, this.getZ() + d0));
 
         for (LivingEntity livingEntity : list) {
             EntityDataProvider.getCapability(livingEntity).ifPresent(data -> {
                 if (data.chainData.isChainedTo(this)) {
                     data.chainData.removeChain(this);
-                    ItemEntity entityitem = new ItemEntity(this.level(), this.getX(), this.getY() + 1, this.getZ(), new ItemStack(IafItemRegistry.CHAIN.get()));
+                    ItemEntity entityitem = new ItemEntity(this.level, this.getX(), this.getY() + 1, this.getZ(), new ItemStack(IafItemRegistry.CHAIN.get()));
                     entityitem.setDefaultPickUpDelay();
-                    this.level().addFreshEntity(entityitem);
+                    this.level.addFreshEntity(entityitem);
                 }
             });
         }
@@ -142,12 +142,12 @@ public class EntityChainTie extends HangingEntity {
 
     @Override
     public @NotNull InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand) {
-        if (this.level().isClientSide) {
+        if (this.level.isClientSide) {
             return InteractionResult.SUCCESS;
         } else {
             AtomicBoolean flag = new AtomicBoolean(false);
             double radius = 30D;
-            List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, new AABB(this.getX() - radius, this.getY() - radius, this.getZ() - radius, this.getX() + radius, this.getY() + radius, this.getZ() + radius));
+            List<LivingEntity> list = this.level.getEntitiesOfClass(LivingEntity.class, new AABB(this.getX() - radius, this.getY() - radius, this.getZ() - radius, this.getX() + radius, this.getY() + radius, this.getZ() + radius));
 
             for (LivingEntity livingEntity : list) {
                 EntityDataProvider.getCapability(livingEntity).ifPresent(data -> {
@@ -176,7 +176,7 @@ public class EntityChainTie extends HangingEntity {
 
     @Override
     public boolean survives() {
-        return this.level().getBlockState(this.pos).getBlock() instanceof WallBlock;
+        return this.level.getBlockState(this.pos).getBlock() instanceof WallBlock;
     }
 
     @Override

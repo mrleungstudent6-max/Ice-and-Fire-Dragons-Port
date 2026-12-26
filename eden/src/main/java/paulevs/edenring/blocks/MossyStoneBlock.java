@@ -1,4 +1,6 @@
 package paulevs.edenring.blocks;
+
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.item.ItemStack;
 import paulevs.edenring.lib.Drops;
 import paulevs.edenring.lib.P;
@@ -20,7 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 
@@ -36,7 +38,7 @@ public class MossyStoneBlock extends BaseBlock implements BonemealableBlock {
 	
 	
 	@Override
-	public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+	public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
 		ItemStack tool = builder.getParameter(LootContextParams.TOOL);
 		if (!Drops.silk(tool)) {
 			return Collections.singletonList(new ItemStack(Blocks.STONE));

@@ -28,7 +28,7 @@ public class MiscData {
 
     public void tickMisc(final LivingEntity entity) {
         if (!isInitialized) {
-            initialize(entity.level());
+            initialize(entity.level);
         }
 
         if (loveTicks > 0) {
@@ -138,7 +138,7 @@ public class MiscData {
     private void createLoveParticles(final LivingEntity entity) {
         if (entity.getRandom().nextInt(7) == 0) {
             for (int i = 0; i < 5; i++) {
-                entity.level().addParticle(ParticleTypes.HEART,
+                entity.level.addParticle(ParticleTypes.HEART,
                         entity.getX() + ((entity.getRandom().nextDouble() - 0.5D) * 3),
                         entity.getY() + ((entity.getRandom().nextDouble() - 0.5D) * 3),
                         entity.getZ() + ((entity.getRandom().nextDouble() - 0.5D) * 3), 0, 0, 0);

@@ -1,4 +1,6 @@
 package paulevs.edenring.blocks;
+
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -34,7 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.MaterialColor;
 import net.minecraft.world.phys.AABB;
 import paulevs.edenring.EdenRing;
 import paulevs.edenring.entities.LightningRayEntity;
@@ -53,8 +55,8 @@ public class BrainTreeBlock extends BaseBlock {
 		ArmorMaterials.CHAIN, ArmorMaterials.IRON, ArmorMaterials.GOLD, ArmorMaterials.NETHERITE
 	);
 	
-	public BrainTreeBlock(MapColor color) {
-		super(P.copy(Blocks.COPPER_BLOCK).mapColor(color).lightLevel(state -> state.getValue(ACTIVE) ? 15 : 0).randomTicks());
+	public BrainTreeBlock(MaterialColor color) {
+		super(P.copy(Blocks.COPPER_BLOCK).color(color).lightLevel(state -> state.getValue(ACTIVE) ? 15 : 0).randomTicks());
 		this.registerDefaultState(this.getStateDefinition().any().setValue(ACTIVE, false).setValue(POWERED, false));
 	}
 	
@@ -136,7 +138,7 @@ public class BrainTreeBlock extends BaseBlock {
 			for (int i = 2; i < count; i++) {
 				mpos.set(pos.getX() + dx * i, pos.getY() + dy * i, pos.getZ() + dz * i);
 				BlockState blockState = world.getBlockState(mpos);
-				if (blockState.isSolid() && !(blockState.getBlock() instanceof BrainTreeBlock)) {
+				if (blockState.getMaterial().isSolid() && !(blockState.getBlock() instanceof BrainTreeBlock)) {
 					hit = false;
 					break;
 				}

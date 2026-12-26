@@ -53,7 +53,7 @@ public class MessageMyrmexSettings {
                 }
 
                 if (player != null) {
-                    Entity entity = player.level().getEntity(message.queenID);
+                    Entity entity = player.level.getEntity(message.queenID);
 
                     if (entity instanceof EntityMyrmexBase myrmex) {
                         MyrmexHive hive = myrmex.getHive();

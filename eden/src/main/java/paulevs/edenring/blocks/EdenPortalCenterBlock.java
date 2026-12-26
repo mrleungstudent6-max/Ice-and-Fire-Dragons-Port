@@ -9,7 +9,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.MaterialColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
@@ -26,7 +26,7 @@ import java.util.Optional;
 
 public class EdenPortalCenterBlock extends BaseEntityBlock {
 	public EdenPortalCenterBlock() {
-		super(P.copy(Blocks.BARRIER).mapColor(MapColor.NONE).lightLevel(state -> 15).noCollission().noOcclusion());
+		super(P.copy(Blocks.BARRIER).color(MaterialColor.NONE).lightLevel(state -> 15).noCollission().noOcclusion());
 	}
 
 	@Override

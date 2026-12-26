@@ -48,7 +48,7 @@ public class LightningRayEntity extends Entity {
 	}
 	
 	public Vec3 getDir() {
-		if (direction == null || level().isClientSide()) {
+		if (direction == null || level.isClientSide()) {
 			float x = this.entityData.get(DATA_DIR_X_ID);
 			float y = this.entityData.get(DATA_DIR_Y_ID);
 			float z = this.entityData.get(DATA_DIR_Z_ID);

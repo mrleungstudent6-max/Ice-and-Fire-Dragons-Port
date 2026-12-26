@@ -56,9 +56,9 @@ public class ModelDragonEgg<T extends LivingEntity> extends AdvancedEntityModel<
         if (entity instanceof EntityDragonEgg egg) {
             boolean isLocationValid = false;
             if (egg.getEggType().dragonType == DragonType.FIRE) {
-                isLocationValid = ForgeBlocks.isBurning(egg.level().getBlockState(egg.blockPosition()));
+                isLocationValid = ForgeBlocks.isBurning(egg.level.getBlockState(egg.blockPosition()));
             } else if (egg.getEggType().dragonType == DragonType.LIGHTNING) {
-                isLocationValid = egg.level().isRainingAt(egg.blockPosition());
+                isLocationValid = egg.level.isRainingAt(egg.blockPosition());
             }
             if (isLocationValid) {
                 this.walk(Egg1, 0.3F, 0.3F, true, 1, 0, f2, 1);

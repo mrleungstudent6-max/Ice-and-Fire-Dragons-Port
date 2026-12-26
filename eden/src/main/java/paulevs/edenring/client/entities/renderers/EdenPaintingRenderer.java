@@ -37,10 +37,10 @@ public class EdenPaintingRenderer extends EntityRenderer<EdenPainting> {
 		int light = 0;
 		for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(entity.getBoundingBox().minX + 0.01), Mth.floor(entity.getBoundingBox().minY + 0.01), Mth.floor(entity.getBoundingBox().minZ + 0.01),
 			Mth.floor(entity.getBoundingBox().maxX - 0.01), Mth.floor(entity.getBoundingBox().maxY - 0.01), Mth.floor(entity.getBoundingBox().maxZ - 0.01))) {
-			int other = LevelRenderer.getLightColor(entity.level(), pos);
+			int other = LevelRenderer.getLightColor(entity.level, pos);
 			light = LightTexture.pack(Math.max(LightTexture.block(light), LightTexture.block(other)), Math.max(LightTexture.sky(light), LightTexture.sky(other)));
 		}
-		State state = new State(0xFF000000 | BiomeColors.getAverageGrassColor((ClientLevel) entity.level(), entity.blockPosition()), light);
+		State state = new State(0xFF000000 | BiomeColors.getAverageGrassColor((ClientLevel) entity.level, entity.blockPosition()), light);
 		SubmitNodeCollector collector = new SubmitNodeCollector(buffers);
 		float x = painting.getWidth() / 32.0F;
 		float y = painting.getHeight() / 32.0F;

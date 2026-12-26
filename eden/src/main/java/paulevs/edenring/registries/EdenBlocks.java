@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.MaterialColor;
 import paulevs.edenring.EdenRing;
 import paulevs.edenring.blocks.*;
 import paulevs.edenring.lib.BaseBlock;
@@ -45,13 +45,13 @@ public class EdenBlocks {
 			() -> new AuritisLeavesBlock()
 	);
 
-	public static final WoodSet AURITIS_MATERIAL = new WoodSet("auritis", MapColor.COLOR_BROWN, MapColor.GOLD, false);
+	public static final WoodSet AURITIS_MATERIAL = new WoodSet("auritis", MaterialColor.COLOR_BROWN, MaterialColor.GOLD, false);
 	
 	public static final Block BALLOON_MUSHROOM_SMALL = register("balloon_mushroom_small", () -> new BalloonMushroomSmallBlock());
 	public static final Block BALLOON_MUSHROOM_BLOCK = register("balloon_mushroom_block", () -> new BalloonMushroomBlock());
 	public static final Block BALLOON_MUSHROOM_STEM = register("balloon_mushroom_stem", () -> new BalloonMushroomStemBlock());
 	public static final Block BALLOON_MUSHROOM_BRANCH = register("balloon_mushroom_branch", () -> new BranchBlock(BALLOON_MUSHROOM_STEM));
-	public static final WoodSet BALLOON_MUSHROOM_MATERIAL = new WoodSet("balloon_mushroom", MapColor.COLOR_PURPLE, MapColor.COLOR_PURPLE, false);
+	public static final WoodSet BALLOON_MUSHROOM_MATERIAL = new WoodSet("balloon_mushroom", MaterialColor.COLOR_PURPLE, MaterialColor.COLOR_PURPLE, false);
 	public static final Block BALLOON_MUSHROOM_HYMENOPHORE = register("balloon_mushroom_hymenophore", () -> new ShadedVineBlock());
 	public static final Map<DyeColor, Block> MYCOTIC_LANTERN_COLORED = Maps.newEnumMap(DyeColor.class);
 	public static final Map<DyeColor, Block> BALLOON_MUSHROOM_SPOROCARP_COLORED = Maps.newEnumMap(DyeColor.class);
@@ -75,12 +75,12 @@ public class EdenBlocks {
 	// Pulse Tree //
 	public static final Block PULSE_TREE_SAPLING = register("pulse_tree_sapling", () -> new FeatureSaplingBlock((level, pos, state, rnd) -> EdenFeatures.placeInWorld(EdenFeatures.PULSE_TREE, level, pos, rnd)));
 	public static final Block PULSE_TREE = register("pulse_tree", () -> new PulseTreeBlock());
-	public static final WoodSet PULSE_TREE_MATERIAL = new WoodSet("pulse_tree", MapColor.COLOR_CYAN, MapColor.COLOR_CYAN, false);
+	public static final WoodSet PULSE_TREE_MATERIAL = new WoodSet("pulse_tree", MaterialColor.COLOR_CYAN, MaterialColor.COLOR_CYAN, false);
 	// Brain Tree //
-	public static final Block BRAIN_TREE_BLOCK_IRON = register("brain_tree_block_iron", () -> new BrainTreeBlock(MapColor.COLOR_LIGHT_GRAY));
-	public static final Block BRAIN_TREE_BLOCK_COPPER = register("brain_tree_block_copper", () -> new BrainTreeBlock(MapColor.COLOR_ORANGE));
-	public static final Block BRAIN_TREE_BLOCK_GOLD = register("brain_tree_block_gold", () -> new BrainTreeBlock(MapColor.GOLD));
-	public static final WoodSet BRAIN_TREE_MATERIAL = new WoodSet("brain_tree", MapColor.COLOR_LIGHT_GRAY, MapColor.COLOR_LIGHT_GRAY, true);
+	public static final Block BRAIN_TREE_BLOCK_IRON = register("brain_tree_block_iron", () -> new BrainTreeBlock(MaterialColor.COLOR_LIGHT_GRAY));
+	public static final Block BRAIN_TREE_BLOCK_COPPER = register("brain_tree_block_copper", () -> new BrainTreeBlock(MaterialColor.COLOR_ORANGE));
+	public static final Block BRAIN_TREE_BLOCK_GOLD = register("brain_tree_block_gold", () -> new BrainTreeBlock(MaterialColor.GOLD));
+	public static final WoodSet BRAIN_TREE_MATERIAL = new WoodSet("brain_tree", MaterialColor.COLOR_LIGHT_GRAY, MaterialColor.COLOR_LIGHT_GRAY, true);
 	public static final Block COPPER_FRAMED_BRAIN_TREE_LOG = register("copper_framed_brain_tree_log", () -> new BrainTreeLogBlock());
 	public static final Block IRON_FRAMED_BRAIN_TREE_LOG = register("iron_framed_brain_tree_log", () -> new BrainTreeLogBlock());
 	public static final Block GOLD_FRAMED_BRAIN_TREE_LOG = register("gold_framed_brain_tree_log", () -> new BrainTreeLogBlock());

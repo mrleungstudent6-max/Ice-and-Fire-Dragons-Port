@@ -4,7 +4,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.ChunkProgressListener;
-import net.minecraft.world.RandomSequences;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -38,7 +37,6 @@ public class ServerLevelMixin {
 			long biomeZoomSeed,
 			List<CustomSpawner> customSpawners,
 			boolean tickTime,
-			RandomSequences randomSequences,
 			CallbackInfo info
 	) {
 		// the original gets the seed of the biome borders, not the one of the world: same terrain for the same world

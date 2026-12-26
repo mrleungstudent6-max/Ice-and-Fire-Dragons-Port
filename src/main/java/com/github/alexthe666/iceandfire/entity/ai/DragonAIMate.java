@@ -27,7 +27,7 @@ public class DragonAIMate extends Goal {
 
     public DragonAIMate(EntityDragonBase dragon, double speedIn) {
         this.dragon = dragon;
-        this.theWorld = dragon.level();
+        this.theWorld = dragon.level;
         this.moveSpeed = speedIn;
         this.setFlags(EnumSet.of(Flag.MOVE));
     }

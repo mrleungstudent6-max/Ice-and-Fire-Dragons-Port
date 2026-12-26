@@ -33,7 +33,7 @@ public class PlayerInteractEvent extends PlayerEvent {
     }
 
     public Level getLevel() {
-        return this.getEntity().level();
+        return this.getEntity().level;
     }
 
     public InteractionResult getCancellationResult() {

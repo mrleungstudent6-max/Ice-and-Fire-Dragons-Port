@@ -1,4 +1,6 @@
 package paulevs.edenring.blocks;
+
+import net.minecraft.world.level.material.Material;
 import paulevs.edenring.lib.P;
 import paulevs.edenring.lib.BasePlantBlock;
 
@@ -18,7 +20,7 @@ public class SimplePlantBlock extends BasePlantBlock {
 	private boolean isGrass;
 
 	public SimplePlantBlock(boolean replaceable) {
-		super(P.plant().replaceable());
+		super(P.plant(Material.REPLACEABLE_PLANT));
 		isGrass = replaceable;
 	}
 	

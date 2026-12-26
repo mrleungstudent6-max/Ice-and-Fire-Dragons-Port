@@ -146,7 +146,7 @@ final class NetTestFlight {
             return;
         }
         ticks++;
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.getLevel();
         if (ticks == 40) {
             player.setGameMode(GameType.CREATIVE);
             player.getAbilities().flying = true;

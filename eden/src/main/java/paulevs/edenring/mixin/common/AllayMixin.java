@@ -15,7 +15,7 @@ public abstract class AllayMixin {
 	@Inject(method = "tick()V", at = @At("TAIL"))
 	private void eden_considerConvertingToVex(CallbackInfo ci) {
 		Allay self = (Allay) (Object) this;
-		if (!self.level().isClientSide() && !self.isRemoved() && self.level().dimension() == EdenRing.EDEN_RING_KEY && EdenTime.isNight(self.level())) {
+		if (!self.level.isClientSide() && !self.isRemoved() && self.level.dimension() == EdenRing.EDEN_RING_KEY && EdenTime.isNight(self.level)) {
 			self.convertTo(EntityType.VEX, true);
 		}
 	}

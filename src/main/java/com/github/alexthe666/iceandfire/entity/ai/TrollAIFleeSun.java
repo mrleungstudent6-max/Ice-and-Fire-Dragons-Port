@@ -21,7 +21,7 @@ public class TrollAIFleeSun extends Goal {
     public TrollAIFleeSun(EntityTroll theCreatureIn, double movementSpeedIn) {
         this.troll = theCreatureIn;
         this.movementSpeed = movementSpeedIn;
-        this.world = theCreatureIn.level();
+        this.world = theCreatureIn.level;
         this.setFlags(EnumSet.of(Flag.MOVE));
     }
 

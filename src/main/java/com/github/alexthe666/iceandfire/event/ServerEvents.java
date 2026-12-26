@@ -76,7 +76,7 @@ public class ServerEvents {
 
     private static void signalChickenAlarm(LivingEntity chicken, LivingEntity attacker) {
         final float d0 = IafConfig.cockatriceChickenSearchLength;
-        final List<EntityCockatrice> list = chicken.level().getEntitiesOfClass(EntityCockatrice.class, (new AABB(chicken.getX(), chicken.getY(), chicken.getZ(), chicken.getX() + 1.0D, chicken.getY() + 1.0D, chicken.getZ() + 1.0D)).inflate(d0, 10.0D, d0));
+        final List<EntityCockatrice> list = chicken.level.getEntitiesOfClass(EntityCockatrice.class, (new AABB(chicken.getX(), chicken.getY(), chicken.getZ(), chicken.getX() + 1.0D, chicken.getY() + 1.0D, chicken.getZ() + 1.0D)).inflate(d0, 10.0D, d0));
         if (list.isEmpty()) return;
 
         for (final EntityCockatrice cockatrice : list) {
@@ -96,7 +96,7 @@ public class ServerEvents {
 
     private static void signalAmphithereAlarm(LivingEntity villager, LivingEntity attacker) {
         final float d0 = IafConfig.amphithereVillagerSearchLength;
-        final List<EntityAmphithere> list = villager.level().getEntitiesOfClass(EntityAmphithere.class, (new AABB(villager.getX() - 1.0D, villager.getY() - 1.0D, villager.getZ() - 1.0D, villager.getX() + 1.0D, villager.getY() + 1.0D, villager.getZ() + 1.0D)).inflate(d0, d0, d0));
+        final List<EntityAmphithere> list = villager.level.getEntitiesOfClass(EntityAmphithere.class, (new AABB(villager.getX() - 1.0D, villager.getY() - 1.0D, villager.getZ() - 1.0D, villager.getX() + 1.0D, villager.getY() + 1.0D, villager.getZ() + 1.0D)).inflate(d0, d0, d0));
         if (list.isEmpty()) return;
 
         for (final Entity entity : list) {
@@ -210,7 +210,7 @@ public class ServerEvents {
                 extraData = ((EntityHydraHead) event.getTarget()).headIndex;
                 ((EntityHydra) parent).triggerHeadFlags(extraData);
             }
-            if (event.getTarget().level().isClientSide && parent != null) {
+            if (event.getTarget().level.isClientSide && parent != null) {
                 IceAndFire.NETWORK_WRAPPER.sendToServer(new MessagePlayerHitMultipart(parent.getId(), extraData));
             }
         }
@@ -272,7 +272,7 @@ public class ServerEvents {
     @SubscribeEvent
     public void onEntityDrop(LivingDropsEvent event) {
         if (event.getEntity() instanceof WitherSkeleton) {
-            event.getDrops().add(new ItemEntity(event.getEntity().level(), event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(),
+            event.getDrops().add(new ItemEntity(event.getEntity().level, event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(),
                     new ItemStack(IafItemRegistry.WITHERBONE.get(), event.getEntity().getRandom().nextInt(2))));
         }
     }
@@ -288,7 +288,7 @@ public class ServerEvents {
         }
 
         if (makeFireImmune) {
-            Set<ItemEntity> fireImmuneDrops = event.getDrops().stream().map(itemEntity -> new ItemEntity(itemEntity.level(), itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), itemEntity.getItem()) {
+            Set<ItemEntity> fireImmuneDrops = event.getDrops().stream().map(itemEntity -> new ItemEntity(itemEntity.level, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), itemEntity.getItem()) {
                 @Override
                 public boolean fireImmune() {
                     return true;
@@ -339,7 +339,7 @@ public class ServerEvents {
     public void onPlayerAttack(final AttackEntityEvent event) {
         if (event.getTarget() != null && isSheep(event.getTarget())) {
             float dist = IafConfig.cyclopesSheepSearchLength;
-            final List<Entity> list = event.getTarget().level().getEntities(event.getEntity(), event.getEntity().getBoundingBox().expandTowards(dist, dist, dist));
+            final List<Entity> list = event.getTarget().level.getEntities(event.getEntity(), event.getEntity().getBoundingBox().expandTowards(dist, dist, dist));
             if (!list.isEmpty()) {
                 for (final Entity entity : list) {
                     if (entity instanceof EntityCyclops cyclops) {
@@ -376,11 +376,11 @@ public class ServerEvents {
                             tag.put("IAFStoneStatueNBT", writtenTag);
                             statue.addAdditionalSaveData(tag);
 
-                            if (!statue.level().isClientSide()) {
+                            if (!statue.level.isClientSide()) {
                                 statue.spawnAtLocation(statuette, 1);
                             }
                         } else {
-                            if (!statue.level().isClientSide) {
+                            if (!statue.level.isClientSide) {
                                 statue.spawnAtLocation(Blocks.COBBLESTONE.asItem(), 2 + event.getEntity().getRandom().nextInt(4));
                             }
                         }
@@ -395,18 +395,18 @@ public class ServerEvents {
     @SubscribeEvent
     public void onEntityDie(LivingDeathEvent event) {
         EntityDataProvider.getCapability(event.getEntity()).ifPresent(data -> {
-            if (event.getEntity().level().isClientSide()) {
+            if (event.getEntity().level.isClientSide()) {
                 return;
             }
 
             if (!data.chainData.getChainedTo().isEmpty()) {
-                ItemEntity entityitem = new ItemEntity(event.getEntity().level(),
+                ItemEntity entityitem = new ItemEntity(event.getEntity().level,
                         event.getEntity().getX(),
                         event.getEntity().getY() + 1,
                         event.getEntity().getZ(),
                         new ItemStack(IafItemRegistry.CHAIN.get(), data.chainData.getChainedTo().size()));
                 entityitem.setDefaultPickUpDelay();
-                event.getEntity().level().addFreshEntity(entityitem);
+                event.getEntity().level.addFreshEntity(entityitem);
 
                 data.chainData.clearChains();
             }
@@ -421,12 +421,12 @@ public class ServerEvents {
             if (attacker instanceof Player && event.getEntity().getRandom().nextInt(3) == 0) {
                 CombatTracker combat = event.getEntity().getCombatTracker();
                 CombatEntry entry = combat.getMostSignificantFall();
-                boolean flag = entry != null && (entry.source().is(DamageTypes.FALL) || entry.source().is(DamageTypes.DROWN) || entry.source().is(DamageTypes.LAVA));
+                boolean flag = entry != null && (entry.getSource().is(DamageTypes.FALL) || entry.getSource().is(DamageTypes.DROWN) || entry.getSource().is(DamageTypes.LAVA));
                 if (event.getEntity().hasEffect(MobEffects.POISON)) {
                     flag = true;
                 }
                 if (flag) {
-                    Level world = event.getEntity().level();
+                    Level world = event.getEntity().level;
                     EntityGhost ghost = IafEntityRegistry.GHOST.get().create(world);
                     ghost.copyPosition(event.getEntity());
                     if (!world.isClientSide) {

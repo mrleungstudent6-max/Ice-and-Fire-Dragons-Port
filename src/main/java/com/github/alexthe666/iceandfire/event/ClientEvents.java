@@ -121,7 +121,7 @@ public class ClientEvents {
                 IceAndFire.PROXY.setDragon3rdPersonView(currentView);
             }
 
-            if (player.level().isClientSide) {
+            if (player.level.isClientSide) {
                 GameRenderer renderer = Minecraft.getInstance().gameRenderer;
 
                 EntityDataProvider.getCapability(player).ifPresent(data -> {
@@ -139,7 +139,7 @@ public class ClientEvents {
                     }
 
                 if (data.sirenData.isCharmed) {
-                    if (player.level().isClientSide && rand.nextInt(40) == 0) {
+                    if (player.level.isClientSide && rand.nextInt(40) == 0) {
                         IceAndFire.PROXY.spawnParticle(EnumParticles.Siren_Appearance, player.getX(), player.getY(), player.getZ(), data.sirenData.charmedBy.getHairColor(), 0, 0);
                     }
 

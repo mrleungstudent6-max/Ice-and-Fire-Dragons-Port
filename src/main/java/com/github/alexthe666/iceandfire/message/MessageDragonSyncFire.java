@@ -56,7 +56,7 @@ public class MessageDragonSyncFire {
                 }
 
                 if (player != null) {
-                    Entity entity = player.level().getEntity(message.dragonId);
+                    Entity entity = player.level.getEntity(message.dragonId);
 
                     if (entity instanceof EntityDragonBase dragon) {
                         dragon.stimulateFire(message.posX, message.posY, message.posZ, message.syncType);

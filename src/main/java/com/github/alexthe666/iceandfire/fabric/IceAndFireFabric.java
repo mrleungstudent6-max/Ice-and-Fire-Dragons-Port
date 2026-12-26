@@ -78,7 +78,7 @@ public final class IceAndFireFabric implements ModInitializer {
         IafItemRegistry.ITEMS.register();
         IafItemRegistry.setRepairMaterials();
         IafTileEntityRegistry.TYPES.register();
-        IafTabRegistry.TAB_REGISTER.register();
+        IafTabRegistry.register();
         IafPlacementFilterRegistry.PLACEMENT_MODIFIER_TYPES.register();
         IafWorldRegistry.FEATURES.register();
         IafRecipeRegistry.RECIPE_TYPE.register();

@@ -19,11 +19,13 @@ import java.util.function.Supplier;
 
 public class IafTabRegistry {
 
-    public static final DeferredRegister<CreativeModeTab> TAB_REGISTER = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, IceAndFire.MODID);
+    /** Making the tabs is enough: the game has no registry of them yet */
+    public static void register() {
+    }
 
     public static final List<Supplier<? extends Block>> TAB_BLOCKS_LIST = new ArrayList<>();
     public static final List<Supplier<? extends Item>> TAB_ITEMS_LIST = new ArrayList<>();
-    public static final RegistryObject<CreativeModeTab> TAB_BLOCKS = TAB_REGISTER.register("blocks", () -> FabricItemGroup.builder()
+    public static final CreativeModeTab TAB_BLOCKS = FabricItemGroup.builder(new net.minecraft.resources.ResourceLocation(IceAndFire.MODID, "blocks"))
             // Set name of tab to display
             .title(Component.translatable("itemGroup." + IceAndFire.MODID + ".blocks"))
             // Set icon of creative tab
@@ -32,10 +34,9 @@ public class IafTabRegistry {
             .displayItems((params, output) -> {
                 TAB_BLOCKS_LIST.forEach(block -> output.accept(block.get()));
             })
-            .build()
-    );
+            .build();
 
-    public static final RegistryObject<CreativeModeTab> TAB_ITEMS = TAB_REGISTER.register("items", () -> FabricItemGroup.builder()
+    public static final CreativeModeTab TAB_ITEMS = FabricItemGroup.builder(new net.minecraft.resources.ResourceLocation(IceAndFire.MODID, "items"))
             // Set name of tab to display
             .title(Component.translatable("itemGroup." + IceAndFire.MODID + ".items"))
             // Set icon of creative tab
@@ -44,6 +45,5 @@ public class IafTabRegistry {
             .displayItems((params, output) -> {
                 TAB_ITEMS_LIST.forEach(block -> output.accept(block.get()));
             })
-            .build()
-    );
+            .build();
 }

@@ -52,7 +52,7 @@ public class MessagePlayerHitMultipart {
                 }
 
                 if (player != null) {
-                    Entity entity = player.level().getEntity(message.creatureID);
+                    Entity entity = player.level.getEntity(message.creatureID);
 
                     if (entity instanceof LivingEntity livingEntity) {
                         double dist = player.distanceTo(livingEntity);

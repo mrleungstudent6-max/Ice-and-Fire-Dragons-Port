@@ -11,10 +11,10 @@ import paulevs.edenring.registries.EdenItems;
 
 public class EdenCreativeTabs {
 	public static void register() {
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, EdenRing.makeID("edenring"), FabricItemGroup.builder()
+		FabricItemGroup.builder(EdenRing.makeID("edenring"))
 			.title(Component.translatable("itemGroup.edenring.edenring"))
 			.icon(() -> new ItemStack(EdenBlocks.EDEN_MOSS))
 			.displayItems((parameters, output) -> EdenItems.getModItems().forEach(output::accept))
-			.build());
+			.build();
 	}
 }

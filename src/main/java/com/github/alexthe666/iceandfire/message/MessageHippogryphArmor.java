@@ -45,7 +45,7 @@ public class MessageHippogryphArmor {
                 Player player = context.getSender();
 
                 if (player != null) {
-                    Entity entity = player.level().getEntity(message.dragonId);
+                    Entity entity = player.level.getEntity(message.dragonId);
 
                     if (entity instanceof EntityHippogryph hippogryph) {
                         if (message.slot_index == 0) {

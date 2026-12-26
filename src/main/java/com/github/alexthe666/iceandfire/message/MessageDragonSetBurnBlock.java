@@ -53,7 +53,7 @@ public class MessageDragonSetBurnBlock {
                 }
 
                 if (player != null) {
-                    Entity entity = player.level().getEntity(message.dragonId);
+                    Entity entity = player.level.getEntity(message.dragonId);
 
                     if (entity instanceof EntityDragonBase dragon) {
                         dragon.setBreathingFire(message.breathingFire);

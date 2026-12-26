@@ -35,7 +35,7 @@ public class SirenData {
         }
 
         if (!isInitialized) {
-            initialize(holder.level());
+            initialize(holder.level);
         }
 
         if (charmedBy == null) {
@@ -69,7 +69,7 @@ public class SirenData {
             charmTime++;
             if (holder.getRandom().nextInt(7) == 0) {
                 for (int i = 0; i < 5; i++) {
-                    holder.level().addParticle(ParticleTypes.HEART,
+                    holder.level.addParticle(ParticleTypes.HEART,
                             holder.getX() + ((holder.getRandom().nextDouble() - 0.5D) * 3),
                             holder.getY() + ((holder.getRandom().nextDouble() - 0.5D) * 3),
                             holder.getZ() + ((holder.getRandom().nextDouble() - 0.5D) * 3),

@@ -271,9 +271,9 @@ public final class SelfTest implements ModInitializer {
     }
 
     private static void registries(MinecraftServer server) {
-        IceAndFire.LOGGER.info("[selftest] counts: items {}, blocks {}, entity types {}, block entities {}, sounds {}, menus {}, features {}, tabs {}, professions {}, potions {}",
+        IceAndFire.LOGGER.info("[selftest] counts: items {}, blocks {}, entity types {}, block entities {}, sounds {}, menus {}, features {}, professions {}, potions {}",
             own(BuiltInRegistries.ITEM), own(BuiltInRegistries.BLOCK), own(BuiltInRegistries.ENTITY_TYPE), own(BuiltInRegistries.BLOCK_ENTITY_TYPE), own(BuiltInRegistries.SOUND_EVENT),
-            own(BuiltInRegistries.MENU), own(BuiltInRegistries.FEATURE), own(BuiltInRegistries.CREATIVE_MODE_TAB), own(BuiltInRegistries.VILLAGER_PROFESSION), own(BuiltInRegistries.POTION));
+            own(BuiltInRegistries.MENU), own(BuiltInRegistries.FEATURE), own(BuiltInRegistries.VILLAGER_PROFESSION), own(BuiltInRegistries.POTION));
         // every file of the mod's data must have loaded: counted from the files themselves
         var files = server.getResourceManager();
         long recipeFiles = files.listResources("recipes", id -> id.getNamespace().equals(IceAndFire.MODID) && id.getPath().endsWith(".json")).size();
@@ -289,7 +289,7 @@ public final class SelfTest implements ModInitializer {
         check("no recipe with an empty ingredient", emptyRecipes.isEmpty(), emptyRecipes);
         check("dragon forge recipes", server.getRecipeManager().getAllRecipesFor(IafRecipeRegistry.DRAGON_FORGE_TYPE.get()).size() >= 3, server.getRecipeManager().getAllRecipesFor(IafRecipeRegistry.DRAGON_FORGE_TYPE.get()).size());
         long lootFiles = files.listResources("loot_tables", id -> id.getNamespace().equals(IceAndFire.MODID) && id.getPath().endsWith(".json")).size();
-        long loot = server.getLootData().getKeys(net.minecraft.world.level.storage.loot.LootDataType.TABLE).stream().filter(id -> id.getNamespace().equals(IceAndFire.MODID)).count();
+        long loot = server.getLootTables().getIds().stream().filter(id -> id.getNamespace().equals(IceAndFire.MODID)).count();
         check("every loot table file loaded", loot == lootFiles && loot > 80, loot + " of " + lootFiles);
         long advancementFiles = files.listResources("advancements", id -> id.getNamespace().equals(IceAndFire.MODID) && id.getPath().endsWith(".json")).size();
         long advancements = server.getAdvancements().getAllAdvancements().stream().filter(a -> a.getId().getNamespace().equals(IceAndFire.MODID)).count();
@@ -947,7 +947,7 @@ public final class SelfTest implements ModInitializer {
             }
             int width = recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped ? shaped.getWidth() : 3;
             int height = recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped ? shaped.getHeight() : 3;
-            var grid = new net.minecraft.world.inventory.TransientCraftingContainer(player.inventoryMenu, width, height);
+            var grid = new net.minecraft.world.inventory.CraftingContainer(player.inventoryMenu, width, height);
             for (int i = 0; i < recipe.getIngredients().size(); i++) {
                 ItemStack[] options = recipe.getIngredients().get(i).getItems();
                 if (options.length > 0) {

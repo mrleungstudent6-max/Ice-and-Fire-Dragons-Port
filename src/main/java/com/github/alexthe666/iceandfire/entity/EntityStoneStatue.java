@@ -41,7 +41,7 @@ public class EntityStoneStatue extends LivingEntity implements IBlacklistedFromS
     }
 
     public static EntityStoneStatue buildStatueEntity(LivingEntity parent) {
-        EntityStoneStatue statue = IafEntityRegistry.STONE_STATUE.get().create(parent.level());
+        EntityStoneStatue statue = IafEntityRegistry.STONE_STATUE.get().create(parent.level);
         CompoundTag entityTag = new CompoundTag();
         try {
             if (!(parent instanceof Player)) {

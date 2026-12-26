@@ -48,14 +48,14 @@ public class MessageMultipartInteract {
                 }
 
                 if (player != null) {
-                    Entity entity = player.level().getEntity(message.creatureID);
+                    Entity entity = player.level.getEntity(message.creatureID);
 
                     if (entity instanceof LivingEntity livingEntity) {
                         double dist = player.distanceTo(livingEntity);
 
                         if (dist < 100) {
                             if (message.dmg > 0F) {
-                                livingEntity.hurt(player.level().damageSources().mobAttack(player), message.dmg);
+                                livingEntity.hurt(player.level.damageSources().mobAttack(player), message.dmg);
                             } else {
                                 livingEntity.interact(player, InteractionHand.MAIN_HAND);
                             }

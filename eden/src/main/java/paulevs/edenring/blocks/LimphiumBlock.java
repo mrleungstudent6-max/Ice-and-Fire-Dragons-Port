@@ -1,4 +1,6 @@
 package paulevs.edenring.blocks;
+
+import net.minecraft.world.level.BlockGetter;
 import paulevs.edenring.lib.MHelper;
 import net.minecraft.util.RandomSource;
 
@@ -15,7 +17,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Half;
-import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootContext;
 
 import paulevs.edenring.registries.EdenBlocks;
 import paulevs.edenring.registries.EdenItems;
@@ -55,7 +57,7 @@ public class LimphiumBlock extends OverlayPlantBlock {
 	
 	@Override
 	//public List<ItemStack> getLoot(BlockState state, Builder builder) {
-	public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+	public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
 		if (state.getValue(HALF) == Half.TOP) {
 			return Lists.newArrayList(new ItemStack(EdenItems.LIMPHIUM_LEAF, MHelper.randRange(2, 4, MHelper.RANDOM_SOURCE)));
 		}

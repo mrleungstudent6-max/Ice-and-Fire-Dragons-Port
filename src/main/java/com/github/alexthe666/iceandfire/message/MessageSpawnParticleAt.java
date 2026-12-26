@@ -56,7 +56,7 @@ public class MessageSpawnParticleAt {
                     ItemStack mainHand = player.getMainHandItem();
 
                     if (!mainHand.isEmpty() && mainHand.getItem() == IafItemRegistry.DRAGON_DEBUG_STICK.get()) {
-                        player.level().addParticle(ParticleTypes.SMOKE, message.x, message.y, message.z, 0, 0, 0);
+                        player.level.addParticle(ParticleTypes.SMOKE, message.x, message.y, message.z, 0, 0, 0);
                     }
                 }
             });

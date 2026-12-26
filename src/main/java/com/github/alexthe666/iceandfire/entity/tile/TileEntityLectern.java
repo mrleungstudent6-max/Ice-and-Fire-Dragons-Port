@@ -123,7 +123,7 @@ public class TileEntityLectern extends BaseContainerBlockEntity implements IForg
 
     @Override
     public void setItem(int index, ItemStack stack) {
-        boolean isSame = !stack.isEmpty() && ItemStack.isSameItem(stack, this.stacks.get(index)) && ItemStack.matches(stack, this.stacks.get(index));
+        boolean isSame = !stack.isEmpty() && ItemStack.isSame(stack, this.stacks.get(index)) && ItemStack.matches(stack, this.stacks.get(index));
         this.stacks.set(index, stack);
 
         if (!stack.isEmpty() && stack.getCount() > this.getMaxStackSize()) {

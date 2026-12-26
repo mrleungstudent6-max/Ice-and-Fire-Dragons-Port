@@ -13,7 +13,7 @@ public class ChickenData {
     public int timeUntilNextEgg = -1;
 
     public void tickChicken(final LivingEntity entity) {
-        if (!IafConfig.chickensLayRottenEggs || entity.level().isClientSide() || !ServerEvents.isChicken(entity) || entity.isBaby()) {
+        if (!IafConfig.chickensLayRottenEggs || entity.level.isClientSide() || !ServerEvents.isChicken(entity) || entity.isBaby()) {
             return;
         }
 

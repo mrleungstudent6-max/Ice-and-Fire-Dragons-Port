@@ -57,7 +57,7 @@ public class CapabilityHandler {
     }
 
     public static void syncEntityData(final Entity entity) {
-        if (entity.level().isClientSide() || !(entity instanceof LivingEntity)) {
+        if (entity.level.isClientSide() || !(entity instanceof LivingEntity)) {
             return;
         }
 

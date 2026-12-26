@@ -1,5 +1,7 @@
 package paulevs.edenring.gui;
 
+import net.minecraft.client.renderer.GameRenderer;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonArray;
@@ -7,11 +9,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -152,30 +154,30 @@ public class GuideBookScreen extends Screen {
 	}
 	
 	@Override
-	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-		super.render(guiGraphics, mouseX, mouseY, partialTicks);
+	public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+		super.render(poseStack, mouseX, mouseY, partialTicks);
 		
 		int posY = (this.height - 180) / 2;
 		int arrowY = posY + (180 - 16) / 2;
 		if (pageIndex <= 0) {
 			int posX = (this.width - 146) / 2;
 			arrowNext.setLocation(posX + 146 + 8, arrowY);
-			renderImage(guiGraphics, posX, posY, 0, 0, 146, 180, 512, 256);
-			renderImage(guiGraphics, arrowNext.x, arrowY, 16, 192, 16, 16, 512, 256);
+			renderImage(poseStack, posX, posY, 0, 0, 146, 180, 512, 256);
+			renderImage(poseStack, arrowNext.x, arrowY, 16, 192, 16, 16, 512, 256);
 		}
 		else if (pageIndex + 1 >= book.pages.length) {
 			int posX = (this.width - 146) / 2;
 			arrowBack.setLocation(posX - 8 - 16, arrowY);
 			arrowToHyper.setLocation(arrowBack);
 			arrowToHyper.y = posY + 8;
-			renderImage(guiGraphics, posX, posY, 160, 0, 146, 180, 512, 256);
-			renderImage(guiGraphics, arrowBack.x, arrowY, 0, 192, 16, 16, 512, 256);
-			if (!BACK_PAGES.empty()) renderImage(guiGraphics, arrowToHyper.x, arrowToHyper.y, 0, 208, 16, 16, 512, 256);
-			book.pages[pageIndex].render(guiGraphics, posX, posY + 16, 146, 180);
+			renderImage(poseStack, posX, posY, 160, 0, 146, 180, 512, 256);
+			renderImage(poseStack, arrowBack.x, arrowY, 0, 192, 16, 16, 512, 256);
+			if (!BACK_PAGES.empty()) renderImage(poseStack, arrowToHyper.x, arrowToHyper.y, 0, 208, 16, 16, 512, 256);
+			book.pages[pageIndex].render(poseStack, posX, posY + 16, 146, 180);
 			
 			posY = posY + 180 - 18;
 			String number = book.numberPrefix + pageIndex;
-			guiGraphics.drawString(this.font, number, posX + 24, posY, 0xFF000000);
+			this.font.drawShadow(poseStack, number, posX + 24, posY, 0xFF000000);
 		}
 		else {
 			int posX1 = (this.width - 146 * 2 - 8) / 2;
@@ -184,33 +186,36 @@ public class GuideBookScreen extends Screen {
 			arrowBack.setLocation(posX1 - 8 - 16, arrowY);
 			arrowToHyper.setLocation(arrowBack);
 			arrowToHyper.y = posY + 8;
-			renderImage(guiGraphics, posX1, posY, 160, 0, 146, 180, 512, 256);
-			renderImage(guiGraphics, posX2, posY, 320, 0, 146, 180, 512, 256);
-			renderImage(guiGraphics, arrowBack.x, arrowY, 0, 192, 16, 16, 512, 256);
-			if (!BACK_PAGES.empty()) renderImage(guiGraphics, arrowToHyper.x, arrowToHyper.y, 0, 208, 16, 16, 512, 256);
+			renderImage(poseStack, posX1, posY, 160, 0, 146, 180, 512, 256);
+			renderImage(poseStack, posX2, posY, 320, 0, 146, 180, 512, 256);
+			renderImage(poseStack, arrowBack.x, arrowY, 0, 192, 16, 16, 512, 256);
+			if (!BACK_PAGES.empty()) renderImage(poseStack, arrowToHyper.x, arrowToHyper.y, 0, 208, 16, 16, 512, 256);
 			
 			if (pageIndex < book.pages.length - 2) {
 				arrowNext.setLocation(posX2 + 146 + 8, arrowY);
-				renderImage(guiGraphics, arrowNext.x, arrowY, 16, 192, 16, 16, 512, 256);
+				renderImage(poseStack, arrowNext.x, arrowY, 16, 192, 16, 16, 512, 256);
 			}
 			
-			book.pages[pageIndex].render(guiGraphics, posX1, posY + 16, 146, 180);
-			book.pages[pageIndex + 1].render(guiGraphics, posX2 - 6, posY + 16, 146, 180);
+			book.pages[pageIndex].render(poseStack, posX1, posY + 16, 146, 180);
+			book.pages[pageIndex + 1].render(poseStack, posX2 - 6, posY + 16, 146, 180);
 			
 			posY = posY + 180 - 18;
 			String number1 = book.numberPrefix + pageIndex;
 			String number2 = book.numberPrefix + (pageIndex + 1);
-			guiGraphics.drawString(this.font, number1, posX1 + 24, posY, 0xFF000000);
-			guiGraphics.drawString(this.font, number2, posX2 + 146 - 24 - this.font.width(number2), posY, 0xFF000000);
+			this.font.drawShadow(poseStack, number1, posX1 + 24, posY, 0xFF000000);
+			this.font.drawShadow(poseStack, number2, posX2 + 146 - 24 - this.font.width(number2), posY, 0xFF000000);
 		}
 	}
 	
-	private void renderImage(GuiGraphics guiGraphics, int x, int y, int u, int v, int width, int height, int atlasWidth, int atlasHeight) {
-		renderImage(guiGraphics, BOOK_TEXTURE, x, y, u, v, width, height, atlasWidth, atlasHeight);
+	private void renderImage(PoseStack poseStack, int x, int y, int u, int v, int width, int height, int atlasWidth, int atlasHeight) {
+		renderImage(poseStack, BOOK_TEXTURE, x, y, u, v, width, height, atlasWidth, atlasHeight);
 	}
 	
-	private void renderImage(GuiGraphics guiGraphics, ResourceLocation texture, int x, int y, int u, int v, int width, int height, int atlasWidth, int atlasHeight) {
-		guiGraphics.blit(texture, x, y, u, v, width, height, atlasWidth, atlasHeight);
+	private void renderImage(PoseStack poseStack, ResourceLocation texture, int x, int y, int u, int v, int width, int height, int atlasWidth, int atlasHeight) {
+		RenderSystem.setShader(GameRenderer::getPositionTexShader);
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		RenderSystem.setShaderTexture(0, texture);
+		blit(poseStack, x, y, u, v, width, height, atlasWidth, atlasHeight);
 	}
 	
 	class BookInfo {
@@ -243,9 +248,9 @@ public class GuideBookScreen extends Screen {
 			}
 		}
 		
-		void render(GuiGraphics guiGraphics, int posX, int posY, int pageWidth, int pageHeight) {
+		void render(PoseStack poseStack, int posX, int posY, int pageWidth, int pageHeight) {
 			for (PageEntry entry: entries) {
-				posY = entry.renderAndOffset(guiGraphics, posX + 2, posY, pageWidth, pageHeight) + 4;
+				posY = entry.renderAndOffset(poseStack, posX + 2, posY, pageWidth, pageHeight) + 4;
 			}
 		}
 	}
@@ -253,7 +258,7 @@ public class GuideBookScreen extends Screen {
 	abstract class PageEntry {
 		PageEntry(JsonObject obj) {}
 		
-		abstract int renderAndOffset(GuiGraphics guiGraphics, int posX, int posY, int pageWidth, int pageHeight);
+		abstract int renderAndOffset(PoseStack poseStack, int posX, int posY, int pageWidth, int pageHeight);
 	}
 	
 	class TitlePageEntry extends PageEntry {
@@ -265,10 +270,10 @@ public class GuideBookScreen extends Screen {
 		}
 		
 		@Override
-		int renderAndOffset(GuiGraphics guiGraphics, int posX, int posY, int pageWidth, int pageHeight) {
+		int renderAndOffset(PoseStack poseStack, int posX, int posY, int pageWidth, int pageHeight) {
 			int width = GuideBookScreen.this.font.width(title);
 			int posSide = posX + (pageWidth - width) / 2;
-			guiGraphics.drawString(GuideBookScreen.this.font, title, posSide, posY, 0xFF000000);
+			GuideBookScreen.this.font.drawShadow(poseStack, title, posSide, posY, 0xFF000000);
 			return posY + GuideBookScreen.this.font.lineHeight;
 		}
 	}
@@ -295,7 +300,7 @@ public class GuideBookScreen extends Screen {
 		}
 		
 		@Override
-		int renderAndOffset(GuiGraphics guiGraphics, int posX, int posY, int pageWidth, int pageHeight) {
+		int renderAndOffset(PoseStack poseStack, int posX, int posY, int pageWidth, int pageHeight) {
 			posX += 16;
 			if (requireRecombination) {
 				String modifier = null;
@@ -349,7 +354,7 @@ public class GuideBookScreen extends Screen {
 				lines = newLines.toArray(new String[newLines.size()]);
 			}
 			for (String line: lines) {
-				guiGraphics.drawString(GuideBookScreen.this.font, line, posX, posY, 0xFF000000);
+				GuideBookScreen.this.font.drawShadow(poseStack, line, posX, posY, 0xFF000000);
 				posY += GuideBookScreen.this.font.lineHeight;
 			}
 			return posY;
@@ -379,7 +384,7 @@ public class GuideBookScreen extends Screen {
 		}
 		
 		@Override
-		int renderAndOffset(GuiGraphics guiGraphics, int posX, int posY, int pageWidth, int pageHeight) {
+		int renderAndOffset(PoseStack poseStack, int posX, int posY, int pageWidth, int pageHeight) {
 			posX += 16;
 			for (int i = 0; i < lines.length; i++) {
 				String line = lines[i];
@@ -400,7 +405,7 @@ public class GuideBookScreen extends Screen {
 					}
 				}
 				start[i].setLocation(posX, posY);
-				guiGraphics.drawString(GuideBookScreen.this.font, line, posX, posY, 0xFF000000);
+				GuideBookScreen.this.font.drawShadow(poseStack, line, posX, posY, 0xFF000000);
 				posY += GuideBookScreen.this.font.lineHeight;
 			}
 			return posY;
@@ -423,10 +428,10 @@ public class GuideBookScreen extends Screen {
 		}
 		
 		@Override
-		int renderAndOffset(GuiGraphics guiGraphics, int posX, int posY, int pageWidth, int pageHeight) {
+		int renderAndOffset(PoseStack poseStack, int posX, int posY, int pageWidth, int pageHeight) {
 			int posSide = posX + (pageWidth - width) / 2;
 			int posHeight = centered ? posY - 16 + (pageHeight - height) / 2 : posY;
-			renderImage(guiGraphics, texture, posSide, posHeight, 0, 0, width, height, width, height);
+			renderImage(poseStack, texture, posSide, posHeight, 0, 0, width, height, width, height);
 			return posY + height;
 		}
 	}
@@ -441,20 +446,24 @@ public class GuideBookScreen extends Screen {
 			String text = obj.get("item").getAsString();
 			height = obj.get("height").getAsInt();
 			ResourceLocation location = new ResourceLocation(text);
-			item = new ItemStack(BuiltInRegistries.ITEM.get(location));
+			item = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(location));
 			JsonElement preCentered = obj.get("centered");
 			centered = preCentered == null ? false : preCentered.getAsBoolean();
 		}
 		
 		@Override
-		int renderAndOffset(GuiGraphics guiGraphics, int posX, int posY, int pageWidth, int pageHeight) {
+		int renderAndOffset(PoseStack poseStack, int posX, int posY, int pageWidth, int pageHeight) {
 			int posSide = posX + (pageWidth - 16) / 2;
 			int posHeight = centered ? posY + (pageHeight) / 2 + 16 : posY + 16;
-			guiGraphics.pose().pushPose();
-			guiGraphics.pose().translate(posSide + 8, posHeight + 8, 0);
-			guiGraphics.pose().scale(height / 16.0F, height / 16.0F, 1.0F);
-			guiGraphics.renderFakeItem(item, -8, -8);
-			guiGraphics.pose().popPose();
+			// this version draws items with the pose of the game's model view, not with the one of the screen
+			PoseStack modelView = RenderSystem.getModelViewStack();
+			modelView.pushPose();
+			modelView.translate(posSide + 8, posHeight + 8, 0);
+			modelView.scale(height / 16.0F, height / 16.0F, 1.0F);
+			RenderSystem.applyModelViewMatrix();
+			Minecraft.getInstance().getItemRenderer().renderGuiItem(poseStack, item, -8, -8);
+			modelView.popPose();
+			RenderSystem.applyModelViewMatrix();
 			return posY + height;
 		}
 	}

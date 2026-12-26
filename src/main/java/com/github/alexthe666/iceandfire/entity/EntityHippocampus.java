@@ -145,7 +145,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
 
     @Override
     public float getWalkTargetValue(BlockPos pos) {
-        return this.level().getBlockState(pos.below()).is(Blocks.WATER) ? 10.0F : this.level().getMaxLocalRawBrightness(pos) - 0.5F;
+        return this.level.getBlockState(pos.below()).is(Blocks.WATER) ? 10.0F : this.level.getMaxLocalRawBrightness(pos) - 0.5F;
     }
 
     @Override
@@ -227,7 +227,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     @Override
     protected void dropEquipment() {
         super.dropEquipment();
-        if (inventory != null && !this.level().isClientSide) {
+        if (inventory != null && !this.level.isClientSide) {
             for (int i = 0; i < this.inventory.getContainerSize(); ++i) {
                 ItemStack itemstack = this.inventory.getItem(i);
                 if (!itemstack.isEmpty() && !EnchantmentHelper.hasVanishingCurse(itemstack)) {
@@ -236,7 +236,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
             }
         }
         if (this.isChested()) {
-            if (!this.level().isClientSide) {
+            if (!this.level.isClientSide) {
                 this.spawnAtLocation(Blocks.CHEST);
             }
             this.setChested(false);
@@ -246,7 +246,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     protected void dropChestItems() {
         for (int i = 3; i < 18; i++) {
             if (!inventory.getItem(i).isEmpty()) {
-                if (!level().isClientSide) {
+                if (!level.isClientSide) {
                     this.spawnAtLocation(inventory.getItem(i), 1);
                 }
                 inventory.removeItemNoUpdate(i);
@@ -279,8 +279,8 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     }
 
     @Override
-    public void positionRider(@NotNull Entity passenger, @NotNull MoveFunction callback) {
-        super.positionRider(passenger, callback);
+    public void positionRider(@NotNull Entity passenger) {
+        super.positionRider(passenger);
         if (this.hasPassenger(passenger)) {
             yBodyRot = getYRot();
             this.setYBodyRot(passenger.getYRot());
@@ -292,7 +292,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!this.level().isClientSide) {
+        if (!this.level.isClientSide) {
             if (this.random.nextInt(900) == 0 && this.deathTime == 0) {
                 this.heal(1.0F);
             }
@@ -302,7 +302,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
             (getControllingPassenger()).addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 30, 0, true, false));
         }
 
-        if (level().isClientSide) {
+        if (level.isClientSide) {
             tail_buffer.calculateChainSwingBuffer(40, 10, 1F, this);
         }
         boolean inWater = this.isInWater();
@@ -320,7 +320,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     }
 
     @Override
-    protected void tickRidden(@NotNull Player player, @NotNull Vec3 travelVector) {
+    protected void tickRidden(@NotNull LivingEntity player, @NotNull Vec3 travelVector) {
         super.tickRidden(player, travelVector);
         Vec2 vec2 = this.getRiddenRotation(player);
         this.setRot(vec2.y, vec2.x);
@@ -329,7 +329,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
             Vec3 vec3 = this.getDeltaMovement();
 
             if (this.isGoingUp()) {
-                if (!this.isInWater() && this.onGround()) {
+                if (!this.isInWater() && this.isOnGround()) {
                     this.jumpFromGround();
                 } else if (this.isInWater()) {
                     this.setDeltaMovement(vec3.add(0, 0.04F, 0));
@@ -341,7 +341,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         }
     }
 
-    protected @NotNull Vec3 getRiddenInput(Player player, @NotNull Vec3 travelVector) {
+    protected @NotNull Vec3 getRiddenInput(LivingEntity player, @NotNull Vec3 travelVector) {
         float f = player.xxa * 0.5F;
         float f1 = player.zza;
         if (f1 <= 0.0F) {
@@ -356,7 +356,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         return new Vec2(entity.getXRot() * 0.5F, entity.getYRot());
     }
 
-    protected float getRiddenSpeed(@NotNull Player player) {
+    protected float getRiddenSpeed(@NotNull LivingEntity player) {
         float speed = (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.6F;
         if (this.isInWater())
             speed *= (float) IafConfig.hippocampusSwimSpeedMod;
@@ -440,7 +440,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     }
 
     protected void updateContainerEquipment() {
-        if (!this.level().isClientSide) {
+        if (!this.level.isClientSide) {
             this.setSaddled(!this.inventory.getItem(INV_SLOT_SADDLE).isEmpty());
             this.setChested(!this.inventory.getItem(INV_SLOT_CHEST).isEmpty());
             this.setArmor(getIntFromArmor(this.inventory.getItem(INV_SLOT_ARMOR)));
@@ -542,7 +542,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     @Override
     public AgeableMob getBreedOffspring(@NotNull ServerLevel serverWorld, @NotNull AgeableMob ageable) {
         if (ageable instanceof EntityHippocampus) {
-            EntityHippocampus hippo = new EntityHippocampus(IafEntityRegistry.HIPPOCAMPUS.get(), this.level());
+            EntityHippocampus hippo = new EntityHippocampus(IafEntityRegistry.HIPPOCAMPUS.get(), this.level);
             hippo.setVariant(this.getRandom().nextBoolean() ? this.getVariant() : ((EntityHippocampus) ageable).getVariant());
             return hippo;
         }
@@ -596,11 +596,11 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         }
         // Food item
         if (itemstack.is(IafItemTags.HEAL_HIPPOCAMPUS)) {
-            if (!level().isClientSide) {
+            if (!level.isClientSide) {
                 this.heal(5);
                 this.playSound(SoundEvents.GENERIC_EAT, 1, 1);
                 for (int i = 0; i < 3; i++) {
-                    this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, itemstack), this.getX() + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(), this.getY() + this.random.nextFloat() * this.getBbHeight(), this.getZ() + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(), 0, 0, 0);
+                    this.level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, itemstack), this.getX() + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(), this.getY() + this.random.nextFloat() * this.getBbHeight(), this.getZ() + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(), 0, 0, 0);
                 }
                 if (!player.isCreative()) {
                     itemstack.shrink(1);
@@ -609,7 +609,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
             if (!this.isTame() && this.getRandom().nextInt(3) == 0) {
                 this.tame(player);
                 for (int i = 0; i < 6; i++) {
-                    this.level().addParticle(ParticleTypes.HEART, this.getX() + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(), this.getY() + this.random.nextFloat() * this.getBbHeight(), this.getZ() + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(), 0, 0, 0);
+                    this.level.addParticle(ParticleTypes.HEART, this.getX() + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(), this.getY() + this.random.nextFloat() * this.getBbHeight(), this.getZ() + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(), 0, 0, 0);
                 }
             }
             return InteractionResult.SUCCESS;
@@ -623,7 +623,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
         // Inventory
         if (isOwnedBy(player) && itemstack.isEmpty() && player.isShiftKeyDown()) {
             this.openInventory(player);
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.sidedSuccess(this.level.isClientSide);
         }
         // Riding
         if (isOwnedBy(player) && this.isSaddled() && !this.isBaby() && !player.isPassenger()) {
@@ -635,7 +635,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
 
     protected void doPlayerRide(Player pPlayer) {
         this.setOrderedToSit(false);
-        if (!this.level().isClientSide) {
+        if (!this.level.isClientSide) {
             pPlayer.setYRot(this.getYRot());
             pPlayer.setXRot(this.getXRot());
             pPlayer.startRiding(this);
@@ -643,7 +643,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
     }
 
     public void openInventory(Player player) {
-        if (!this.level().isClientSide)
+        if (!this.level.isClientSide)
             NetworkHooks.openScreen((ServerPlayer) player, getMenuProvider());
         IceAndFire.PROXY.setReferencedMob(this);
     }
@@ -735,7 +735,7 @@ public class EntityHippocampus extends TamableAnimal implements ISyncMount, IAni
             if (this.hippo.isInWater()) {
                 this.hippo.setDeltaMovement(this.hippo.getDeltaMovement().add(0.0D, 0.005D, 0.0D));
 
-            } else if (this.hippo.onGround()) {
+            } else if (this.hippo.isOnGround()) {
                 this.hippo.setSpeed(Math.max(this.hippo.getSpeed() / 4.0F, 0.06F));
             }
         }

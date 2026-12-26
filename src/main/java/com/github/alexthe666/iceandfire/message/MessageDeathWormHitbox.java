@@ -48,7 +48,7 @@ public class MessageDeathWormHitbox {
                 }
 
                 if (player != null) {
-                    Entity entity = player.level().getEntity(message.deathWormId);
+                    Entity entity = player.level.getEntity(message.deathWormId);
 
                     if (entity instanceof EntityDeathWorm deathWorm) {
                         deathWorm.initSegments(message.scale);

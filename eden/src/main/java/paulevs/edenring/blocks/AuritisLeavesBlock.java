@@ -9,14 +9,14 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.MaterialColor;
 import paulevs.edenring.registries.EdenBlocks;
 import paulevs.edenring.registries.EdenParticles;
 
 public class AuritisLeavesBlock extends BaseLeavesBlock {
 	
 	public AuritisLeavesBlock() {
-		super(P.copy(Blocks.AZALEA_LEAVES).mapColor(MapColor.GOLD));
+		super(P.copy(Blocks.AZALEA_LEAVES).color(MaterialColor.GOLD));
 	}
 
 	@Override

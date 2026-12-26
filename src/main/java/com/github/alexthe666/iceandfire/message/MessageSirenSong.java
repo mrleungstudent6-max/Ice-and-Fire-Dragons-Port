@@ -48,7 +48,7 @@ public class MessageSirenSong {
                 }
 
                 if (player != null) {
-                    Entity entity = player.level().getEntity(message.sirenId);
+                    Entity entity = player.level.getEntity(message.sirenId);
 
                     if (entity instanceof EntitySiren siren) {
                         siren.setSinging(message.isSinging);

@@ -30,14 +30,14 @@ public class ItemAlchemySword extends SwordItem {
     public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
         if (this == IafItemRegistry.DRAGONBONE_SWORD_FIRE.get() && IafConfig.dragonWeaponFireAbility) {
             if (target instanceof EntityIceDragon) {
-                target.hurt(attacker.level().damageSources().inFire(), 13.5F);
+                target.hurt(attacker.level.damageSources().inFire(), 13.5F);
             }
             target.setSecondsOnFire(5);
             target.knockback(1F, attacker.getX() - target.getX(), attacker.getZ() - target.getZ());
         }
         if (this == IafItemRegistry.DRAGONBONE_SWORD_ICE.get() && IafConfig.dragonWeaponIceAbility) {
             if (target instanceof EntityFireDragon) {
-                target.hurt(attacker.level().damageSources().drown(), 13.5F);
+                target.hurt(attacker.level.damageSources().drown(), 13.5F);
             }
 
             EntityDataProvider.getCapability(target).ifPresent(data -> data.frozenData.setFrozen(target, 200));
@@ -52,17 +52,17 @@ public class ItemAlchemySword extends SwordItem {
                     flag = false;
                 }
             }
-            if (!attacker.level().isClientSide && flag) {
-                LightningBolt lightningboltentity = EntityType.LIGHTNING_BOLT.create(target.level());
+            if (!attacker.level.isClientSide && flag) {
+                LightningBolt lightningboltentity = EntityType.LIGHTNING_BOLT.create(target.level);
                 lightningboltentity.getTags().add(ServerEvents.BOLT_DONT_DESTROY_LOOT);
                 lightningboltentity.getTags().add(attacker.getStringUUID());
                 lightningboltentity.moveTo(target.position());
-                if (!target.level().isClientSide) {
-                    target.level().addFreshEntity(lightningboltentity);
+                if (!target.level.isClientSide) {
+                    target.level.addFreshEntity(lightningboltentity);
                 }
             }
             if (target instanceof EntityFireDragon || target instanceof EntityIceDragon) {
-                target.hurt(attacker.level().damageSources().lightningBolt(), 9.5F);
+                target.hurt(attacker.level.damageSources().lightningBolt(), 9.5F);
             }
             target.knockback(1F, attacker.getX() - target.getX(), attacker.getZ() - target.getZ());
         }

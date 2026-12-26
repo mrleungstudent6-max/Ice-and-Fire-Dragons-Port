@@ -25,7 +25,7 @@ public class AquaticAIGetInWater extends Goal {
     public AquaticAIGetInWater(Mob theCreatureIn, double movementSpeedIn) {
         this.creature = theCreatureIn;
         this.movementSpeed = movementSpeedIn;
-        this.world = theCreatureIn.level();
+        this.world = theCreatureIn.level;
         this.setFlags(EnumSet.of(Flag.MOVE));
     }
 

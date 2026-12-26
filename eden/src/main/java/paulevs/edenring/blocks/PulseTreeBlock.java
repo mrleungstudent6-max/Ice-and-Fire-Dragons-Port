@@ -23,8 +23,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.material.MaterialColor;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -42,7 +42,7 @@ public class PulseTreeBlock extends BaseBlockNotFull {
 	private static final Map<PulseTreeState, VoxelShape> SHAPES = Maps.newEnumMap(PulseTreeState.class);
 	
 	public PulseTreeBlock() {
-		super(P.copy(Blocks.MUSHROOM_STEM).mapColor(MapColor.COLOR_CYAN).noOcclusion().isSuffocating(Blocks::never).isViewBlocking((state, level, pos) -> false));
+		super(P.copy(Blocks.MUSHROOM_STEM).color(MaterialColor.COLOR_CYAN).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
 		registerDefaultState(stateDefinition.any().setValue(PULSE_TREE, PulseTreeState.UP));
 	}
 	
@@ -112,7 +112,7 @@ public class PulseTreeBlock extends BaseBlockNotFull {
 	}
 	
 	@Override
-	public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+	public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
 		List<ItemStack> drop = new ArrayList<ItemStack>();
 		drop.add(new ItemStack(this));
 		PulseTreeState stem = state.getValue(PULSE_TREE);
