@@ -8,9 +8,9 @@ base { archivesName = 'IceAndFire-EdenRing-fabric' }
 
 repositories {
     maven { url = 'https://maven.blamejared.com/' } // JEI
-    // Forge Config API Port: the same config files (config/iceandfire-*.toml) as on Forge
+    // Forge Config API Port: the same config files (config/iceandfire-*.toml) as on Forge; see libs/maven/README.md
     maven {
-        url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
+        url = uri('libs/maven')
         content { includeGroup 'fuzs.forgeconfigapiport' }
     }
 }
@@ -38,9 +38,9 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     modImplementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_version}"
     include "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_version}"
-    modCompileOnly "mezz.jei:jei-${mc_version}-fabric:${jei_version}"
+    modCompileOnly "mezz.jei:jei-1.20.4-fabric:${jei_version}"
     if (project.hasProperty('with_jei')) {
-        modLocalRuntime "mezz.jei:jei-${mc_version}-fabric:${jei_version}"
+        modLocalRuntime "mezz.jei:jei-1.20.4-fabric:${jei_version}"
     }
 }
 
@@ -118,6 +118,6 @@ tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask
 dependencies {
     productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     if (project.hasProperty('with_jei')) {
-        productionRuntimeMods "mezz.jei:jei-${mc_version}-fabric:${jei_version}"
+        productionRuntimeMods "mezz.jei:jei-1.20.4-fabric:${jei_version}"
     }
 }
