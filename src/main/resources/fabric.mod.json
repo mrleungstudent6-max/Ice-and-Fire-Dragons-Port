@@ -3,7 +3,7 @@
   "id": "iceandfire",
   "version": "${version}",
   "name": "Ice and Fire + Eden Ring",
-  "description": "Ice and Fire: Dragons for Fabric 1.19.2. A port of the original Forge mod, with the original behaviour.",
+  "description": "Ice and Fire: Dragons for Fabric 1.19. A port of the original Forge mod, with the original behaviour.",
   "authors": ["Alexthe666", "Raptorfarian", "paulevs (Eden Ring)", "Erzekawek (Eden Ring Reforked)"],
   "contact": {
     "homepage": "https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port",
@@ -21,9 +21,9 @@
   "accessWidener": "iceandfire.accesswidener",
   "depends": {
     "fabricloader": ">=0.16.14",
-    "fabric-api": "*",
+    "fabric": "*",
     "forgeconfigapiport": "*",
-    "minecraft": "1.19.2",
+    "minecraft": "1.19",
     "java": ">=17"
   }
 }

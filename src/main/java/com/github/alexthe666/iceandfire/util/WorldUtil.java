@@ -251,4 +251,9 @@ public class WorldUtil {
 
         return canGenerate;
     }
+
+    /** The player who threw the item, if they are still in the world */
+    public static net.minecraft.world.entity.Entity getThrower(final net.minecraft.world.entity.item.ItemEntity item) {
+        return item.getThrower() == null ? null : item.level.getPlayerByUUID(item.getThrower());
+    }
 }

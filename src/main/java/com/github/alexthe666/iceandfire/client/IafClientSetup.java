@@ -33,7 +33,6 @@ import net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import com.github.alexthe666.iceandfire.forge.api.distmarker.Dist;
-import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 
 import java.io.IOException;
 
@@ -121,9 +120,21 @@ public class IafClientSetup {
 
     }
 
-    public static void setupShaders() {
-        CoreShaderRegistrationCallback.EVENT.register(context -> context.register(new ResourceLocation(IceAndFire.MODID, "rendertype_dread_portal"),
-            DefaultVertexFormat.POSITION_COLOR, shader -> rendertypeDreadPortalShader = shader));
+    /**
+     * Fabric API has no event for this yet: GameRendererMixin calls it when the game loads its shaders. The game looks for
+     * shaders in its own namespace only, so the files of this one are there, with the name of the mod in front.
+     */
+    public static void loadShaders(net.minecraft.server.packs.resources.ResourceProvider resources) {
+        ShaderInstance old = rendertypeDreadPortalShader;
+        rendertypeDreadPortalShader = null;
+        if (old != null) {
+            old.close();
+        }
+        try {
+            rendertypeDreadPortalShader = new ShaderInstance(resources, "iceandfire_rendertype_dread_portal", DefaultVertexFormat.POSITION_COLOR);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException("could not load the shader of the dread portal", e);
+        }
     }
 
     public static ShaderInstance getRendertypeDreadPortalShader() {

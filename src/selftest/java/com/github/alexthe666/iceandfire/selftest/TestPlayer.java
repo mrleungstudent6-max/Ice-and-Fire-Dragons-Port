@@ -2,7 +2,6 @@ package com.github.alexthe666.iceandfire.selftest;
 
 import com.mojang.authlib.GameProfile;
 import net.minecraft.network.Connection;
-import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
@@ -31,7 +30,7 @@ final class TestPlayer extends ServerPlayer {
             }
 
             @Override
-            public void send(Packet<?> packet, @Nullable PacketSendListener listener) {
+            public void send(Packet<?> packet, @Nullable io.netty.util.concurrent.GenericFutureListener<? extends io.netty.util.concurrent.Future<? super Void>> listener) {
                 sent.add(packet);
             }
 

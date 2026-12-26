@@ -296,7 +296,7 @@ public class EntityMyrmexWorker extends EntityMyrmexBase {
     public void onPickupItem(ItemEntity itemEntity) {
         Item item = itemEntity.getItem().getItem();
         if (item == IafItemRegistry.MYRMEX_JUNGLE_RESIN.get() && this.isJungle() || item == IafItemRegistry.MYRMEX_DESERT_RESIN.get() && !this.isJungle()) {
-            if (itemEntity.getThrowingEntity() instanceof Player player) {
+            if (com.github.alexthe666.iceandfire.util.WorldUtil.getThrower(itemEntity) instanceof Player player) {
                 this.getHive().modifyPlayerReputation(player.getUUID(), 5);
                 this.playSound(SoundEvents.SLIME_SQUISH, 1, 1);
                 if (!level.isClientSide) {

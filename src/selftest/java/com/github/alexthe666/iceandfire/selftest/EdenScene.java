@@ -94,7 +94,7 @@ public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
 			LOG.info("[eden] {}", line);
 			try {
 				switch (parts[1]) {
-					case "cmd" -> mc.player.commandUnsigned(parts[2]);
+					case "cmd" -> mc.player.command(parts[2]);
 					case "shot" -> Screenshot.grab(mc.gameDirectory, "eden_" + parts[2] + ".png", mc.getMainRenderTarget(), message -> {});
 					case "gui" -> mc.setScreen(parts[2].equals("book") ? new paulevs.edenring.gui.GuideBookScreen() : null);
 					case "hud" -> {

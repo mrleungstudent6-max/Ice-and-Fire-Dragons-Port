@@ -33,6 +33,7 @@
   "client": [
     "client.CameraSetupMixin",
     "client.ChestRendererMixin",
+    "client.GameRendererMixin",
     "client.HumanoidArmorLayerMixin",
     "client.KeyMappingMixin",
     "client.LivingEntityRendererMixin",
