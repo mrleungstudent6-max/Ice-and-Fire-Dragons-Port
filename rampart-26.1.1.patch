@@ -1,0 +1,34 @@
+diff --git a/gradle.properties b/gradle.properties
+index 19c6e5f..8688915 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -16,18 +16,18 @@ license=LGPL-3.0-only
+ java_version=25
+ 
+ # Common
+-minecraft_version=26.1.2
+-minecraft_version_range=[26.1.2]
++minecraft_version=26.1.1
++minecraft_version_range=[26.1.1]
+ # NeoForm (vanilla Minecraft for the common project) and ParchmentMC
+-neo_form_version=26.1.2-1
++neo_form_version=26.1.1-1
+ 
+ # NeoForge
+-neo_version=26.1.2.121
++neo_version=26.1.1.15-beta
+ # The oldest NeoForge the jar runs on
+-neo_version_range=[26.1.2,)
++neo_version_range=[26.1.1.15-beta,)
+ 
+ # Fabric
+-fabric_version=0.155.3+26.1.2
++fabric_version=0.155.5+26.1.2
+ fabric_loader_version=0.19.5
+ 
+ # Compatibility runs only (-Pwith_compat)
+@@ -37,4 +37,3 @@ compat_lithium=mc1.21.1-0.15.4-neoforge
+ compat_ferritecore=7.0.3-neoforge
+ compat_modernfix=5.27.26+mc1.21.1
+ compat_jade=15.10.6+neoforge
+-org.gradle.java.home=/Users/vladeezy/.gradle/jdks/eclipse_adoptium-25-aarch64-os_x.2/jdk-25.0.4.1+1/Contents/Home

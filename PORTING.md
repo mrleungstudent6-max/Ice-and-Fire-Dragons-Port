@@ -1,9 +1,10 @@
-# 關於呢個 fork / About this fork — Minecraft 26.1.2
+# 關於呢個 fork / About this fork — Minecraft 26.1.1
 
 - 原版 Original: [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire) 2.1.13 (1.20.1, LGPL-3.0)，喺 `main` branch。
-- 移植係 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅功勞：呢個 branch 就係佢嘅 `mc/26.1.2` branch (commit `a1f83bb06`, 2.1.13-beta.19, LGPL-3.0) 加下面嘅改動。上游都有出呢個版本。
-- [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。由 Rampart commit `62255f6b973c2e6fb68ae37de136bc9a5a816359` build，未改動。
-- 需要：Java 25；NeoForge 26.1.2.121 或以上，或者 Fabric Loader 0.19.5 + Fabric API 0.155.3+26.1.2。
+- 呢個 branch 以 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 `mc/26.1.2` branch (commit `a1f83bb06`, 2.1.13-beta.19, LGPL-3.0) 為基礎。26.1.2 嘅移植係 Vladeezyy 嘅功勞；26.1.2 → 26.1.1 由呢個 fork 做，上游未有 26.1.1。
+- [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。
+  由 Rampart commit `62255f6b973c2e6fb68ae37de136bc9a5a816359` 改到 26.1.1，改動喺 [rampart-26.1.1.patch](rampart-26.1.1.patch)。
+- 需要：Java 25；Fabric Loader 0.19.5 + Fabric API 0.155.5+26.1.2。**只限 Fabric**：NeoForge 嘅 source 仲喺度，但呢個版本冇編譯、冇測試。
 
 ## 合併版：Ice and Fire ＋ Eden Ring（只限 Fabric）
 
@@ -33,18 +34,33 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 - 修正：導覽書插圖（1.21.1 會貼錯圖）；limphium 畫嘅碰撞箱（原版大咗 16 倍）。
 - 刪除：原版一個用唔到嘅 `gravilite_block_recipe`。
 
-### 合併版測試（26.1.2 Fabric，2026-12-25）
+### 合併版測試（26.1.1 Fabric，2026-12-26）
 
 | 測試 | 結果 |
 |---|---|
 | 正式 Fabric server（唔係開發環境），`ice_and_fire`／`eden_ring`／`both` 各開一次 | 三個都正常開關；Eden Ring 維度生成到，生物召喚到 |
-| 自動測試，`ice_and_fire` 同 `both` 各一次 | 110/110、110/110 |
+| 自動測試，`both` 同 `ice_and_fire` 各一次 | 111/111、111/111 |
 | 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書 | 同其他版本對圖一致 |
 | Limphium 畫掛牆：東南西北四面牆，10 款逐幅掛，再用物品掛 | 51 幅全部掛到；server 同 client 嘅位置、方向、款式一致 |
 | 獨立 server ＋ client 用 `both` 騎龍飛行 | 正常 |
-| 舊世界換上呢個 JAR；再轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
+| 正式 client（唔係開發環境）用出好嘅 JAR 入正式 server（連 JEI 29.4.0.23） | 入到；龍、Eden Ring 維度、透明方塊正常 |
+| `ice_and_fire` 開嘅世界轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
 
 **未測試**：聲音（測試機冇音效裝置）、真顯示卡、幾個真人一齊玩、同其他 mod（Sodium、Iris 等）一齊用。
+
+## 由 26.1.2 搬去 26.1.1 改咗啲乜
+
+- 26.1.1 同 26.1.2 差唔多一樣，換咗版本；Fabric API 用同一個。
+
+## 後補修正（2026-12-26）
+
+- 藍寶石礦、銀礦同龍冰刺：用有任何附魔（例如 Fortune）嘅工具挖，之前會當做 Silk Touch，跌返方塊本身；而家只有 Silk Touch 先會，Fortune 正常加倍，同原版一樣。
+- Eden Ring 嘅椅：坐低之後玩家低咗四分一格，而家返到原來高度。
+
+## 後補修正：騎乘（2026-12-25）
+
+- 騎龍（同其他騎得嘅飛行生物）：伺服器太慢、龍飛出有 tick 嘅區塊之後，玩家會卡喺龍上落唔到龍（原版同 Minecraft 自己嘅限制）；而家區塊會跟住玩家載入，隨時落得。
+- Dread 馬：Minecraft 1.21.4 起將馬模型放大咗 10%，而家改返原版大細。
 
 ## 後補修正：limphium 畫（2026-12-25）
 
@@ -58,21 +74,6 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 - 龍、海蛇、Amphithere 等大型生物喺遠處出現嘅距離改返原版數值（實際由 server 視距決定）。
 - 精靈罐：放低之後即刻見到入面嘅精靈。
 - 海妖迷惑畫面：改返原版嘅粉紅色濃度。
-
-## 測試（2026-12-25）
-
-| 測試 | NeoForge | Fabric |
-|---|---|---|
-| Server self-test（功能、config 選項、mixin、世界生成） | 112/112 | 110/110 |
-| Client 場景（龍、全部生物、盔甲、GUI、圖鑑、石像、鎖鏈、粒子、hydra 戰；軟件渲染） | 54/54 | 54/54 |
-| 方塊同手持物品場景（講台、冰封蛋、精靈罐、傳送門、巨魔武器、冰封、鎖鏈、海妖畫面；`SCENE_ONLY=tiles`） | 12/12 | 12/12 |
-| 真按鍵騎龍飛行：起飛、撞爛樹葉、前進、轉彎、X 下降、落龍，三種龍（`IAF_NETTEST=flight tools/nettest.sh`） | 39/39 | 39/39 |
-| 獨立 server + 1 個 client 連線騎龍、騎 deathworm | 2/2 | 2/2 |
-| 正式 server 淨係裝呢個 JAR（Fabric 加 Fabric API），召喚龍同 Myrmex | OK | OK |
-
-**未測試**：聲音（測試機冇音效裝置）、真顯示卡、多個真人長時間遊玩、升級真實存檔、同其他 mod（Sodium、Iris 等）一齊用。JEI 只係喺 NeoForge client 見到有載入，冇逐個配方檢查；Fabric 冇試 JEI。
-
-Build：喺上面嗰個 Rampart commit 行 `./gradlew publishToMavenLocal`，再喺呢度行 `./gradlew build`（Gradle 用 Java 25 行；`org.gradle.java.home` 要指去自己部機嘅 Java 25）。
 
 ## 已包含上游 2.1.13-beta.19
 
