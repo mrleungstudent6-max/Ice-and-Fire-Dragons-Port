@@ -59,7 +59,7 @@ dependencies {
         modLocalRuntime fileTree(nested) { include '*.jar' }
     }
     // JEI common API (Mojang names, compile only)
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-1.20.6-common-api:${jei_version}"
     compileOnly 'io.github.llamalad7:mixinextras-common:0.5.0'
     annotationProcessor 'io.github.llamalad7:mixinextras-common:0.5.0'
 }

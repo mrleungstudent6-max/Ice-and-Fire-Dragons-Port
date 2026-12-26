@@ -141,7 +141,7 @@ public final class IceAndFireFabric implements ModInitializer {
 
                     @Override
                     public void enqueueWork(Runnable work) {
-                        context.server().execute(work);
+                        context.player().server.execute(work);
                     }
 
                     @Override
