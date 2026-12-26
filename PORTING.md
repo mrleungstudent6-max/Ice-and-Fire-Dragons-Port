@@ -1,9 +1,11 @@
-# 關於呢個 fork / About this fork
+# 關於呢個 fork / About this fork — Minecraft 1.21
 
 - 原版 Original: [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire) 2.1.13 (1.20.1, LGPL-3.0)，喺 `main` branch。
 - 呢個 branch 以 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 `multiloader` branch (commit `c897b5302`, 2.1.13-beta.19, LGPL-3.0) 為基礎，
-  支援 Minecraft 1.21.1 (NeoForge / Fabric)。1.21.1 移植工作嘅功勞屬於 Vladeezyy。
+  1.21.1 移植工作嘅功勞屬於 Vladeezyy；1.21.1 → 1.21（向後移植）由呢個 fork 做，上游未有 1.21。
 - [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。
+  由 Rampart commit `98e7eae5d95725cd93cdddf8e9b1620a4fd3a99b` 改到 1.21，改動喺 [rampart-1.21.patch](rampart-1.21.patch)。
+- 需要：Java 21；Fabric Loader 0.19.5 + Fabric API 0.102.0+1.21。**只限 Fabric**：NeoForge 嘅 source 仲喺度，但呢個版本冇編譯、冇測試。
 
 ## 合併版：Ice and Fire ＋ Eden Ring（只限 Fabric）
 
@@ -33,30 +35,23 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 - 修正：導覽書插圖（1.21.1 會貼錯圖）；limphium 畫嘅碰撞箱（原版大咗 16 倍）。
 - 刪除：原版一個用唔到嘅 `gravilite_block_recipe`。
 
-### 合併版測試（1.21.1 Fabric，2026-12-25）
+### 合併版測試（1.21 Fabric，2026-12-26）
 
 | 測試 | 結果 |
 |---|---|
 | 正式 Fabric server（唔係開發環境），`ice_and_fire`／`eden_ring`／`both` 各開一次 | 三個都正常開關；Eden Ring 維度生成到，生物召喚到 |
-| 自動測試，`ice_and_fire` 同 `both` 各一次 | 105/105、105/105 |
+| 自動測試，`both` 同 `ice_and_fire` 各一次 | 106/106、106/106 |
 | 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書 | 同其他版本對圖一致 |
-| Limphium 畫掛牆：10 款逐幅掛，再用物品掛一幅（後補；第一次出 JAR 時漏咗測） | 11 幅全部掛到、見到，server 同 client 數目一致 |
+| Limphium 畫掛牆：東南西北四面牆，10 款逐幅掛，再用物品掛 | 51 幅全部掛到；server 同 client 嘅位置、方向、款式一致 |
 | 獨立 server ＋ client 用 `both` 騎龍飛行 | 正常 |
-| 舊世界換上呢個 JAR；再轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
+| 正式 client（唔係開發環境）用出好嘅 JAR 入正式 server（連 JEI 19.8.2.99） | 入到；龍、Eden Ring 維度、透明方塊正常 |
+| `ice_and_fire` 開嘅世界轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
 
 **未測試**：聲音（測試機冇音效裝置）、真顯示卡、幾個真人一齊玩、同其他 mod（Sodium、Iris 等）一齊用。
 
-## 狀態
+## 由 1.21.1 搬去 1.21 改咗啲乜
 
-2026-12-22 用 Rampart `98e7eae` build 同測試（Minecraft 1.21.1）：
-
-- `./gradlew build`：NeoForge 同 Fabric 都成功。
-- Server self-test：NeoForge 106/106，Fabric 105/105（2026-12-25 重跑，包括下面全部 config 選項嘅測試）。
-- 真按鍵騎龍飛行測試（獨立 server 加真 client，三種龍）：NeoForge 39/39，Fabric 39/39。
-- Client 場景（軟件渲染，2026-12-24）：NeoForge 52/52，Fabric 52/52。
-- 未測試：聲音、真人長時間遊玩、多個真人連線、由 1.20.1 升級真實存檔。
-
-Build 方法：先喺 Rampart 行 `./gradlew publishToMavenLocal`，再喺呢度行 `./gradlew build`。
+- 1.21 同 1.21.1 差唔多一樣；換咗版本，同埋 Fabric API 0.102 未有嘅共用標籤（種子、羽毛、金粒、黑曜石）由 mod 自己補。
 
 ## 合併上游 2.1.13-beta.19（2026-12-24）
 
@@ -66,6 +61,21 @@ Build 方法：先喺 Rampart 行 `./gradlew publishToMavenLocal`，再喺呢度
 - 用 Myrmex 蟲群物品召喚嘅蟲，重新載入區塊之後會記得召喚者（原版會唔記得）
 - 按鍵只控制自己騎緊嘅坐騎，唔會影響視線內其他玩家嘅坐騎
 - 羊等動物搵獨眼巨人（大約每秒一次）、閒置 Myrmex 兵蟻搵守衛對象（大約每秒兩次）嘅次數少咗，減輕 lag；原版係每兩 tick 搵一次，所以反應最多慢大約一秒
+
+## 後補修正（2026-12-26）
+
+- 藍寶石礦、銀礦同龍冰刺：用有任何附魔（例如 Fortune）嘅工具挖，之前會當做 Silk Touch，跌返方塊本身；而家只有 Silk Touch 先會，Fortune 正常加倍，同原版一樣。
+- Eden Ring 嘅椅：坐低之後玩家低咗四分一格，而家返到原來高度。
+- **Minecraft 1.21／1.21.1 本身嘅 bug**：熄 server 或者退出單人世界時，如果啱啱離開又返去嘅區塊仲生成緊（騎龍快速飛行好易發生），遊戲會永遠停喺「Saving worlds」。Mojang 喺 1.21.2 先修正；呢個 mod 幫 1.21 修埋。測試：冇裝 mod 嘅原版 server 6 次有 6 次停唔到，裝咗呢個 JAR 6 次全部正常停到（喺 1.21.1 Fabric 測試）。
+
+## 後補修正：騎乘（2026-12-25）
+
+- 騎龍（同其他騎得嘅飛行生物）：伺服器太慢、龍飛出有 tick 嘅區塊之後，玩家會卡喺龍上落唔到龍（原版同 Minecraft 自己嘅限制）；而家區塊會跟住玩家載入，隨時落得。
+- 配方同食物：舊版 Fabric API 冇嘅共用標籤（種子、金粒、黑曜石、羽毛）由 mod 自己補返。
+
+## 後補修正：limphium 畫（2026-12-25）
+
+- 掛喺某啲方向嘅牆，或者闊／高兩格嘅畫，client 見到嘅位置或方向同 server 唔同（可以偏一格）。之前嘅測試只喺一面牆數數目，冇發現。而家同原版畫一樣，傳送掛牆嘅方塊同方向；測試改為四面牆逐幅對位。
 
 ## 後補修正（2026-12-25）
 
