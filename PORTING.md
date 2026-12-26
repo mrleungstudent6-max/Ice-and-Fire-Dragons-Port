@@ -71,6 +71,7 @@ Build 方法：先喺 Rampart 行 `./gradlew publishToMavenLocal`，再喺呢度
 
 - 藍寶石礦、銀礦同龍冰刺：用有任何附魔（例如 Fortune）嘅工具挖，之前會當做 Silk Touch，跌返方塊本身；而家只有 Silk Touch 先會，Fortune 正常加倍，同原版一樣。
 - Eden Ring 嘅椅：坐低之後玩家低咗四分一格，而家返到原來高度。
+- **Minecraft 1.21／1.21.1 本身嘅 bug**：熄 server 或者退出單人世界時，如果啱啱離開又返去嘅區塊仲生成緊（騎龍快速飛行好易發生），遊戲會永遠停喺「Saving worlds」。Mojang 喺 1.21.2 先修正；呢個 mod 幫 1.21.1 修埋。測試：冇裝 mod 嘅原版 server 6 次有 6 次停唔到，裝咗呢個 JAR 6 次全部正常停到（喺 1.21.1 Fabric 測試）。
 
 ## 後補修正：騎乘（2026-12-25）
 
