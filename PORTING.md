@@ -7,6 +7,15 @@
   由 Rampart commit `16cffe031e553cfac2511c62103474d2e43d8be4` build，只改咗 build 版本號，改動喺 [rampart-26.4.1.patch](rampart-26.4.1.patch)。
 - 需要：Java 25；NeoForge 26.4.1.5-beta 或以上（NeoForge 26.4.1 暫時只有 beta），或者 Fabric Loader 0.20.1 + Fabric API 0.170.0+26.4.1。
 
+## 2.1.13-beta.19.1（2026-12-27）
+
+修正材質包次序：玩家將材質包（例如 64x 包）放喺「Eden Ring」上面，重開遊戲後「Eden Ring」可能跳返上最頂。
+成因：Fabric 將同一個 pack 登記兩次（資源、資料），冇 `pack.mcmeta` 時自動產生嘅格式號唔同；遊戲用咗資料嗰份就當佢唔兼容，踢出次序再加返喺最頂。
+
+呢個 Minecraft 版本冇受影響（修正前後各重開 6 次，次序都啱），所以今次只改版本號，內容同 beta.19 一樣。
+
+由舊版更新、而「Eden Ring」已經喺最頂嘅玩家，要自己將材質包移返上去一次。
+
 ## 合併版：Ice and Fire ＋ Eden Ring（只限 Fabric）
 
 一個 JAR，三個玩法。`config/iceandfire-common.toml` 第一個選項：
