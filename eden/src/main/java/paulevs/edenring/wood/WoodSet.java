@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.StandingAndWallBlockItem;
+import net.minecraft.world.item.SignItem;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -78,7 +78,7 @@ public class WoodSet {
 				return sign.getDescriptionId();
 			}
 		});
-		EdenItems.registerBlockItem(name + "_sign", () -> new StandingAndWallBlockItem(sign, wallSign, P.item()), sign, wallSign);
+		EdenItems.registerBlockItem(name + "_sign", () -> new SignItem(P.item(), sign, wallSign), sign, wallSign);
 		add("chest", () -> new EdenChestBlock(planks));
 		add("barrel", () -> new BarrelBlock(P.copy(planks).noOcclusion()));
 		add("crafting_table", () -> new CraftingTableBlock(P.copy(planks)));
