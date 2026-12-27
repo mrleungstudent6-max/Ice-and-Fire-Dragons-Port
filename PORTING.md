@@ -7,6 +7,15 @@
   由 Rampart commit `dbe6c6a74f16d99c3a71cd44cb958984efda31f5` 改到 1.21.5，改動喺 [rampart-1.21.5.patch](rampart-1.21.5.patch)。
 - 需要：Java 21；Fabric Loader 0.19.5 + Fabric API 0.128.2+1.21.5。**只限 Fabric**：NeoForge 嘅 source 仲喺度，但呢個版本冇編譯、冇測試。
 
+## 2.1.13-beta.19.1（2026-12-27）
+
+修正材質包次序：玩家將材質包（例如 64x 包）放喺「Eden Ring」上面，重開遊戲後「Eden Ring」可能跳返上最頂。
+成因：Fabric 將同一個 pack 登記兩次（資源、資料），冇 `pack.mcmeta` 時自動產生嘅格式號唔同；遊戲用咗資料嗰份就當佢唔兼容，踢出次序再加返喺最頂。
+
+修正：加咗 `eden/src/main/resources/resourcepacks/eden_ring/pack.mcmeta`，寫明支援嘅格式。修正前重現到（Eden Ring 跳咗上去）；修正後重開 6 次都啱。
+
+由舊版更新、而「Eden Ring」已經喺最頂嘅玩家，要自己將材質包移返上去一次。
+
 ## 合併版：Ice and Fire ＋ Eden Ring（只限 Fabric）
 
 一個 JAR，三個玩法。`config/iceandfire-common.toml` 第一個選項：
