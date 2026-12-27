@@ -5,6 +5,11 @@
   支援 Minecraft 1.21.1 (NeoForge / Fabric)。1.21.1 移植工作嘅功勞屬於 Vladeezyy。
 - [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。
 
+## 2.1.13-beta.19.2（2026-12-27）
+
+放低 Eden Ring 嘅告示牌之後，冇即刻彈出打字畫面。
+修正：改用遊戲自己嘅告示牌物品（`SignItem`），同原版 Eden Ring 一樣。舊 JAR 要放低後再右 click 告示牌先打到字。
+
 ## 2.1.13-beta.19.1（2026-12-27）
 
 修正材質包次序：玩家將材質包（例如 64x 包）放喺「Eden Ring」上面，重開遊戲後「Eden Ring」可能跳返上最頂。
@@ -35,7 +40,7 @@ NeoForge 1.21.1 而家同 Fabric 一樣，一個 JAR 有齊 Ice and Fire 同 Ede
 | 正式 client 入正式 server：21.1.262（有 JEI）、21.1.197（冇 JEI，JEI 自己要 21.1.238） | 正常 |
 | 材質包次序：重開 6 次 | 6 次都啱 |
 
-修正（兩個 loader 共用嘅源碼）：放低 Eden Ring 嘅告示牌，而家會好似原版咁即刻彈出編輯畫面。Fabric 2.1.13-beta.19.1 嘅 JAR 未有呢個修正。
+修正（兩個 loader 共用嘅源碼）：放低 Eden Ring 嘅告示牌，而家會好似原版咁即刻彈出編輯畫面。Fabric 由 2.1.13-beta.19.2 開始有呢個修正。
 
 未測試：聲音、真顯示卡、幾個真人一齊玩、JEI 以外嘅 mod。
 
