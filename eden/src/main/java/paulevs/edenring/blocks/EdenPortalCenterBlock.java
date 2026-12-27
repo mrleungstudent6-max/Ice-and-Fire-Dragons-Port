@@ -1,8 +1,6 @@
 package paulevs.edenring.blocks;
 import paulevs.edenring.lib.P;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.BlockGetter;
