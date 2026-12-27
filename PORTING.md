@@ -5,6 +5,11 @@
 - [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。由 Rampart commit `cecaf51053e48fb20c30fc3f896d3017abcc3924` build，未改動。
 - 需要：Java 25；NeoForge 26.2.0.93 或以上，或者 Fabric Loader 0.19.5 + Fabric API 0.161.0+26.2。
 
+## 2.1.13-beta.19.2（2026-12-27）
+
+放低 Eden Ring 嘅告示牌之後，冇即刻彈出打字畫面。
+修正：改用遊戲自己嘅告示牌物品（`SignItem`），同原版 Eden Ring 一樣。舊 JAR 要放低後再右 click 告示牌先打到字。
+
 ## 2.1.13-beta.19.1（2026-12-27）
 
 修正材質包次序：玩家將材質包（例如 64x 包）放喺「Eden Ring」上面，重開遊戲後「Eden Ring」可能跳返上最頂。
