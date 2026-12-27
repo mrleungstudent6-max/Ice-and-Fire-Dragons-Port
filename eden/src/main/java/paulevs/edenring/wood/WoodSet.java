@@ -3,7 +3,6 @@ package paulevs.edenring.wood;
 import net.minecraft.world.entity.LivingEntity;
 import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
 import paulevs.edenring.EdenRing;
-import net.minecraft.core.Direction;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.Item;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
@@ -24,7 +23,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.HangingSignItem;
-import net.minecraft.world.item.StandingAndWallBlockItem;
+import net.minecraft.world.item.SignItem;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
@@ -78,7 +77,7 @@ public class WoodSet {
 
 		Block sign = blockOnly("sign", () -> new StandingSignBlock(type, sign(planksColor)));
 		Block wallSign = blockOnly("wall_sign", () -> new WallSignBlock(type, sign(planksColor).overrideLootTable(sign.getLootTable()).overrideDescription(sign.getDescriptionId())));
-		EdenItems.registerBlockItem(name + "_sign", () -> new StandingAndWallBlockItem(sign, wallSign, Direction.DOWN, P.item()), sign, wallSign);
+		EdenItems.registerBlockItem(name + "_sign", () -> new SignItem(sign, wallSign, P.item()), sign, wallSign);
 		add("chest", () -> new EdenChestBlock(planks));
 		add("barrel", () -> new BarrelBlock(P.copy(planks).noOcclusion()));
 		add("crafting_table", () -> new CraftingTableBlock(P.copy(planks)));
