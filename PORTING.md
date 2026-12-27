@@ -10,6 +10,11 @@
 - JEI 係可選（用 12.4.0.22 測試）
 - 設定檔同 Forge 版一樣：`config/iceandfire-common.toml`、`config/iceandfire-client.toml`，可以直接搬過嚟
 
+## 2.1.13-beta.19.2（2026-12-27）
+
+放低 Eden Ring 嘅告示牌之後，冇即刻彈出打字畫面。
+修正：改用遊戲自己嘅告示牌物品（`SignItem`），同原版 Eden Ring 一樣。舊 JAR 喺呢個版本完全打唔到字。
+
 ## 2.1.13-beta.19.1（2026-12-27）
 
 修正材質包次序：玩家將材質包（例如 64x 包）放喺「Eden Ring」上面，重開遊戲後「Eden Ring」可能跳返上最頂。

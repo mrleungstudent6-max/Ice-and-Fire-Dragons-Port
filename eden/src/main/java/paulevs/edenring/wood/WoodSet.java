@@ -3,7 +3,6 @@ package paulevs.edenring.wood;
 import net.minecraft.world.level.material.Material;
 import net.minecraft.world.entity.LivingEntity;
 import paulevs.edenring.EdenRing;
-import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -23,7 +22,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.HangingSignItem;
-import net.minecraft.world.item.StandingAndWallBlockItem;
+import net.minecraft.world.item.SignItem;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -81,7 +80,7 @@ public class WoodSet {
 				return sign.getDescriptionId();
 			}
 		});
-		EdenItems.registerBlockItem(name + "_sign", () -> new StandingAndWallBlockItem(sign, wallSign, P.item(), Direction.DOWN), sign, wallSign);
+		EdenItems.registerBlockItem(name + "_sign", () -> new SignItem(P.item(), sign, wallSign), sign, wallSign);
 		add("chest", () -> new EdenChestBlock(planks));
 		add("barrel", () -> new BarrelBlock(P.copy(planks).noOcclusion()));
 		add("crafting_table", () -> new CraftingTableBlock(P.copy(planks)));
