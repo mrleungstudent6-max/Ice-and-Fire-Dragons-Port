@@ -7,6 +7,11 @@
   由 Rampart commit `16cffe031e553cfac2511c62103474d2e43d8be4` build，只改咗 build 版本號，改動喺 [rampart-26.4.1.patch](rampart-26.4.1.patch)。
 - 需要：Java 25；NeoForge 26.4.1.5-beta 或以上（NeoForge 26.4.1 暫時只有 beta），或者 Fabric Loader 0.20.1 + Fabric API 0.170.0+26.4.1。
 
+## 2.1.13-beta.19.2（2026-12-27）
+
+放低 Eden Ring 嘅告示牌之後，冇即刻彈出打字畫面。
+呢個 Minecraft 版本本身冇呢個問題，只係跟其他版本統一版本號。
+
 ## 2.1.13-beta.19.1（2026-12-27）
 
 修正材質包次序：玩家將材質包（例如 64x 包）放喺「Eden Ring」上面，重開遊戲後「Eden Ring」可能跳返上最頂。
