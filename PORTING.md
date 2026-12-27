@@ -7,6 +7,11 @@
   由 Rampart commit `dbe6c6a74f16d99c3a71cd44cb958984efda31f5` 改到 1.21.9，改動喺 [rampart-1.21.9.patch](rampart-1.21.9.patch)。
 - 需要：Java 21；Fabric Loader 0.19.5 + Fabric API 0.134.1+1.21.9。**只限 Fabric**：NeoForge 嘅 source 仲喺度，但呢個版本冇編譯、冇測試。
 
+## 2.1.13-beta.19.2（2026-12-27）
+
+放低 Eden Ring 嘅告示牌之後，冇即刻彈出打字畫面。
+修正：改用遊戲自己嘅告示牌物品（`SignItem`），同原版 Eden Ring 一樣。舊 JAR 要放低後再右 click 告示牌先打到字。
+
 ## 2.1.13-beta.19.1（2026-12-27）
 
 修正材質包次序：玩家將材質包（例如 64x 包）放喺「Eden Ring」上面，重開遊戲後「Eden Ring」可能跳返上最頂。
