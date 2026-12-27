@@ -12,8 +12,6 @@ import paulevs.edenring.lib.P;
 import paulevs.edenring.lib.BaseBlock;
 import paulevs.edenring.lib.MHelper;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Vec3i;

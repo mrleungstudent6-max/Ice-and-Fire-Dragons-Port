@@ -1,11 +1,8 @@
 package paulevs.edenring.client.environment.renderers;
 
-import net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -14,7 +11,9 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
+import paulevs.edenring.client.LevelView;
 import paulevs.edenring.client.SubmitNodeCollector;
+import paulevs.edenring.platform.EdenClientPlatform;
 import net.minecraft.resources.ResourceLocation;
 import paulevs.edenring.EdenRing;
 import paulevs.edenring.client.environment.EdenFog;
@@ -54,22 +53,21 @@ public final class EdenSprites {
 	}
 
 	public static void init() {
-		WorldRenderEvents.AFTER_TRANSLUCENT.register(EdenSprites::submit);
-		DimensionRenderingRegistry.registerSkyRenderer(EdenRing.EDEN_RING_KEY, EdenSkyRenderer::render);
-		// the islands are above the clouds of the game
-		DimensionRenderingRegistry.registerCloudRenderer(EdenRing.EDEN_RING_KEY, context -> {});
+		EdenClientPlatform.afterTranslucent(EdenSprites::submit);
+		// no clouds of the game: the islands are above them
+		EdenClientPlatform.sky(EdenRing.EDEN_RING_KEY, EdenSkyRenderer::render);
 	}
 
-	private static void submit(WorldRenderContext context) {
+	private static void submit(LevelView view) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		if (level == null || !level.dimension().equals(EdenRing.EDEN_RING_KEY)) return;
-		PoseStack poseStack = context.matrixStack();
-		Camera camera = context.camera();
-		EdenFog.frustum = context.frustum();
+		PoseStack poseStack = view.poseStack();
+		Camera camera = view.camera();
+		EdenFog.frustum = view.frustum();
 		MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
 		SubmitNodeCollector collector = new SubmitNodeCollector(buffers);
-		boolean improved = context.advancedTranslucency();
+		boolean improved = Minecraft.useShaderTransparency();
 		float partialTicks = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
 		int distance = minecraft.options.getEffectiveRenderDistance() << 1 | 1;
 		if (minecraft.options.cloudStatus().get() != CloudStatus.OFF) {

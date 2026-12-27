@@ -1,12 +1,10 @@
 package paulevs.edenring.wood;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
 import paulevs.edenring.EdenRing;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.Item;
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Items;
@@ -24,7 +22,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.HangingSignItem;
-import net.minecraft.world.item.StandingAndWallBlockItem;
+import net.minecraft.world.item.SignItem;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
@@ -33,6 +31,7 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 import paulevs.edenring.lib.P;
+import paulevs.edenring.platform.EdenPlatform;
 import paulevs.edenring.registries.EdenBlocks;
 import paulevs.edenring.registries.EdenItems;
 
@@ -56,7 +55,7 @@ public class WoodSet {
 	public WoodSet(String name, MapColor woodColor, MapColor planksColor, boolean metal) {
 		this.name = name;
 		BlockSetType set = BlockSetType.OAK;
-		this.type = WoodTypeBuilder.copyOf(WoodType.OAK).register(EdenRing.makeID(name), set);
+		this.type = EdenPlatform.woodType(EdenRing.makeID(name), set);
 
 		Supplier<Properties> bark = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_LOG).explosionResistance(3.0F).mapColor(woodColor);
 		Supplier<Properties> base = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_PLANKS).mapColor(planksColor);
@@ -83,7 +82,7 @@ public class WoodSet {
 				return sign.getDescriptionId();
 			}
 		});
-		EdenItems.registerBlockItem(name + "_sign", () -> new StandingAndWallBlockItem(sign, wallSign, P.item(), Direction.DOWN), sign, wallSign);
+		EdenItems.registerBlockItem(name + "_sign", () -> new SignItem(P.item(), sign, wallSign), sign, wallSign);
 		add("chest", () -> new EdenChestBlock(planks));
 		add("barrel", () -> new BarrelBlock(P.copy(planks).noOcclusion()));
 		add("crafting_table", () -> new CraftingTableBlock(P.copy(planks)));
@@ -134,8 +133,12 @@ public class WoodSet {
 	public void init() {
 		STRIPPED.put(blocks.get("log"), blocks.get("stripped_log"));
 		STRIPPED.put(blocks.get("bark"), blocks.get("stripped_bark"));
-		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
-		blocks.forEach((suffix, block) -> fire.add(block, 5, suffix.endsWith("log") || suffix.endsWith("bark") ? 5 : 20));
+		blocks.forEach((suffix, block) -> EdenPlatform.flammable(block, 5, suffix.endsWith("log") || suffix.endsWith("bark") ? 5 : 20));
+	}
+
+	/** What an axe makes of a block, or null */
+	public static Block stripped(Block block) {
+		return STRIPPED.get(block);
 	}
 
 	/** An axe on a log or wood */

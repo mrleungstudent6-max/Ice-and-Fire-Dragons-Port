@@ -1,8 +1,6 @@
 package paulevs.edenring.blocks.entities;
 import paulevs.edenring.lib.BlocksHelper;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.resources.ResourceKey;

@@ -1,4 +1,4 @@
-package dev.vladeezyy.iceandfire.fabric.selftest;
+package paulevs.edenring.selftest;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;

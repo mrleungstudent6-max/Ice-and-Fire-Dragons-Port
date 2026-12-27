@@ -78,9 +78,12 @@ public final class IceAndFireNeoForge {
 
     public IceAndFireNeoForge(IEventBus modBus, ModContainer mod) {
         clientSpec = NeoForgeConfig.build(ConfigHolder.CLIENT_SPEC);
-        serverSpec = NeoForgeConfig.build(ConfigHolder.SERVER_SPEC);
+        serverSpec = NeoForgeConfig.buildWithContent(ConfigHolder.SERVER_SPEC);
         mod.registerConfig(ModConfig.Type.CLIENT, clientSpec);
         mod.registerConfig(ModConfig.Type.COMMON, serverSpec);
+        if (!paulevs.edenring.ModParts.ICE_AND_FIRE) {
+            return; // content = "eden_ring"
+        }
 
         IceAndFire.init();
         NeoForgePlatform.registerAll(modBus);

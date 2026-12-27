@@ -1,6 +1,7 @@
 package paulevs.edenring;
 
-import net.fabricmc.loader.api.FabricLoader;
+import paulevs.edenring.platform.ConfigDir;
+
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,7 +27,7 @@ public final class ModParts {
 	private static final Pattern LINE = Pattern.compile("(?m)^[ \\t]*content[ \\t]*=[ \\t]*\"?([A-Za-z_]+)\"?");
 
 	static {
-		Path file = FabricLoader.getInstance().getConfigDir().resolve(FILE);
+		Path file = ConfigDir.get().resolve(FILE);
 		String content = ICE_AND_FIRE_ONLY;
 		try {
 			if (Files.exists(file)) {
@@ -47,6 +48,11 @@ public final class ModParts {
 	}
 
 	private ModParts() {}
+
+	/** Whether this is one of the three choices */
+	public static boolean isContent(String value) {
+		return List.of(ICE_AND_FIRE_ONLY, EDEN_RING_ONLY, BOTH).contains(value.toLowerCase(java.util.Locale.ROOT));
+	}
 
 	/** Heads iceandfire-common.toml: every start writes the file again with all options */
 	public static List<String> configLines() {

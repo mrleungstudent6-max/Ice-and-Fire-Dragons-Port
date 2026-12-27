@@ -1,6 +1,5 @@
 package paulevs.edenring.client.environment.renderers;
 
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.FogType;
@@ -26,6 +25,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import paulevs.edenring.EdenRing;
 import paulevs.edenring.client.EdenRingClient;
+import paulevs.edenring.client.LevelView;
 import paulevs.edenring.lib.MHelper;
 import paulevs.edenring.world.EdenTime;
 import paulevs.edenring.world.MoonInfo;
@@ -70,19 +70,19 @@ public final class EdenSkyRenderer {
 	}
 
 	/** Takes the place of the sky of the game */
-	public static void render(WorldRenderContext context) {
+	public static void render(LevelView view) {
 		Minecraft minecraft = Minecraft.getInstance();
-		ClientLevel level = context.world();
-		FogType fluid = context.camera().getFluidInCamera();
+		ClientLevel level = view.level();
+		FogType fluid = view.camera().getFluidInCamera();
 		if (!EdenRingClient.CLIENT_CONFIG.renderSky() || fluid == FogType.POWDER_SNOW || fluid == FogType.LAVA) return;
-		if (context.camera().getEntity() instanceof LivingEntity entity && (entity.hasEffect(MobEffects.BLINDNESS) || entity.hasEffect(MobEffects.DARKNESS))) return;
+		if (view.camera().getEntity() instanceof LivingEntity entity && (entity.hasEffect(MobEffects.BLINDNESS) || entity.hasEffect(MobEffects.DARKNESS))) return;
 		if (background == null) init();
-		float partialTicks = context.tickCounter().getGameTimeDeltaPartialTick(false);
+		float partialTicks = view.partialTick();
 		playerY = minecraft.player == null ? 128 : minecraft.player.position().y;
 		dayTime = EdenTime.getTimeOfDay(level);
-		projection = context.projectionMatrix();
+		projection = view.projection();
 		PoseStack poseStack = new PoseStack();
-		poseStack.mulPose(context.positionMatrix());
+		poseStack.mulPose(view.modelView());
 		RenderSystem.depthMask(false);
 		RenderSystem.disableDepthTest();
 		RenderSystem.disableCull();
