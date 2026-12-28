@@ -1,0 +1,1 @@
+Forge reads the language files on a server only from the namespaces with a folder in data/. The data of Ice and Fire are in resourcepacks/ice_and_fire, so this folder is here for the names of its mobs in the messages of a server.

@@ -12,7 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import com.github.alexthe666.iceandfire.forge.registries.RegistryObject;
+import net.minecraftforge.registries.RegistryObject;
 
 import java.util.Locale;
 

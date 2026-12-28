@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 
-import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeBlockEntity;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.entity.EntityDragonEgg;
 import com.github.alexthe666.iceandfire.entity.EntityIceDragon;
@@ -17,11 +16,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-public class TileEntityEggInIce extends BlockEntity implements IForgeBlockEntity {
+public class TileEntityEggInIce extends BlockEntity {
     public EnumDragonEgg type;
     public int age;
     public int ticksExisted;
@@ -92,6 +91,11 @@ public class TileEntityEggInIce extends BlockEntity implements IForgeBlockEntity
     }
 
     @Override
+    public void handleUpdateTag(CompoundTag parentNBTTagCompound) {
+        this.load(parentNBTTagCompound);
+    }
+
+    @Override
     public @NotNull CompoundTag getUpdateTag() {
         CompoundTag nbtTagCompound = new CompoundTag();
         saveAdditional(nbtTagCompound);
@@ -108,6 +112,9 @@ public class TileEntityEggInIce extends BlockEntity implements IForgeBlockEntity
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
+        if (pkt.getTag() == null) {
+            return; // nothing to tell, e.g. a jar without a pixie
+        }
         load(pkt.getTag());   // read from the nbt in the packet
     }
 

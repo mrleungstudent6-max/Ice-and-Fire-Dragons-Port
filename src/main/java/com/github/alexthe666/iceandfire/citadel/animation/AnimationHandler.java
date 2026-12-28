@@ -3,7 +3,7 @@ package com.github.alexthe666.iceandfire.citadel.animation;
 import com.github.alexthe666.iceandfire.citadel.Citadel;
 import com.github.alexthe666.iceandfire.citadel.server.message.AnimationMessage;
 import net.minecraft.world.entity.Entity;
-import com.github.alexthe666.iceandfire.forge.common.MinecraftForge;
+import net.minecraftforge.common.MinecraftForge;
 import org.apache.commons.lang3.ArrayUtils;
 
 /**

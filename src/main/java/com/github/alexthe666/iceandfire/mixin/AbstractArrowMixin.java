@@ -1,31 +1,29 @@
 package com.github.alexthe666.iceandfire.mixin;
 
-import com.github.alexthe666.iceandfire.forge.event.ForgeEventFactory;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.github.alexthe666.iceandfire.entity.util.ISkipsTarget;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
-/** ProjectileImpactEvent */
+/** A piercing arrow whose hit was canceled looked for its next target and found the same one for ever: the game hung */
 @Mixin(AbstractArrow.class)
-public abstract class AbstractArrowMixin {
+public abstract class AbstractArrowMixin implements ISkipsTarget {
     @Unique
-    private boolean iceandfire$impactCanceled;
+    private boolean iceandfire$endSearch;
 
-    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/AbstractArrow;onHit(Lnet/minecraft/world/phys/HitResult;)V"))
-    private void iceandfire$impact(AbstractArrow projectile, HitResult hit, Operation<Void> original) {
-        this.iceandfire$impactCanceled = hit.getType() != HitResult.Type.MISS && ForgeEventFactory.onProjectileImpact(projectile, hit);
-        if (!this.iceandfire$impactCanceled) {
-            original.call(projectile, hit);
-        }
+    @Override
+    public void iceandfire$endSearch() {
+        this.iceandfire$endSearch = true;
     }
 
-    // A piercing arrow would look for its next target and find the same one for ever: end the search, as Forge does
-    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/AbstractArrow;getPierceLevel()B"))
-    private byte iceandfire$endSearch(AbstractArrow projectile, Operation<Byte> original) {
-        return this.iceandfire$impactCanceled ? 0 : original.call(projectile);
+    @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/AbstractArrow;getPierceLevel()B"))
+    private byte iceandfire$pierceLevel(AbstractArrow arrow) {
+        if (this.iceandfire$endSearch) {
+            this.iceandfire$endSearch = false;
+            return 0;
+        }
+        return arrow.getPierceLevel();
     }
 }

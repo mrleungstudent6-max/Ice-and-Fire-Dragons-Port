@@ -1,9 +1,7 @@
 package paulevs.edenring;
 
+import paulevs.edenring.lib.P;
 import paulevs.edenring.lib.CountedSmelting;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -25,7 +23,6 @@ import paulevs.edenring.registries.EdenItems;
 import paulevs.edenring.registries.EdenParticles;
 import paulevs.edenring.registries.EdenSounds;
 import paulevs.edenring.tab.EdenCreativeTabs;
-import paulevs.edenring.wood.WoodSet;
 import paulevs.edenring.world.EdenPortal;
 import paulevs.edenring.world.generator.EdenBiomeSource;
 import paulevs.edenring.world.generator.EdenTerrain;
@@ -33,7 +30,7 @@ import paulevs.edenring.world.generator.GeneratorOptions;
 
 import java.util.Set;
 
-public class EdenRing implements ModInitializer {
+public class EdenRing {
 	public static final String MOD_ID = "edenring";
 	public static final Logger LOGGER = LoggerFactory.getLogger("Eden Ring");
 	public static final ResourceKey<Level> EDEN_RING_KEY = ResourceKey.create(Registries.DIMENSION, makeID(MOD_ID));
@@ -43,10 +40,8 @@ public class EdenRing implements ModInitializer {
 		"chests/pillager_outpost", "chests/shipwreck_treasure", "chests/simple_dungeon"
 	);
 
-	@Override
-	public void onInitialize() {
-		if (!ModParts.EDEN_RING) return;
-		PartData.add("eden_ring", "Eden Ring");
+	/** Every registry is open */
+	public static void init() {
 
 		GeneratorOptions.init();
 		EdenSounds.init();
@@ -60,17 +55,17 @@ public class EdenRing implements ModInitializer {
 		EdenParticles.ensureStaticallyLoadedServerside();
 		Configs.saveConfigs();
 
-		Registry.register(BuiltInRegistries.BIOME_SOURCE, makeID("biome_source"), EdenBiomeSource.CODEC);
-		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, makeID("terrain"), EdenTerrain.CODEC);
-		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, makeID("smelting"), new CountedSmelting());
+		P.add(BuiltInRegistries.BIOME_SOURCE, makeID("biome_source"), EdenBiomeSource.CODEC);
+		P.add(BuiltInRegistries.DENSITY_FUNCTION_TYPE, makeID("terrain"), EdenTerrain.CODEC);
+		P.add(BuiltInRegistries.RECIPE_SERIALIZER, makeID("smelting"), new CountedSmelting());
 		EdenPortal.init();
-		UseBlockCallback.EVENT.register(WoodSet::strip);
 
-		LootTableEvents.MODIFY.register((resources, tables, id, table, source) -> {
-			if (id.getNamespace().equals("minecraft") && GUIDE_BOOK_CHESTS.contains(id.getPath())) {
-				table.withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.4F)).add(LootItem.lootTableItem(EdenItems.GUIDE_BOOK)));
-			}
-		});
+	}
+
+	/** The guide book in chests of the game; null: not in this one */
+	public static LootPool.Builder guideBooks(ResourceLocation table) {
+		if (!table.getNamespace().equals("minecraft") || !GUIDE_BOOK_CHESTS.contains(table.getPath())) return null;
+		return LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.4F)).add(LootItem.lootTableItem(EdenItems.GUIDE_BOOK));
 	}
 
 	public static ResourceLocation makeID(String path) {

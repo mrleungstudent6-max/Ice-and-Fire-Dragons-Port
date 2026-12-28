@@ -2,7 +2,7 @@
 # game half and world half on two servers at the same time
 F="${1:-.}"
 cd "$(dirname "$0")/.."
-./gradlew classes selftestClasses configureLaunch --console=plain > build-selftest0.log 2>&1 || { grep -A2 'error:' build-selftest0.log | head -40; exit 1; }
+./gradlew classes selftestClasses --console=plain > build-selftest0.log 2>&1 || { grep -A2 'error:' build-selftest0.log | head -40; exit 1; }
 i=0; for r in "run runSelftest" "run-world runSelftestWorld"; do set -- $r; i=$((i+1)); mkdir -p $1; echo eula=true > $1/eula.txt; rm -rf $1/world
 # which mods the merged jar plays: IAF_CONTENT=both
 [ -n "$IAF_CONTENT" ] && mkdir -p $1/config && echo "content = \"$IAF_CONTENT\"" > $1/config/iceandfire-common.toml

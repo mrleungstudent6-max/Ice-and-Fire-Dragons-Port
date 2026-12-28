@@ -1,10 +1,9 @@
 package paulevs.edenring.wood;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
 import paulevs.edenring.EdenRing;
 import net.minecraft.world.item.Item;
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Items;
@@ -53,8 +52,7 @@ public class WoodSet {
 	/** @param metal the brain tree: iron properties for all blocks that copy the planks */
 	public WoodSet(String name, MapColor woodColor, MapColor planksColor, boolean metal) {
 		this.name = name;
-		BlockSetType set = BlockSetType.OAK;
-		this.type = WoodTypeBuilder.copyOf(WoodType.OAK).register(EdenRing.makeID(name), set);
+		this.type = WoodType.register(new WoodType(EdenRing.makeID(name).toString(), BlockSetType.OAK));
 
 		Supplier<Properties> bark = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_LOG).explosionResistance(3.0F).mapColor(woodColor);
 		Supplier<Properties> base = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_PLANKS).mapColor(planksColor);
@@ -68,10 +66,10 @@ public class WoodSet {
 		add("slab", () -> new SlabBlock(P.copy(planks)));
 		add("fence", () -> new FenceBlock(P.copy(planks).noOcclusion()));
 		add("gate", () -> new FenceGateBlock(P.copy(planks).noOcclusion(), type));
-		add("button", () -> new ButtonBlock(P.copy(planks).noOcclusion().noCollission().strength(0.5F), set, 30, true));
-		add("plate", () -> new PressurePlateBlock(PressurePlateBlock.Sensitivity.EVERYTHING, P.copy(planks).noCollission().noOcclusion().strength(0.5F), set));
-		add("trapdoor", () -> new TrapDoorBlock(P.wood(planksColor).strength(3.0F).noOcclusion().isValidSpawn(Blocks::never), set));
-		add("door", () -> new DoorBlock(P.copy(planks).strength(3.0F, 3.0F).noOcclusion(), set));
+		add("button", () -> new ButtonBlock(P.copy(planks).noOcclusion().noCollission().strength(0.5F), BlockSetType.OAK, 30, true));
+		add("plate", () -> new PressurePlateBlock(PressurePlateBlock.Sensitivity.EVERYTHING, P.copy(planks).noCollission().noOcclusion().strength(0.5F), BlockSetType.OAK));
+		add("trapdoor", () -> new TrapDoorBlock(P.wood(planksColor).strength(3.0F).noOcclusion().isValidSpawn((state, level, pos, entity) -> false), BlockSetType.OAK));
+		add("door", () -> new DoorBlock(P.copy(planks).strength(3.0F, 3.0F).noOcclusion(), BlockSetType.OAK));
 		add("ladder", () -> new LadderBlock(P.copy(planks).noOcclusion()));
 
 		Block sign = blockOnly("sign", () -> new StandingSignBlock(sign(planksColor), type));
@@ -132,28 +130,12 @@ public class WoodSet {
 	public void init() {
 		STRIPPED.put(blocks.get("log"), blocks.get("stripped_log"));
 		STRIPPED.put(blocks.get("bark"), blocks.get("stripped_bark"));
-		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
-		blocks.forEach((suffix, block) -> fire.add(block, 5, suffix.endsWith("log") || suffix.endsWith("bark") ? 5 : 20));
+		FireBlock fire = (FireBlock) Blocks.FIRE;
+		blocks.forEach((suffix, block) -> fire.setFlammable(block, 5, suffix.endsWith("log") || suffix.endsWith("bark") ? 5 : 20));
 	}
 
-	/** An axe on a log or wood */
-	public static InteractionResult strip(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
-		ItemStack stack = player.getItemInHand(hand);
-		if (player.isSpectator() || !stack.is(ItemTags.AXES)) return InteractionResult.PASS;
-		BlockPos pos = hit.getBlockPos();
-		BlockState state = level.getBlockState(pos);
-		Block stripped = STRIPPED.get(state.getBlock());
-		if (stripped == null) return InteractionResult.PASS;
-		// as in vanilla: a shield in the other hand is used instead, unless the player sneaks
-		if (hand == InteractionHand.MAIN_HAND && player.getOffhandItem().is(Items.SHIELD) && !player.isSecondaryUseActive()) return InteractionResult.PASS;
-		level.playSound(player, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
-		if (!level.isClientSide()) {
-			if (player instanceof ServerPlayer serverPlayer) CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-			BlockState result = stripped.withPropertiesOf(state);
-			level.setBlock(pos, result, Block.UPDATE_ALL_IMMEDIATE);
-			level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, result));
-			stack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(hand));
-		}
-		return InteractionResult.SUCCESS;
+	/** What an axe makes of a log or wood; null: nothing */
+	public static Block stripped(Block block) {
+		return STRIPPED.get(block);
 	}
 }

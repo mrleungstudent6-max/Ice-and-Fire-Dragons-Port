@@ -25,7 +25,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class BlockDragonforgeBricks extends BaseEntityBlock implements IDragonProof {
 
@@ -36,7 +36,6 @@ public class BlockDragonforgeBricks extends BaseEntityBlock implements IDragonPr
         super(
             Properties
                 .of()
-                .pushReaction(PushReaction.BLOCK)
                 .mapColor(MapColor.STONE)
                 .instrument(NoteBlockInstrument.BASEDRUM)
                 .dynamicShape()
@@ -50,6 +49,11 @@ public class BlockDragonforgeBricks extends BaseEntityBlock implements IDragonPr
 
     static String name(int dragonType) {
         return "dragonforge_%s_brick".formatted(DragonType.getNameFromInt(dragonType));
+    }
+
+    @Override
+    public @NotNull PushReaction getPistonPushReaction(@NotNull BlockState state) {
+        return PushReaction.BLOCK;
     }
 
     @Override

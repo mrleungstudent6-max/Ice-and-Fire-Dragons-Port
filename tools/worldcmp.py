@@ -1,4 +1,4 @@
-# A world made by the original mod on (Neo)Forge 1.20.1 opened by this port: `worldcmp.py forge` (server with the original jars
+# A world made by the original mod on Forge 1.20.1 opened by this port: `worldcmp.py forge` (server with the original jars
 # installed in build/fw, Java 17/21 on the PATH), `worldcmp.py fabric`, then nbtcmp.py lists every field that differs
 import subprocess,sys,time,re,os,json
 F=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S=F+'/build'; mode=sys.argv[1]

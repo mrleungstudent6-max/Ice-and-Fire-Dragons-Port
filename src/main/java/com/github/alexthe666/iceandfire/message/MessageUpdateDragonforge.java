@@ -5,8 +5,8 @@ import com.github.alexthe666.iceandfire.entity.tile.TileEntityDragonforge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import com.github.alexthe666.iceandfire.forge.fml.LogicalSide;
-import com.github.alexthe666.iceandfire.forge.network.NetworkEvent;
+import net.minecraftforge.fml.LogicalSide;
+import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 

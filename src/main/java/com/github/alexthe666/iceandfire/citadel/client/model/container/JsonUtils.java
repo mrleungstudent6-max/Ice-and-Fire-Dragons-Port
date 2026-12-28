@@ -5,9 +5,9 @@ import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import com.github.alexthe666.iceandfire.forge.registries.ForgeRegistries;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
@@ -20,7 +20,7 @@ public class JsonUtils {
         return isJsonPrimitive(json, memberName) && json.getAsJsonPrimitive(memberName).isString();
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static boolean isString(JsonElement json) {
         return json.isJsonPrimitive() && json.getAsJsonPrimitive().isString();
     }
@@ -29,7 +29,7 @@ public class JsonUtils {
         return json.isJsonPrimitive() && json.getAsJsonPrimitive().isNumber();
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static boolean isBoolean(JsonObject json, String memberName) {
         return isJsonPrimitive(json, memberName) && json.getAsJsonPrimitive(memberName).isBoolean();
     }

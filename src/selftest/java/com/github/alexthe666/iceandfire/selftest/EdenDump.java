@@ -2,7 +2,6 @@ package com.github.alexthe666.iceandfire.selftest;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.BlockGetter;
@@ -80,8 +79,7 @@ final class EdenDump {
 			o.addProperty("resist", r(b.getExplosionResistance()));
 			o.addProperty("loot", b.getLootTable().toString());
 			o.addProperty("default", key(b.defaultBlockState()));
-			var fire = FlammableBlockRegistry.getDefaultInstance().get(b);
-			o.addProperty("fire", fire == null ? "0/0" : fire.getBurnChance() + "/" + fire.getSpreadChance());
+			o.addProperty("fire", b.defaultBlockState().getFireSpreadSpeed(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, net.minecraft.core.Direction.UP) + "/" + b.defaultBlockState().getFlammability(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, net.minecraft.core.Direction.UP));
 			JsonObject states = new JsonObject();
 			o.add("states", states);
 			for (BlockState s : b.getStateDefinition().getPossibleStates()) {

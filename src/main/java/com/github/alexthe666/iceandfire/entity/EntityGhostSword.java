@@ -22,7 +22,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import com.github.alexthe666.iceandfire.forge.network.NetworkHooks;
+import net.minecraftforge.network.NetworkHooks;
+import net.minecraftforge.network.PlayMessages;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -47,6 +48,9 @@ public class EntityGhostSword extends AbstractArrow {
         this.setBaseDamage(dmg);
     }
 
+    public EntityGhostSword(PlayMessages.SpawnEntity spawnEntity, Level worldIn) {
+        this(IafEntityRegistry.GHOST_SWORD.get(), worldIn);
+    }
 
     @Override
     public boolean isInWater() {
@@ -103,7 +107,9 @@ public class EntityGhostSword extends AbstractArrow {
                 }
             }
 
-            if (raytraceresult != null && raytraceresult.getType() != HitResult.Type.MISS && !com.github.alexthe666.iceandfire.forge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult)) {
+            // a canceled hit ends the search: the same target would be found for ever
+            boolean canceled = raytraceresult != null && raytraceresult.getType() != HitResult.Type.MISS && net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult);
+            if (raytraceresult != null && raytraceresult.getType() != HitResult.Type.MISS && !canceled) {
                 if (raytraceresult.getType() != HitResult.Type.BLOCK) {
                     this.onHit(raytraceresult);
 
@@ -111,7 +117,7 @@ public class EntityGhostSword extends AbstractArrow {
                 this.hasImpulse = true;
             }
 
-            if (entityraytraceresult == null || this.getPierceLevel() <= 0) {
+            if (entityraytraceresult == null || canceled || this.getPierceLevel() <= 0) {
                 break;
             }
 

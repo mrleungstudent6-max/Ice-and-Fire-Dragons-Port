@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.item;
 
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
 import net.minecraft.core.registries.Registries;
@@ -10,8 +9,8 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import com.github.alexthe666.iceandfire.forge.registries.DeferredRegister;
-import com.github.alexthe666.iceandfire.forge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,11 +22,13 @@ public class IafTabRegistry {
 
     public static final List<Supplier<? extends Block>> TAB_BLOCKS_LIST = new ArrayList<>();
     public static final List<Supplier<? extends Item>> TAB_ITEMS_LIST = new ArrayList<>();
-    public static final RegistryObject<CreativeModeTab> TAB_BLOCKS = TAB_REGISTER.register("blocks", () -> FabricItemGroup.builder()
+    public static final RegistryObject<CreativeModeTab> TAB_BLOCKS = TAB_REGISTER.register("blocks", () -> CreativeModeTab.builder()
             // Set name of tab to display
             .title(Component.translatable("itemGroup." + IceAndFire.MODID + ".blocks"))
             // Set icon of creative tab
             .icon(() -> new ItemStack(IafBlockRegistry.DRAGON_SCALE_RED.get()))
+            // properly order tab after spawn egg tab
+            .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
             // Add default items to tab
             .displayItems((params, output) -> {
                 TAB_BLOCKS_LIST.forEach(block -> output.accept(block.get()));
@@ -35,11 +36,13 @@ public class IafTabRegistry {
             .build()
     );
 
-    public static final RegistryObject<CreativeModeTab> TAB_ITEMS = TAB_REGISTER.register("items", () -> FabricItemGroup.builder()
+    public static final RegistryObject<CreativeModeTab> TAB_ITEMS = TAB_REGISTER.register("items", () -> CreativeModeTab.builder()
             // Set name of tab to display
             .title(Component.translatable("itemGroup." + IceAndFire.MODID + ".items"))
             // Set icon of creative tab
             .icon(() -> new ItemStack(IafItemRegistry.DRAGON_SKULL_FIRE.get()))
+            // properly order tab after block tab
+            .withTabsBefore(TAB_BLOCKS.getKey())
             // Add default items to tab
             .displayItems((params, output) -> {
                 TAB_ITEMS_LIST.forEach(block -> output.accept(block.get()));

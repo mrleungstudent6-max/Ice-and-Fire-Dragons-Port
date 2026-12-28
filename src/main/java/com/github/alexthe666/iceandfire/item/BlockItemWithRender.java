@@ -1,17 +1,16 @@
 package com.github.alexthe666.iceandfire.item;
 
-import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeItem;
 import com.github.alexthe666.iceandfire.client.render.tile.IceAndFireTEISR;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
-import com.github.alexthe666.iceandfire.forge.client.extensions.common.IClientItemExtensions;
-import com.github.alexthe666.iceandfire.forge.common.util.NonNullLazy;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.common.util.NonNullLazy;
 
 import java.util.function.Consumer;
 
-public class BlockItemWithRender extends BlockItem implements IForgeItem {
+public class BlockItemWithRender extends BlockItem {
     public BlockItemWithRender(Block p_40565_, Properties p_40566_) {
         super(p_40565_, p_40566_);
     }

@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.event;
 
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
@@ -10,6 +9,7 @@ import com.github.alexthe666.iceandfire.entity.ai.AiDebug;
 import com.github.alexthe666.iceandfire.entity.ai.EntitySheepAIFollowCyclops;
 import com.github.alexthe666.iceandfire.entity.ai.VillagerAIFearUntamed;
 import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
+import com.github.alexthe666.iceandfire.entity.util.ISkipsTarget;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
 import com.github.alexthe666.iceandfire.entity.util.IAnimalFear;
 import com.github.alexthe666.iceandfire.entity.util.IVillagerFear;
@@ -21,6 +21,9 @@ import com.github.alexthe666.iceandfire.misc.IafDamageRegistry;
 import com.github.alexthe666.iceandfire.misc.IafTagRegistry;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.Pathfinding;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.pathjobs.AbstractPathJob;
+import com.github.alexthe666.iceandfire.world.gen.WorldGenFireDragonCave;
+import com.github.alexthe666.iceandfire.world.gen.WorldGenIceDragonCave;
+import com.github.alexthe666.iceandfire.world.gen.WorldGenLightningDragonCave;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -28,7 +31,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.CombatEntry;
 import net.minecraft.world.damagesource.CombatTracker;
@@ -50,18 +52,27 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
-import com.github.alexthe666.iceandfire.forge.event.entity.EntityStruckByLightningEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.ProjectileImpactEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.living.*;
-import com.github.alexthe666.iceandfire.forge.event.entity.player.AttackEntityEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.player.PlayerEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.player.PlayerInteractEvent;
-import com.github.alexthe666.iceandfire.forge.event.level.BlockEvent;
-import com.github.alexthe666.iceandfire.forge.event.server.ServerAboutToStartEvent;
-import com.github.alexthe666.iceandfire.forge.eventbus.api.EventPriority;
-import com.github.alexthe666.iceandfire.forge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.event.LootTableLoadEvent;
+import net.minecraftforge.event.entity.EntityStruckByLightningEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
+import net.minecraftforge.event.entity.living.*;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
+import net.minecraftforge.event.village.VillagerTradesEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -115,7 +126,7 @@ public class ServerEvents {
     }
 
     private static boolean isInEntityTag(ResourceLocation loc, EntityType<?> type) {
-        return type.is(TagKey.create(Registries.ENTITY_TYPE, loc));
+        return type.is(Objects.requireNonNull(ForgeRegistries.ENTITY_TYPES.tags()).createTagKey(loc));
     }
 
     public static boolean isLivestock(Entity entity) {
@@ -176,6 +187,9 @@ public class ServerEvents {
                     }
                 }
             }
+        }
+        if (event.isCanceled() && event.getEntity() instanceof ISkipsTarget arrow) {
+            arrow.iceandfire$endSearch();
         }
     }
 
@@ -368,7 +382,7 @@ public class ServerEvents {
                         event.getTarget().playSound(SoundEvents.STONE_BREAK, 2, (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 0.5F);
                         event.getTarget().remove(Entity.RemovalReason.KILLED);
 
-                        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, stack) > 0) {
+                        if (stack.getEnchantmentLevel(Enchantments.SILK_TOUCH) > 0) {
                             ItemStack statuette = new ItemStack(IafItemRegistry.STONE_STATUE.get());
                             CompoundTag tag = statuette.getOrCreateTag();
                             tag.putBoolean("IAFStoneStatuePlayerEntity", statue.getTrappedEntityTypeString().equalsIgnoreCase("minecraft:player"));
@@ -552,6 +566,44 @@ public class ServerEvents {
         }
     }
 
+    //@SubscribeEvent // FIXME :: Unused
+    public static void onChestGenerated(LootTableLoadEvent event) {
+        final ResourceLocation eventName = event.getName();
+        final boolean condition1 = eventName.equals(BuiltInLootTables.SIMPLE_DUNGEON)
+                || eventName.equals(BuiltInLootTables.ABANDONED_MINESHAFT)
+                || eventName.equals(BuiltInLootTables.DESERT_PYRAMID)
+                || eventName.equals(BuiltInLootTables.JUNGLE_TEMPLE)
+                || eventName.equals(BuiltInLootTables.STRONGHOLD_CORRIDOR)
+                || eventName.equals(BuiltInLootTables.STRONGHOLD_CROSSING);
+
+        if (condition1 || eventName.equals(BuiltInLootTables.VILLAGE_CARTOGRAPHER)) {
+            LootPoolEntryContainer.Builder item = LootItem.lootTableItem(IafItemRegistry.MANUSCRIPT.get()).setQuality(20).setWeight(5);
+            LootPool.Builder builder = new LootPool.Builder().name("iaf_manuscript").add(item).when(LootItemRandomChanceCondition.randomChance(0.35f)).setRolls(UniformGenerator.between(1, 4)).setBonusRolls(UniformGenerator.between(0, 3));
+            event.getTable().addPool(builder.build());
+        }
+        if (condition1
+                || eventName.equals(BuiltInLootTables.IGLOO_CHEST)
+                || eventName.equals(BuiltInLootTables.WOODLAND_MANSION)
+                || eventName.equals(BuiltInLootTables.VILLAGE_TOOLSMITH)
+                || eventName.equals(BuiltInLootTables.VILLAGE_ARMORER)) {
+
+
+            LootPoolEntryContainer.Builder item = LootItem.lootTableItem(IafItemRegistry.SILVER_INGOT.get()).setQuality(15).setWeight(12);
+            LootPool.Builder builder = new LootPool.Builder().name("iaf_silver_ingot").add(item).when(LootItemRandomChanceCondition.randomChance(0.5f)).setRolls(UniformGenerator.between(1, 3)).setBonusRolls(UniformGenerator.between(0, 3));
+            event.getTable().addPool(builder.build());
+
+        } else if ((event.getName().equals(WorldGenFireDragonCave.FIRE_DRAGON_CHEST)
+                || event.getName().equals(WorldGenFireDragonCave.FIRE_DRAGON_CHEST_MALE)
+                || event.getName().equals(WorldGenIceDragonCave.ICE_DRAGON_CHEST)
+                || event.getName().equals(WorldGenIceDragonCave.ICE_DRAGON_CHEST_MALE)
+                || event.getName().equals(WorldGenLightningDragonCave.LIGHTNING_DRAGON_CHEST)
+                || event.getName().equals(WorldGenLightningDragonCave.LIGHTNING_DRAGON_CHEST_MALE))) {
+            LootPoolEntryContainer.Builder item = LootItem.lootTableItem(IafItemRegistry.WEEZER_BLUE_ALBUM.get()).setQuality(100).setWeight(1);
+            LootPool.Builder builder = new LootPool.Builder().name("iaf_weezer").add(item).when(LootItemRandomChanceCondition.randomChance(0.01f)).setRolls(UniformGenerator.between(1, 1));
+            event.getTable().addPool(builder.build());
+        }
+    }
+
     @SubscribeEvent
     public void onPlayerLeaveEvent(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() != null && !event.getEntity().getPassengers().isEmpty()) {
@@ -576,6 +628,13 @@ public class ServerEvents {
             }
         } catch (Exception e) {
             IceAndFire.LOGGER.warn("Tried to add unique behaviors to vanilla mobs and encountered an error");
+        }
+    }
+
+    @SubscribeEvent
+    public void onVillagerTrades(VillagerTradesEvent event) {
+        if (event.getType() == IafVillagerRegistry.SCRIBE.get()) {
+            IafVillagerRegistry.addScribeTrades(event.getTrades());
         }
     }
 

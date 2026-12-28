@@ -1,9 +1,5 @@
 {
   "values": [
-    "iceandfire:sapphire_gem",
-    {
-      "id": "#c:sapphires",
-      "required": false
-    }
+    "iceandfire:sapphire_gem"
   ]
 }

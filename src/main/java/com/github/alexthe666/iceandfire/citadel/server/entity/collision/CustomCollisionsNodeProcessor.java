@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.citadel.server.entity.collision;
 
-import com.github.alexthe666.iceandfire.forge.common.extensions.ForgeBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
@@ -44,7 +43,7 @@ public class CustomCollisionsNodeProcessor extends WalkNodeEvaluator {
 
     protected static BlockPathTypes getNodes(BlockGetter p_237238_0_, BlockPos p_237238_1_) {
         BlockState blockstate = p_237238_0_.getBlockState(p_237238_1_);
-        BlockPathTypes type = ForgeBlocks.getBlockPathType(blockstate);
+        BlockPathTypes type = blockstate.getBlockPathType(p_237238_0_, p_237238_1_, null);
         if (type != null) return type;
         if (blockstate.isAir()) {
             return BlockPathTypes.OPEN;

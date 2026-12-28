@@ -1,6 +1,6 @@
 package paulevs.edenring.client;
 
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import paulevs.edenring.EdenRing;
@@ -9,7 +9,8 @@ import paulevs.edenring.registries.EdenBlocks;
 import java.util.List;
 
 /** The blocks with holes in their textures. 26.x sees that by itself */
-final class EdenRenderLayers {
+@SuppressWarnings("removal")
+public final class EdenRenderLayers {
 	private static final List<String> CUTOUT = List.of(
 		"alaespes", "aquatus_roots", "aquatus_sapling", "auritis_composter", "auritis_ladder", "auritis_leaves", "auritis_sapling", "balloon_mushroom_block",
 		"balloon_mushroom_branch", "balloon_mushroom_composter", "balloon_mushroom_door", "balloon_mushroom_hymenophore", "balloon_mushroom_ladder",
@@ -25,8 +26,8 @@ final class EdenRenderLayers {
 
 	private EdenRenderLayers() {}
 
-	static void init() {
-		for (String name : CUTOUT) BlockRenderLayerMap.INSTANCE.putBlock(BuiltInRegistries.BLOCK.get(EdenRing.makeID(name)), RenderType.cutout());
-		BlockRenderLayerMap.INSTANCE.putBlock(EdenBlocks.VOLVOX_BLOCK, RenderType.translucent());
+	public static void init() {
+		for (String name : CUTOUT) ItemBlockRenderTypes.setRenderLayer(BuiltInRegistries.BLOCK.get(EdenRing.makeID(name)), RenderType.cutout());
+		ItemBlockRenderTypes.setRenderLayer(EdenBlocks.VOLVOX_BLOCK, RenderType.translucent());
 	}
 }

@@ -1,6 +1,6 @@
 package paulevs.edenring.registries;
 
-import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
+import paulevs.edenring.lib.P;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,7 +12,7 @@ public class EdenParticles {
 	public static final SimpleParticleType YOUNG_VOLVOX = register("young_volvox");
 	
 	private static SimpleParticleType register(String name) {
-		return Registry.register(BuiltInRegistries.PARTICLE_TYPE, EdenRing.makeID(name), FabricParticleTypes.simple());
+		return P.add(BuiltInRegistries.PARTICLE_TYPE, EdenRing.makeID(name), new SimpleParticleType(false));
 	}
 
 	public static void ensureStaticallyLoadedServerside() {

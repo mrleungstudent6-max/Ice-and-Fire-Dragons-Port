@@ -56,7 +56,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 import java.util.Set;
 import java.util.UUID;
 
@@ -111,7 +111,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
     }
 
     public static boolean isEdibleBlock(BlockState blockState) {
-        return blockState.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, IafTagRegistry.MYRMEX_HARVESTABLES));
+        return blockState.is(BlockTags.create(IafTagRegistry.MYRMEX_HARVESTABLES));
     }
 
     public static int getRandomCaste(Level world, RandomSource random, boolean royal) {
@@ -786,9 +786,9 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
 
     @Override
     @Nullable
-    public Entity changeDimension(@NotNull ServerLevel server) {
+    public Entity changeDimension(@NotNull ServerLevel server, net.minecraftforge.common.util.@NotNull ITeleporter teleporter) {
         this.resetCustomer();
-        return super.changeDimension(server);
+        return super.changeDimension(server, teleporter);
     }
 
     public SimpleContainer getVillagerInventory() {
@@ -802,7 +802,7 @@ public abstract class EntityMyrmexBase extends Animal implements IAnimatedEntity
         if (ItemStack.isSameItem(superStack, stack) && ItemStack.matches(superStack, stack)) {
             return stack;
         } else {
-            EquipmentSlot inventorySlot = getEquipmentSlotForItem(stack);
+            EquipmentSlot inventorySlot = stack.getEquipmentSlot();
             int i = inventorySlot.getIndex() - 300;
             if (i >= 0 && i < this.villagerInventory.getContainerSize()) {
                 this.villagerInventory.setItem(i, stack);

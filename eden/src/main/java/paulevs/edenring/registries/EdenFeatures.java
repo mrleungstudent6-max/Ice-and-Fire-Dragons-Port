@@ -1,5 +1,6 @@
 package paulevs.edenring.registries;
 
+import paulevs.edenring.lib.P;
 import net.minecraft.core.Registry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -77,7 +78,7 @@ public class EdenFeatures {
 	public static final EdenFeature SMALL_ISLAND = register("small_island", new SmallIslandFeature());
 
 	private static EdenFeature register(String name, EdenFeature feature) {
-		Registry.register(BuiltInRegistries.FEATURE, EdenRing.makeID(name), feature);
+		P.add(BuiltInRegistries.FEATURE, EdenRing.makeID(name), feature);
 		return feature;
 	}
 

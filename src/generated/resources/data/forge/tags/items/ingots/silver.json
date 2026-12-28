@@ -1,9 +1,5 @@
 {
   "values": [
-    "iceandfire:silver_ingot",
-    {
-      "id": "#c:silver_ingots",
-      "required": false
-    }
+    "iceandfire:silver_ingot"
   ]
 }

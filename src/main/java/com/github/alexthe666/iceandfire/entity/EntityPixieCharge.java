@@ -19,7 +19,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import com.github.alexthe666.iceandfire.forge.network.NetworkHooks;
+import net.minecraftforge.network.NetworkHooks;
+import net.minecraftforge.network.PlayMessages;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityPixieCharge extends Fireball {
@@ -33,6 +34,9 @@ public class EntityPixieCharge extends Fireball {
     }
 
 
+    public EntityPixieCharge(PlayMessages.SpawnEntity spawnEntity, Level worldIn) {
+        this(IafEntityRegistry.PIXIE_CHARGE.get(), worldIn);
+    }
 
     public EntityPixieCharge(EntityType<? extends Fireball> t, Level worldIn, double posX, double posY,
                              double posZ, double accelX, double accelY, double accelZ) {
@@ -89,7 +93,7 @@ public class EntityPixieCharge extends Fireball {
 
             ++this.ticksInAir;
             HitResult raytraceresult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-            if (raytraceresult.getType() != HitResult.Type.MISS && !com.github.alexthe666.iceandfire.forge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult)) {
+            if (raytraceresult.getType() != HitResult.Type.MISS && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, raytraceresult)) {
                 this.onHit(raytraceresult);
             }
 
@@ -149,13 +153,5 @@ public class EntityPixieCharge extends Fireball {
             }
 
         }
-    }
-
-    /** As with Forge's spawn packet the client knows the movement only; vanilla would take it for the acceleration */
-    @Override
-    public void recreateFromPacket(@NotNull net.minecraft.network.protocol.game.ClientboundAddEntityPacket packet) {
-        super.recreateFromPacket(packet);
-        this.xPower = this.yPower = this.zPower = 0;
-        this.setDeltaMovement(packet.getXa(), packet.getYa(), packet.getZa());
     }
 }

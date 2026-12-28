@@ -1,5 +1,6 @@
 package paulevs.edenring.registries;
 
+import paulevs.edenring.lib.P;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,7 +30,7 @@ public class EdenSounds {
 		}
 		String id = builder.toString();
 		var key = EdenRing.makeID(id);
-		return Registry.register(BuiltInRegistries.SOUND_EVENT, key, SoundEvent.createVariableRangeEvent(key));
+		return P.add(BuiltInRegistries.SOUND_EVENT, key, SoundEvent.createVariableRangeEvent(key));
 	}
 
 	private static Holder<SoundEvent> registerForHolder(String... path) {
@@ -40,7 +41,7 @@ public class EdenSounds {
 		}
 		String id = builder.toString();
 		var key = EdenRing.makeID(id);
-		return Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, key, SoundEvent.createVariableRangeEvent(key));
+		return Holder.direct(P.add(BuiltInRegistries.SOUND_EVENT, key, SoundEvent.createVariableRangeEvent(key)));
 	}
 	
 	public static void init() {}

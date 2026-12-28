@@ -11,7 +11,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 
-/** "edenring:smelting": a furnace recipe that makes more than one item (AbstractFurnaceBlockEntityMixin puts them into the slot) */
+/** "edenring:smelting": a furnace recipe that makes more than one item: Forge puts all of them into the slot */
 public final class CountedSmelting implements RecipeSerializer<SmeltingRecipe> {
 	@Override
 	public SmeltingRecipe fromJson(ResourceLocation id, JsonObject json) {

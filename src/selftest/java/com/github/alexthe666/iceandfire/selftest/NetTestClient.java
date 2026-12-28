@@ -5,8 +5,6 @@ import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
 import com.github.alexthe666.iceandfire.entity.*;
 import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
@@ -143,7 +141,7 @@ final class NetTestClient {
 
     /** With JEI in the run (-Pwith_jei): the mod's categories and how many recipes they hold */
     private static void jei() throws Exception {
-        if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jei")) {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("jei")) {
             return;
         }
         Object runtime = Class.forName("mezz.jei.common.Internal").getMethod("getJeiRuntime").invoke(null);

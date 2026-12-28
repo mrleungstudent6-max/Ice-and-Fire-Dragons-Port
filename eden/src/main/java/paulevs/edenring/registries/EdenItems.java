@@ -1,12 +1,14 @@
 package paulevs.edenring.registries;
 
-import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
+import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import paulevs.edenring.EdenRing;
+import paulevs.edenring.wood.EdenChestBlock;
+import paulevs.edenring.wood.EdenChestItem;
 import paulevs.edenring.blocks.BalloonMushroomBlock;
 import paulevs.edenring.items.BalloonMushroomBlockItem;
 import paulevs.edenring.items.EdenPaintingItem;
@@ -33,8 +35,8 @@ public class EdenItems {
 	public static final Item ASTRALLIUM_INGOT = register("astrallium_ingot", () -> new Item(P.item()));
 
 	public static void init() {
-		CompostingChanceRegistry.INSTANCE.add(LIMPHIUM_LEAF, 0.3F);
-		CompostingChanceRegistry.INSTANCE.add(LIMPHIUM_LEAF_DRYED, 0.3F);
+		ComposterBlock.COMPOSTABLES.put(LIMPHIUM_LEAF, 0.3F);
+		ComposterBlock.COMPOSTABLES.put(LIMPHIUM_LEAF_DRYED, 0.3F);
 	}
 
 	public static List<Item> getModItems() {
@@ -50,10 +52,11 @@ public class EdenItems {
 	static void registerBlockItem(String name, Block block, boolean compostable) {
 		registerBlockItem(name, () -> {
 			Item.Properties properties = P.item();
+			if (block instanceof EdenChestBlock) return new EdenChestItem(block, properties);
 			return block instanceof BalloonMushroomBlock ? new BalloonMushroomBlockItem(block, properties) : new BlockItem(block, properties);
 		}, block);
 		// 10%: less than any vanilla plant
-		if (block instanceof BaseLeavesBlock || compostable) CompostingChanceRegistry.INSTANCE.add(block, block instanceof BaseLeavesBlock ? 0.3F : 0.1F);
+		if (block instanceof BaseLeavesBlock || compostable) ComposterBlock.COMPOSTABLES.put(Item.BY_BLOCK.get(block), block instanceof BaseLeavesBlock ? 0.3F : 0.1F);
 	}
 
 	/** @param blocks the blocks this item stands for (a sign has two) */
