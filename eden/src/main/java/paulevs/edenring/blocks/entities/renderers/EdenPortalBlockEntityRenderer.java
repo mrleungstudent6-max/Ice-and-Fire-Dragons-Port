@@ -1,5 +1,7 @@
 package paulevs.edenring.blocks.entities.renderers;
 
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import paulevs.edenring.client.SubmitNodeCollector;
@@ -51,5 +53,11 @@ public class EdenPortalBlockEntityRenderer implements BlockEntityRenderer<EdenPo
 
 	private static void vertex(VertexConsumer consumer, Matrix4f matrix, float[] corner, float y, float u, float v, int color) {
 		consumer.addVertex(matrix, corner[0], y, corner[1]).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0.0F, 1.0F, 0.0F);
+	}
+
+	/** The beam is three blocks high: NeoForge draws only what is in the view, one block by default (its method, not one of the game) */
+	public AABB getRenderBoundingBox(EdenPortalBlockEntity entity) {
+		BlockPos pos = entity.getBlockPos();
+		return new AABB(pos.getX() - 1, pos.getY(), pos.getZ() - 1, pos.getX() + 2, pos.getY() + 3, pos.getZ() + 2);
 	}
 }
