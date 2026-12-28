@@ -21,4 +21,8 @@ public class BlockDragonBone extends RotatedPillarBlock implements IDragonProof 
 
     }
 
+    @Override
+    public @NotNull PushReaction getPistonPushReaction(@NotNull BlockState state) {
+        return PushReaction.BLOCK;
+    }
 }
