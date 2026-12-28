@@ -4,7 +4,6 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntPr
 import net.minecraft.world.item.Item;
 import java.util.function.UnaryOperator;
 import com.google.common.collect.Maps;
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -14,6 +13,7 @@ import net.minecraft.world.level.material.MapColor;
 import paulevs.edenring.EdenRing;
 import paulevs.edenring.blocks.*;
 import paulevs.edenring.lib.BaseBlock;
+import paulevs.edenring.platform.EdenPlatform;
 import paulevs.edenring.lib.FeatureSaplingBlock;
 import paulevs.edenring.lib.P;
 import paulevs.edenring.wood.WoodSet;
@@ -128,19 +128,18 @@ public class EdenBlocks {
 	public static final Block ASTRALLIUM_ORE = register("astrallium_ore", () -> new AstralliumOreBlock());
 
 	public static void init() {
-		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
 		List<Block> flammable = new ArrayList<>(List.of(AURITIS_LEAVES, BALLOON_MUSHROOM_BLOCK, BALLOON_MUSHROOM_STEM, BALLOON_MUSHROOM_BRANCH,
 			PULSE_TREE, VOLVOX_BLOCK_DENSE, AQUATUS_BLOCK, PARIGNUM));
 		flammable.addAll(MYCOTIC_LANTERN_COLORED.values());
 		flammable.addAll(BALLOON_MUSHROOM_SPOROCARP_COLORED.values());
-		flammable.forEach(block -> fire.add(block, 5, 5));
+		flammable.forEach(block -> EdenPlatform.flammable(block, 5, 5));
 		for (WoodSet set : List.of(AURITIS_MATERIAL, BALLOON_MUSHROOM_MATERIAL, PULSE_TREE_MATERIAL, BRAIN_TREE_MATERIAL)) {
 			set.init();
-			BlockEntityTypes.BARREL.addValidBlock(set.getBlock("barrel"));
-			BlockEntityTypes.SIGN.addValidBlock(set.getBlock("sign"));
-			BlockEntityTypes.SIGN.addValidBlock(set.getBlock("wall_sign"));
-			BlockEntityTypes.HANGING_SIGN.addValidBlock(set.getBlock("hanging_sign"));
-			BlockEntityTypes.HANGING_SIGN.addValidBlock(set.getBlock("wall_hanging_sign"));
+			EdenPlatform.supports(BlockEntityTypes.BARREL, set.getBlock("barrel"));
+			EdenPlatform.supports(BlockEntityTypes.SIGN, set.getBlock("sign"));
+			EdenPlatform.supports(BlockEntityTypes.SIGN, set.getBlock("wall_sign"));
+			EdenPlatform.supports(BlockEntityTypes.HANGING_SIGN, set.getBlock("hanging_sign"));
+			EdenPlatform.supports(BlockEntityTypes.HANGING_SIGN, set.getBlock("wall_hanging_sign"));
 		}
 	}
 
