@@ -1,6 +1,7 @@
 package paulevs.edenring.lib;
 
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -10,6 +11,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MaterialColor;
 import net.minecraft.world.level.material.Material;
 
+import net.minecraftforge.registries.ForgeRegistry;
+import net.minecraftforge.registries.RegistryManager;
 import paulevs.edenring.tab.EdenCreativeTabs;
 
 import java.util.function.Supplier;
@@ -18,12 +21,21 @@ import java.util.function.Supplier;
 public final class P {
 	private P() {}
 
+	/** Registry.register of the game, which Forge does not allow for the registries it has taken over */
+	@SuppressWarnings("unchecked")
+	public static <V, T extends V> T add(Registry<V> registry, ResourceLocation id, T value) {
+		ForgeRegistry<V> forge = RegistryManager.ACTIVE.getRegistry((ResourceKey<? extends Registry<V>>) registry.key());
+		if (forge == null) return Registry.register(registry, id, value);
+		forge.register(id, value);
+		return value;
+	}
+
 	public static <T extends Block> T register(ResourceLocation id, Supplier<T> factory) {
-		return Registry.register(Registry.BLOCK, id, factory.get());
+		return P.add(Registry.BLOCK, id, factory.get());
 	}
 
 	public static <T extends Item> T registerItem(ResourceLocation id, Supplier<T> factory) {
-		return Registry.register(Registry.ITEM, id, factory.get());
+		return P.add(Registry.ITEM, id, factory.get());
 	}
 
 	public static Item.Properties item() {

@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
 
-import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeEntity;
 import com.github.alexthe666.iceandfire.citadel.animation.Animation;
 import com.github.alexthe666.iceandfire.citadel.animation.AnimationHandler;
 import com.github.alexthe666.iceandfire.citadel.animation.IAnimatedEntity;
@@ -80,18 +79,22 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import com.github.alexthe666.iceandfire.forge.common.MinecraftForge;
-import com.github.alexthe666.iceandfire.forge.event.ForgeEventFactory;
-import com.github.alexthe666.iceandfire.forge.network.NetworkHooks;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraftforge.items.wrapper.InvWrapper;
+import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public abstract class EntityDragonBase extends TamableAnimal implements IForgeEntity, IPassabilityNavigator, ISyncMount, IFlyingMount, IMultipartEntity, IAnimatedEntity, IDragonFlute, IDeadMob, IVillagerFear, IAnimalFear, IDropArmor, IHasCustomizableAttributes, ICustomSizeNavigator, ICustomMoveController, ContainerListener {
+public abstract class EntityDragonBase extends TamableAnimal implements IPassabilityNavigator, ISyncMount, IFlyingMount, IMultipartEntity, IAnimatedEntity, IDragonFlute, IDeadMob, IVillagerFear, IAnimalFear, IDropArmor, IHasCustomizableAttributes, ICustomSizeNavigator, ICustomMoveController, ContainerListener {
 
     public static final int FLIGHT_CHANCE_PER_TICK = 1500;
     protected static final EntityDataAccessor<Boolean> SWIMMING = SynchedEntityData.defineId(EntityDragonBase.class, EntityDataSerializers.BOOLEAN);
@@ -227,6 +230,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
     private EntityDragonPart tail4Part;
     private boolean isOverAir;
 
+    private LazyOptional<?> itemHandler = null;
 
     public EntityDragonBase(EntityType t, Level world, DragonType type, double minimumDamage, double maximumDamage, double minimumHealth, double maximumHealth, double minimumSpeed, double maximumSpeed) {
         super(t, world);
@@ -502,7 +506,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
     }
 
     public boolean canDestroyBlock(BlockPos pos, BlockState state) {
-        return true;
+        return state.getBlock().canEntityDestroy(state, level, pos, this);
     }
 
     @Override
@@ -818,6 +822,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
 
         this.dragonInventory.addListener(this);
         this.updateContainerEquipment();
+        this.itemHandler = LazyOptional.of(() -> new InvWrapper(this.dragonInventory));
     }
 
     protected void updateContainerEquipment() {
@@ -826,7 +831,22 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
         }
     }
 
+    @Override
+    public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction facing) {
+        if (this.isAlive() && capability == ForgeCapabilities.ITEM_HANDLER && itemHandler != null)
+            return itemHandler.cast();
+        return super.getCapability(capability, facing);
+    }
 
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        if (itemHandler != null) {
+            LazyOptional<?> oldHandler = itemHandler;
+            itemHandler = null;
+            oldHandler.invalidate();
+        }
+    }
 
     public boolean hasInventoryChanged(Container pInventory) {
         return this.dragonInventory != pInventory;
@@ -1688,6 +1708,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
         lastScale = scale;
     }
 
+    @Override
     public float getStepHeight() {
         return Math.max(1.2F, 1.2F + (Math.min(this.getAgeInDays(), 125) - 25) * 1.8F / 100F);
     }
@@ -2881,6 +2902,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
                 }
             }
         }
+        super.onRemovedFromWorld();
     }
 
     @Override

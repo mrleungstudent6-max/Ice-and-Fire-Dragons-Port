@@ -1,9 +1,5 @@
 {
   "values": [
-    "iceandfire:raw_silver_block",
-    {
-      "id": "#c:raw_silver_blocks",
-      "required": false
-    }
+    "iceandfire:raw_silver_block"
   ]
 }

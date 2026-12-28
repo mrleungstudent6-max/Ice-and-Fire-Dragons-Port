@@ -11,8 +11,7 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.ServerLevelData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import paulevs.edenring.EdenRing;
 import paulevs.edenring.world.generator.CaveGenerator;
 import paulevs.edenring.world.generator.EdenBiomeSource;
@@ -24,8 +23,9 @@ import java.util.concurrent.Executor;
 @Mixin(ServerLevel.class)
 public class ServerLevelMixin {
 	/** The seed for the terrain: before the constructor makes anything that may ask for a height or biome (after super()) */
-	@Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;forceSynchronousWrites()Z"))
-	private void eden_onServerInit(
+	@Redirect(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;forceSynchronousWrites()Z"))
+	private boolean eden_onServerInit(
+			MinecraftServer instance,
 			MinecraftServer server,
 			Executor executor,
 			LevelStorageSource.LevelStorageAccess levelStorage,
@@ -36,8 +36,7 @@ public class ServerLevelMixin {
 			boolean isDebug,
 			long biomeZoomSeed,
 			List<CustomSpawner> customSpawners,
-			boolean tickTime,
-			CallbackInfo info
+			boolean tickTime
 	) {
 		// the original gets the seed of the biome borders, not the one of the world: same terrain for the same world
 		long seed = biomeZoomSeed;
@@ -48,5 +47,6 @@ public class ServerLevelMixin {
 		if (levelStem.generator().getBiomeSource() instanceof EdenBiomeSource source) {
 			source.setSeed(seed);
 		}
+		return instance.forceSynchronousWrites();
 	}
 }

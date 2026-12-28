@@ -1,7 +1,6 @@
 package com.github.alexthe666.iceandfire.selftest;
 
 import com.mojang.logging.LogUtils;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -21,15 +20,16 @@ import java.util.List;
  * Client scene of the Eden Ring, inert unless {@code iceandfire.edenscene} names a script: lines "TICK cmd COMMAND" (as the
  * player), "TICK shot NAME", "TICK gui book|none", "TICK hud on|off", "TICK paint X Y Z" (a limphium painting of each kind on the wall behind, and one by the item), "TICK paintcheck", "TICK end". The original mod runs the same scripts.
  */
-public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
+public final class EdenScene {
 	private static final Logger LOG = LogUtils.getLogger();
 	private static final String WORLD = "eden_scene";
 	private static List<String> script;
 	private static boolean opened;
+	/** The script waits for the server */
+	private static volatile boolean checking;
 	private static int tick;
 
-	@Override
-	public void onInitializeClient() {
+	static void init() {
 		String file = System.getProperty("iceandfire.edenscene");
 		if (file == null) return;
 		try {
@@ -37,7 +37,7 @@ public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
 		} catch (java.io.IOException e) {
 			throw new RuntimeException(e);
 		}
-		ClientTickEvents.END_CLIENT_TICK.register(EdenScene::onTick);
+		ForgeTests.clientTick(() -> onTick(Minecraft.getInstance()));
 	}
 
 	private static Object get(Class<?> type, Object object, String name) throws ReflectiveOperationException {
@@ -52,12 +52,16 @@ public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
 		field.set(object, value);
 	}
 
+	private static int createTicks;
+
 	private static void onTick(Minecraft mc) {
 		if (!opened) {
 			if (mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
 				// as a player does it, with the screen for a new world: only so are the dimensions of the packs in it
 				CreateWorldScreen.openFresh(mc, mc.screen);
-			} else if (mc.screen instanceof CreateWorldScreen screen) {
+			} else if (!(mc.screen instanceof CreateWorldScreen)) {
+				createTicks = 0;
+			} else if (createTicks++ > 40 && mc.screen instanceof CreateWorldScreen screen) { // Forge first reloads the data packs with those of the mods ("Validating")
 				opened = true;
 				try {
 					set(CreateWorldScreen.class, screen, "commands", true);
@@ -87,6 +91,7 @@ public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
 		mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
 		mc.getToasts().clear();
 		if (mc.screen instanceof PauseScreen) mc.setScreen(null);
+		if (checking) return;
 		if (tick++ == 5) EdenDump.write();
 		for (String line : script) {
 			String[] parts = line.split(" ", 3);
@@ -116,6 +121,32 @@ public final class EdenScene implements net.fabricmc.api.ClientModInitializer {
 					}
 					case "paint" -> EdenPaintStep.hang(mc, parts[2]);
 					case "paintcheck" -> EdenPaintStep.check(mc);
+					case "where" -> LOG.info("[eden] {} at {}", mc.level.dimension().location(), mc.player.position());
+					case "check" -> {
+						var player = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+						checking = true;
+						mc.getSingleplayerServer().submit(() -> {
+							try {
+								EdenCheck.write(player);
+								LOG.info("[eden] check written");
+							} catch (Throwable t) {
+								LOG.error("[eden] check failed", t);
+							}
+							checking = false;
+						});
+					}
+					// tobiome ID HEIGHT: this version has no /fillbiome
+					case "tobiome" -> {
+						String id = parts[2].split(" ")[0];
+						double height = Double.parseDouble(parts[2].split(" ")[1]);
+						var player = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+						mc.getSingleplayerServer().execute(() -> {
+							var level = player.getLevel();
+							var found = level.findClosestBiome3d(b -> b.is(new net.minecraft.resources.ResourceLocation(id)), new net.minecraft.core.BlockPos(0, 128, 0), 6400, 32, 64);
+							LOG.info("[eden] {} at {}", id, found);
+							if (found != null) player.teleportTo(level, found.getFirst().getX(), height, found.getFirst().getZ(), 180, 5);
+						});
+					}
 					case "end" -> mc.stop();
 					default -> LOG.error("[eden] unknown {}", line);
 				}

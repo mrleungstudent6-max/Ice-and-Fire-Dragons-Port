@@ -20,7 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 import java.util.List;
 
 
@@ -46,7 +46,7 @@ public interface DragonSteelOverrides<T extends TieredItem> {
     }
 
     default boolean isDragonsteel(Tier tier) {
-        return isDragonsteelFire(tier) || isDragonsteelIce(tier) || isDragonsteelLightning(tier) || tier == DragonSteelTier.DRAGONSTEEL_TIER_DREAD_QUEEN;
+        return tier.getTag() == DragonSteelTier.DRAGONSTEEL_TIER_TAG;
     }
 
     default boolean isDragonsteelFire(Tier tier) {

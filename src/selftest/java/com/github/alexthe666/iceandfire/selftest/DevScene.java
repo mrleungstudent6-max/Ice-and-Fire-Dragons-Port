@@ -54,6 +54,7 @@ public final class DevScene {
     /** The close-ups start at tick 800, one creature every 30 ticks; END leaves room for 40 of them. */
     private static final int END = 800 + 40 * 30;
     private static boolean opened;
+    private static int createTicks;
     private static int tick;
     private static int failures;
     private static BlockPos stage;
@@ -1003,10 +1004,15 @@ public final class DevScene {
         STEPS.add(Pair.of(t, action));
     }
 
+    private static boolean creating;
+
     /** The player's way through "Create New World": it loads the features and structures of the mod's data; the old short cut does not */
     private static void createWorld(Minecraft mc) {
         CreateWorldScreen.openFresh(mc, new TitleScreen());
-        CreateWorldScreen screen = (CreateWorldScreen) mc.screen;
+        creating = true; // Forge loads the data packs of the mods next, behind another screen
+    }
+
+    private static void clickCreate(Minecraft mc, CreateWorldScreen screen) {
         try {
             Class<?> mode = Class.forName(CreateWorldScreen.class.getName() + "$SelectedGameMode");
             var creative = mode.getDeclaredField("CREATIVE");
@@ -1046,6 +1052,24 @@ public final class DevScene {
                 mc.createWorldOpenFlows().loadLevel(new TitleScreen(), WORLD);
             } else {
                 createWorld(mc);
+            }
+            return;
+        }
+        if (creating) {
+            // Forge reloads the data packs with those of the mods right after it opened the screen; a player sees "Validating" then
+            createTicks = mc.screen instanceof CreateWorldScreen ? createTicks + 1 : 0;
+            if (createTicks > 40 && mc.screen instanceof CreateWorldScreen screen) {
+                creating = false;
+                clickCreate(mc, screen);
+            }
+            return;
+        }
+        // "experimental settings": the Eden Ring is a dimension of a data pack
+        if (mc.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen screen) {
+            try {
+                ((it.unimi.dsi.fastutil.booleans.BooleanConsumer) value(net.minecraft.client.gui.screens.ConfirmScreen.class, screen, "callback")).accept(true);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
             }
             return;
         }

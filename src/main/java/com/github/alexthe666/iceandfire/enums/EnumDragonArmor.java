@@ -7,7 +7,7 @@ import com.github.alexthe666.iceandfire.item.ItemScaleArmor;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
-import com.github.alexthe666.iceandfire.forge.registries.RegistryObject;
+import net.minecraftforge.registries.RegistryObject;
 
 public enum EnumDragonArmor {
 

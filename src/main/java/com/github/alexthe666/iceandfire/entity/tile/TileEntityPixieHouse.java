@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 
-import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeBlockEntity;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
 import com.github.alexthe666.iceandfire.entity.EntityPixie;
@@ -26,7 +25,7 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-public class TileEntityPixieHouse extends BlockEntity implements IForgeBlockEntity {
+public class TileEntityPixieHouse extends BlockEntity {
 
     private static final float PARTICLE_WIDTH = 0.3F;
     private static final float PARTICLE_HEIGHT = 0.6F;
@@ -89,6 +88,9 @@ public class TileEntityPixieHouse extends BlockEntity implements IForgeBlockEnti
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
+        if (packet.getTag() == null) {
+            return; // nothing to tell, e.g. a jar without a pixie
+        }
         load(packet.getTag());
         if (!level.isClientSide) {
             IceAndFire.sendMSGToAll(

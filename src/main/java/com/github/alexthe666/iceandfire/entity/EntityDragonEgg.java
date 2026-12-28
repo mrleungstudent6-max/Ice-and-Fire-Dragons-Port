@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity;
 
-import com.github.alexthe666.iceandfire.forge.common.extensions.ForgeBlocks;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
@@ -30,7 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -138,7 +137,7 @@ public class EntityDragonEgg extends LivingEntity implements IBlacklistedFromSta
         DragonType dragonType = getEggType().dragonType;
 
         if (dragonType == DragonType.FIRE) {
-            if (ForgeBlocks.isBurning(level.getBlockState(blockPosition()))) {
+            if (level.getBlockState(blockPosition()).isBurning(level, blockPosition())) {
                 setDragonAge(getDragonAge() + 1);
             }
         } else if (dragonType == DragonType.ICE) {

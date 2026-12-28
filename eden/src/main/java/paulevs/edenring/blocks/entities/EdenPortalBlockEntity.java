@@ -1,8 +1,8 @@
 package paulevs.edenring.blocks.entities;
 import paulevs.edenring.lib.BlocksHelper;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -18,7 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
-import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
+import net.minecraftforge.common.util.ITeleporter;
+import java.util.function.Function;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -113,13 +114,25 @@ public class EdenPortalBlockEntity extends BlockEntity {
 				else {
 					Vec3 target = new Vec3(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
 					if (!(e instanceof ServerPlayer)) e.ejectPassengers();
-					Entity moved = FabricDimensions.teleport(e, destination, new PortalInfo(target, Vec3.ZERO, e.getYRot(), e.getXRot()));
+					Entity moved = e.changeDimension(destination, new Exit(new PortalInfo(target, Vec3.ZERO, e.getYRot(), e.getXRot())));
 					if (moved != null) ((EdenPortable) moved).setPortalTimeout(e instanceof ServerPlayer ? 20 : 100);
 				}
 			}
 		});
 	}
 	
+	private record Exit(PortalInfo info) implements ITeleporter {
+		@Override
+		public PortalInfo getPortalInfo(Entity entity, ServerLevel level, Function<ServerLevel, PortalInfo> defaultInfo) {
+			return info;
+		}
+
+		@Override
+		public Entity placeEntity(Entity entity, ServerLevel from, ServerLevel to, float yaw, Function<Boolean, Entity> place) {
+			return place.apply(false); // no portal of the game is built
+		}
+	}
+
 	private static MutableBlockPos getExit(Level level, BlockPos start) {
 		int x1 = (start.getX() >> 4) - 1;
 		int z1 = (start.getZ() >> 4) - 1;
@@ -164,5 +177,12 @@ public class EdenPortalBlockEntity extends BlockEntity {
 		
 		pos.move(chunk.getPos().getMinBlockX(), 2, chunk.getPos().getMinBlockZ());
 		return;
+	}
+
+	/** The beam is three blocks high. Forge takes an endless box for a block without collision, which is not drawn when the view is exactly along an axis */
+	@Override
+	public AABB getRenderBoundingBox() {
+		BlockPos pos = getBlockPos();
+		return new AABB(pos.getX() - 1, pos.getY(), pos.getZ() - 1, pos.getX() + 2, pos.getY() + 3, pos.getZ() + 2);
 	}
 }

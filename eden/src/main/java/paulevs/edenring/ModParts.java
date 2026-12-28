@@ -1,6 +1,6 @@
 package paulevs.edenring;
 
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,7 +24,7 @@ public final class ModParts {
 	private static final Pattern LINE = Pattern.compile("(?m)^[ \\t]*content[ \\t]*=[ \\t]*\"?([A-Za-z_]+)\"?");
 
 	static {
-		Path file = FabricLoader.getInstance().getConfigDir().resolve(FILE);
+		Path file = FMLPaths.CONFIGDIR.get().resolve(FILE);
 		String content = ICE_AND_FIRE_ONLY;
 		try {
 			if (Files.exists(file)) {

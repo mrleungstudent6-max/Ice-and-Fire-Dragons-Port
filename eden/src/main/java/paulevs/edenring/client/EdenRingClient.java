@@ -1,15 +1,9 @@
 package paulevs.edenring.client;
 
-import paulevs.edenring.EdenRing;
 import net.minecraft.client.renderer.Sheets;
-import net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback;
 import paulevs.edenring.client.SubmitNodeCollector;
 import paulevs.edenring.lib.Vector3f;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -20,58 +14,44 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import com.mojang.blaze3d.vertex.PoseStack;
-import paulevs.edenring.ModParts;
-import paulevs.edenring.client.environment.renderers.EdenSprites;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import paulevs.edenring.gui.GuideBookScreen;
 import paulevs.edenring.items.BalloonMushroomBlockItem;
 import paulevs.edenring.items.GuideBookItem;
-import paulevs.edenring.registries.EdenBlockEntitiesRenderers;
 import paulevs.edenring.registries.EdenBlocks;
-import paulevs.edenring.registries.EdenEntitiesRenderers;
-import paulevs.edenring.registries.EdenParticleFactories;
 
 
-public class EdenRingClient implements ClientModInitializer {
+public class EdenRingClient {
 	public static EdenClientConfig CLIENT_CONFIG;
 
-	@Override
-	public void onInitializeClient() {
-		if (!ModParts.EDEN_RING) return;
+	/** Before the game loads its resources: the config is asked for by the renderers */
+	public static void init() {
 		CLIENT_CONFIG = new EdenClientConfig();
-		EdenBlockEntitiesRenderers.init();
-		EdenEntitiesRenderers.init();
-		EdenParticleFactories.register();
-		EdenSprites.init();
-		for (String wood : new String[] {"auritis", "balloon_mushroom", "brain_tree", "pulse_tree"}) {
-			for (String side : new String[] {"", "_left", "_right"}) {
-				ClientSpriteRegistryCallback.event(Sheets.CHEST_SHEET).register((atlas, sprites) -> sprites.register(EdenRing.makeID("entity/chest/" + wood + "_chest" + side)));
-			}
-		}
-		EdenRenderLayers.init();
 		GuideBookItem.screenOpener = () -> Minecraft.getInstance().setScreen(new GuideBookScreen());
-		WorldRenderEvents.BEFORE_ENTITIES.register(EdenRingClient::submitBalloonOutline);
-		tint(EdenTints.GRASS,
-			EdenBlocks.EDEN_GRASS_BLOCK, EdenBlocks.PARIGNUM, EdenBlocks.GOLDEN_GRASS, EdenBlocks.COPPER_GRASS, EdenBlocks.IRON_GRASS, EdenBlocks.GOLD_GRASS,
-			EdenBlocks.TALL_COPPER_GRASS, EdenBlocks.TALL_IRON_GRASS, EdenBlocks.TALL_GOLD_GRASS, EdenBlocks.LONLIX, EdenBlocks.VIOLUM,
-			EdenBlocks.LIMPHIUM_SAPLING, EdenBlocks.LIMPHIUM, EdenBlocks.ALAESPES, EdenBlocks.EDEN_VINE);
-		tint(EdenTints.MOSS, EdenBlocks.EDEN_MOSS);
-		tint(EdenTints.VOLVOX, EdenBlocks.VOLVOX_BLOCK);
-		// the items: one colour, only on the layers that are grass
-		int grass = 0xFF7CBD6B;
-		ColorProviderRegistry.ITEM.register((stack, layer) -> layer == 1 ? grass : -1,
-			EdenBlocks.ALAESPES, EdenBlocks.COPPER_GRASS, EdenBlocks.EDEN_VINE, EdenBlocks.GOLD_GRASS, EdenBlocks.GOLDEN_GRASS, EdenBlocks.IRON_GRASS,
-			EdenBlocks.LIMPHIUM_SAPLING, EdenBlocks.LONLIX, EdenBlocks.TALL_COPPER_GRASS, EdenBlocks.TALL_GOLD_GRASS, EdenBlocks.TALL_IRON_GRASS, EdenBlocks.VIOLUM);
-		ColorProviderRegistry.ITEM.register((stack, layer) -> grass, EdenBlocks.EDEN_GRASS_BLOCK, EdenBlocks.EDEN_MOSS);
-		ColorProviderRegistry.ITEM.register((stack, layer) -> layer == 0 ? grass : -1, EdenBlocks.PARIGNUM);
 	}
 
 	/** The same colour for every tint index, as in the original */
-	private static void tint(net.minecraft.client.color.block.BlockColor source, Block... blocks) {
-		ColorProviderRegistry.BLOCK.register(source, blocks);
+	public static void blockColors(RegisterColorHandlersEvent.Block event) {
+		event.register(EdenTints.GRASS,
+			EdenBlocks.EDEN_GRASS_BLOCK, EdenBlocks.PARIGNUM, EdenBlocks.GOLDEN_GRASS, EdenBlocks.COPPER_GRASS, EdenBlocks.IRON_GRASS, EdenBlocks.GOLD_GRASS,
+			EdenBlocks.TALL_COPPER_GRASS, EdenBlocks.TALL_IRON_GRASS, EdenBlocks.TALL_GOLD_GRASS, EdenBlocks.LONLIX, EdenBlocks.VIOLUM,
+			EdenBlocks.LIMPHIUM_SAPLING, EdenBlocks.LIMPHIUM, EdenBlocks.ALAESPES, EdenBlocks.EDEN_VINE);
+		event.register(EdenTints.MOSS, EdenBlocks.EDEN_MOSS);
+		event.register(EdenTints.VOLVOX, EdenBlocks.VOLVOX_BLOCK);
+	}
+
+	public static void itemColors(RegisterColorHandlersEvent.Item event) {
+		// the items: one colour, only on the layers that are grass
+		int grass = 0xFF7CBD6B;
+		event.register((stack, layer) -> layer == 1 ? grass : -1,
+			EdenBlocks.ALAESPES, EdenBlocks.COPPER_GRASS, EdenBlocks.EDEN_VINE, EdenBlocks.GOLD_GRASS, EdenBlocks.GOLDEN_GRASS, EdenBlocks.IRON_GRASS,
+			EdenBlocks.LIMPHIUM_SAPLING, EdenBlocks.LONLIX, EdenBlocks.TALL_COPPER_GRASS, EdenBlocks.TALL_GOLD_GRASS, EdenBlocks.TALL_IRON_GRASS, EdenBlocks.VIOLUM);
+		event.register((stack, layer) -> grass, EdenBlocks.EDEN_GRASS_BLOCK, EdenBlocks.EDEN_MOSS);
+		event.register((stack, layer) -> layer == 0 ? grass : -1, EdenBlocks.PARIGNUM);
 	}
 
 	/** Shows where a balloon mushroom, which can be placed in the air, would go */
-	private static void submitBalloonOutline(WorldRenderContext context) {
+	public static void submitBalloonOutline(LevelView context) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.level == null || minecraft.player == null || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.ENTITY) return;
 		if (!(minecraft.player.getMainHandItem().getItem() instanceof BalloonMushroomBlockItem)) return;

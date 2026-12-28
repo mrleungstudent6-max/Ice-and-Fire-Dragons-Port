@@ -17,7 +17,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 
 //TODO: Consider support for default minecraft armors/ dynamically selecting custom armors
 
@@ -51,7 +51,7 @@ public class LayerBipedArmor<T extends LivingEntity & IAnimatedEntity,
     private void renderEquipment(PoseStack matrixStackIn, MultiBufferSource bufferIn, T entityIn, EquipmentSlot slotType, int packedLightIn, A modelIn) {
         ItemStack itemstack = entityIn.getItemBySlot(slotType);
         if (itemstack.getItem() instanceof ArmorItem armoritem) {
-            if (armoritem.getSlot() == slotType) {
+            if (armoritem.getEquipmentSlot(itemstack) == slotType) {
                 this.getParentModel().setModelAttributes(modelIn);
                 this.setModelSlotVisible(modelIn, slotType);
                 boolean flag1 = itemstack.hasFoil();

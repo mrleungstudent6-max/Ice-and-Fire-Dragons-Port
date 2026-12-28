@@ -2,10 +2,10 @@ package com.github.alexthe666.iceandfire.config;
 
 import com.github.alexthe666.iceandfire.citadel.config.biome.BiomeEntryType;
 import com.github.alexthe666.iceandfire.citadel.config.biome.SpawnBiomeData;
-import com.github.alexthe666.iceandfire.forge.common.Tags;
+import net.minecraftforge.common.Tags;
 
 import static net.minecraft.tags.BiomeTags.*;
-import static com.github.alexthe666.iceandfire.forge.common.Tags.Biomes.*;
+import static net.minecraftforge.common.Tags.Biomes.*;
 
 public class DefaultBiomes {
 

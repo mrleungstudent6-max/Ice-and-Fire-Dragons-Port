@@ -6,8 +6,8 @@ import com.github.alexthe666.iceandfire.citadel.client.model.container.TabulaCub
 import com.github.alexthe666.iceandfire.citadel.client.model.container.TabulaModelContainer;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.world.entity.Entity;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,7 +18,7 @@ import java.util.Map;
  * @author gegy1000
  * @since 1.0.0
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public class TabulaModel extends AdvancedEntityModel {
     protected Map<String, AdvancedModelBox> cubes = new HashMap<>();
     protected List<AdvancedModelBox> rootBoxes = new ArrayList<>();

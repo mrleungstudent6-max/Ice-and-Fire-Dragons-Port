@@ -4,8 +4,8 @@ import paulevs.edenring.lib.BaseBlockNotFull;
 import paulevs.edenring.lib.MHelper;
 import net.minecraft.world.level.LevelReader;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;

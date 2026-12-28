@@ -1,14 +1,11 @@
 package paulevs.edenring.registries;
 
-import net.fabricmc.fabric.api.registry.FlattenableBlockRegistry;
-import net.fabricmc.fabric.api.registry.FuelRegistry;
-import net.fabricmc.fabric.api.registry.TillableBlockRegistry;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.core.Registry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import com.google.common.collect.Maps;
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -130,22 +127,16 @@ public class EdenBlocks {
 	public static final Block PORTAL_CENTER = registerBlockOnly("portal_center", () -> new EdenPortalCenterBlock());
 	public static final Block ASTRALLIUM_ORE = register("astrallium_ore", () -> new AstralliumOreBlock());
 
-	private static final TagKey<Item> NO_FUEL = TagKey.create(Registry.ITEM_REGISTRY, EdenRing.makeID("no_fuel"));
+	/** Fuel by their tags, which the original does not have: they do not burn there */
+	public static final TagKey<Item> NO_FUEL = TagKey.create(Registry.ITEM_REGISTRY, EdenRing.makeID("no_fuel"));
 
 	public static void init() {
-		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
+		FireBlock fire = (FireBlock) Blocks.FIRE;
 		List<Block> flammable = new ArrayList<>(List.of(AURITIS_LEAVES, BALLOON_MUSHROOM_BLOCK, BALLOON_MUSHROOM_STEM, BALLOON_MUSHROOM_BRANCH,
 			PULSE_TREE, VOLVOX_BLOCK_DENSE, AQUATUS_BLOCK, PARIGNUM));
 		flammable.addAll(MYCOTIC_LANTERN_COLORED.values());
 		flammable.addAll(BALLOON_MUSHROOM_SPOROCARP_COLORED.values());
-		flammable.forEach(block -> fire.add(block, 5, 5));
-		FuelRegistry.INSTANCE.add(AURITIS_SAPLING, 100);
-		// fuel by their tags, which the original does not have: they do not burn there
-		FuelRegistry.INSTANCE.remove(NO_FUEL);
-		for (Block block : List.of(EDEN_GRASS_BLOCK, EDEN_MYCELIUM)) {
-			FlattenableBlockRegistry.register(block, Blocks.DIRT_PATH.defaultBlockState());
-			TillableBlockRegistry.register(block, HoeItem::onlyIfAirAbove, Blocks.FARMLAND.defaultBlockState());
-		}
+		flammable.forEach(block -> fire.setFlammable(block, 5, 5));
 		for (WoodSet set : List.of(AURITIS_MATERIAL, BALLOON_MUSHROOM_MATERIAL, PULSE_TREE_MATERIAL, BRAIN_TREE_MATERIAL)) {
 			set.init();
 			support(BlockEntityType.BARREL, set, "barrel");

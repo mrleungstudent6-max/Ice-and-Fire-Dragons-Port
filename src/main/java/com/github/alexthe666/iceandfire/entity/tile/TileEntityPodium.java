@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 
-import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeBlockEntity;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.inventory.ContainerPodium;
 import com.github.alexthe666.iceandfire.item.ItemDragonEgg;
@@ -23,15 +22,22 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.SidedInvWrapper;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 
-public class TileEntityPodium extends BaseContainerBlockEntity implements IForgeBlockEntity, WorldlyContainer {
+public class TileEntityPodium extends BaseContainerBlockEntity implements WorldlyContainer {
 
     private static final int[] slotsTop = new int[]{0};
     public int ticksExisted;
     public int prevTicksExisted;
+    IItemHandler handlerUp = new SidedInvWrapper(this, net.minecraft.core.Direction.UP);
+    IItemHandler handlerDown = new SidedInvWrapper(this, Direction.DOWN);
+    net.minecraftforge.common.util.LazyOptional<? extends IItemHandler>[] handlers = SidedInvWrapper
+        .create(this, Direction.UP, Direction.DOWN);
     private NonNullList<ItemStack> stacks = NonNullList.withSize(1, ItemStack.EMPTY);
 
     public TileEntityPodium(BlockPos pos, BlockState state) {
@@ -42,6 +48,11 @@ public class TileEntityPodium extends BaseContainerBlockEntity implements IForge
     public static void tick(Level level, BlockPos pos, BlockState state, TileEntityPodium entityPodium) {
         entityPodium.prevTicksExisted = entityPodium.ticksExisted;
         entityPodium.ticksExisted++;
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        return new net.minecraft.world.phys.AABB(worldPosition, worldPosition.offset(1, 3, 1));
     }
 
     @Override
@@ -167,6 +178,9 @@ public class TileEntityPodium extends BaseContainerBlockEntity implements IForge
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
+        if (packet.getTag() == null) {
+            return; // nothing to tell, e.g. a jar without a pixie
+        }
         load(packet.getTag());
     }
 
@@ -204,6 +218,18 @@ public class TileEntityPodium extends BaseContainerBlockEntity implements IForge
         return true;
     }
 
+    @Override
+    public <T> net.minecraftforge.common.util.@NotNull LazyOptional<T> getCapability(
+        net.minecraftforge.common.capabilities.@NotNull Capability<T> capability, @Nullable Direction facing) {
+        if (!this.remove && facing != null
+            && capability == ForgeCapabilities.ITEM_HANDLER) {
+            if (facing == Direction.DOWN)
+                return handlers[1].cast();
+            else
+                return handlers[0].cast();
+        }
+        return super.getCapability(capability, facing);
+    }
 
     @Nullable
     @Override

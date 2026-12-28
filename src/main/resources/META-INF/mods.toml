@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[43,)"
+issueTrackerURL = "https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port/issues"
+license = "GNU LESSER GENERAL PUBLIC LICENSE (Eden Ring: MIT)"
+
+[[mods]]
+modId = "iceandfire"
+version = "${version}"
+displayName = "Ice and Fire + Eden Ring"
+displayURL = "https://github.com/mrleungstudent6-max/Ice-and-Fire-Dragons-Port"
+logoFile = "logo.png"
+authors = "Alexthe666, Raptorfarian, TheBv, paulevs (Eden Ring), Erzekawek (Eden Ring Reforked)"
+description = '''Ice and Fire: Dragons, and Eden Ring, in one jar. The option content of config/iceandfire-common.toml chooses what is played.'''
+
+[[dependencies.iceandfire]]
+modId = "forge"
+mandatory = true
+versionRange = "[43.2.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.iceandfire]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.19.2,1.19.3)"
+ordering = "NONE"
+side = "BOTH"

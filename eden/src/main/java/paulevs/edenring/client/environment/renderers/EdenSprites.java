@@ -1,11 +1,9 @@
 package paulevs.edenring.client.environment.renderers;
 
-import net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import paulevs.edenring.client.LevelView;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -63,14 +61,7 @@ public final class EdenSprites {
 		}
 	}
 
-	public static void init() {
-		WorldRenderEvents.AFTER_TRANSLUCENT.register(EdenSprites::submit);
-		DimensionRenderingRegistry.registerSkyRenderer(EdenRing.EDEN_RING_KEY, EdenSkyRenderer::render);
-		// the islands are above the clouds of the game
-		DimensionRenderingRegistry.registerCloudRenderer(EdenRing.EDEN_RING_KEY, context -> {});
-	}
-
-	private static void submit(WorldRenderContext context) {
+	public static void submit(LevelView context) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		if (level == null || !level.dimension().equals(EdenRing.EDEN_RING_KEY)) return;

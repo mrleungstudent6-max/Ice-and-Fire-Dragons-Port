@@ -1,8 +1,8 @@
 package com.github.alexthe666.iceandfire.citadel.animation;
 
 import net.minecraft.world.entity.Entity;
-import com.github.alexthe666.iceandfire.forge.eventbus.api.Cancelable;
-import com.github.alexthe666.iceandfire.forge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.Cancelable;
+import net.minecraftforge.eventbus.api.Event;
 
 public class AnimationEvent<T extends Entity & IAnimatedEntity> extends Event {
     protected Animation animation;

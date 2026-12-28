@@ -1,15 +1,14 @@
 package paulevs.edenring.registries;
 
-import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import paulevs.edenring.particles.LeafParticle;
 import paulevs.edenring.particles.OscillatingParticle;
 import paulevs.edenring.particles.WindParticle;
 
 public class EdenParticleFactories {
-	public static void register() {
-		ParticleFactoryRegistry registry = ParticleFactoryRegistry.getInstance();
-		registry.register(EdenParticles.AURITIS_LEAF_PARTICLE, LeafParticle.ParticleFactory::new);
-		registry.register(EdenParticles.WIND_PARTICLE, WindParticle.ParticleFactory::new);
-		registry.register(EdenParticles.YOUNG_VOLVOX, OscillatingParticle.ParticleFactory::new);
+	public static void register(RegisterParticleProvidersEvent event) {
+		event.register(EdenParticles.AURITIS_LEAF_PARTICLE, LeafParticle.ParticleFactory::new);
+		event.register(EdenParticles.WIND_PARTICLE, WindParticle.ParticleFactory::new);
+		event.register(EdenParticles.YOUNG_VOLVOX, OscillatingParticle.ParticleFactory::new);
 	}
 }

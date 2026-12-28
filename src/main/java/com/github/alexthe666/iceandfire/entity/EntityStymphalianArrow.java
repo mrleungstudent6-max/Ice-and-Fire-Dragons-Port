@@ -8,7 +8,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import com.github.alexthe666.iceandfire.forge.network.NetworkHooks;
+import net.minecraftforge.network.NetworkHooks;
+import net.minecraftforge.network.PlayMessages;
 import org.jetbrains.annotations.NotNull;
 
 public class EntityStymphalianArrow extends AbstractArrow {
@@ -25,6 +26,9 @@ public class EntityStymphalianArrow extends AbstractArrow {
         this.setBaseDamage(3.5F);
     }
 
+    public EntityStymphalianArrow(PlayMessages.SpawnEntity spawnEntity, Level world) {
+        this(IafEntityRegistry.STYMPHALIAN_ARROW.get(), world);
+    }
 
     @Override
     public @NotNull Packet<?> getAddEntityPacket() {

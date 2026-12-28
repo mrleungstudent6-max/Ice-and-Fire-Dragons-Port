@@ -7,8 +7,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 
+import static com.github.alexthe666.iceandfire.IceAndFire.MODID;
 
 public class IafDamageRegistry { // TODO 1.19.2
     public static final String GORGON_DMG_TYPE = "gorgon";
