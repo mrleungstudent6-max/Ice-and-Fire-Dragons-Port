@@ -5,6 +5,13 @@
   支援 Minecraft 1.21.1 (NeoForge / Fabric)。1.21.1 移植工作嘅功勞屬於 Vladeezyy。
 - [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。
 
+## 2.1.13-beta.19.3（2026-12-28）
+
+NeoForge：Eden Ring 傳送門嘅底座唔喺畫面入面時，光柱會消失；打開嘅 Eden Ring 箱蓋同大箱另一半都一樣。
+成因：NeoForge 預設只當呢啲畫面得一格咁大。修正：寫明實際大細（光柱 3 格高，箱 2 格高）。Fabric 冇呢個問題，所以冇新嘅 Fabric JAR。
+
+測試（NeoForge）：自動測試 107/107（`both`、`ice_and_fire`）；畫面檢查全過；連線、騎龍飛行 39/39；正式 server 同 client；舊版世界換新 JAR；對圖見到光柱同箱蓋。
+
 ## 2.1.13-beta.19.2（2026-12-27）
 
 放低 Eden Ring 嘅告示牌之後，冇即刻彈出打字畫面。
