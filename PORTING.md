@@ -7,6 +7,13 @@
   由 Rampart commit `16cffe031e553cfac2511c62103474d2e43d8be4` build，只改咗 build 版本號，改動喺 [rampart-26.4.1.patch](rampart-26.4.1.patch)。
 - 需要：Java 25；NeoForge 26.4.1.5-beta 或以上（NeoForge 26.4.1 暫時只有 beta），或者 Fabric Loader 0.20.1 + Fabric API 0.170.0+26.4.1。
 
+## 2.1.13-beta.19.4（2026-12-28）
+
+**`content` 自己變返 `ice_and_fire`**：設定檔畀人寫到一半嗰陣，負責設定嘅程式庫（NeoForge）有機會當佢係空檔，將全部選項變返預設。
+`both` 變咗 `ice_and_fire`，下次開世界，Eden Ring 嘅嘢就會冇咗。修正：重設時保留今次開遊戲嘅選擇。其他選項仍然有機會變返預設（原版都係咁），有自訂設定請 backup。
+
+Fabric 1.20.5 或以上用呢個 port 自己嘅設定讀寫，冇呢個問題，所以冇新嘅 Fabric JAR。
+
 ## 2.1.13-beta.19.3（2026-12-28）
 
 NeoForge：Eden Ring 傳送門嘅底座唔喺畫面入面時，光柱會消失；打開嘅 Eden Ring 箱蓋同大箱另一半都一樣。
