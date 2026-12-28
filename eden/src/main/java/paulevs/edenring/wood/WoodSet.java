@@ -2,7 +2,6 @@ package paulevs.edenring.wood;
 
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.Item;
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -29,6 +28,7 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 import paulevs.edenring.lib.P;
+import paulevs.edenring.platform.EdenPlatform;
 import paulevs.edenring.registries.EdenBlocks;
 import paulevs.edenring.registries.EdenItems;
 
@@ -68,7 +68,7 @@ public class WoodSet {
 		add("gate", () -> new FenceGateBlock(type, P.copy(planks).noOcclusion()));
 		add("button", () -> new ButtonBlock(set, 30, P.copy(planks).noOcclusion().noCollision().strength(0.5F)));
 		add("plate", () -> new PressurePlateBlock(set, P.copy(planks).noCollision().noOcclusion().strength(0.5F)));
-		add("trapdoor", () -> new TrapDoorBlock(set, P.wood(planksColor).strength(3.0F).noOcclusion().isValidSpawn(Blocks::never)));
+		add("trapdoor", () -> new TrapDoorBlock(set, P.wood(planksColor).strength(3.0F).noOcclusion().isValidSpawn((state, level, pos, entity) -> false)));
 		add("door", () -> new DoorBlock(set, P.copy(planks).strength(3.0F, 3.0F).noOcclusion()));
 		add("ladder", () -> new LadderBlock(P.copy(planks).noOcclusion()));
 
@@ -120,8 +120,7 @@ public class WoodSet {
 	public void init() {
 		STRIPPED.put(blocks.get("log"), blocks.get("stripped_log"));
 		STRIPPED.put(blocks.get("bark"), blocks.get("stripped_bark"));
-		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
-		blocks.forEach((suffix, block) -> fire.add(block, 5, suffix.endsWith("log") || suffix.endsWith("bark") ? 5 : 20));
+		blocks.forEach((suffix, block) -> EdenPlatform.flammable(block, 5, suffix.endsWith("log") || suffix.endsWith("bark") ? 5 : 20));
 	}
 
 	/** An axe on a log or wood */

@@ -19,7 +19,30 @@
 
 由舊版更新、而「Eden Ring」已經喺最頂嘅玩家，要自己將材質包移返上去一次。
 
-## 合併版：Ice and Fire ＋ Eden Ring（只限 Fabric）
+## NeoForge 合併版（2026-12-27）
+
+NeoForge 26.2 而家同 Fabric 一樣，一個 JAR 有齊 Ice and Fire 同 Eden Ring（NeoForge 26.2.0.93 或以上）。
+
+- `eden/src/main`：兩個 loader 共用。`eden/src/fabric`、`eden/src/neoforge`：每個 loader 自己嘅部份（`EdenPlatform`、`EdenClientPlatform`、`ConfigDir`、入口）。
+- Eden Ring 全部方塊喺 NeoForge 嘅 `RegisterEvent`（BLOCK）一次過登記；renderer 同粒子喺 client registry 嘅 `RegisterEvent`；其他（顏色、模型層、剝皮、戰利品⋯⋯）用 NeoForge 事件。
+- Ice and Fire 嘅資料同物品模型喺 `resourcepacks/ice_and_fire`，揀 `eden_ring` 時先可以熄到。
+- 兩個內置資源包放喺最底：玩家嘅材質包一定喺佢哋上面。
+
+| 測試 | 結果 |
+|---|---|
+| 自動測試：NeoForge `both`、NeoForge `ice_and_fire`、Fabric `both`（共用源碼改咗，所以重跑） | 112/112、112/112、111/111 |
+| 498 個 Eden Ring 方塊狀態嘅數值，同 Fabric 版對比 | 完全一樣 |
+| 物品資料同 tag、剝皮、導覽書戰利品、植物落腳位、配方、重力、點傳送門同傳送、vex 變 allay，同 Fabric 版對比 | 一樣；唯一分別：4 款圍欄喺 NeoForge 有 `c:fences`、`c:fences/wooden` tag（呢個版本嘅 Fabric API 冇呢兩個 tag） |
+| Eden Ring 畫面（`both`、`eden_ring`）同 Fabric 對圖；Limphium 畫 51 幅；Ice and Fire 場景檢查 | 內容一致（植物位置每次生成都可能唔同）；51/51；55/55 |
+| 獨立 server ＋ client；騎龍飛行 | 正常；飛行 39/39 |
+| 正式 server 26.2.0.93 同 26.2.0.95：冇設定檔、三個 `content` 喺同一個世界切換 | 6 次都正常開關 |
+| 舊版（淨係 Ice and Fire）世界換新 JAR，再轉 `both` | 龍、方塊、箱內物品仲喺度；設定保留 |
+| 正式 client 入正式 server（26.2.0.95）：有 JEI 30.48.0.244、冇 JEI 但開 64x 材質包 | 正常；箱、告示牌、吊牌畫面都開到 |
+| 材質包次序：切換 `content` 重開 5 次 | 5 次都啱 |
+
+未測試：聲音、真顯示卡／Vulkan、幾個真人一齊玩、JEI 以外嘅 mod。
+
+## 合併版：Ice and Fire ＋ Eden Ring
 
 一個 JAR，三個玩法。`config/iceandfire-common.toml` 第一個選項：
 

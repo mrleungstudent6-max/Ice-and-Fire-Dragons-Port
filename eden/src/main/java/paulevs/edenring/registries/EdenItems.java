@@ -1,6 +1,5 @@
 package paulevs.edenring.registries;
 
-import net.fabricmc.fabric.api.registry.CompostableRegistry;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
@@ -12,6 +11,7 @@ import paulevs.edenring.items.BalloonMushroomBlockItem;
 import paulevs.edenring.items.EdenPaintingItem;
 import paulevs.edenring.items.GuideBookItem;
 import paulevs.edenring.lib.BaseLeavesBlock;
+import paulevs.edenring.platform.EdenPlatform;
 import paulevs.edenring.lib.P;
 
 import java.util.ArrayList;
@@ -33,8 +33,8 @@ public class EdenItems {
 	public static final Item ASTRALLIUM_INGOT = register("astrallium_ingot", () -> new Item(P.item()));
 
 	public static void init() {
-		CompostableRegistry.INSTANCE.add(LIMPHIUM_LEAF, 0.3F);
-		CompostableRegistry.INSTANCE.add(LIMPHIUM_LEAF_DRYED, 0.3F);
+		EdenPlatform.compostable(LIMPHIUM_LEAF, 0.3F);
+		EdenPlatform.compostable(LIMPHIUM_LEAF_DRYED, 0.3F);
 	}
 
 	public static List<Item> getModItems() {
@@ -53,7 +53,7 @@ public class EdenItems {
 			return block instanceof BalloonMushroomBlock ? new BalloonMushroomBlockItem(block, properties) : new BlockItem(block, properties);
 		}, block);
 		// 10%: less than any vanilla plant
-		if (block instanceof BaseLeavesBlock || compostable) CompostableRegistry.INSTANCE.add(block, block instanceof BaseLeavesBlock ? 0.3F : 0.1F);
+		if (block instanceof BaseLeavesBlock || compostable) EdenPlatform.compostable(block, block instanceof BaseLeavesBlock ? 0.3F : 0.1F);
 	}
 
 	/** @param blocks the blocks this item stands for (a sign has two) */
