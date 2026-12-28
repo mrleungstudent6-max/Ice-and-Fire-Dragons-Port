@@ -16,7 +16,9 @@ final class NeoForgeConfig {
     static ModConfigSpec buildWithContent(ConfigSpec spec) {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.comment(ModParts.configLines().stream().filter(line -> line.startsWith("#")).map(line -> line.substring(1)).toArray(String[]::new));
-        builder.gameRestart().define("content", ModParts.ICE_AND_FIRE_ONLY, value -> value instanceof String content && ModParts.isContent(content));
+        // The default is what this start read, not "ice_and_fire": the config library can read the file while it is being written,
+        // take it for empty and put the defaults back. The next start would then take the other mod out of the worlds.
+        builder.gameRestart().define("content", ModParts.CONTENT, value -> value instanceof String content && ModParts.isContent(content));
         return build(spec, builder);
     }
 
