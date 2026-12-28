@@ -154,7 +154,7 @@ public class EntityHydra extends Monster implements IAnimatedEntity, IMultipartE
                 }
             }
             if (breathing) {
-                if (tickCount % 7 == 0 && attackTarget != null && i < this.getHeadCount()) {
+                if (tickCount % 7 == 0 && attackTarget != null && i < this.getHeadCount() && this.headBoxes[i] != null) { // more heads since the last tick (/data): their boxes come later in this one
                     Vec3 Vector3d = this.getViewVector(1.0F);
                     if (random.nextFloat() < 0.2F) {
                         this.playSound(IafSoundRegistry.HYDRA_SPIT, this.getSoundVolume(), this.getVoicePitch());
