@@ -117,4 +117,9 @@ public class BlockDragonforgeInput extends BaseEntityBlock implements IDragonPro
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return new TileEntityDragonforgeInput(pos, state);
     }
+
+    @Override
+    public @NotNull PushReaction getPistonPushReaction(@NotNull BlockState state) {
+        return PushReaction.BLOCK;
+    }
 }
