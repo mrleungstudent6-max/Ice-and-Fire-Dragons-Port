@@ -2,12 +2,12 @@ package com.github.alexthe666.iceandfire.citadel.client.model;
 
 import com.mojang.math.Vector3f;
 import net.minecraft.core.Direction;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class TabulaModelRenderUtils {
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     static class PositionTextureVertex {
         public final Vector3f position;
         public final float textureU;
@@ -28,7 +28,7 @@ public class TabulaModelRenderUtils {
         }
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     static class TexturedQuad {
         public final TabulaModelRenderUtils.PositionTextureVertex[] vertexPositions;
         public final Vector3f normal;
@@ -59,7 +59,7 @@ public class TabulaModelRenderUtils {
         }
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static class ModelBox {
         public final TabulaModelRenderUtils.TexturedQuad[] quads;
         public final float posX1;

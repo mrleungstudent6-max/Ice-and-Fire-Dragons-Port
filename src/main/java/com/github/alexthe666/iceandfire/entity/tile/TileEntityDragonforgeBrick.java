@@ -4,9 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class TileEntityDragonforgeBrick extends BlockEntity {
 
@@ -14,11 +16,18 @@ public class TileEntityDragonforgeBrick extends BlockEntity {
         super(IafTileEntityRegistry.DRAGONFORGE_BRICK.get(), pos, state);
     }
 
+    @Override
+    public <T> net.minecraftforge.common.util.@NotNull LazyOptional<T> getCapability(net.minecraftforge.common.capabilities.@NotNull Capability<T> capability, @Nullable Direction facing) {
+        if (getConnectedTileEntity() != null && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
+            return getConnectedTileEntity().getCapability(capability, facing);
+        }
+        return super.getCapability(capability, facing);
+    }
 
-    public TileEntityDragonforge getConnectedTileEntity() {
+    private ICapabilityProvider getConnectedTileEntity() {
         for (Direction facing : Direction.values()) {
-            if (level.getBlockEntity(worldPosition.relative(facing)) instanceof TileEntityDragonforge forge) {
-                return forge;
+            if (level.getBlockEntity(worldPosition.relative(facing)) instanceof TileEntityDragonforge) {
+                return level.getBlockEntity(worldPosition.relative(facing));
             }
         }
         return null;

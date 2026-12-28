@@ -2,7 +2,7 @@ package com.github.alexthe666.iceandfire.citadel.server.message;
 
 import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.network.FriendlyByteBuf;
-import com.github.alexthe666.iceandfire.forge.network.NetworkEvent;
+import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 

@@ -1,28 +1,19 @@
-# Ice and Fire 2.1.13：Fabric 1.18.2 移植
+# Ice and Fire 2.1.13 ＋ Eden Ring：Forge 1.18.2
 
-由呢個 fork 嘅 Fabric 1.19.2 移植（原版 Forge `1.19.2` branch，commit `4cc2df4c2`）轉做 1.18.2，寫法參考原版 Forge 1.18.2 source（commit `02b2922`）。功能以較新嘅 1.19.2 為準。目標係原版行為：生物、數值、AI、生成、配方、設定檔都沿用原版程式碼同資料。
+一個 JAR 有齊 Ice and Fire 同 Eden Ring。Ice and Fire 部分以原版 Forge 1.18.2 source（`1.18.2` branch）為準，加埋呢個 fork 嘅修正；Eden Ring 部分同 Fabric 1.18.2 版係同一份 code，只換咗接駁 Forge 嘅位置。
 
 ## 安裝
 
-- Minecraft 1.18.2、Java 17 或以上、Fabric Loader 0.16.14 或以上、Fabric API（用 0.77.0+1.18.2 測試）
-- 一個 JAR 就夠：Citadel（只限用到嘅部分）同 Forge Config API Port 已經包埋，**唔使**另外裝
+- Minecraft 1.18.2、Java 17 或以上、Forge 40.2.0 或以上（用 40.2.0 同 40.3.12 測試）
+- 一個 JAR 就夠：Citadel（只限用到嘅部分）已經包埋，**唔使**另外裝。其他 mod 要用 Citadel 都可以照裝
+- 要刪走原版 Ice and Fire 同原版 Eden Ring 嘅 JAR：mod 名一樣，唔可以一齊放
 - Server 同每個玩家都要裝
-- JEI 係可選（用 10.81.0.1029 測試）；要 Fabric Loader 0.19.4 或以上
-- 設定檔同 Forge 版一樣：`config/iceandfire-common.toml`、`config/iceandfire-client.toml`，可以直接搬過嚟
+- JEI 係可選（用 10.7.0.1028 測試）。**唔好用 JEI 10.81.0.1029**：佢喺 Forge 40.3.12 自己會出錯，一入世界就斷線，唔裝呢個 mod 都一樣
+- 設定檔同原版一樣：`config/iceandfire-common.toml`、`config/iceandfire-client.toml`
 
-## 2.1.13-beta.19.2（2026-12-27）
+## 2.1.13-beta.19.2（2026-12-28）
 
-放低 Eden Ring 嘅告示牌之後，冇即刻彈出打字畫面。
-修正：改用遊戲自己嘅告示牌物品（`SignItem`），同原版 Eden Ring 一樣。舊 JAR 喺呢個版本完全打唔到字。
-
-## 2.1.13-beta.19.1（2026-12-27）
-
-修正材質包次序：玩家將材質包（例如 64x 包）放喺「Eden Ring」上面，重開遊戲後「Eden Ring」可能跳返上最頂。
-成因：Fabric 將同一個 pack 登記兩次（資源、資料），冇 `pack.mcmeta` 時自動產生嘅格式號唔同；遊戲用咗資料嗰份就當佢唔兼容，踢出次序再加返喺最頂。
-
-修正：加咗 `eden/src/main/resources/resourcepacks/eden_ring/pack.mcmeta`，寫明支援嘅格式。修正前重現到（Eden Ring 跳咗上去）；修正後重開 6 次都啱。
-
-由舊版更新、而「Eden Ring」已經喺最頂嘅玩家，要自己將材質包移返上去一次。
+第一個 Forge 二合一版本。內容同同一版本號嘅 Fabric 版一樣。
 
 ## 合併版：Ice and Fire ＋ Eden Ring
 
@@ -54,39 +45,36 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.18.2，寫法參考�
 - 冇吊牌同吊牌畫面：Minecraft 1.18.2 未有吊牌（原版 1.18.2 嘅 Eden Ring 都冇）。反而多咗原版 1.18.2 冇、後來 Reforked 先加嘅嘢，例如 astrallium 礦同 Diskwing 生怪蛋。
 - 冇 Allay 同 Vex 互相轉化：Minecraft 1.18.2 未有 Allay（原版 1.18.2 嘅 Eden Ring 都冇呢個功能）。
 - 冇「黑暗」效果嘅天空處理：Minecraft 1.18.2 未有呢個效果。
-- 修正：設定檔唔齊全嗰陣（例如由舊 JAR 換上嚟），開機時有機會全部設定（包括 `content`）變返預設。原因係包埋嘅 Forge Config API Port 讀到寫緊一半嘅檔；而家等遊戲開好先理設定檔嘅改動。
 - 熔爐一次燒出多過一件嘢：呢個 Minecraft 版本本身唔支援，所以加咗自己嘅配方類型 `edenring:smelting`，只有 slime ball 一個配方用。
 
-### 合併版測試（1.18.2 Fabric，2026-12-25）
+### 合併版測試（Forge 1.18.2，2026-12-28）
 
-| 測試 | 結果 |
+| 項目 | 結果 |
 |---|---|
-| 正式 Fabric server（唔係開發環境，Loader 0.16.14），`ice_and_fire`／`eden_ring`／`both` 各開一次 | 三個都正常開關；Eden Ring 維度生成到，生物召喚到 |
-| 自動測試，`ice_and_fire` 同 `both` 各一次 | 104/104、104/104 |
-| 真 client 影全部 Eden Ring 方塊、物品、天空、傳送門、導覽書 | 同 1.19.2 對圖一致 |
-| Limphium 畫掛牆：東南西北四面牆，10 款逐幅掛，再用物品掛 | 51 幅全部掛到；server 同 client 嘅位置、方向、款式一致 |
-| 獨立 server ＋ client 用 `both` 騎三種龍飛行 | 正常 |
-| 同一個世界由 `ice_and_fire` 轉 `both`、轉返、再轉 `both` | 世界開到，冇 crash |
+| 自動測試（`both`；`ice_and_fire`） | 101/101；101/101；世界讀寫 4/4 |
+| 畫面測試：全部生物、裝備、介面、雕像、粒子、九頭蛇打鬥 | 主場景 55/55；九頭蛇 18/18 |
+| 獨立 server ＋ client；騎龍飛行 | 伺服器 12/12、client 9/9；飛行 39/39 |
+| Eden Ring 同 Fabric 1.18.2 逐項比較（群系內容、方塊、配方、掉落、堆肥、傳送門、重力） | 零差異；同一個 seed，11 種群系嘅位置一樣 |
+| Eden Ring 畫面（`both`、`eden_ring`）同 Fabric 對圖；Limphium 畫 51 幅 | 內容一致；51/51 |
+| 正式 Forge server（40.2.0、40.3.12）：三個玩法、玩法之間轉換 | 6 次都正常開同關 |
+| 正式 Forge client ＋ server：加入世界、箱、告示牌、Eden 維度、JEI、64x 材質包 | 正常 |
+| 原版 Forge 1.18.2（Ice and Fire ＋ Citadel）做嘅世界，換呢個 JAR 開 | 可以直接開：方塊、箱入面嘅物品、寵物、龍嘅年齡同設定都冇失去；原版 1.18.2 自己嘅銅同紫水晶（6 種）會變成 Minecraft 嘅（試咗 34 種生物、每種方塊、每件物品） |
 
-**未測試**：聲音（測試機冇音效裝置）、真顯示卡、幾個真人一齊玩、同其他 mod（JEI 除外）一齊用、原版 Forge 1.18.2 開嘅舊世界。
+**未測試**：聲音（測試機冇音效裝置）、真顯示卡、Windows 同 macOS、幾個真人一齊玩、JEI 以外嘅 mod（Sodium 類、Iris／Oculus、Citadel 原裝 JAR 一齊放等）、玩家自己玩過嘅大型舊世界（換 JAR 之前請先 backup）。
 
-## 點樣移植
+## 點樣做
 
-- 模組邏輯盡量逐行保留原版
-- `forge/`：自己寫嘅一層薄 API，只包原版用到嘅 Forge 事件、註冊、網絡同設定介面
-- `citadel/`：由 Citadel 搬入嚟嘅動畫、Tabula 模型同相關工具
-- `mixin/`、`fabric/`：Forge 改過 Minecraft 嘅位置，用 mixin 或者 Fabric API 喺同一個位置接返
-- `data/forge/tags` 加返 Forge 自帶嘅 tag；同時會接受其他 Fabric mod 嘅 `#c:` tag（銀、銅粒、藍寶石等）
+- `src/`：原版 Forge code 嘅結構（event、capability、network、DeferredRegister）
+- `citadel/`：由 Citadel 搬入嚟嘅動畫、Tabula 模型同相關工具，package 改名，唔會撞原裝 Citadel
+- `eden/`：Eden Ring；`paulevs.edenring.forge` 係接駁 Forge 嘅部分
+- 兩個 mod 嘅資料放喺 JAR 入面兩個內置 pack（`resourcepacks/ice_and_fire`、`resourcepacks/eden_ring`），熄咗邊個就唔載入邊個
 
 ## 同原版嘅差異
 
-冇刻意移除任何生物、方塊、物品、結構或者配方。已知嘅細微差異：
+冇刻意移除任何生物、結構或者配方。已知嘅差異：
 
+- **原版 1.18.2 自己嘅銅錠、銅塊、銅礦、紫水晶、紫水晶塊、紫水晶礦冇咗**：原作者喺 1.19 起改用 Minecraft 本身嘅銅同紫水晶，呢個版本跟佢。開舊世界時會自動變成 Minecraft 嘅（紫水晶礦變紫水晶塊）
 - 移植嘅係 source branch 最新版，比已發佈嘅 2.1.13-beta-2 JAR 新少少：多咗粗銀（raw silver）物品同方塊；凍結、鎖鏈、海妖迷惑等暫時狀態亦改咗儲存位置，所以由舊 JAR 嘅世界升級時，呢啲暫時狀態會清走（原版更新都係咁）
-- 換維度用 vanilla 嘅 `changeDimension`，冇 Forge 嘅 teleporter 介面俾其他 mod 用
-- Forge 主選單嘅額外文字（mod 數量、更新提示）唔會出現；Ice and Fire 自己嘅主選單有
-- 創造模式分頁喺第二頁（Fabric API 嘅排法）
-- 有穿透附魔嘅箭，如果擊中被 mod 取消（例如射中鬼魂），呢個版本會停止搜尋目標；Forge 喺呢個情況會無限 loop
 - 用啟動參數 `--server` 直接入服，Minecraft 1.18.2 會喺資源未載入完就入世界，有機會 crash（呢段係 Minecraft 自己嘅程式碼）。由主選單入服就冇事
 
 修正咗嘅原版問題：
@@ -103,11 +91,12 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.18.2，寫法參考�
 - 主選單嘅 splash 文字改為背景下載，網絡慢唔會再令遊戲停住；網上版本到咗先用，之前用 mod 自己嗰份
 - 旗幟圖案嘅名：原版 1.18.2 嘅語言檔同遊戲用嘅名對唔上，所以顯示唔到；而家正常
 - 生物動畫同「揮動武器」（鬼魂劍）嘅網絡訊息，原版喺網絡執行緒直接改遊戲：動畫偶然漏播，亦有機會令遊戲不穩定。而家排返入主執行緒先做
+- 有穿透附魔嘅箭射中鬼魂（或者射中自己騎緊嘅馴服生物）：原版 Forge 會無限 loop，伺服器卡死；而家支箭會穿過去
 - 騎乘同轉視角嘅按鍵只處理自己，唔會因為視線內有其他玩家而重複處理
 
 照原版保留嘅問題：
 
-- 龍眼發光層讀 `firedragon_Ground.tbl`，但檔名係細楷，所以喺 JAR 入面唔會顯示；開 client 時 log 會有 `in is null`
+- 龍眼發光層讀 `firedragon_Ground.tbl`，但檔名係細楷，所以會用原版嘅後備畫法（樣一樣）；開 client 時 log 會有 `in is null`
 - `firedragon_swimming.tbl` 同 `firedragon_swim5.tbl` 原版都冇，log 會有警告
 - Stymphalian 鳥射出嘅羽毛落地後唔會跌物品，因為原版只喺 client 做
 
@@ -119,30 +108,6 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準轉做 1.18.2，寫法參考�
 
 - 掛喺某啲方向嘅牆，或者闊／高兩格嘅畫，client 見到嘅位置或方向同 server 唔同（可以偏一格）。之前嘅測試只喺一面牆數數目，冇發現。而家同原版畫一樣，傳送掛牆嘅方塊同方向；測試改為四面牆逐幅對位。
 
-## 後補修正（2026-12-24）
-
-- 騎龍時按 X 可以落地：Forge 會將按鍵傳俾同一個鍵嘅全部功能，原版 Minecraft 只傳俾其中一個，而 X 亦係「載入快捷欄」。之前嘅 JAR 冇補返呢個 Forge 改動
-
-## 測試
-
-用軟件渲染，喺 Linux 自動測試：
-
-| 測試 | 結果 |
-|---|---|
-| Server 自動測試（`tools/selftest.sh`） | 104/104 |
-| Client 畫面同操作：生物、龍、石像、GUI、圖鑑、粒子（`tools/scenetest.sh`） | 55/55 |
-| Client：九頭蛇戰、騎龍飛行同噴火、護甲、方塊（`tools/scenetest.sh hydra`） | 18/18 |
-| 獨立伺服器加真 client 連線，包括 JEI 分類（`tools/nettest.sh`） | server 12/12，client 9/9（冇 JEI）、10/10（有 JEI） |
-| 真按鍵騎龍飛行：起飛、撞爛樹葉、前進、轉彎、X 下降、落龍，三種龍（`IAF_NETTEST=flight tools/nettest.sh`） | 全過 |
-| 正式 JAR 喺非開發環境嘅 server 同 client（`tools/prodtest.sh`） | 連到、生到龍、畫面正常 |
-
-**未測試**：
-
-- 聲音（測試機冇音效裝置）
-- 真 GPU、Windows 同 macOS
-- 多個真人玩家長時間一齊玩
-- 其他 mod（JEI 除外），包括 Sodium、Iris 等渲染 mod
-- 原版 Forge 1.18.2 嘅舊世界：完全未試過。用之前請先 backup
 
 ## Build
 
@@ -156,5 +121,4 @@ Gradle 要用 Java 25 或以上行（JAR 本身 Java 17 就行到）；JAR 喺 `
 
 - 原版 [AlexModGuy/Ice_and_Fire](https://github.com/AlexModGuy/Ice_and_Fire)：LGPL-3.0
 - [Citadel](https://github.com/AlexModGuy/Citadel) 1.19.2 branch，commit `1494a739518cfbbac25e195f63494256038ffa08`：LGPL-3.0，package 改名放入 `citadel/`
-- [Forge Config API Port](https://github.com/Fuzss/forgeconfigapiport) 4.2.11：MPL-2.0，原封不動包喺 JAR 入面
-- 部分測試同 Fabric 接駁碼來自 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 1.21.1 移植：LGPL-3.0
+- 部分測試來自 [Vladeezyy/IceAndFire](https://github.com/Vladeezyy/IceAndFire) 嘅 1.21.1 移植：LGPL-3.0

@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 
 public class StymphalianBirdAITarget extends NearestAttackableTargetGoal<LivingEntity> {
     private final EntityStymphalianBird bird;

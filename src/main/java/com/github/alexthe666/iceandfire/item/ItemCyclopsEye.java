@@ -2,7 +2,6 @@ package com.github.alexthe666.iceandfire.item;
 
 import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.IceAndFire;
-import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -19,10 +18,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 import java.util.List;
 
-public class ItemCyclopsEye extends Item implements IForgeItem {
+public class ItemCyclopsEye extends Item {
 
     public ItemCyclopsEye() {
         super(new Item.Properties().tab(IceAndFire.TAB_ITEMS).durability(500));

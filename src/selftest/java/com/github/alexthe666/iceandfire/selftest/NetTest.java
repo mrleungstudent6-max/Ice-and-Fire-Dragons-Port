@@ -5,8 +5,6 @@ import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
 import com.github.alexthe666.iceandfire.entity.*;
 import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -54,19 +52,19 @@ public final class NetTest {
 
     static void server() {
         if (NetTestFlight.ACTIVE) {
-            ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> NetTestFlight.onLogin(handler.player));
-            ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> NetTestFlight.onLogout(handler.player));
-            ServerTickEvents.END_SERVER_TICK.register(NetTestFlight::serverTick);
+            ForgeTests.join(NetTestFlight::onLogin);
+            ForgeTests.leave(NetTestFlight::onLogout);
+            ForgeTests.serverTick(NetTestFlight::serverTick);
             return;
         }
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+        ForgeTests.join(joined -> {
             if (player == null) {
-                player = handler.player;
+                player = joined;
                 tick = 0;
             }
         });
         // the player has to be gone before the check: 5 ticks later
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
+        ForgeTests.serverTick(server -> {
             if (player != null) {
                 if (tick > 510 && server.getPlayerCount() == 0 && ++gone == 5) {
                     check("a hatchling leaves a player who logs out", rode && !hatchling.isPassenger() && !hatchling.isRemoved(), hatchling + " on " + hatchling.getVehicle());

@@ -6,7 +6,7 @@ package com.github.alexthe666.iceandfire.pathfinding.raycoms;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 
 /**
  * Nodes used in pathfinding.

@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 
 import net.minecraft.network.chat.TranslatableComponent;
-import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeBlockEntity;
+import net.minecraftforge.common.extensions.IForgeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -21,9 +21,9 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 
-public class TileEntityMyrmexCocoon extends RandomizableContainerBlockEntity implements IForgeBlockEntity {
+public class TileEntityMyrmexCocoon extends RandomizableContainerBlockEntity {
 
     private NonNullList<ItemStack> chestContents = NonNullList.withSize(18, ItemStack.EMPTY);
 
@@ -116,6 +116,9 @@ public class TileEntityMyrmexCocoon extends RandomizableContainerBlockEntity imp
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
+        if (packet.getTag() == null) {
+            return; // nothing to tell, e.g. a jar without a pixie
+        }
         load(packet.getTag());
     }
 

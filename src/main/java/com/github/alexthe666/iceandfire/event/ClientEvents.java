@@ -22,22 +22,21 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import com.github.alexthe666.iceandfire.forge.api.distmarker.Dist;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import com.github.alexthe666.iceandfire.forge.client.event.RenderLevelStageEvent;
-import com.github.alexthe666.iceandfire.forge.client.event.RenderLivingEvent;
-import com.github.alexthe666.iceandfire.forge.client.event.ScreenEvent;
-import com.github.alexthe666.iceandfire.forge.client.event.ViewportEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.EntityMountEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.living.LivingEvent;
-import com.github.alexthe666.iceandfire.forge.eventbus.api.EventPriority;
-import com.github.alexthe666.iceandfire.forge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.RenderLivingEvent;
+import net.minecraftforge.client.event.ScreenOpenEvent;
+import net.minecraftforge.client.event.EntityViewRenderEvent;
+import net.minecraftforge.event.entity.EntityMountEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public class ClientEvents {
 
     private static final ResourceLocation SIREN_SHADER = new ResourceLocation("iceandfire:shaders/post/siren.json");
@@ -58,7 +57,7 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onCameraSetup(ViewportEvent.ComputeCameraAngles event) {
+    public void onCameraSetup(EntityViewRenderEvent.CameraSetup event) {
         Player player = Minecraft.getInstance().player;
         if (player.getVehicle() != null) {
             if (player.getVehicle() instanceof EntityDragonBase) {
@@ -79,7 +78,7 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onLivingUpdate(LivingEvent.LivingTickEvent event) {
+    public void onLivingUpdate(LivingEvent.LivingUpdateEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (event.getEntity() instanceof ICustomMoveController) {
             Entity entity = event.getEntity();
@@ -182,9 +181,9 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onGuiOpened(ScreenEvent.Opening event) {
+    public void onGuiOpened(ScreenOpenEvent event) {
         if (IafConfig.customMainMenu && event.getScreen() instanceof TitleScreen && !(event.getScreen() instanceof IceAndFireMainMenu)) {
-            event.setNewScreen(new IceAndFireMainMenu());
+            event.setScreen(new IceAndFireMainMenu());
         }
     }
 
@@ -193,7 +192,7 @@ public class ClientEvents {
 
     @SubscribeEvent
     public void onEntityMount(EntityMountEvent event) {
-        if (event.getEntityBeingMounted() instanceof EntityDragonBase dragon && event.getLevel().isClientSide && event.getEntityMounting() == Minecraft.getInstance().player) {
+        if (event.getEntityBeingMounted() instanceof EntityDragonBase dragon && event.getWorldObj().isClientSide && event.getEntityMounting() == Minecraft.getInstance().player) {
             if (dragon.isTame() && dragon.isOwnedBy(Minecraft.getInstance().player)) {
                 if (AUTO_ADAPT_3RD_PERSON) {
                     // Auto adjust 3rd person camera's according to dragon's size

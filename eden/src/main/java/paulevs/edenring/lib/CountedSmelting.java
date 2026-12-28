@@ -9,9 +9,10 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.minecraftforge.registries.ForgeRegistryEntry;
 
-/** "edenring:smelting": a furnace recipe that makes more than one item (AbstractFurnaceBlockEntityMixin puts them into the slot) */
-public final class CountedSmelting implements RecipeSerializer<SmeltingRecipe> {
+/** "edenring:smelting": a furnace recipe that makes more than one item: Forge puts all of them into the slot */
+public final class CountedSmelting extends ForgeRegistryEntry<RecipeSerializer<?>> implements RecipeSerializer<SmeltingRecipe> {
 	@Override
 	public SmeltingRecipe fromJson(ResourceLocation id, JsonObject json) {
 		return new SmeltingRecipe(id, GsonHelper.getAsString(json, "group", ""), 

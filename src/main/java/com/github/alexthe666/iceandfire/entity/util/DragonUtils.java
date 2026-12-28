@@ -26,10 +26,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import com.github.alexthe666.iceandfire.forge.event.ForgeEventFactory;
-import com.github.alexthe666.iceandfire.forge.registries.ForgeRegistries;
+import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraftforge.registries.ForgeRegistries;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 import java.util.List;
 
 public class DragonUtils {
@@ -142,7 +142,7 @@ public class DragonUtils {
                 double d3 = Vector3d.distanceTo(raytraceresult);
 
                 if (d3 < d2 || d2 == 0.0D) {
-                    if (entity1.getRootVehicle() == rider.getRootVehicle()) {
+                    if (entity1.getRootVehicle() == rider.getRootVehicle() && !rider.canRiderInteract()) {
                         if (d2 == 0.0D) {
                             pointedEntity = entity1;
                         }
@@ -296,10 +296,10 @@ public class DragonUtils {
     }
 
     public static boolean isVillager(Entity entity) {
-        var tags =  ForgeRegistries.ENTITY_TYPES.tags();
+        var tags =  ForgeRegistries.ENTITIES.tags();
         if (tags == null)
             return false;
-        return entity.getType().is(net.minecraft.tags.TagKey.create(net.minecraft.core.Registry.ENTITY_TYPE_REGISTRY, IafTagRegistry.VILLAGERS));
+        return entity.getType().is(tags.createTagKey(IafTagRegistry.VILLAGERS));
     }
 
     public static boolean isAnimaniaMob(Entity entity) {
@@ -307,7 +307,7 @@ public class DragonUtils {
     }
 
     public static boolean isDragonTargetable(Entity entity, ResourceLocation tag) {
-        return entity.getType().is(net.minecraft.tags.TagKey.create(net.minecraft.core.Registry.ENTITY_TYPE_REGISTRY, tag));
+        return entity.getType().is(ForgeRegistries.ENTITIES.tags().createTagKey(tag));
     }
 
     public static String getDimensionName(Level world) {

@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 
 import net.minecraft.network.chat.TranslatableComponent;
-import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeBlockEntity;
+import net.minecraftforge.common.extensions.IForgeBlockEntity;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.block.BlockDragonforgeBricks;
 import com.github.alexthe666.iceandfire.block.BlockDragonforgeCore;
@@ -32,13 +32,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.SidedInvWrapper;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-public class TileEntityDragonforge extends BaseContainerBlockEntity implements IForgeBlockEntity, WorldlyContainer {
+public class TileEntityDragonforge extends BaseContainerBlockEntity implements WorldlyContainer {
 
     private static final int[] SLOTS_TOP = new int[]{0, 1};
     private static final int[] SLOTS_BOTTOM = new int[]{2};
@@ -49,6 +52,8 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements I
     public int fireType;
     public int cookTime;
     public int lastDragonFlameTimer = 0;
+    net.minecraftforge.common.util.LazyOptional<? extends IItemHandler>[] handlers = SidedInvWrapper
+        .create(this, Direction.UP, Direction.DOWN, Direction.NORTH);
     private NonNullList<ItemStack> forgeItemStacks = NonNullList.withSize(3, ItemStack.EMPTY);
     private boolean prevAssembled;
     private boolean canAddFlameAgain = true;
@@ -351,6 +356,20 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements I
         this.forgeItemStacks.clear();
     }
 
+    @Override
+    public <T> net.minecraftforge.common.util.@NotNull LazyOptional<T> getCapability(
+        net.minecraftforge.common.capabilities.@NotNull Capability<T> capability, @Nullable Direction facing) {
+        if (!this.remove && facing != null
+            && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
+            if (facing == Direction.UP)
+                return handlers[0].cast();
+            if (facing == Direction.DOWN)
+                return handlers[1].cast();
+            else
+                return handlers[2].cast();
+        }
+        return super.getCapability(capability, facing);
+    }
 
     @Override
     protected @NotNull Component getDefaultName() {
@@ -401,6 +420,9 @@ public class TileEntityDragonforge extends BaseContainerBlockEntity implements I
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
+        if (packet.getTag() == null) {
+            return; // nothing to tell, e.g. a jar without a pixie
+        }
         load(packet.getTag());
     }
 

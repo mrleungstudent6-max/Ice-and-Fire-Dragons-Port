@@ -3,8 +3,8 @@ package com.github.alexthe666.iceandfire.entity.props;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import com.github.alexthe666.iceandfire.forge.network.NetworkDirection;
-import com.github.alexthe666.iceandfire.forge.network.NetworkEvent;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 

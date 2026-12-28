@@ -4,7 +4,7 @@ import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import com.github.alexthe666.iceandfire.forge.network.PacketDistributor;
+import net.minecraftforge.network.PacketDistributor;
 
 public class EntityData {
     public FrozenData frozenData = new FrozenData();

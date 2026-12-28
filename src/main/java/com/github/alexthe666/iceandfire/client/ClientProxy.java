@@ -1,7 +1,7 @@
 package com.github.alexthe666.iceandfire.client;
 
-import com.github.alexthe666.iceandfire.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.iceandfire.CommonProxy;
+import com.github.alexthe666.iceandfire.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.client.gui.GuiMyrmexAddRoom;
 import com.github.alexthe666.iceandfire.client.gui.GuiMyrmexStaff;
@@ -22,10 +22,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import com.github.alexthe666.iceandfire.forge.api.distmarker.Dist;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import com.github.alexthe666.iceandfire.forge.common.MinecraftForge;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.common.MinecraftForge;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -67,7 +66,7 @@ public class ClientProxy extends CommonProxy {
         IafClientSetup.clientInit();
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     @Override
     public void spawnDragonParticle(final EnumParticles name, double x, double y, double z, double motX, double motY, double motZ, EntityDragonBase entityDragonBase) {
         ClientLevel world = Minecraft.getInstance().level;
@@ -85,7 +84,7 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     @Override
     public void spawnParticle(final EnumParticles name, double x, double y, double z, double motX, double motY, double motZ, float size) {
         ClientLevel world = Minecraft.getInstance().level;
@@ -135,25 +134,25 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     @Override
     public void openBestiaryGui(ItemStack book) {
         Minecraft.getInstance().setScreen(new GuiBestiary(book));
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     @Override
     public void openMyrmexStaffGui(ItemStack staff) {
         Minecraft.getInstance().setScreen(new GuiMyrmexStaff(staff));
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     @Override
     public void openMyrmexAddRoomGui(ItemStack staff, BlockPos pos, Direction facing) {
         Minecraft.getInstance().setScreen(new GuiMyrmexAddRoom(staff, pos, facing));
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     @Override
     public Object getFontRenderer() {
         return Minecraft.getInstance().font;
@@ -184,7 +183,7 @@ public class ClientProxy extends CommonProxy {
         LayerDragonArmor.clearCache(clear);
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     @Override
     public boolean shouldSeeBestiaryContents() {
         return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 340) || InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 344);
@@ -210,7 +209,7 @@ public class ClientProxy extends CommonProxy {
         referencedTE = tileEntity;
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     @Override
     public void handleAnimationPacket(int entityId, int index) {
         if (Minecraft.getInstance().level != null) {
@@ -226,7 +225,7 @@ public class ClientProxy extends CommonProxy {
         }
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     @Override
     public Player getClientSidePlayer() {
         return Minecraft.getInstance().player;

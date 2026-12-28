@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.entity.tile;
 
-import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeBlockEntity;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.entity.EntityPixie;
 import com.github.alexthe666.iceandfire.entity.IafEntityRegistry;
@@ -22,13 +21,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.items.CapabilityItemHandler;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 import java.util.Random;
 import java.util.UUID;
 
-public class TileEntityJar extends BlockEntity implements IForgeBlockEntity {
+public class TileEntityJar extends BlockEntity {
 
     private static final float PARTICLE_WIDTH = 0.3F;
     private static final float PARTICLE_HEIGHT = 0.6F;
@@ -42,6 +42,8 @@ public class TileEntityJar extends BlockEntity implements IForgeBlockEntity {
     public NonNullList<ItemStack> pixieItems = NonNullList.withSize(1, ItemStack.EMPTY);
     public float rotationYaw;
     public float prevRotationYaw;
+    net.minecraftforge.common.util.LazyOptional<? extends net.minecraftforge.items.IItemHandler> downHandler = PixieJarInvWrapper
+        .create(this);
     private final Random rand;
 
     public TileEntityJar(BlockPos pos, BlockState state) {
@@ -76,6 +78,9 @@ public class TileEntityJar extends BlockEntity implements IForgeBlockEntity {
 
     @Override
     public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
+        if (packet.getTag() == null) {
+            return; // nothing to tell, e.g. a jar without a pixie
+        }
         load(packet.getTag());
         if (!level.isClientSide) {
             IceAndFire.sendMSGToAll(new MessageUpdatePixieHouseModel(worldPosition.asLong(), packet.getTag().getInt("PixieType")));
@@ -145,4 +150,11 @@ public class TileEntityJar extends BlockEntity implements IForgeBlockEntity {
         }
     }
 
+    @Override
+    public <T> net.minecraftforge.common.util.@NotNull LazyOptional<T> getCapability(net.minecraftforge.common.capabilities.@NotNull Capability<T> capability, @Nullable Direction facing) {
+        if (facing == Direction.DOWN
+            && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
+            return downHandler.cast();
+        return super.getCapability(capability, facing);
+    }
 }

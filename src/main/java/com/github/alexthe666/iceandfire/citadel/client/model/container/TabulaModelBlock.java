@@ -7,8 +7,8 @@ import com.google.common.collect.Sets;
 import com.google.gson.*;
 import net.minecraft.client.renderer.block.model.*;
 import net.minecraft.resources.ResourceLocation;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public class TabulaModelBlock
 {
     private static final Logger LOGGER = LogManager.getLogger();
@@ -216,7 +216,7 @@ public class TabulaModelBlock
         }
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     static final class Bookkeep
     {
         public final TabulaModelBlock model;
@@ -308,7 +308,7 @@ public class TabulaModelBlock
         }
     }
 
-    @Environment(EnvType.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static class LoopException extends RuntimeException
     {
     }

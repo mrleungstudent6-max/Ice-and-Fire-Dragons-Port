@@ -10,6 +10,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MaterialColor;
 import net.minecraft.world.level.material.Material;
 
+import net.minecraftforge.registries.ForgeRegistry;
+import net.minecraftforge.registries.IForgeRegistryEntry;
+import net.minecraftforge.registries.RegistryManager;
 import paulevs.edenring.tab.EdenCreativeTabs;
 
 import java.util.function.Supplier;
@@ -18,12 +21,21 @@ import java.util.function.Supplier;
 public final class P {
 	private P() {}
 
+	/** Registry.register of the game, which Forge does not allow for the registries it has taken over */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	public static <V, T extends V> T add(Registry<V> registry, ResourceLocation id, T value) {
+		ForgeRegistry forge = RegistryManager.ACTIVE.getRegistry(registry.key().location());
+		if (forge == null) return Registry.register(registry, id, value);
+		forge.register((IForgeRegistryEntry) ((IForgeRegistryEntry) value).setRegistryName(id));
+		return value;
+	}
+
 	public static <T extends Block> T register(ResourceLocation id, Supplier<T> factory) {
-		return Registry.register(Registry.BLOCK, id, factory.get());
+		return P.add(Registry.BLOCK, id, factory.get());
 	}
 
 	public static <T extends Item> T registerItem(ResourceLocation id, Supplier<T> factory) {
-		return Registry.register(Registry.ITEM, id, factory.get());
+		return P.add(Registry.ITEM, id, factory.get());
 	}
 
 	public static Item.Properties item() {

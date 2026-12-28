@@ -1,6 +1,6 @@
 package paulevs.edenring.registries;
 
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import paulevs.edenring.lib.P;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
@@ -26,14 +26,12 @@ public class EdenEntities {
 	public static final EntityType<EntityChair> CHAIR = register("chair", EntityType.Builder.<EntityChair>of(EntityChair::new, MobCategory.MISC).noSummon().sized(0.5F, 0.8F).fireImmune());
 
 	public static void init() {
-		FabricDefaultAttributeRegistry.register(DISKWING, DiskwingEntity.createMobAttributes());
 		// the spawn rules of the original: at most 8 of them within 256 blocks
 		SpawnPlacements.register(DISKWING, SpawnPlacements.Type.NO_RESTRICTIONS, Types.MOTION_BLOCKING, (type, level, reason, pos, random) ->
 			level.getLevel().getEntitiesOfClass(DiskwingEntity.class, new AABB(pos).inflate(256, level.getHeight(), 256)).size() < 8);
 	}
 
 	private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
-		ResourceKey<EntityType<?>> key = ResourceKey.create(Registry.ENTITY_TYPE_REGISTRY, EdenRing.makeID(name));
-		return Registry.register(Registry.ENTITY_TYPE, key, builder.build(name));
+		return P.add(Registry.ENTITY_TYPE, EdenRing.makeID(name), builder.build(EdenRing.MOD_ID + ":" + name));
 	}
 }

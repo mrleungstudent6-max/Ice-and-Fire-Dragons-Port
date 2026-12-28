@@ -16,7 +16,7 @@ import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 
 
 public class RenderHippocampus extends MobRenderer<EntityHippocampus, ModelHippocampus> {

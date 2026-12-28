@@ -2,7 +2,6 @@ package com.github.alexthe666.iceandfire.item;
 
 import net.minecraft.network.chat.TranslatableComponent;
 import com.github.alexthe666.iceandfire.IceAndFire;
-import com.github.alexthe666.iceandfire.forge.common.extensions.IForgeItem;
 import com.github.alexthe666.iceandfire.client.render.tile.RenderGorgonHead;
 import com.github.alexthe666.iceandfire.datagen.tags.IafEntityTags;
 import com.github.alexthe666.iceandfire.entity.EntityStoneStatue;
@@ -30,29 +29,29 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import com.github.alexthe666.iceandfire.forge.client.extensions.common.IClientItemExtensions;
-import com.github.alexthe666.iceandfire.forge.common.util.NonNullLazy;
+import net.minecraftforge.client.IItemRenderProperties;
+import net.minecraftforge.common.util.NonNullLazy;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class ItemGorgonHead extends Item implements IForgeItem {
+public class ItemGorgonHead extends Item {
 
     public ItemGorgonHead() {
         super(new Item.Properties().tab(IceAndFire.TAB_ITEMS).durability(1));
     }
 
     @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+    public void initializeClient(Consumer<IItemRenderProperties> consumer) {
 
-        consumer.accept(new IClientItemExtensions() {
+        consumer.accept(new IItemRenderProperties() {
             static final NonNullLazy<BlockEntityWithoutLevelRenderer> renderer = NonNullLazy.of(() -> new RenderGorgonHead(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels()));
 
             @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+            public BlockEntityWithoutLevelRenderer getItemStackRenderer() {
                 return renderer.get();
             }
         });
@@ -106,7 +105,7 @@ public class ItemGorgonHead extends Item implements IForgeItem {
                 double d3 = Vector3d.distanceTo(optional.get());
 
                 if (d3 < d2 || d2 == 0.0D) {
-                    if (entity1.getRootVehicle() == entity.getRootVehicle()) {
+                    if (entity1.getRootVehicle() == entity.getRootVehicle() && !entity.canRiderInteract()) {
                         if (d2 == 0.0D) {
                             pointedEntity = entity1;
                         }

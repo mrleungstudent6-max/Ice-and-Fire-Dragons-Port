@@ -2,7 +2,7 @@ package com.github.alexthe666.iceandfire.recipe;
 
 import net.minecraft.world.level.block.entity.BannerPattern;
 
-/** Banner patterns are an enum in this version: BannerPatternMixin adds the constants, with the names of the original. */
+/** Banner patterns are an enum in this version, which Forge can extend */
 public class IafBannerPatterns {
     public static final BannerPattern PATTERN_FIRE = get("fire");
     public static final BannerPattern PATTERN_ICE = get("ice");
@@ -24,7 +24,12 @@ public class IafBannerPatterns {
     public static final BannerPattern PATTERN_WEEZER = get("weezer");
     public static final BannerPattern PATTERN_DREAD = get("dread");
 
+    /** The constants are made when the class is loaded */
+    public static void init() {
+    }
+
     private static BannerPattern get(String name) {
-        return BannerPattern.valueOf("ICEANDFIRE_" + name.toUpperCase(java.util.Locale.ROOT));
+        String id = "iceandfire_" + name;
+        return BannerPattern.create(id.toUpperCase(java.util.Locale.ROOT), id, "iceandfire." + id, true);
     }
 }

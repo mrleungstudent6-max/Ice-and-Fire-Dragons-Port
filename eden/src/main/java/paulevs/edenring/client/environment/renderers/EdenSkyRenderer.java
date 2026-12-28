@@ -1,6 +1,6 @@
 package paulevs.edenring.client.environment.renderers;
 
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import paulevs.edenring.client.LevelView;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.FogType;
@@ -68,7 +68,7 @@ public final class EdenSkyRenderer {
 	}
 
 	/** Takes the place of the sky of the game */
-	public static void render(WorldRenderContext context) {
+	public static void render(LevelView context) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = context.world();
 		FogType fluid = context.camera().getFluidInCamera();

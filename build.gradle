@@ -1,139 +1,139 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version '1.20.2'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.152'
 }
 
 version = "${mod_version}+${mc_version}"
 group = 'com.github.alexthe667'
-base { archivesName = 'IceAndFire-EdenRing-fabric' }
+base { archivesName = 'IceAndFire-EdenRing-forge' }
 
 repositories {
-    // Some of the POMs there name parents that it does not have; the game's list of libraries is complete without them
-    maven { url = 'https://libraries.minecraft.net/'; metadataSources { artifact() } }
-    mavenCentral()
     maven { url = 'https://maven.blamejared.com/' } // JEI
-    // Forge Config API Port: the same config files (config/iceandfire-*.toml) as on Forge
-    exclusiveContent {
-        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
-        filter { includeGroup 'maven.modrinth' }
-    }
 }
 
-// The datapack files made by the original's data generators
-sourceSets.main.java.srcDir 'eden/src/main/java' // Eden Ring, the second mod of this jar
-sourceSets.main.resources {
-    srcDir 'eden/src/main/resources'
-    srcDir 'src/generated/resources'
-    exclude '.cache'
-}
+// The game of this version runs with Java 17
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
 
-// The checks of tools/selftest.sh and tools/scenetest.sh: a second mod in dev runs only, not in the jar
 sourceSets {
+    main {
+        java.srcDir 'eden/src/main/java' // Eden Ring, the second mod of this jar
+        resources {
+            srcDir 'eden/src/main/resources'
+            srcDir 'src/generated/resources' // the datapack files made by the original's data generators
+            exclude '.cache'
+        }
+    }
+    // The checks of tools/selftest.sh and tools/scenetest.sh: in dev runs only, not in the jar
     selftest {
-        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
-        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
     }
 }
 
-configurations {
-    forgeConfigJar { transitive = false }
-}
-dependencies {
-    forgeConfigJar "maven.modrinth:forge-config-api-port:${forge_config_version}"
-}
-dependencies {
-    minecraft "com.mojang:minecraft:${mc_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
-    modImplementation "maven.modrinth:forge-config-api-port:${forge_config_version}"
-    include "maven.modrinth:forge-config-api-port:${forge_config_version}"
-    // Its config library, which is inside the port's jar
-    compileOnly 'com.electronwill.night-config:core:3.6.5'
-    compileOnly 'com.electronwill.night-config:toml:3.6.5'
-    // Loom takes them out in a run from the source, so there they come from the port's jar as it is published
-    localRuntime zipTree(configurations.forgeConfigJar.elements.map { it.first() }).matching { include 'META-INF/jars/*.jar' }
-    modCompileOnly "mezz.jei:jei-${mc_version}-fabric:${jei_version}"
-    if (project.hasProperty('with_jei')) {
-        modLocalRuntime "mezz.jei:jei-${mc_version}-fabric:${jei_version}"
-    }
-}
-
-loom {
-    accessWidenerPath = file('src/main/resources/iceandfire.accesswidener')
-    mods {
-        iceandfire { sourceSet sourceSets.main }
-        iceandfire_selftest { sourceSet sourceSets.selftest }
+legacyForge {
+    // -Pforge_version=1.18.2-40.3.12 runs another Forge
+    version = "${mc_version}-${forge_version}"
+    parchment {
+        mappingsVersion = parchment_version
+        minecraftVersion = mc_version
     }
     runs {
-        client { client(); runDir('run') }
-        server { server(); runDir('run') }
+        configureEach {
+            gameDirectory = project.file('run')
+            logLevel = org.slf4j.event.Level.INFO
+            jvmArgument '-Dfml.earlyprogresswindow=false'
+            jvmArgument '-Xmx2G'
+            jvmArguments.addAll '--add-opens', 'java.base/java.lang.invoke=cpw.mods.securejarhandler'
+        }
+        client { client() }
+        server { server(); programArgument '--nogui' }
         selftest {
-            server(); name 'Self Test'; source sourceSets.selftest
-            vmArgs '-Diceandfire.selftest=true', '-Diceandfire.selftest.part=game'; runDir('run')
+            server(); programArgument '--nogui'
+            systemProperty 'iceandfire.selftest', 'true'
+            systemProperty 'iceandfire.selftest.part', 'game'
         }
         selftestWorld {
-            server(); name 'Self Test World'; source sourceSets.selftest
-            vmArgs '-Diceandfire.selftest=true', '-Diceandfire.selftest.part=world'; runDir('run-world')
+            server(); programArgument '--nogui'
+            gameDirectory = project.file('run-world')
+            systemProperty 'iceandfire.selftest', 'true'
+            systemProperty 'iceandfire.selftest.part', 'world'
         }
         netserver {
-            server(); name 'Net Test Server'; source sourceSets.selftest
-            vmArg '-Diceandfire.nettest=server'; runDir('run-netserver')
+            server(); programArgument '--nogui'
+            gameDirectory = project.file('run-netserver')
+            systemProperty 'iceandfire.nettest', 'server'
         }
         netclient {
-            client(); name 'Net Test Client'; source sourceSets.selftest
-            vmArg '-Diceandfire.nettest=client'; runDir('run-netclient')
-            vmArg "-Diceandfire.nettest.port=${System.getenv('IAF_NETPORT') ?: '25570'}"
+            client()
+            gameDirectory = project.file('run-netclient')
+            systemProperty 'iceandfire.nettest', 'client'
+            programArguments.addAll '--server', '127.0.0.1', '--port', System.getenv('IAF_NETPORT') ?: '25570'
         }
         // EDEN_SCRIPT=/path/script ./gradlew runEdenScene
         edenScene {
-            client(); name 'Eden Scene'; source sourceSets.selftest
-            if (System.getenv('EDEN_SCRIPT')) vmArg "-Diceandfire.edenscene=${System.getenv('EDEN_SCRIPT')}"
-            runDir('run-eden')
+            client()
+            gameDirectory = project.file('run-eden')
+            if (System.getenv('EDEN_SCRIPT')) systemProperty 'iceandfire.edenscene', System.getenv('EDEN_SCRIPT')
+            if (System.getenv('EDEN_DUMP')) systemProperty 'iceandfire.edendump', System.getenv('EDEN_DUMP')
         }
         scene {
-            client(); name 'Scene'; source sourceSets.selftest
-            vmArg '-Diceandfire.scene=true'; runDir(System.getenv('SCENE_ONLY') ? 'run-scene2' : 'run-scene')
+            client()
+            gameDirectory = project.file(System.getenv('SCENE_ONLY') ? 'run-scene2' : 'run-scene')
+            systemProperty 'iceandfire.scene', 'true'
         }
+        // the generated data into src/generated/resources
+        data {
+            data()
+            programArguments.addAll '--mod', 'iceandfire', '--all', '--output', file('src/generated/resources').absolutePath, '--existing', file('src/main/resources').absolutePath
+        }
+    }
+    mods {
+        iceandfire {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.selftest
+        }
+    }
+}
+legacyForge.addModdingDependenciesTo(sourceSets.selftest)
+
+mixin {
+    add sourceSets.main, 'iceandfire.refmap.json'
+    config 'iceandfire.mixins.json'
+    config 'edenring.mixins.json'
+}
+
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+obfuscation {
+    createRemappingConfiguration(configurations.localRuntime)
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    modCompileOnly "mezz.jei:jei-${mc_version}-forge:${jei_version}"
+    if (project.hasProperty('with_jei')) {
+        modLocalRuntime "mezz.jei:jei-${mc_version}-forge:${jei_version}"
     }
 }
 
 processResources {
     inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand version: project.version }
-    // a pack of the jar (PartData), so that content = "eden_ring" plays without the data of Ice and Fire
+    filesMatching('META-INF/mods.toml') { expand version: project.version }
+    // a pack of the jar (EdenRingForge), so that content = "eden_ring" plays without the data of Ice and Fire
     filesMatching('data/**') { path = "resourcepacks/ice_and_fire/$path" }
 }
-
-// Compiles and runs with Java 21, for Java 17 and later
-java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 
 jar {
     from('LICENSE') { rename { "${it}_iceandfire" } }
     from('eden/LICENSE') { rename { 'LICENSE_edenring' } }
+    manifest {
+        attributes 'Specification-Title': 'iceandfire', 'Implementation-Title': 'iceandfire', 'Implementation-Version': project.version,
+            'MixinConfigs': 'iceandfire.mixins.json,edenring.mixins.json'
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 17
     options.compilerArgs += ['-Xmaxerrs', '10000']
-}
-
-// tools/prodtest.sh: the finished jar in a real (not a dev) server and client
-tasks.register('prodServer', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
-    installerVersion = '1.1.0'
-    runDir = file('run-prodserver')
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
-}
-tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-    runDir = file('run-prodclient')
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
-    if (System.getenv('PROD_JOIN') != null) programArgs.addAll('--server', System.getenv('PROD_JOIN').split(':')[0], '--port', System.getenv('PROD_JOIN').split(':')[1])
-}
-// PROD_JAR=/path/mod.jar: that very file in place of a new build
-if (System.getenv('PROD_JAR')) tasks.withType(net.fabricmc.loom.task.prod.AbstractProductionRunTask).configureEach { mods.setFrom(files(System.getenv('PROD_JAR')), configurations.productionRuntimeMods) }
-dependencies {
-    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
-    if (project.hasProperty('with_jei')) {
-        productionRuntimeMods "mezz.jei:jei-${mc_version}-fabric:${jei_version}"
-    }
 }

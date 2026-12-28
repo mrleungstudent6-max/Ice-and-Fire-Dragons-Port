@@ -6,20 +6,38 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import com.github.alexthe666.iceandfire.forge.event.entity.EntityJoinLevelEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.living.LivingEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.player.PlayerEvent;
-import com.github.alexthe666.iceandfire.forge.eventbus.api.SubscribeEvent;
-import com.github.alexthe666.iceandfire.forge.network.PacketDistributor;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.CapabilityManager;
+import net.minecraftforge.common.capabilities.CapabilityToken;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
+import net.minecraftforge.event.entity.EntityLeaveWorldEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 public class CapabilityHandler {
+    public static final Capability<EntityData> ENTITY_DATA_CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {});
     public static final ResourceLocation ENTITY_DATA = new ResourceLocation(IceAndFire.MODID, "entity_data");
 
     @SubscribeEvent
-    public static void handleInitialSync(final EntityJoinLevelEvent event) {
+    public static void attachCapability(final AttachCapabilitiesEvent<Entity> event) {
+        if (event.getObject() instanceof LivingEntity) {
+            event.addCapability(ENTITY_DATA, new EntityDataProvider());
+        }
+    }
+
+    @SubscribeEvent
+    public static void handleInitialSync(final EntityJoinWorldEvent event) {
         // TODO :: only sync if values are not the default values?
         syncEntityData(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void removeCachedEntry(final EntityLeaveWorldEvent event) {
+        EntityDataProvider.removeCachedEntry(event.getEntity());
     }
 
     @SubscribeEvent
@@ -42,7 +60,7 @@ public class CapabilityHandler {
             oldPlayer.getCapability(ENTITY_DATA_CAPABILITY).ifPresent(oldData -> {
                 EntityDataProvider.getCapability(newPlayer).ifPresent(newData -> {
                     newData.deserialize(oldData.serialize());
-                    // Sync to client is handled by 'EntityJoinLevelEvent'
+                    // Sync to client is handled by 'EntityJoinWorldEvent'
                 });
             });
 
@@ -52,8 +70,8 @@ public class CapabilityHandler {
     */
 
     @SubscribeEvent
-    public static void tickData(final LivingEvent.LivingTickEvent event) {
-        EntityDataProvider.getCapability(event.getEntity()).ifPresent(data -> data.tick(event.getEntity()));
+    public static void tickData(final LivingEvent.LivingUpdateEvent event) {
+        EntityDataProvider.getCapability(event.getEntityLiving()).ifPresent(data -> data.tick(event.getEntityLiving()));
     }
 
     public static void syncEntityData(final Entity entity) {

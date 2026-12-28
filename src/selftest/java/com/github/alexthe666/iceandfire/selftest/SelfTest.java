@@ -7,16 +7,13 @@ import com.github.alexthe666.iceandfire.entity.*;
 import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
 import com.github.alexthe666.iceandfire.entity.tile.TileEntityJar;
 import com.github.alexthe666.iceandfire.event.ServerEvents;
-import com.github.alexthe666.iceandfire.forge.common.MinecraftForge;
-import com.github.alexthe666.iceandfire.forge.event.entity.ProjectileImpactEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import com.github.alexthe666.iceandfire.item.IafItemRegistry;
 import com.github.alexthe666.iceandfire.misc.IafDamageRegistry;
 import com.github.alexthe666.iceandfire.recipe.IafRecipeRegistry;
 import com.github.alexthe666.iceandfire.world.DragonPosWorldData;
 import com.github.alexthe666.iceandfire.world.MyrmexWorldData;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -56,7 +53,7 @@ import java.lang.reflect.Method;
 import java.util.*;
 
 /** Checks of the port on a real server (tools/selftest.sh); the hooks are triggered by the game's own actions. */
-public final class SelfTest implements ModInitializer {
+public final class SelfTest {
     private static final boolean ENABLED = Boolean.getBoolean("iceandfire.selftest");
     private static final BlockPos BASE = new BlockPos(8, 250, 8);
     private static final ChunkPos FAR = new ChunkPos(300, 300);
@@ -116,22 +113,28 @@ public final class SelfTest implements ModInitializer {
         }
     }
 
-    @Override
-    public void onInitialize() {
+    static void init() {
         if (ENABLED) {
-            ServerLifecycleEvents.SERVER_STARTED.register(server -> tick = 0);
-            ServerTickEvents.END_SERVER_TICK.register(SelfTest::onTick);
+            MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStartedEvent event) -> tick = 0);
+            ForgeTests.serverTick(SelfTest::onTick);
         }
         if (NetTest.SERVER) {
             NetTest.server();
         }
-        if (net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT) {
-            net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT) {
+            ClientTests.init();
+        }
+    }
+
+    private static final class ClientTests {
+        static void init() {
+            ForgeTests.clientTick(() -> {
                 DevScene.onTick();
                 if (NetTest.CLIENT) {
-                    NetTestClient.client(client);
+                    NetTestClient.client(net.minecraft.client.Minecraft.getInstance());
                 }
             });
+            EdenScene.init();
         }
     }
 
@@ -503,7 +506,7 @@ public final class SelfTest implements ModInitializer {
         List<String> failed = new ArrayList<>();
         int kinds = 0;
         List<ProjectileImpactEvent> seen = new ArrayList<>();
-        MinecraftForge.EVENT_BUS.addListener(ProjectileImpactEvent.class, seen::add);
+        MinecraftForge.EVENT_BUS.addListener((ProjectileImpactEvent event) -> seen.add(event));
         for (EntityType<?> type : Registry.ENTITY_TYPE) {
             Entity made;
             try {
@@ -588,7 +591,7 @@ public final class SelfTest implements ModInitializer {
         var piglin = add(EntityType.PIGLIN_BRUTE, 0, -7);
         new net.minecraft.world.entity.ai.behavior.StartAttacking<Mob>(m -> true, m -> Optional.of(villager)).tryStart(level, piglin, level.getGameTime());
         check("the same for a mob with a brain", amphithere.getTarget() == piglin, amphithere.getTarget() + ", piglin memory " + piglin.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET));
-        // EntityJoinLevelEvent: fear and follow goals
+        // EntityJoinWorldEvent: fear and follow goals
         for (EntityType<? extends Mob> type : List.of(EntityType.SHEEP, EntityType.VILLAGER, EntityType.COW)) {
             var mob = type.create(level);
             int before = mob.goalSelector.getAvailableGoals().size();
@@ -686,8 +689,8 @@ public final class SelfTest implements ModInitializer {
         // brewing
         ItemStack water = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
         ItemStack scales = new ItemStack(IafItemRegistry.SHINY_SCALES.get());
-        ItemStack brewed = PotionBrewing.mix(scales, water);
-        check("shiny scales brew water breathing", PotionBrewing.isIngredient(scales) && PotionBrewing.hasMix(water, scales) && PotionUtils.getPotion(brewed) == Potions.WATER_BREATHING
+        ItemStack brewed = net.minecraftforge.common.brewing.BrewingRecipeRegistry.getOutput(water, scales);
+        check("shiny scales brew water breathing", net.minecraftforge.common.brewing.BrewingRecipeRegistry.isValidIngredient(scales) && net.minecraftforge.common.brewing.BrewingRecipeRegistry.hasOutput(water, scales) && PotionUtils.getPotion(brewed) == Potions.WATER_BREATHING
             && PotionUtils.getPotion(PotionBrewing.mix(new ItemStack(Items.NETHER_WART), water)) == Potions.AWKWARD, brewed.getTag());
         // Infinity keeps the mod's arrows
         for (boolean infinity : new boolean[]{true, false}) {
@@ -706,20 +709,21 @@ public final class SelfTest implements ModInitializer {
             arrows.forEach(Entity::discard);
         }
         player.getInventory().clearContent();
+        // a piercing arrow goes through a ghost (Forge: without end, the game hung)
+        var ghost = add(com.github.alexthe666.iceandfire.entity.IafEntityRegistry.GHOST.get(), 6, 6);
+        var piercing = new net.minecraft.world.entity.projectile.Arrow(level, ghost.getX() - 1.5, ghost.getY() + 1, ghost.getZ());
+        piercing.setPierceLevel((byte) 2);
+        piercing.setNoGravity(true);
+        piercing.setDeltaMovement(3, 0, 0);
+        piercing.tick();
+        check("piercing arrow and ghost", piercing.getX() > ghost.getX() && !piercing.isRemoved(), piercing.position());
+        ghost.discard();
         // shields
         var zombie = add(EntityType.ZOMBIE, 3, 3);
         Map<Item, Boolean> shields = new LinkedHashMap<>();
         for (Item item : List.of(IafItemRegistry.AMPHITHERE_MACUAHUITL.get(), IafItemRegistry.DRAGONSTEEL_FIRE_AXE.get(), Items.IRON_AXE, Items.IRON_SWORD, IafItemRegistry.DRAGONSTEEL_FIRE_SWORD.get())) {
             zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item));
-            player.getCooldowns().removeCooldown(Items.SHIELD);
-            try {
-                var block = net.minecraft.world.entity.player.Player.class.getDeclaredMethod("blockUsingShield", LivingEntity.class);
-                block.setAccessible(true);
-                block.invoke(player, zombie);
-            } catch (ReflectiveOperationException e) {
-                throw new RuntimeException(e);
-            }
-            shields.put(item, player.getCooldowns().isOnCooldown(Items.SHIELD));
+            shields.put(item, zombie.getMainHandItem().canDisableShield(ItemStack.EMPTY, player, zombie));
         }
         check("shield breakers", shields.values().stream().toList().equals(List.of(true, true, true, false, false)), shields);
         // repair materials

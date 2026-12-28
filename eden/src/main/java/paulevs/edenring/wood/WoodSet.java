@@ -5,7 +5,7 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.entity.LivingEntity;
 import paulevs.edenring.EdenRing;
 import net.minecraft.world.item.Item;
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Items;
@@ -51,7 +51,7 @@ public class WoodSet {
 	public WoodSet(String name, MaterialColor woodColor, MaterialColor planksColor, boolean metal) {
 		this.name = name;
 		// no colon: the game makes the texture minecraft:entity/signs/<name> and the name of the model layer of it
-		this.type = WoodType.register(new WoodType(EdenRing.MOD_ID + "_" + name) {});
+		this.type = WoodType.register(WoodType.create(EdenRing.MOD_ID + "_" + name));
 
 		Supplier<Properties> bark = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_LOG).explosionResistance(3.0F).color(woodColor);
 		Supplier<Properties> base = metal ? () -> iron(planksColor) : () -> P.copy(Blocks.OAK_PLANKS).color(planksColor);
@@ -121,28 +121,12 @@ public class WoodSet {
 	public void init() {
 		STRIPPED.put(blocks.get("log"), blocks.get("stripped_log"));
 		STRIPPED.put(blocks.get("bark"), blocks.get("stripped_bark"));
-		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
-		blocks.forEach((suffix, block) -> fire.add(block, 5, suffix.endsWith("log") || suffix.endsWith("bark") ? 5 : 20));
+		FireBlock fire = (FireBlock) Blocks.FIRE;
+		blocks.forEach((suffix, block) -> fire.setFlammable(block, 5, suffix.endsWith("log") || suffix.endsWith("bark") ? 5 : 20));
 	}
 
-	/** An axe on a log or wood */
-	public static InteractionResult strip(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
-		ItemStack stack = player.getItemInHand(hand);
-		if (player.isSpectator() || !(stack.getItem() instanceof AxeItem)) return InteractionResult.PASS;
-		BlockPos pos = hit.getBlockPos();
-		BlockState state = level.getBlockState(pos);
-		Block stripped = STRIPPED.get(state.getBlock());
-		if (stripped == null) return InteractionResult.PASS;
-		// as in vanilla: a shield in the other hand is used instead, unless the player sneaks
-		if (hand == InteractionHand.MAIN_HAND && player.getOffhandItem().is(Items.SHIELD) && !player.isSecondaryUseActive()) return InteractionResult.PASS;
-		level.playSound(player, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
-		if (!level.isClientSide()) {
-			if (player instanceof ServerPlayer serverPlayer) CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, stack);
-			BlockState result = stripped.withPropertiesOf(state);
-			level.setBlock(pos, result, Block.UPDATE_ALL_IMMEDIATE);
-			level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-			stack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(hand));
-		}
-		return InteractionResult.SUCCESS;
+	/** What an axe makes of a log or wood; null: nothing */
+	public static Block stripped(Block block) {
+		return STRIPPED.get(block);
 	}
 }

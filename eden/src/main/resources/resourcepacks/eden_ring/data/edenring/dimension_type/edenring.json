@@ -13,5 +13,5 @@
   "piglin_safe": false,
   "height": 320,
   "min_y": 0,
-  "effects": "minecraft:overworld"
+  "effects": "edenring:edenring"
 }

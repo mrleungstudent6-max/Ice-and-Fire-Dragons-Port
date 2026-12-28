@@ -15,9 +15,12 @@ import net.minecraft.world.item.BannerPatternItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
-import com.github.alexthe666.iceandfire.forge.common.ForgeSpawnEggItem;
-import com.github.alexthe666.iceandfire.forge.common.Tags;
-import com.github.alexthe666.iceandfire.forge.registries.*;
+import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraftforge.common.Tags;
+import net.minecraftforge.event.RegistryEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.registries.*;
 
 import java.util.function.Supplier;
 
@@ -358,7 +361,8 @@ public class IafItemRegistry {
         return defaultBuilder().stacksTo(1);
     }
 
-    public static void registerItems() {
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void registerItems(NewRegistryEvent event) {
         //spawn Eggs
         //@formatter:off
         registerItem("spawn_egg_fire_dragon", () -> new ForgeSpawnEggItem(IafEntityRegistry.FIRE_DRAGON, 0X340000, 0XA52929, new Item.Properties().tab(IceAndFire.TAB_ITEMS)));
@@ -402,9 +406,11 @@ public class IafItemRegistry {
 
     /**
      Set repair materials etc.
-     Runs after the items are registered
+     Due to the priority it should run after {@link DeferredRegister}
+     (and therefor not cause issues when accessing the suppliers)
     */
-    public static void setRepairMaterials() {
+    @SubscribeEvent( priority = EventPriority.LOW)
+    public static void setRepairMaterials(final RegistryEvent.Register<Item> event) {
         IafItemRegistry.BLINDFOLD_ARMOR_MATERIAL.setRepairMaterial(Ingredient.of(Tags.Items.STRING));
         IafItemRegistry.SILVER_ARMOR_MATERIAL.setRepairMaterial(Ingredient.of(IafItemTags.INGOTS_SILVER));
         IafItemRegistry.SILVER_TOOL_MATERIAL.setRepairMaterial(Ingredient.of(IafItemTags.INGOTS_SILVER));

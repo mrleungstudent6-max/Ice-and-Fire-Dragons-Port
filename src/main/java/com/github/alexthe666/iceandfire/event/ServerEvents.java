@@ -1,6 +1,5 @@
 package com.github.alexthe666.iceandfire.event;
 
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.github.alexthe666.iceandfire.IafConfig;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import com.github.alexthe666.iceandfire.block.IafBlockRegistry;
@@ -10,6 +9,7 @@ import com.github.alexthe666.iceandfire.entity.ai.AiDebug;
 import com.github.alexthe666.iceandfire.entity.ai.EntitySheepAIFollowCyclops;
 import com.github.alexthe666.iceandfire.entity.ai.VillagerAIFearUntamed;
 import com.github.alexthe666.iceandfire.entity.props.EntityDataProvider;
+import com.github.alexthe666.iceandfire.entity.util.ISkipsTarget;
 import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
 import com.github.alexthe666.iceandfire.entity.util.IAnimalFear;
 import com.github.alexthe666.iceandfire.entity.util.IVillagerFear;
@@ -21,12 +21,14 @@ import com.github.alexthe666.iceandfire.misc.IafDamageRegistry;
 import com.github.alexthe666.iceandfire.misc.IafTagRegistry;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.Pathfinding;
 import com.github.alexthe666.iceandfire.pathfinding.raycoms.pathjobs.AbstractPathJob;
+import com.github.alexthe666.iceandfire.world.gen.WorldGenFireDragonCave;
+import com.github.alexthe666.iceandfire.world.gen.WorldGenIceDragonCave;
+import com.github.alexthe666.iceandfire.world.gen.WorldGenLightningDragonCave;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.CombatEntry;
 import net.minecraft.world.damagesource.CombatTracker;
@@ -40,6 +42,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -48,20 +51,28 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
-import com.github.alexthe666.iceandfire.forge.event.entity.EntityJoinLevelEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.EntityStruckByLightningEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.ProjectileImpactEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.player.AttackEntityEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.player.PlayerEvent;
-import com.github.alexthe666.iceandfire.forge.event.entity.player.PlayerInteractEvent;
-import com.github.alexthe666.iceandfire.forge.event.level.BlockEvent;
-import com.github.alexthe666.iceandfire.forge.eventbus.api.EventPriority;
-import com.github.alexthe666.iceandfire.forge.eventbus.api.SubscribeEvent;
-import com.github.alexthe666.iceandfire.forge.registries.ForgeRegistries;
-import com.github.alexthe666.iceandfire.forge.event.entity.living.*;
-import com.github.alexthe666.iceandfire.forge.event.server.ServerAboutToStartEvent;
+import net.minecraftforge.event.LootTableLoadEvent;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
+import net.minecraftforge.event.entity.EntityStruckByLightningEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
+import net.minecraftforge.event.entity.living.*;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.world.BlockEvent;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
+import net.minecraftforge.event.village.VillagerTradesEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -115,7 +126,7 @@ public class ServerEvents {
     }
 
     private static boolean isInEntityTag(ResourceLocation loc, EntityType<?> type) {
-        return type.is(TagKey.create(Registry.ENTITY_TYPE_REGISTRY, loc));
+        return type.is(Objects.requireNonNull(ForgeRegistries.ENTITIES.tags()).createTagKey(loc));
     }
 
     public static boolean isLivestock(Entity entity) {
@@ -177,6 +188,9 @@ public class ServerEvents {
                 }
             }
         }
+        if (event.isCanceled() && event.getEntity() instanceof ISkipsTarget arrow) {
+            arrow.iceandfire$endSearch();
+        }
     }
 
     private static final String[] VILLAGE_TYPES = new String[]{"plains", "desert", "snowy", "savanna", "taiga"};
@@ -194,13 +208,13 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onPlayerAttackMob(AttackEntityEvent event) {
-        if (event.getTarget() instanceof EntityMutlipartPart && event.getEntity() instanceof Player) {
+        if (event.getTarget() instanceof EntityMutlipartPart && event.getPlayer() instanceof Player) {
             event.setCanceled(true);
             Entity parent = ((EntityMutlipartPart) event.getTarget()).getParent();
             try {
                 //If the attacked entity is the parent itself parent will be null and also doesn't have to be attacked
                 if (parent != null)
-                    ((Player) event.getEntity()).attack(parent);
+                    ((Player) event.getPlayer()).attack(parent);
             } catch (Exception e) {
                 IceAndFire.LOGGER.warn("Exception thrown while interacting with entity.", e);
             }
@@ -217,8 +231,8 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onEntityFall(final LivingFallEvent event) {
-        if (event.getEntity() instanceof Player) {
-            EntityDataProvider.getCapability(event.getEntity()).ifPresent(data -> {
+        if (event.getEntityLiving() instanceof Player) {
+            EntityDataProvider.getCapability(event.getEntityLiving()).ifPresent(data -> {
                 if (data.miscData.hasDismounted) {
                     event.setDamageMultiplier(0);
                     data.miscData.setDismounted(false);
@@ -232,16 +246,16 @@ public class ServerEvents {
     public void onEntityDamage(LivingHurtEvent event) {
         if (event.getSource().isProjectile()) {
             float multi = 1;
-            if (event.getEntity().getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ItemTrollArmor) {
+            if (event.getEntityLiving().getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ItemTrollArmor) {
                 multi -= 0.1f;
             }
-            if (event.getEntity().getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ItemTrollArmor) {
+            if (event.getEntityLiving().getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ItemTrollArmor) {
                 multi -= 0.3f;
             }
-            if (event.getEntity().getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof ItemTrollArmor) {
+            if (event.getEntityLiving().getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof ItemTrollArmor) {
                 multi -= 0.2f;
             }
-            if (event.getEntity().getItemBySlot(EquipmentSlot.FEET).getItem() instanceof ItemTrollArmor) {
+            if (event.getEntityLiving().getItemBySlot(EquipmentSlot.FEET).getItem() instanceof ItemTrollArmor) {
                 multi -= 0.1f;
             }
             event.setAmount(event.getAmount() * multi);
@@ -250,20 +264,20 @@ public class ServerEvents {
         if (IafDamageRegistry.DRAGON_FIRE_TYPE.equals(damageType) || IafDamageRegistry.DRAGON_ICE_TYPE.equals(damageType) ||
             IafDamageRegistry.DRAGON_LIGHTNING_TYPE.equals(damageType)) {
             float multi = 1;
-            if (event.getEntity().getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ItemScaleArmor ||
-                event.getEntity().getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ItemDragonsteelArmor) {
+            if (event.getEntityLiving().getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ItemScaleArmor ||
+                event.getEntityLiving().getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ItemDragonsteelArmor) {
                 multi -= 0.1f;
             }
-            if (event.getEntity().getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ItemScaleArmor ||
-                event.getEntity().getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ItemDragonsteelArmor) {
+            if (event.getEntityLiving().getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ItemScaleArmor ||
+                event.getEntityLiving().getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ItemDragonsteelArmor) {
                 multi -= 0.3f;
             }
-            if (event.getEntity().getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof ItemScaleArmor ||
-                event.getEntity().getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof ItemDragonsteelArmor) {
+            if (event.getEntityLiving().getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof ItemScaleArmor ||
+                event.getEntityLiving().getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof ItemDragonsteelArmor) {
                 multi -= 0.2f;
             }
-            if (event.getEntity().getItemBySlot(EquipmentSlot.FEET).getItem() instanceof ItemScaleArmor ||
-                event.getEntity().getItemBySlot(EquipmentSlot.FEET).getItem() instanceof ItemDragonsteelArmor) {
+            if (event.getEntityLiving().getItemBySlot(EquipmentSlot.FEET).getItem() instanceof ItemScaleArmor ||
+                event.getEntityLiving().getItemBySlot(EquipmentSlot.FEET).getItem() instanceof ItemDragonsteelArmor) {
                 multi -= 0.1f;
             }
             event.setAmount(event.getAmount() * multi);
@@ -272,9 +286,9 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onEntityDrop(LivingDropsEvent event) {
-        if (event.getEntity() instanceof WitherSkeleton) {
-            event.getDrops().add(new ItemEntity(event.getEntity().level, event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(),
-                new ItemStack(IafItemRegistry.WITHERBONE.get(), event.getEntity().getRandom().nextInt(2))));
+        if (event.getEntityLiving() instanceof WitherSkeleton) {
+            event.getDrops().add(new ItemEntity(event.getEntityLiving().level, event.getEntityLiving().getX(), event.getEntityLiving().getY(), event.getEntityLiving().getZ(),
+                new ItemStack(IafItemRegistry.WITHERBONE.get(), event.getEntityLiving().getRandom().nextInt(2))));
         }
     }
 
@@ -313,10 +327,10 @@ public class ServerEvents {
                     }
                 });
 
-                if (isChicken(event.getEntity())) {
-                    signalChickenAlarm(event.getEntity(), (LivingEntity) attacker);
-                } else if (DragonUtils.isVillager(event.getEntity())) {
-                    signalAmphithereAlarm(event.getEntity(), (LivingEntity) attacker);
+                if (isChicken(event.getEntityLiving())) {
+                    signalChickenAlarm(event.getEntityLiving(), (LivingEntity) attacker);
+                } else if (DragonUtils.isVillager(event.getEntityLiving())) {
+                    signalAmphithereAlarm(event.getEntityLiving(), (LivingEntity) attacker);
                 }
             }
         }
@@ -327,7 +341,7 @@ public class ServerEvents {
     public void onLivingSetTarget(LivingChangeTargetEvent event) {
         final LivingEntity target = event.getOriginalTarget();
         if (target != null) {
-            final LivingEntity attacker = event.getEntity();
+            final LivingEntity attacker = event.getEntityLiving();
             if (isChicken(target)) {
                 signalChickenAlarm(target, attacker);
             } else if (DragonUtils.isVillager(target)) {
@@ -340,13 +354,13 @@ public class ServerEvents {
     public void onPlayerAttack(final AttackEntityEvent event) {
         if (event.getTarget() != null && isSheep(event.getTarget())) {
             float dist = IafConfig.cyclopesSheepSearchLength;
-            final List<Entity> list = event.getTarget().level.getEntities(event.getEntity(), event.getEntity().getBoundingBox().expandTowards(dist, dist, dist));
+            final List<Entity> list = event.getTarget().level.getEntities(event.getPlayer(), event.getPlayer().getBoundingBox().expandTowards(dist, dist, dist));
 
             if (!list.isEmpty()) {
                 for (final Entity entity : list) {
                     if (entity instanceof EntityCyclops cyclops) {
-                        if (!cyclops.isBlinded() && !event.getEntity().isCreative()) {
-                            cyclops.setTarget(event.getEntity());
+                        if (!cyclops.isBlinded() && !event.getPlayer().isCreative()) {
+                            cyclops.setTarget(event.getPlayer());
                         }
                     }
                 }
@@ -356,8 +370,8 @@ public class ServerEvents {
         if (event.getTarget() instanceof EntityStoneStatue statue) {
             statue.setHealth(statue.getMaxHealth());
 
-            if (event.getEntity() != null) {
-                ItemStack stack = event.getEntity().getMainHandItem();
+            if (event.getPlayer() != null) {
+                ItemStack stack = event.getPlayer().getMainHandItem();
                 event.getTarget().playSound(SoundEvents.STONE_BREAK, 2, 0.5F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 0.5F);
 
                 if (stack.getItem().isCorrectToolForDrops(Blocks.STONE.defaultBlockState()) || stack.getItem().getDescriptionId().contains("pickaxe")) {
@@ -383,7 +397,7 @@ public class ServerEvents {
                             }
                         } else {
                             if (!statue.level.isClientSide()) {
-                                statue.spawnAtLocation(Blocks.COBBLESTONE.asItem(), 2 + event.getEntity().getRandom().nextInt(4));
+                                statue.spawnAtLocation(Blocks.COBBLESTONE.asItem(), 2 + event.getPlayer().getRandom().nextInt(4));
                             }
                         }
 
@@ -396,43 +410,43 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onEntityDie(LivingDeathEvent event) {
-        EntityDataProvider.getCapability(event.getEntity()).ifPresent(data -> {
-            if (event.getEntity().getLevel().isClientSide()) {
+        EntityDataProvider.getCapability(event.getEntityLiving()).ifPresent(data -> {
+            if (event.getEntityLiving().getLevel().isClientSide()) {
                 return;
             }
 
             if (!data.chainData.getChainedTo().isEmpty()) {
-                ItemEntity entityitem = new ItemEntity(event.getEntity().level,
-                        event.getEntity().getX(),
-                        event.getEntity().getY() + 1,
-                        event.getEntity().getZ(),
+                ItemEntity entityitem = new ItemEntity(event.getEntityLiving().level,
+                        event.getEntityLiving().getX(),
+                        event.getEntityLiving().getY() + 1,
+                        event.getEntityLiving().getZ(),
                         new ItemStack(IafItemRegistry.CHAIN.get(), data.chainData.getChainedTo().size()));
                 entityitem.setDefaultPickUpDelay();
-                event.getEntity().level.addFreshEntity(entityitem);
+                event.getEntityLiving().level.addFreshEntity(entityitem);
 
                 data.chainData.clearChains();
             }
         });
 
-        if (event.getEntity().getUUID().equals(ServerEvents.ALEX_UUID)) {
-            event.getEntity().spawnAtLocation(new ItemStack(IafItemRegistry.WEEZER_BLUE_ALBUM.get()), 1);
+        if (event.getEntityLiving().getUUID().equals(ServerEvents.ALEX_UUID)) {
+            event.getEntityLiving().spawnAtLocation(new ItemStack(IafItemRegistry.WEEZER_BLUE_ALBUM.get()), 1);
         }
 
-        if (event.getEntity() instanceof Player && IafConfig.ghostsFromPlayerDeaths) {
-            Entity attacker = event.getEntity().getLastHurtByMob();
-            if (attacker instanceof Player && event.getEntity().getRandom().nextInt(3) == 0) {
-                CombatTracker combat = event.getEntity().getCombatTracker();
+        if (event.getEntityLiving() instanceof Player && IafConfig.ghostsFromPlayerDeaths) {
+            Entity attacker = event.getEntityLiving().getLastHurtByMob();
+            if (attacker instanceof Player && event.getEntityLiving().getRandom().nextInt(3) == 0) {
+                CombatTracker combat = event.getEntityLiving().getCombatTracker();
                 CombatEntry entry = combat.getMostSignificantFall();
                 boolean flag = entry != null && (entry.getSource() == DamageSource.FALL || entry.getSource() == DamageSource.DROWN || entry.getSource() == DamageSource.LAVA);
-                if (event.getEntity().hasEffect(MobEffects.POISON)) {
+                if (event.getEntityLiving().hasEffect(MobEffects.POISON)) {
                     flag = true;
                 }
                 if (flag) {
-                    Level world = event.getEntity().level;
+                    Level world = event.getEntityLiving().level;
                     EntityGhost ghost = IafEntityRegistry.GHOST.get().create(world);
-                    ghost.copyPosition(event.getEntity());
+                    ghost.copyPosition(event.getEntityLiving());
                     if (!world.isClientSide) {
-                        ghost.finalizeSpawn((ServerLevelAccessor) world, world.getCurrentDifficultyAt(event.getEntity().blockPosition()), MobSpawnType.SPAWNER, null, null);
+                        ghost.finalizeSpawn((ServerLevelAccessor) world, world.getCurrentDifficultyAt(event.getEntityLiving().blockPosition()), MobSpawnType.SPAWNER, null, null);
                         world.addFreshEntity(ghost);
                     }
                     ghost.setDaytimeMode(true);
@@ -450,18 +464,18 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onEntityUseItem(PlayerInteractEvent.RightClickItem event) {
-        if (event.getEntity() != null && event.getEntity().getXRot() > 87 && event.getEntity().getVehicle() != null && event.getEntity().getVehicle() instanceof EntityDragonBase) {
-            ((EntityDragonBase) event.getEntity().getVehicle()).mobInteract(event.getEntity(), event.getHand());
+        if (event.getPlayer() != null && event.getPlayer().getXRot() > 87 && event.getPlayer().getVehicle() != null && event.getPlayer().getVehicle() instanceof EntityDragonBase) {
+            ((EntityDragonBase) event.getPlayer().getVehicle()).mobInteract(event.getPlayer(), event.getHand());
         }
-/*        if (event.getEntity() instanceof EntityDragonBase && !event.getEntity().isAlive()) {
+/*        if (event.getPlayer() instanceof EntityDragonBase && !event.getPlayer().isAlive()) {
             event.setResult(Event.Result.DENY);
             ((EntityDragonBase) event.getEntityLiving()).mobInteract(event.getPlayer(), event.getHand());
         }*/
     }
 
     @SubscribeEvent
-    public void onEntityUpdate(LivingEvent.LivingTickEvent event) {
-        if (AiDebug.isEnabled() && event.getEntity() instanceof Mob && AiDebug.contains((Mob) event.getEntity())) {
+    public void onEntityUpdate(LivingEvent.LivingUpdateEvent event) {
+        if (AiDebug.isEnabled() && event.getEntityLiving() instanceof Mob && AiDebug.contains((Mob) event.getEntityLiving())) {
             AiDebug.logData();
         }
     }
@@ -471,10 +485,10 @@ public class ServerEvents {
         // Handle chain removal
         if (event.getTarget() instanceof LivingEntity target) {
             EntityDataProvider.getCapability(target).ifPresent(data -> {
-                if (data.chainData.isChainedTo(event.getEntity())) {
-                    data.chainData.removeChain(event.getEntity());
+                if (data.chainData.isChainedTo(event.getPlayer())) {
+                    data.chainData.removeChain(event.getPlayer());
 
-                    if (!event.getLevel().isClientSide()) {
+                    if (!event.getWorld().isClientSide()) {
                         event.getTarget().spawnAtLocation(IafItemRegistry.CHAIN.get(), 1);
                     }
 
@@ -485,15 +499,15 @@ public class ServerEvents {
         }
 
         // Handle debug path render
-        if (!event.getLevel().isClientSide() && event.getTarget() instanceof Mob && event.getItemStack().getItem() == Items.STICK) {
+        if (!event.getWorld().isClientSide() && event.getTarget() instanceof Mob && event.getItemStack().getItem() == Items.STICK) {
             if (AiDebug.isEnabled())
                 AiDebug.addEntity((Mob) event.getTarget());
             if (Pathfinding.isDebug()) {
-                if (AbstractPathJob.trackingMap.getOrDefault(event.getEntity(), UUID.randomUUID()).equals(event.getTarget().getUUID())) {
-                    AbstractPathJob.trackingMap.remove(event.getEntity());
-                    IceAndFire.sendMSGToPlayer(new MessageSyncPath(new HashSet<>(), new HashSet<>(), new HashSet<>()), (ServerPlayer) event.getEntity());
+                if (AbstractPathJob.trackingMap.getOrDefault(event.getPlayer(), UUID.randomUUID()).equals(event.getTarget().getUUID())) {
+                    AbstractPathJob.trackingMap.remove(event.getPlayer());
+                    IceAndFire.sendMSGToPlayer(new MessageSyncPath(new HashSet<>(), new HashSet<>(), new HashSet<>()), (ServerPlayer) event.getPlayer());
                 } else {
-                    AbstractPathJob.trackingMap.put(event.getEntity(), event.getTarget().getUUID());
+                    AbstractPathJob.trackingMap.put(event.getPlayer(), event.getTarget().getUUID());
                 }
             }
         }
@@ -501,8 +515,8 @@ public class ServerEvents {
 
     @SubscribeEvent // TODO :: Can this be moved into the item itself?
     public static void onPlayerLeftClick(PlayerInteractEvent.LeftClickEmpty event) {
-        onLeftClick(event.getEntity(), event.getItemStack());
-        if (event.getLevel().isClientSide) {
+        onLeftClick(event.getPlayer(), event.getItemStack());
+        if (event.getWorld().isClientSide) {
             IceAndFire.sendMSGToServer(new MessageSwingArm());
         }
     }
@@ -515,23 +529,23 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onPlayerRightClick(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getEntity() != null && (event.getLevel().getBlockState(event.getPos()).getBlock() instanceof AbstractChestBlock) && !event.getEntity().isCreative()) {
+        if (event.getPlayer() != null && (event.getWorld().getBlockState(event.getPos()).getBlock() instanceof AbstractChestBlock) && !event.getPlayer().isCreative()) {
             float dist = IafConfig.dragonGoldSearchLength;
-            final List<Entity> list = event.getLevel().getEntities(event.getEntity(), event.getEntity().getBoundingBox().inflate(dist, dist, dist));
+            final List<Entity> list = event.getWorld().getEntities(event.getPlayer(), event.getPlayer().getBoundingBox().inflate(dist, dist, dist));
             if (!list.isEmpty()) {
                 for (final Entity entity : list) {
                     if (entity instanceof EntityDragonBase dragon) {
-                        if (!dragon.isTame() && !dragon.isModelDead() && !dragon.isOwnedBy(event.getEntity())) {
+                        if (!dragon.isTame() && !dragon.isModelDead() && !dragon.isOwnedBy(event.getPlayer())) {
                             dragon.setInSittingPose(false);
                             dragon.setOrderedToSit(false);
-                            dragon.setTarget(event.getEntity());
+                            dragon.setTarget(event.getPlayer());
                         }
                     }
                 }
             }
         }
-        if (event.getLevel().getBlockState(event.getPos()).getBlock() instanceof WallBlock) {
-            ItemChain.attachToFence(event.getEntity(), event.getLevel(), event.getPos());
+        if (event.getWorld().getBlockState(event.getPos()).getBlock() instanceof WallBlock) {
+            ItemChain.attachToFence(event.getPlayer(), event.getWorld(), event.getPos());
         }
     }
 
@@ -539,7 +553,7 @@ public class ServerEvents {
     public void onBreakBlock(BlockEvent.BreakEvent event) {
         if (event.getPlayer() != null && (event.getState().getBlock() instanceof AbstractChestBlock || event.getState().getBlock() == IafBlockRegistry.GOLD_PILE.get() || event.getState().getBlock() == IafBlockRegistry.SILVER_PILE.get() || event.getState().getBlock() == IafBlockRegistry.COPPER_PILE.get())) {
             final float dist = IafConfig.dragonGoldSearchLength;
-            List<Entity> list = event.getLevel().getEntities(event.getPlayer(), event.getPlayer().getBoundingBox().inflate(dist, dist, dist));
+            List<Entity> list = event.getWorld().getEntities(event.getPlayer(), event.getPlayer().getBoundingBox().inflate(dist, dist, dist));
             if (list.isEmpty()) return;
 
             for (Entity entity : list) {
@@ -554,6 +568,44 @@ public class ServerEvents {
         }
     }
 
+    //@SubscribeEvent // FIXME :: Unused
+    public static void onChestGenerated(LootTableLoadEvent event) {
+        final ResourceLocation eventName = event.getName();
+        final boolean condition1 = eventName.equals(BuiltInLootTables.SIMPLE_DUNGEON)
+            || eventName.equals(BuiltInLootTables.ABANDONED_MINESHAFT)
+            || eventName.equals(BuiltInLootTables.DESERT_PYRAMID)
+            || eventName.equals(BuiltInLootTables.JUNGLE_TEMPLE)
+            || eventName.equals(BuiltInLootTables.STRONGHOLD_CORRIDOR)
+            || eventName.equals(BuiltInLootTables.STRONGHOLD_CROSSING);
+
+        if (condition1 || eventName.equals(BuiltInLootTables.VILLAGE_CARTOGRAPHER)) {
+            LootPoolEntryContainer.Builder item = LootItem.lootTableItem(IafItemRegistry.MANUSCRIPT.get()).setQuality(20).setWeight(5);
+            LootPool.Builder builder = new LootPool.Builder().name("iaf_manuscript").add(item).when(LootItemRandomChanceCondition.randomChance(0.35f)).setRolls(UniformGenerator.between(1, 4)).setBonusRolls(UniformGenerator.between(0, 3));
+            event.getTable().addPool(builder.build());
+        }
+        if (condition1
+            || eventName.equals(BuiltInLootTables.IGLOO_CHEST)
+            || eventName.equals(BuiltInLootTables.WOODLAND_MANSION)
+            || eventName.equals(BuiltInLootTables.VILLAGE_TOOLSMITH)
+            || eventName.equals(BuiltInLootTables.VILLAGE_ARMORER)) {
+
+
+            LootPoolEntryContainer.Builder item = LootItem.lootTableItem(IafItemRegistry.SILVER_INGOT.get()).setQuality(15).setWeight(12);
+            LootPool.Builder builder = new LootPool.Builder().name("iaf_silver_ingot").add(item).when(LootItemRandomChanceCondition.randomChance(0.5f)).setRolls(UniformGenerator.between(1, 3)).setBonusRolls(UniformGenerator.between(0, 3));
+            event.getTable().addPool(builder.build());
+
+        } else if ((event.getName().equals(WorldGenFireDragonCave.FIRE_DRAGON_CHEST)
+            || event.getName().equals(WorldGenFireDragonCave.FIRE_DRAGON_CHEST_MALE)
+            || event.getName().equals(WorldGenIceDragonCave.ICE_DRAGON_CHEST)
+            || event.getName().equals(WorldGenIceDragonCave.ICE_DRAGON_CHEST_MALE)
+            || event.getName().equals(WorldGenLightningDragonCave.LIGHTNING_DRAGON_CHEST)
+            || event.getName().equals(WorldGenLightningDragonCave.LIGHTNING_DRAGON_CHEST_MALE))) {
+            LootPoolEntryContainer.Builder item = LootItem.lootTableItem(IafItemRegistry.WEEZER_BLUE_ALBUM.get()).setQuality(100).setWeight(1);
+            LootPool.Builder builder = new LootPool.Builder().name("iaf_weezer").add(item).when(LootItemRandomChanceCondition.randomChance(0.01f)).setRolls(UniformGenerator.between(1, 1));
+            event.getTable().addPool(builder.build());
+        }
+    }
+
     @SubscribeEvent
     public void onPlayerLeaveEvent(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() != null && !event.getEntity().getPassengers().isEmpty()) {
@@ -564,7 +616,7 @@ public class ServerEvents {
     }
 
     @SubscribeEvent
-    public void onEntityJoinWorld(final EntityJoinLevelEvent event) {
+    public void onEntityJoinWorld(final EntityJoinWorldEvent event) {
         Entity entity = event.getEntity();
 
         if (entity instanceof Mob mob) {
@@ -581,6 +633,13 @@ public class ServerEvents {
             } catch (Exception e) {
                 IceAndFire.LOGGER.warn("Tried to add unique behaviors to vanilla mobs and encountered an error");
             }
+        }
+    }
+
+    @SubscribeEvent
+    public void onVillagerTrades(VillagerTradesEvent event) {
+        if (event.getType() == IafVillagerRegistry.SCRIBE.get()) {
+            IafVillagerRegistry.addScribeTrades(event.getTrades());
         }
     }
 

@@ -3,7 +3,8 @@ package com.github.alexthe666.iceandfire.misc;
 import com.github.alexthe666.iceandfire.IceAndFire;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import com.github.alexthe666.iceandfire.forge.registries.ForgeRegistries;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.event.RegistryEvent;
 
 import java.lang.reflect.Field;
 
@@ -269,15 +270,16 @@ public final class IafSoundRegistry {
         return new SoundEvent(soundID);
     }
 
-    public static void registerSoundEvents() {
+    @SubscribeEvent
+    public static void registerSoundEvents(final RegistryEvent.Register<SoundEvent> event) {
         try {
             for (Field f : IafSoundRegistry.class.getFields()) {
                 Object obj = f.get(null);
                 if (obj instanceof SoundEvent) {
-                    ForgeRegistries.SOUND_EVENTS.register(((SoundEvent) obj).getLocation(), (SoundEvent) obj);
+                    event.getRegistry().register(((SoundEvent) obj).setRegistryName(((SoundEvent) obj).getLocation()));
                 } else if (obj instanceof SoundEvent[]) {
                     for (SoundEvent soundEvent : (SoundEvent[]) obj) {
-                        ForgeRegistries.SOUND_EVENTS.register(soundEvent.getLocation(), soundEvent);
+                        event.getRegistry().register(soundEvent.setRegistryName(soundEvent.getLocation()));
                     }
                 }
             }

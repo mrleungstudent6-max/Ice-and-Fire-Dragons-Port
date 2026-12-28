@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraftforge.fml.loading.FMLPaths;
 import paulevs.edenring.EdenRing;
 
 import java.nio.file.Files;
@@ -19,7 +19,7 @@ public class EdenPathConfig {
 	private boolean changed;
 
 	public EdenPathConfig(String modID, String group) {
-		file = FabricLoader.getInstance().getConfigDir().resolve(modID).resolve(group + ".json");
+		file = FMLPaths.CONFIGDIR.get().resolve(modID).resolve(group + ".json");
 		if (Files.exists(file)) {
 			try {
 				JsonObject read = GSON.fromJson(Files.readString(file), JsonObject.class);

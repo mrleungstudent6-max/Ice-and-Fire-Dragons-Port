@@ -16,9 +16,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.Material;
+import net.minecraftforge.client.IBlockRenderProperties;
 import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 import java.util.Random;
 import java.util.function.Consumer;
 
@@ -72,6 +73,11 @@ public class BlockPixieHouse extends BaseEntityBlock {
         } else {
             return true;
         }
+    }
+
+    @Override
+    public void initializeClient(@NotNull Consumer<IBlockRenderProperties> consumer) {
+        super.initializeClient(consumer);
     }
 
     @Override
