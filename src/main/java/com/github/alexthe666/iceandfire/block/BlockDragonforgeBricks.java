@@ -94,4 +94,9 @@ public class BlockDragonforgeBricks extends BaseEntityBlock implements IDragonPr
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return new TileEntityDragonforgeBrick(pos, state);
     }
+
+    @Override
+    public @NotNull PushReaction getPistonPushReaction(@NotNull BlockState state) {
+        return PushReaction.BLOCK;
+    }
 }
