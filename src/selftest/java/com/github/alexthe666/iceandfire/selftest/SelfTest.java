@@ -247,6 +247,13 @@ public final class SelfTest implements ModInitializer {
         }
     }
 
+    /** Above a grass block */
+    private static BlockPos onGrass() {
+        BlockPos at = BASE.offset(5, 5, 5);
+        level.setBlock(at.below(), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        return at;
+    }
+
     private static <T extends Entity> T add(EntityType<T> type, double x, double z) {
         T entity = type.create(level);
         entity.moveTo(BASE.getX() + 0.5 + x, BASE.getY(), BASE.getZ() + 0.5 + z, 0, 0);
@@ -374,6 +381,31 @@ public final class SelfTest implements ModInitializer {
             }
             int drop = dropped(silk ? IafItemRegistry.STONE_STATUE.get() : Items.COBBLESTONE);
             check("statue broken by a pickaxe" + (silk ? " with Silk Touch" : ""), hits == 10 && (drop == 1), hits + " hits, dropped " + drops());
+        }
+        // more heads between two ticks while a new one breathes
+        var hydra = add(IafEntityRegistry.HYDRA.get(), -8, 8);
+        var food = add(EntityType.COW, 0, 8);
+        hydra.tick();
+        hydra.setHeadCount(9);
+        hydra.setTarget(food);
+        hydra.isBreathing[8] = true;
+        hydra.tickCount = 7;
+        String error = "";
+        try {
+            hydra.aiStep();
+        } catch (RuntimeException e) {
+            error = e.toString();
+        }
+        check("a hydra that got heads between two ticks breathes with them", error.isEmpty(), error);
+        hydra.discard();
+        food.discard();
+        level.getEntitiesOfClass(com.github.alexthe666.iceandfire.entity.EntityHydraBreath.class, new AABB(BASE).inflate(40)).forEach(Entity::discard);
+        // the config file taken for empty: the defaults are written, what is played stays
+        var emptied = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        com.github.alexthe666.iceandfire.config.ConfigHolder.SERVER_SPEC.correct(emptied);
+        check("content survives a reset of the config", paulevs.edenring.ModParts.CONTENT.equals(emptied.get("content")), String.valueOf((Object) emptied.get("content")));
+        if (paulevs.edenring.ModParts.EDEN_RING) {
+            check("a small balloon mushroom does not grow on grass", !paulevs.edenring.registries.EdenBlocks.BALLOON_MUSHROOM_SMALL.defaultBlockState().canSurvive(level, onGrass()), "");
         }
         // a hit on a part goes to the dragon
         var dragon = add(IafEntityRegistry.FIRE_DRAGON.get(), 6, 0);
