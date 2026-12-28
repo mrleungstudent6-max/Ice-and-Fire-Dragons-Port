@@ -7,6 +7,13 @@
   由 Rampart commit `16cffe031e553cfac2511c62103474d2e43d8be4` build，只改咗 build 版本號，改動喺 [rampart-26.4.1.patch](rampart-26.4.1.patch)。
 - 需要：Java 25；NeoForge 26.4.1.5-beta 或以上（NeoForge 26.4.1 暫時只有 beta），或者 Fabric Loader 0.20.1 + Fabric API 0.170.0+26.4.1。
 
+## 2.1.13-beta.19.3（2026-12-28）
+
+NeoForge：Eden Ring 傳送門嘅底座唔喺畫面入面時，光柱會消失；打開嘅 Eden Ring 箱蓋同大箱另一半都一樣。
+成因：NeoForge 預設只當呢啲畫面得一格咁大。修正：寫明實際大細（光柱 3 格高，箱 2 格高）。Fabric 冇呢個問題，所以冇新嘅 Fabric JAR。
+
+測試（NeoForge）：自動測試 114/114（`both`、`ice_and_fire`）；畫面檢查全過；連線、騎龍飛行 39/39；正式 server 同 client；舊版世界換新 JAR；對圖見到光柱同箱蓋。
+
 ## 2.1.13-beta.19.2（2026-12-27）
 
 放低 Eden Ring 嘅告示牌之後，冇即刻彈出打字畫面。
