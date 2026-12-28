@@ -10,6 +10,13 @@
 - JEI 係可選（用 11.81.0.1103 測試）；要 Fabric Loader 0.19.4 或以上
 - 設定檔同 Forge 版一樣：`config/iceandfire-common.toml`、`config/iceandfire-client.toml`，可以直接搬過嚟
 
+## 2.1.13-beta.19.4（2026-12-28）
+
+**`content` 自己變返 `ice_and_fire`**：設定檔畀人寫到一半嗰陣，負責設定嘅程式庫（Forge Config API Port）有機會當佢係空檔，將全部選項變返預設。
+`both` 變咗 `ice_and_fire`，下次開世界，Eden Ring 嘅嘢就會冇咗。修正：重設時保留今次開遊戲嘅選擇。其他選項仍然有機會變返預設（原版都係咁），有自訂設定請 backup。
+
+**九頭蛇**：用指令（例如 `/data`）突然加頭，而新嘅頭正在噴吐，伺服器會 crash。修正咗。
+
 ## 2.1.13-beta.19.3（2026-12-28）
 
 龍骨塊（dragon bone block）會被活塞推郁；原版係推唔郁。
