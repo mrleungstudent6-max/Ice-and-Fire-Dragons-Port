@@ -138,7 +138,9 @@ public class ServerConfig {
 
     public ServerConfig(final ForgeConfigSpec.Builder builder) {
         // read by ModParts before the game starts
-        builder.comment(paulevs.edenring.ModParts.configLines()).define("content", paulevs.edenring.ModParts.ICE_AND_FIRE_ONLY, paulevs.edenring.ModParts::isContent);
+        // The default is what this start read, not "ice_and_fire": the config library can read the file while it is being written,
+        // take it for empty and put the defaults back. The next start would then take the other mod out of the worlds.
+        builder.comment(paulevs.edenring.ModParts.configLines()).define("content", paulevs.edenring.ModParts.CONTENT, paulevs.edenring.ModParts::isContent);
         builder.push("Generation");
         builder.push("Dragon");
         this.generateDragonSkeletons = buildBoolean(builder, "Generate Dragon Skeletons", "all", true, "Whether to generate dragon skeletons or not");
