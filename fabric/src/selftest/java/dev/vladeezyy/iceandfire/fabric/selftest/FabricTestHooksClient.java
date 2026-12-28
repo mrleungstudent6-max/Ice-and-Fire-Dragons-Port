@@ -6,6 +6,7 @@ import com.github.alexthe666.iceandfire.selftest.NetTest;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import paulevs.edenring.selftest.EdenScene;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +15,7 @@ import java.util.List;
 public final class FabricTestHooksClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        EdenScene.register();
+        EdenScene.load();
         DevScene.OTHER_MODS = () -> {
             List<String> mods = new ArrayList<>();
             FabricLoader.getInstance().getAllMods().forEach(mod -> {
@@ -29,6 +30,7 @@ public final class FabricTestHooksClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             NetTest.Client.onClientTickPost();
             DevScene.onTick();
+            EdenScene.onTick();
         });
     }
 }

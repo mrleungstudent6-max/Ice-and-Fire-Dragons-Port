@@ -79,10 +79,13 @@ public final class IceAndFireNeoForge {
 
     public IceAndFireNeoForge(IEventBus modBus, ModContainer mod) {
         clientSpec = NeoForgeConfig.build(ConfigHolder.CLIENT_SPEC);
-        serverSpec = NeoForgeConfig.build(ConfigHolder.SERVER_SPEC);
+        serverSpec = NeoForgeConfig.buildWithContent(ConfigHolder.SERVER_SPEC);
         mod.registerConfig(ModConfig.Type.CLIENT, clientSpec);
         // 26.3 (FML 12): COMMON is LOCAL; the file keeps its 1.21.1 name
         mod.registerConfig(ModConfig.Type.LOCAL, serverSpec, "iceandfire-common.toml");
+        if (!paulevs.edenring.ModParts.ICE_AND_FIRE) {
+            return; // content = "eden_ring"
+        }
 
         IceAndFire.init();
         NeoForgePlatform.registerAll(modBus);
