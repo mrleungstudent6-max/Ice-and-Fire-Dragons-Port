@@ -374,6 +374,17 @@ public final class SelfTest implements ModInitializer {
             int drop = dropped(silk ? IafItemRegistry.STONE_STATUE.get() : Items.COBBLESTONE);
             check("statue broken by a pickaxe" + (silk ? " with Silk Touch" : ""), hits == 10 && (drop == 1), hits + " hits, dropped " + drops());
         }
+        // pistons, asked as the game does before it pushes: stone can be moved, these blocks not
+        var at = BASE.offset(3, 3, 3);
+        var moved = new ArrayList<String>();
+        for (var block : List.of(Blocks.STONE, IafBlockRegistry.DRAGON_BONE_BLOCK.get(), IafBlockRegistry.DRAGONFORGE_FIRE_BRICK.get(), IafBlockRegistry.DRAGONFORGE_FIRE_INPUT.get(), IafBlockRegistry.DRAGONFORGE_FIRE_CORE_DISABLED.get())) {
+            level.setBlock(at, block.defaultBlockState(), 2);
+            if (new net.minecraft.world.level.block.piston.PistonStructureResolver(level, at.west(), Direction.EAST, true).resolve()) {
+                moved.add(block.getDescriptionId());
+            }
+            level.setBlock(at, Blocks.AIR.defaultBlockState(), 2);
+        }
+        check("pistons move stone, not dragon bone or the dragonforge", moved.equals(List.of(Blocks.STONE.getDescriptionId())), moved);
         // a hit on a part goes to the dragon
         var dragon = add(IafEntityRegistry.FIRE_DRAGON.get(), 6, 0);
         dragon.setAgeInDays(75);
