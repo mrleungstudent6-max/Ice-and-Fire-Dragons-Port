@@ -42,6 +42,12 @@ public class BalloonMushroomSmallBlock extends FeatureSaplingBlock {
 		return blockState.is(EdenBlocks.EDEN_MYCELIUM);
 	}
 	
+	/** Forge asks the ground first and lets every plant stand on grass, dirt and farmland. */
+	@Override
+	public boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+		return mayPlaceOn(level.getBlockState(pos.below()), level, pos.below());
+	}
+	
 	@Override
 	public void advanceTree(ServerLevel level, BlockPos pos, BlockState blockState, RandomSource random) {
 		BlockPos start = getStart(level, pos);
