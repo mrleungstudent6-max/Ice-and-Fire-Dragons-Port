@@ -1367,8 +1367,17 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
         return this.level.isDay() || this.getCommand() == 2;
     }
 
+    /**
+     * isChained() of the original is true for a dragon WITHOUT a chain, so a wild dragon never counts as stuck: it does not
+     * dig (dragonDigWhenStuck) and is not moved out. With fixDragonChainCheck a chained dragon is not either, it would
+     * break off its chain.
+     */
+    public boolean skipsStuckHandling() {
+        return isTame() || IafConfig.fixDragonChainCheck || isChained();
+    }
+
     private boolean isStuck() {
-        boolean skip = isChained() || isTame();
+        boolean skip = skipsStuckHandling();
 
         if (skip) {
             return false;
@@ -1525,7 +1534,7 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
     }
 
     public boolean doesWantToLand() {
-        return this.flyTicks > 6000 || isGoingDown() || flyTicks > 40 && this.flyProgress == 0 || this.isChained() && flyTicks > 100;
+        return this.flyTicks > 6000 || isGoingDown() || flyTicks > 40 && this.flyProgress == 0 || flyTicks > 100 && this.isChained() != IafConfig.fixDragonChainCheck;
     }
 
     public abstract String getVariantName(int variant);
@@ -1698,8 +1707,69 @@ public abstract class EntityDragonBase extends TamableAnimal implements IForgeEn
         return Math.max(1.2F, 1.2F + (Math.min(this.getAgeInDays(), 125) - 25) * 1.8F / 100F);
     }
 
+    /** The breath that waits for its next pass over the blocks, see IafDragonDestructionManager */
+    public final IafDragonDestructionManager.PendingBreath pendingBreath = new IafDragonDestructionManager.PendingBreath();
+    private boolean resting;
+
+    /** Performance mode only, server side */
+    public boolean isResting() {
+        return this.resting;
+    }
+
+    /**
+     * Every tick the game asks each block in the body for its effect (fire, webs, portals...): hundreds of blocks for a
+     * dragon, nearly always air. True if all of them are air, read from the chunk sections at once: then there is nothing
+     * to ask. Any other block (or a chunk that is not loaded): false, the game checks as usual.
+     */
+    public boolean onlyAirAround() {
+        final net.minecraft.world.phys.AABB box = this.getBoundingBox();
+        final int minX = Mth.floor(box.minX), minY = Mth.floor(box.minY), minZ = Mth.floor(box.minZ);
+        final int maxX = Mth.floor(box.maxX), maxY = Mth.floor(box.maxY), maxZ = Mth.floor(box.maxZ);
+        for (int chunkX = minX >> 4; chunkX <= maxX >> 4; chunkX++) {
+            for (int chunkZ = minZ >> 4; chunkZ <= maxZ >> 4; chunkZ++) {
+                final net.minecraft.world.level.chunk.LevelChunk chunk = this.level.getChunkSource().getChunkNow(chunkX, chunkZ);
+                if (chunk == null) {
+                    return false;
+                }
+                for (int sectionY = minY >> 4; sectionY <= maxY >> 4; sectionY++) {
+                    final int index = chunk.getSectionIndexFromSectionY(sectionY);
+                    if (index < 0 || index >= chunk.getSectionsCount()) {
+                        continue;
+                    }
+                    final net.minecraft.world.level.chunk.LevelChunkSection section = chunk.getSection(index);
+                    if (section.hasOnlyAir()) {
+                        continue;
+                    }
+                    for (int y = Math.max(minY, sectionY << 4); y <= Math.min(maxY, (sectionY << 4) + 15); y++) {
+                        for (int z = Math.max(minZ, chunkZ << 4); z <= Math.min(maxZ, (chunkZ << 4) + 15); z++) {
+                            for (int x = Math.max(minX, chunkX << 4); x <= Math.min(maxX, (chunkX << 4) + 15); x++) {
+                                if (!section.getBlockState(x & 15, y & 15, z & 15).isAir()) {
+                                    return false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    @Override
+    protected void checkInsideBlocks() {
+        if (!IafConfig.farCreaturesRest || !this.onlyAirAround()) {
+            super.checkInsideBlocks();
+        }
+    }
+
     @Override
     public void tick() {
+        this.resting = IafConfig.farCreaturesRest && !this.isTame() && !this.isModelDead() && !this.isFlying() && !this.isHovering()
+            && com.github.alexthe666.iceandfire.entity.util.FarRest.rests(this);
+        if (this.resting) {
+            this.logic.growAndHunger();
+            return;
+        }
         super.tick();
         refreshDimensions();
         updateParts();
