@@ -132,6 +132,9 @@ public abstract class EntityMutlipartPart extends Entity implements IForgeEntity
         wasTouchingWater = false;
         if (this.tickCount > 10) {
             Entity parent = getParent();
+            if (parent instanceof EntityDragonBase dragon && dragon.isResting() && !parent.isRemoved()) {
+                return;
+            }
             refreshDimensions();
             if (parent != null && !level.isClientSide) {
                 float renderYawOffset = parent.getYRot();

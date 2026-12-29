@@ -21,6 +21,9 @@ public class MiscData {
 
     // Transient data
     public @Nullable List<LivingEntity> targetedByScepter;
+    /** The mobs a claim or PvP off kept from the scepter, asked again once a second (not saved) */
+    public final java.util.Set<Integer> scepterRefused = new java.util.HashSet<>();
+    public long scepterRefusedAt;
     private @Nullable List<Integer> targetedByScepterIds;
 
     private boolean isInitialized;
