@@ -142,6 +142,22 @@ public class IafConfig {
     public static int villagerHouseWeight = 5;
     public static boolean allowAttributeOverriding = true;
 
+    /** Off: every setting counts as written. On: see {@link #applyPerformanceMode} */
+    public static boolean performanceMode = false;
+
+    // What a player can choose instead of the original: the defaults are the original behaviour
+    public static boolean chainsBindPlayers = true;
+    public static boolean chainsBindOthersPets = true;
+    public static boolean gorgonHeadRespectsProtection = false;
+    public static boolean gorgonHeadBlockedByBlocks = false;
+    public static boolean cockatriceScepterRespectsProtection = false;
+    public static boolean limitWildDragonSearchHeight = false;
+    public static boolean fixDragonChainCheck = false;
+    public static boolean dragonForgeIgnoresWildDragons = false;
+    public static int dragonBreathBlockInterval = 1;
+    public static int animalFearCheckInterval = 1;
+    public static int myrmexForagePause = 0;
+
     public static void bakeClient(final ModConfig config) {
         try {
             customMainMenu = ConfigHolder.CLIENT.customMainMenu.get();
@@ -151,6 +167,23 @@ public class IafConfig {
             IceAndFire.LOGGER.warn("An exception was caused trying to load the client config for Ice and Fire.");
             e.printStackTrace();
         }
+    }
+
+    /** Set by the performance mode only, see {@link com.github.alexthe666.iceandfire.entity.util.FarRest} */
+    public static boolean farCreaturesRest = false;
+
+    /**
+     * One switch for the settings that only decide how much work the server does: at least as light as the values below,
+     * a lighter value of the config stays. What players and mobs may do (chains, gorgon head, forge) is not touched.
+     */
+    private static void applyPerformanceMode() {
+        dragonBreathBlockInterval = Math.max(dragonBreathBlockInterval, 5);
+        animalFearCheckInterval = Math.max(animalFearCheckInterval, 20);
+        myrmexForagePause = Math.max(myrmexForagePause, 100);
+        limitWildDragonSearchHeight = true;
+        farCreaturesRest = true;
+        IceAndFire.LOGGER.info("Ice and Fire performance mode is on: breath changes blocks every {} ticks, animals look for danger every {} ticks, myrmex workers pause {} ticks without food, wild dragons search 32 blocks up and down, wild dragons and myrmex with nothing to do rest while no player is near.",
+            dragonBreathBlockInterval, animalFearCheckInterval, myrmexForagePause);
     }
 
     public static void bakeServer(final ModConfig config) {
@@ -285,6 +318,22 @@ public class IafConfig {
             villagerHouseWeight = ConfigHolder.SERVER.villagerHouseWeight.get();
             allowAttributeOverriding = ConfigHolder.SERVER.allowAttributeOverriding.get();
             pathfindingDebug = ConfigHolder.SERVER.pathfindingDebug.get();
+            chainsBindPlayers = ConfigHolder.SERVER.chainsBindPlayers.get();
+            chainsBindOthersPets = ConfigHolder.SERVER.chainsBindOthersPets.get();
+            gorgonHeadRespectsProtection = ConfigHolder.SERVER.gorgonHeadRespectsProtection.get();
+            gorgonHeadBlockedByBlocks = ConfigHolder.SERVER.gorgonHeadBlockedByBlocks.get();
+            cockatriceScepterRespectsProtection = ConfigHolder.SERVER.cockatriceScepterRespectsProtection.get();
+            limitWildDragonSearchHeight = ConfigHolder.SERVER.limitWildDragonSearchHeight.get();
+            fixDragonChainCheck = ConfigHolder.SERVER.fixDragonChainCheck.get();
+            dragonForgeIgnoresWildDragons = ConfigHolder.SERVER.dragonForgeIgnoresWildDragons.get();
+            dragonBreathBlockInterval = ConfigHolder.SERVER.dragonBreathBlockInterval.get();
+            animalFearCheckInterval = ConfigHolder.SERVER.animalFearCheckInterval.get();
+            myrmexForagePause = ConfigHolder.SERVER.myrmexForagePause.get();
+            performanceMode = ConfigHolder.SERVER.performanceMode.get();
+            farCreaturesRest = false;
+            if (performanceMode) {
+                applyPerformanceMode();
+            }
         } catch (Exception e) {
             IceAndFire.LOGGER.warn("An exception was caused trying to load the common config for Ice and Fire.");
             e.printStackTrace();

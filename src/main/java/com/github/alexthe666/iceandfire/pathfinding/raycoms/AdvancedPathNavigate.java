@@ -336,7 +336,7 @@ public class AdvancedPathNavigate extends AbstractAdvancedPathNavigate {
             if (((TamableAnimal) this.mob).isTame())
                 return;
             if (this.mob instanceof EntityDragonBase) {
-                if (((EntityDragonBase) this.mob).isChained())
+                if (((EntityDragonBase) this.mob).skipsStuckHandling())
                     return;
                 if (((EntityDragonBase) this.mob).isInSittingPose())
                     return;
