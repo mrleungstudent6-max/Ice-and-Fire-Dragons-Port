@@ -7,6 +7,11 @@
   由 Rampart commit `dbe6c6a74f16d99c3a71cd44cb958984efda31f5` 改到 1.21.4，改動喺 [rampart-1.21.4.patch](rampart-1.21.4.patch)。
 - 需要：Java 21；Fabric Loader 0.19.5 + Fabric API 0.119.4+1.21.4。**只限 Fabric**：NeoForge 嘅 source 仲喺度，但呢個版本冇編譯、冇測試。
 
+## 2.1.13-beta.20（2026-12-29）
+
+**內建 64x 材質**：資源包畫面多咗「Ice and Fire 64x」同「Eden Ring 64x」，喺 JAR 入面，唔使另外下載。預設熄咗，畫面同以前一樣；`content` 冇開嘅 mod 唔會出現佢嗰個。
+圖片同獨立 64x 材質包 1.0.1 一樣（無損再壓縮），喺 `eden/src/main/resources/resourcepacks/*_64x`，授權見每個資料夾嘅 `CREDITS.txt`。遊戲內容冇改。
+
 ## 2.1.13-beta.19.4（2026-12-29）
 
 **brain tree 帶電方塊射出嘅閃電**：材質路徑寫錯咗（1.21.2 至 1.21.11 都係），變咗紫黑色「缺材質」。修正咗。淨係外觀，其他內容同 beta.19.2 一樣。
