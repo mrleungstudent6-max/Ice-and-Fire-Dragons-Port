@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import paulevs.edenring.entities.LightningRayEntity;
 
 public class LightningRayRenderer extends EntityRenderer<LightningRayEntity, LightningRayRenderer.State> {
-	private static final RenderType BEAM = RenderType.entityTranslucent(ResourceLocation.withDefaultNamespace("textures/entity/guardian/guardian_beam.png"));
+	private static final RenderType BEAM = RenderType.entityTranslucent(ResourceLocation.withDefaultNamespace("textures/entity/guardian_beam.png"));
 	private static final Vec3 SIDE = new Vec3(1, 0, 0);
 	private static final Vec3 UP = new Vec3(0, 1, 0);
 
