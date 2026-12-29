@@ -74,6 +74,9 @@ public final class EdenRingForge {
 	private static void addPacks(AddPackFindersEvent event) {
 		if (ModParts.ICE_AND_FIRE && event.getPackType() == PackType.SERVER_DATA) add(event, "ice_and_fire", "Ice and Fire");
 		if (ModParts.EDEN_RING) add(event, "eden_ring", "Eden Ring");
+		if (event.getPackType() != PackType.CLIENT_RESOURCES) return;
+		if (ModParts.ICE_AND_FIRE) add64x(event, "ice_and_fire_64x", "Ice and Fire 64x");
+		if (ModParts.EDEN_RING) add64x(event, "eden_ring_64x", "Eden Ring 64x");
 	}
 
 	private static void add(AddPackFindersEvent event, String name, String title) {
@@ -83,6 +86,14 @@ public final class EdenRingForge {
 		event.addRepositorySource((packs, factory) -> packs.accept(Pack.create("iceandfire/" + name, true, () -> new PathResourcePack(title, path),
 			(id, component, required, resources, metadata, defaultPosition, source, hidden) -> factory.create(id, new TextComponent(title), required, resources, metadata, defaultPosition, source, hidden),
 			position, PackSource.BUILT_IN)));
+	}
+
+	/** 64x textures: off until the player switches them on in the resource pack screen */
+	private static void add64x(AddPackFindersEvent event, String name, String title) {
+		var path = ModList.get().getModFileById("iceandfire").getFile().findResource("resourcepacks/" + name);
+		event.addRepositorySource((packs, factory) -> packs.accept(Pack.create("iceandfire/" + name, false, () -> new PathResourcePack(title, path),
+			(id, component, required, resources, metadata, defaultPosition, source, hidden) -> factory.create(id, new TextComponent(title), required, resources, metadata, defaultPosition, source, hidden),
+			Pack.Position.TOP, PackSource.BUILT_IN)));
 	}
 
 	/** Axe on logs, shovel and hoe on the grass of the Eden Ring */
