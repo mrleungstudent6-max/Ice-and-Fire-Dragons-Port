@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "64x textures 高清材質",
+    "pack_format": 42,
+    "supported_formats": [
+      42,
+      57
+    ]
+  }
+}
