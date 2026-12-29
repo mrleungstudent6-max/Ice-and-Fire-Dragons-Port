@@ -12,6 +12,11 @@
 - 用新版 JEI（15.75.0.244）要另外裝 MezzConfig，而且 server 都要裝，否則入唔到服（JEI 自己嘅要求）
 - 設定檔同原版一樣：`config/iceandfire-common.toml`、`config/iceandfire-client.toml`
 
+## 2.1.13-beta.20（2026-12-29）
+
+**內建 64x 材質**：資源包畫面多咗「Ice and Fire 64x」同「Eden Ring 64x」，喺 JAR 入面，唔使另外下載。預設熄咗，畫面同以前一樣；`content` 冇開嘅 mod 唔會出現佢嗰個。
+圖片同獨立 64x 材質包 1.0.1 一樣（無損再壓縮），喺 `eden/src/main/resources/resourcepacks/*_64x`，授權見每個資料夾嘅 `CREDITS.txt`。遊戲內容冇改。
+
 ## 2.1.13-beta.19.3（2026-12-28）
 
 第一個 Forge 1.20.1 二合一版本。內容同同一版本號嘅其他版本一樣。
