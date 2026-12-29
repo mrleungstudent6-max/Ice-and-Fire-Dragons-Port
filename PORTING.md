@@ -10,6 +10,39 @@
 - JEI 係可選（用 11.1.1.239 測試）
 - 設定檔同 Forge 版一樣：`config/iceandfire-common.toml`、`config/iceandfire-client.toml`，可以直接搬過嚟
 
+## 2.1.13-beta.21（2026-12-29）
+
+加咗「效能模式」同「可以揀嘅行為」，同 1.20.5 或以上版本一樣。**預設全部熄咗，即係原版行為**；舊 config 會自動加返呢啲選項。多人遊戲以 server 嗰份為準。
+
+### 效能模式
+
+`config/iceandfire-common.toml` 嘅 `["Performance"]` → `Performance Mode = true`（預設 `false`）。開咗會：
+
+- **冇事做嘅野生龍同成年 Myrmex（蟻后除外）喺 64 格內冇玩家時休息**：每 79 tick 只醒 20 tick。要企定或者瞓緊、冇目標、冇受傷、冇騎乘先會休息；玩家行近、受傷就會即刻醒。龍嘅年齡同飢餓照常計。代價：遠處嘅龍最多遲 3 秒先會對周圍有反應。馴服咗嘅龍唔受影響。
+- `Dragon Breath Block Interval` 最少 5、`Animal Fear Check Interval` 最少 20、`Myrmex Forage Pause` 最少 100、`Limit Wild Dragon Search Height` 開。
+- 龍身邊全部係空氣時，唔再逐格問方塊有冇效果；有任何方塊就照遊戲原本做法。
+- 鎖鏈、Gorgon head、權杖、dragon forge 嘅規則唔會變。
+
+呢個版本冇量度過慳幾多毫秒；1.20.6 量度過，數字喺嗰個 branch 嘅 PORTING.md。
+
+### 可以喺 config 揀嘅行為（預設係原版）
+
+`config/iceandfire-common.toml` 嘅 `["Original Behaviour"]`：
+
+| 選項 | 預設（原版） | 改成 | 效果 |
+|---|---|---|---|
+| `Chains Bind Players` | `true` | `false` | 鎖鏈唔可以鎖玩家 |
+| `Chains Bind Other Players Pets` | `true` | `false` | 鎖鏈唔可以鎖其他人嘅寵物 |
+| `Gorgon Head Respects Protection` | `false` | `true` | Gorgon head 放過其他人嘅寵物，遵守 PvP / 領地 |
+| `Gorgon Head Blocked By Blocks` | `false` | `true` | Gorgon head 會被方塊擋住 |
+| `Cockatrice Scepter Respects Protection` | `false` | `true` | 權杖放過其他人嘅寵物，遵守 PvP / 領地 |
+| `Limit Wild Dragon Search Height` | `false` | `true` | 野生龍只搵上下 32 格內嘅生物（較慳效能） |
+| `Fix Dragon Chain Check` | `false` | `true` | 修正原版反轉咗嘅「被鎖住」判斷（飛行時間、卡住處理） |
+| `Dragon Forge Ignores Wild Dragons` | `false` | `true` | 只有已馴服或者被鎖住嘅龍會被 dragon forge 吸引 |
+| `Dragon Breath Block Interval` | `1` | `5` | 龍息每幾多 tick 改變方塊（較慳效能） |
+| `Animal Fear Check Interval` | `1` | `20` | 動物／村民每幾多 tick 檢查可怕生物（較慳效能） |
+| `Myrmex Forage Pause` | `0` | `100` | Myrmex 搵唔到食物後暫停幾多 tick（較慳效能） |
+
 ## 2.1.13-beta.20（2026-12-29）
 
 **內建 64x 材質**：資源包畫面多咗「Ice and Fire 64x」同「Eden Ring 64x」，喺 JAR 入面，唔使另外下載。預設熄咗，畫面同以前一樣；`content` 冇開嘅 mod 唔會出現佢嗰個。
