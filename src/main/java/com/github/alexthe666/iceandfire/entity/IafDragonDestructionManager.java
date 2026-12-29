@@ -49,7 +49,12 @@ public class IafDragonDestructionManager {
         double damageRadius = 3.5;
         boolean canBreakBlocks = ForgeEventFactory.getMobGriefingEvent(level, dragon);
 
-        if (dragon.getDragonStage() <= 3) {
+        if (IafConfig.dragonBreathBlockInterval > 1) {
+            final int radius = blockRadius(dragon);
+            heatForgeInputs(level, center, radius);
+            queueBreath(level, center, dragon);
+            damageRadius = radius == 1 ? 3.5 : 2.5F + ((float) (radius * 3) * 0.333F + 0.5F) * 1.2F;
+        } else if (dragon.getDragonStage() <= 3) {
             BlockPos.betweenClosedStream(center.offset(-1, -1, -1), center.offset(1, 1, 1)).forEach(position -> {
                 if (level.getBlockEntity(position) instanceof TileEntityDragonforgeInput forge) {
                     forge.onHitWithFlame();
@@ -103,6 +108,80 @@ public class IafDragonDestructionManager {
                 applyDragonEffect(target, dragon, statusDuration);
             }
         });
+    }
+
+    private static int blockRadius(final EntityDragonBase dragon) {
+        return dragon.getDragonStage() <= 3 ? 1 : dragon.getDragonStage() == 4 ? 2 : 3;
+    }
+
+    /** The breath of one dragon that waits for its next pass over the blocks (config: dragonBreathBlockInterval above 1) */
+    public static final class PendingBreath {
+        private static final int MAX_SPOTS = 12;
+        private final java.util.Map<BlockPos, Integer> spots = new java.util.LinkedHashMap<>();
+        private long nextPass = Long.MIN_VALUE;
+        private long lastHit;
+    }
+
+    /** Counts a hit; once per interval the blocks are attacked with the chances of all hits since the last time. */
+    private static void queueBreath(final Level level, final BlockPos center, final EntityDragonBase dragon) {
+        final PendingBreath pending = dragon.pendingBreath;
+        final long now = level.getGameTime();
+        final int interval = IafConfig.dragonBreathBlockInterval;
+        if (now - pending.lastHit > interval || now < pending.lastHit) {
+            pending.spots.clear(); // left over from another breath, maybe far away
+        }
+        pending.lastHit = now;
+        pending.spots.merge(center.immutable(), 1, Integer::sum);
+        final boolean due = now >= pending.nextPass || pending.nextPass - now > interval;
+        if (!due && pending.spots.size() < PendingBreath.MAX_SPOTS) {
+            return;
+        }
+        if (due) {
+            pending.nextPass = now + interval;
+        }
+        if (ForgeEventFactory.getMobGriefingEvent(level, dragon) && DragonUtils.canGrief(dragon)) {
+            pending.spots.forEach((spot, hits) -> attackBreathBlocks(level, spot, dragon, hits));
+        }
+        pending.spots.clear();
+    }
+
+    /** A block is attacked if any of the hits would, and gets its fire or ice spikes if any of those would place them. */
+    private static void attackBreathBlocks(final Level level, final BlockPos center, final EntityDragonBase dragon, final int hits) {
+        final int radius = blockRadius(dragon);
+        final float f = (float) (radius * 3) * 0.333F + 0.5F;
+        final float ff = f * f;
+        final float placeChance = dragon.dragonType == DragonType.FIRE ? 0.5F : dragon.dragonType == DragonType.ICE ? 1F / 9F : 0;
+        for (BlockPos position : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
+            // the chances of destroyAreaBreath: even in the cube of a young dragon, falling to the edge of the sphere of an old one
+            final float chance = radius == 1 ? 0.5F : 1F - (float) center.distSqr(position) / ff;
+            if (chance <= 0) {
+                continue;
+            }
+            final double missAll = Math.pow(1 - chance, hits);
+            if (dragon.getRandom().nextFloat() >= 1 - missAll) {
+                continue;
+            }
+            attackBlock(level, dragon, position.immutable(), level.getBlockState(position), (float) ((1 - Math.pow(1 - chance * placeChance, hits)) / (1 - missAll)));
+        }
+    }
+
+    /** The forge inputs in the cube, from the block entities of the chunks instead of a look at every block */
+    private static void heatForgeInputs(final Level level, final BlockPos center, final int radius) {
+        for (int chunkX = center.getX() - radius >> 4; chunkX <= center.getX() + radius >> 4; chunkX++) {
+            for (int chunkZ = center.getZ() - radius >> 4; chunkZ <= center.getZ() + radius >> 4; chunkZ++) {
+                final net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+                if (chunk == null) {
+                    continue;
+                }
+                for (final net.minecraft.world.level.block.entity.BlockEntity blockEntity : new java.util.ArrayList<>(chunk.getBlockEntities().values())) {
+                    final BlockPos pos = blockEntity.getBlockPos();
+                    if (blockEntity instanceof TileEntityDragonforgeInput forge && !forge.isRemoved() && Math.abs(pos.getX() - center.getX()) <= radius
+                        && Math.abs(pos.getY() - center.getY()) <= radius && Math.abs(pos.getZ() - center.getZ()) <= radius) {
+                        forge.onHitWithFlame();
+                    }
+                }
+            }
+        }
     }
 
     public static void destroyAreaCharge(final Level level, final BlockPos center, final EntityDragonBase dragon) {
@@ -211,6 +290,11 @@ public class IafDragonDestructionManager {
     }
 
     private static void attackBlock(final Level level, final EntityDragonBase dragon, final BlockPos position, final BlockState state) {
+        attackBlock(level, dragon, position, state, -1);
+    }
+
+    /** @param placeChance of the fire or the ice spikes on top; below 0: the chance of a single hit */
+    private static void attackBlock(final Level level, final EntityDragonBase dragon, final BlockPos position, final BlockState state, final float placeChance) {
         if (state.getBlock() instanceof IDragonProof || !DragonUtils.canDragonBreak(state, dragon)) {
             return;
         }
@@ -236,10 +320,10 @@ public class IafDragonDestructionManager {
 
         if (dragon.dragonType == DragonType.FIRE) {
             elementalBlock = Blocks.FIRE;
-            doPlaceBlock = dragon.getRandom().nextBoolean();
+            doPlaceBlock = placeChance < 0 ? dragon.getRandom().nextBoolean() : dragon.getRandom().nextFloat() < placeChance;
         } else if (dragon.dragonType == DragonType.ICE) {
             elementalBlock = IafBlockRegistry.DRAGON_ICE_SPIKES.get();
-            doPlaceBlock = dragon.getRandom().nextInt(9) == 0;
+            doPlaceBlock = placeChance < 0 ? dragon.getRandom().nextInt(9) == 0 : dragon.getRandom().nextFloat() < placeChance;
         } else {
             return;
         }
