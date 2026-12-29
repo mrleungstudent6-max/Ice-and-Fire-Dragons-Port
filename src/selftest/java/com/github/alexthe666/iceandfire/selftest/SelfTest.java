@@ -185,6 +185,7 @@ public final class SelfTest implements ModInitializer {
                 step("riding", SelfTest::riding);
                 step("dragon forge", SelfTest::forge);
                 step("crafting", SelfTest::crafting);
+                step("options", () -> OptionsTest.run(level, player, BASE));
                 level.removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
                 step("spawn", SelfTest::spawnAll);
             }
