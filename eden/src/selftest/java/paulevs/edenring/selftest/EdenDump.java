@@ -1,8 +1,7 @@
-package dev.vladeezyy.iceandfire.fabric.selftest;
+package paulevs.edenring.selftest;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.BlockGetter;
@@ -28,6 +27,21 @@ final class EdenDump {
 		} catch (java.io.IOException e) {
 			throw new RuntimeException(e);
 		}
+	}
+
+	/** The chances to catch fire and to burn away, as the fire block of the game sees them (private there, and its names differ in a Fabric game) */
+	private static String fire(BlockState state) {
+		StringBuilder b = new StringBuilder();
+		try {
+			for (var method : net.minecraft.world.level.block.FireBlock.class.getDeclaredMethods()) {
+				if (method.getReturnType() != int.class || method.getParameterCount() != 1 || method.getParameterTypes()[0] != BlockState.class || java.lang.reflect.Modifier.isStatic(method.getModifiers())) continue;
+				method.setAccessible(true);
+				b.append(method.getName()).append(' ').append(method.invoke(net.minecraft.world.level.block.Blocks.FIRE, state)).append(' ');
+			}
+		} catch (ReflectiveOperationException e) {
+			return e.toString();
+		}
+		return java.util.Arrays.stream(b.toString().split("(?<=\\d) ")).sorted().collect(java.util.stream.Collectors.joining(", "));
 	}
 
 	private static double r(double d) {
@@ -80,8 +94,7 @@ final class EdenDump {
 			o.addProperty("resist", r(b.getExplosionResistance()));
 			o.addProperty("loot", b.getLootTable().map(k -> k.identifier().toString()).orElse("minecraft:empty"));
 			o.addProperty("default", key(b.defaultBlockState()));
-			var fire = FlammableBlockRegistry.getDefaultInstance().get(b);
-			o.addProperty("fire", fire == null ? "0/0" : fire.getIgniteOdds() + "/" + fire.getBurnOdds());
+			o.addProperty("fire", fire(b.defaultBlockState()));
 			JsonObject states = new JsonObject();
 			o.add("states", states);
 			for (BlockState s : b.getStateDefinition().getPossibleStates()) {

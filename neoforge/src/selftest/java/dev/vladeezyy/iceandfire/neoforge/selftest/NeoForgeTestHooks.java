@@ -78,6 +78,7 @@ public final class NeoForgeTestHooks {
     @EventBusSubscriber(modid = IceAndFire.MODID, value = Dist.CLIENT)
     public static final class Client {
         static {
+            paulevs.edenring.selftest.EdenScene.load();
             DevScene.OTHER_MODS = () -> {
                 List<String> mods = new ArrayList<>();
                 ModList.get().forEachModContainer((id, container) -> {
@@ -101,6 +102,7 @@ public final class NeoForgeTestHooks {
         public static void onClientTickPost(ClientTickEvent.Post event) {
             NetTest.Client.onClientTickPost();
             DevScene.onTick();
+            paulevs.edenring.selftest.EdenScene.onTick();
         }
     }
 }

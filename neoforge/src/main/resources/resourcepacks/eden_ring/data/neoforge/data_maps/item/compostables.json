@@ -1,0 +1,88 @@
+{
+  "values": {
+    "edenring:auritis_leaves": {
+      "chance": 0.3
+    },
+    "edenring:limphium_leaf": {
+      "chance": 0.3
+    },
+    "edenring:limphium_leaf_dryed": {
+      "chance": 0.3
+    },
+    "edenring:mossy_stone": {
+      "chance": 0.1
+    },
+    "edenring:auritis_sapling": {
+      "chance": 0.1
+    },
+    "edenring:balloon_mushroom_small": {
+      "chance": 0.1
+    },
+    "edenring:balloon_mushroom_hymenophore": {
+      "chance": 0.1
+    },
+    "edenring:pulse_tree_sapling": {
+      "chance": 0.1
+    },
+    "edenring:aquatus_sapling": {
+      "chance": 0.1
+    },
+    "edenring:eden_moss": {
+      "chance": 0.1
+    },
+    "edenring:parignum": {
+      "chance": 0.1
+    },
+    "edenring:mycotic_grass": {
+      "chance": 0.1
+    },
+    "edenring:golden_grass": {
+      "chance": 0.1
+    },
+    "edenring:copper_grass": {
+      "chance": 0.1
+    },
+    "edenring:iron_grass": {
+      "chance": 0.1
+    },
+    "edenring:gold_grass": {
+      "chance": 0.1
+    },
+    "edenring:tall_copper_grass": {
+      "chance": 0.1
+    },
+    "edenring:tall_iron_grass": {
+      "chance": 0.1
+    },
+    "edenring:tall_gold_grass": {
+      "chance": 0.1
+    },
+    "edenring:lonlix": {
+      "chance": 0.1
+    },
+    "edenring:violum": {
+      "chance": 0.1
+    },
+    "edenring:tall_balloon_mushroom": {
+      "chance": 0.1
+    },
+    "edenring:tall_mycotic_grass": {
+      "chance": 0.1
+    },
+    "edenring:limphium_sapling": {
+      "chance": 0.1
+    },
+    "edenring:alaespes": {
+      "chance": 0.1
+    },
+    "edenring:eden_vine": {
+      "chance": 0.1
+    },
+    "edenring:symbiotic_mold": {
+      "chance": 0.1
+    },
+    "edenring:symbiotic_mold_emissive": {
+      "chance": 0.1
+    }
+  }
+}

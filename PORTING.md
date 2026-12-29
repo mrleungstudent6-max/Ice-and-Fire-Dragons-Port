@@ -5,6 +5,12 @@
 - [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。由 Rampart commit `62255f6b973c2e6fb68ae37de136bc9a5a816359` build，未改動。
 - 需要：Java 25；NeoForge 26.1.2.121 或以上，或者 Fabric Loader 0.19.5 + Fabric API 0.155.3+26.1.2。
 
+## 2.1.13-beta.19.4（2026-12-29）
+
+**NeoForge 26.1.2 都係二合一**：一個 JAR 有齊 Ice and Fire 同 Eden Ring，用 `content` 揀，預設仍然係 `ice_and_fire`。之前嘅 NeoForge JAR 淨係有 Ice and Fire。
+
+**`content` 自己變返 `ice_and_fire`**（NeoForge）：設定檔畀人寫到一半嗰陣，負責設定嘅程式庫有機會當佢係空檔，將選項變返預設。重設時保留今次開遊戲嘅選擇。其他選項仍然有機會變返預設（原版都係咁）。
+
 ## 2.1.13-beta.19.2（2026-12-27）
 
 放低 Eden Ring 嘅告示牌之後，冇即刻彈出打字畫面。
@@ -19,7 +25,33 @@
 
 由舊版更新、而「Eden Ring」已經喺最頂嘅玩家，要自己將材質包移返上去一次。
 
-## 合併版：Ice and Fire ＋ Eden Ring（只限 Fabric）
+## NeoForge 合併版（2026-12-29）
+
+NeoForge 26.1.2 而家同 Fabric 一樣，一個 JAR 有齊 Ice and Fire 同 Eden Ring（NeoForge 26.1.2.121 或以上）。
+
+- `eden/src/main`：兩個 loader 共用。`eden/src/fabric`、`eden/src/neoforge`：每個 loader 自己嘅部份（`EdenPlatform`、`EdenClientPlatform`、`ConfigDir`、入口）。
+- Eden Ring 全部方塊喺 NeoForge 嘅 `RegisterEvent`（BLOCK）一次過登記；其他（顏色、模型層、剝皮、戰利品⋯⋯）用 NeoForge 事件。
+- 雲、閃電用 `SubmitCustomGeometryEvent`。
+- Ice and Fire 嘅資料同物品模型喺 `resourcepacks/ice_and_fire`，揀 `eden_ring` 時先可以熄到。
+- 兩個內置資源包放喺最底：玩家嘅材質包一定喺佢哋上面。
+
+| 測試 | 結果 |
+|---|---|
+| 自動測試：NeoForge `both`、`ice_and_fire`；Fabric `both`（共用源碼改咗，所以重跑） | 113/113、113/113；111/111 |
+| 全部 Eden Ring 方塊狀態嘅數值，同 Fabric 版對比 | 完全一樣 |
+| 物品資料同 tag、剝皮、導覽書戰利品、植物落腳位、配方、重力、點傳送門同傳送、vex 變 allay，同 Fabric 版對比 | 一樣；唯一分別：4 款圍欄喺 NeoForge 有 `c:fences`、`c:fences/wooden` tag |
+| Eden Ring 畫面（天空、雲、閃電、方塊、物品、傳送門光柱、箱蓋）；Ice and Fire 場景檢查 | 正常；54/54 |
+| 獨立 server ＋ client；騎龍飛行 | 正常；飛行 39/39 |
+| 正式 server 26.1.2.121 同 26.1.2.130：冇設定檔、三個 `content` 喺同一個世界切換 | 正常 |
+| 舊版（淨係 Ice and Fire）世界換新 JAR，再轉 `both` | 龍、方塊、箱內物品仲喺度 |
+| 正式 client 入正式 server（26.1.2.130）：有 JEI 29.47.0.111、冇 JEI 但開 64x 材質包 | 正常 |
+| 材質包次序：切換 `content` 重開 5 次 | 5 次都啱 |
+
+雲同閃電只會喺 128 格以外出現（原版設計），視距要大過 8。
+
+未測試：聲音、真顯示卡、幾個真人一齊玩、JEI 以外嘅 mod。
+
+## 合併版：Ice and Fire ＋ Eden Ring
 
 一個 JAR，三個玩法。`config/iceandfire-common.toml` 第一個選項：
 
