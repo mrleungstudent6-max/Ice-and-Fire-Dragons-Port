@@ -5,6 +5,11 @@
 - [Rampart](https://github.com/Vladeezyy/rampart) 1.1.0（LGPL-3.0，取代 Citadel）已經包入個 mod JAR（jar-in-jar），玩家唔使另外裝。由 Rampart commit `cecaf51053e48fb20c30fc3f896d3017abcc3924` build，未改動。
 - 需要：Java 25；NeoForge 26.2.0.93 或以上，或者 Fabric Loader 0.19.5 + Fabric API 0.161.0+26.2。
 
+## 2.1.13-beta.20（2026-12-29）
+
+**內建 64x 材質**：資源包畫面多咗「Ice and Fire 64x」同「Eden Ring 64x」，喺 JAR 入面，唔使另外下載。預設熄咗，畫面同以前一樣；`content` 冇開嘅 mod 唔會出現佢嗰個。
+圖片同獨立 64x 材質包 1.0.1 一樣（無損再壓縮），喺 `eden/src/main/resources/resourcepacks/*_64x`，授權見每個資料夾嘅 `CREDITS.txt`。遊戲內容冇改。
+
 ## 2.1.13-beta.19.4（2026-12-28）
 
 **`content` 自己變返 `ice_and_fire`**：設定檔畀人寫到一半嗰陣，負責設定嘅程式庫（NeoForge）有機會當佢係空檔，將全部選項變返預設。
