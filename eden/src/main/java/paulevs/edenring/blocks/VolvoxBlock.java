@@ -4,8 +4,6 @@ import paulevs.edenring.lib.P;
 import paulevs.edenring.lib.ColorUtil;
 import paulevs.edenring.lib.OpenSimplexNoise;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;

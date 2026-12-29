@@ -1,7 +1,6 @@
-package dev.vladeezyy.iceandfire.fabric.selftest;
+package paulevs.edenring.selftest;
 
 import com.mojang.logging.LogUtils;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
@@ -32,7 +31,7 @@ public final class EdenScene {
 
 	private EdenScene() {}
 
-	static void register() {
+	public static void load() {
 		String file = System.getProperty("iceandfire.edenscene");
 		if (file == null) return;
 		try {
@@ -40,10 +39,12 @@ public final class EdenScene {
 		} catch (java.io.IOException e) {
 			throw new RuntimeException(e);
 		}
-		ClientTickEvents.END_CLIENT_TICK.register(EdenScene::onTick);
 	}
 
-	private static void onTick(Minecraft mc) {
+	/** At the end of every client tick */
+	public static void onTick() {
+		if (script == null) return;
+		Minecraft mc = Minecraft.getInstance();
 		if (!opened) {
 			if (mc.screen instanceof AccessibilityOnboardingScreen) {
 				mc.options.onboardAccessibility = false;
@@ -69,6 +70,7 @@ public final class EdenScene {
 				switch (parts[1]) {
 					case "cmd" -> mc.player.connection.sendCommand(parts[2]);
 					case "shot" -> Screenshot.grab(mc.gameDirectory, "eden_" + parts[2] + ".png", mc.getMainRenderTarget(), 1, message -> {});
+					case "clouds" -> mc.options.cloudStatus().set(parts[2].equals("on") ? net.minecraft.client.CloudStatus.FANCY : net.minecraft.client.CloudStatus.OFF);
 					case "gui" -> mc.setScreen(parts[2].equals("book") ? new paulevs.edenring.gui.GuideBookScreen() : null);
 					case "hud" -> {
 						mc.options.hideGui = !parts[2].equals("on");
@@ -82,6 +84,18 @@ public final class EdenScene {
 						for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(center.offset(-2, -1, -2), center.offset(2, 1, 2))) LOG.info("[eden] {} {} {}", pos.subtract(center), mc.level.getBlockState(pos), server.getBlockState(pos));
 						LOG.info("[eden] result {}", mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, (net.minecraft.world.phys.BlockHitResult) mc.hitResult));
 					}
+					case "check" -> {
+						var player = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+						mc.getSingleplayerServer().submit(() -> {
+							try {
+								EdenCheck.write(player);
+								LOG.info("[eden] check written");
+							} catch (Throwable t) {
+								LOG.error("[eden] check failed", t);
+							}
+						});
+					}
+					case "where" -> LOG.info("[eden] {} at {}", mc.level.dimension().location(), mc.player.position());
 					case "page" -> {
 						var field = paulevs.edenring.gui.GuideBookScreen.class.getDeclaredField("pageIndex");
 						field.setAccessible(true);

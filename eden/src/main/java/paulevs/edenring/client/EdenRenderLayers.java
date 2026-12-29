@@ -1,9 +1,9 @@
 package paulevs.edenring.client;
 
-import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import paulevs.edenring.EdenRing;
+import paulevs.edenring.platform.EdenClientPlatform;
 import paulevs.edenring.registries.EdenBlocks;
 
 import java.util.List;
@@ -26,7 +26,7 @@ final class EdenRenderLayers {
 	private EdenRenderLayers() {}
 
 	static void init() {
-		for (String name : CUTOUT) BlockRenderLayerMap.putBlock(BuiltInRegistries.BLOCK.getValue(EdenRing.makeID(name)), ChunkSectionLayer.CUTOUT);
-		BlockRenderLayerMap.putBlock(EdenBlocks.VOLVOX_BLOCK, ChunkSectionLayer.TRANSLUCENT);
+		for (String name : CUTOUT) EdenClientPlatform.renderLayer(BuiltInRegistries.BLOCK.getValue(EdenRing.makeID(name)), ChunkSectionLayer.CUTOUT);
+		EdenClientPlatform.renderLayer(EdenBlocks.VOLVOX_BLOCK, ChunkSectionLayer.TRANSLUCENT);
 	}
 }

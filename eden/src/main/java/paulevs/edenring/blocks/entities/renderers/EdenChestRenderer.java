@@ -1,5 +1,7 @@
 package paulevs.edenring.blocks.entities.renderers;
 
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.ChestModel;
@@ -50,5 +52,11 @@ public class EdenChestRenderer implements BlockEntityRenderer<EdenChestBlockEnti
 		model.renderToBuffer(poseStack, Sheets.CHEST_MAPPER.apply(BuiltInRegistries.BLOCK.getKey(state.getBlock()).withSuffix(isLeft ? "_left" : isRight ? "_right" : "")).buffer(buffers, RenderType::entityCutout),
 			both.apply(new BrightnessCombiner<>()).applyAsInt(light), overlay);
 		poseStack.popPose();
+	}
+
+	/** The open lid and the other half are outside this block: NeoForge draws only what is in the view, one block by default (its method, not one of the game) */
+	public AABB getRenderBoundingBox(EdenChestBlockEntity entity) {
+		BlockPos pos = entity.getBlockPos();
+		return new AABB(pos.getX() - 1, pos.getY(), pos.getZ() - 1, pos.getX() + 2, pos.getY() + 2, pos.getZ() + 2);
 	}
 }

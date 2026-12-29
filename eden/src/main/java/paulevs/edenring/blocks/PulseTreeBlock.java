@@ -5,8 +5,6 @@ import paulevs.edenring.lib.MHelper;
 import net.minecraft.world.level.ScheduledTickAccess;
 
 import com.google.common.collect.Maps;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -43,7 +41,7 @@ public class PulseTreeBlock extends BaseBlockNotFull {
 	private static final Map<PulseTreeState, VoxelShape> SHAPES = Maps.newEnumMap(PulseTreeState.class);
 	
 	public PulseTreeBlock() {
-		super(P.copy(Blocks.MUSHROOM_STEM).mapColor(MapColor.COLOR_CYAN).noOcclusion().isSuffocating(Blocks::never).isViewBlocking((state, level, pos) -> false));
+		super(P.copy(Blocks.MUSHROOM_STEM).mapColor(MapColor.COLOR_CYAN).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
 		registerDefaultState(stateDefinition.any().setValue(PULSE_TREE, PulseTreeState.UP));
 	}
 	

@@ -49,6 +49,9 @@ import org.jetbrains.annotations.NotNull;
 @Mod(value = IceAndFire.MODID, dist = Dist.CLIENT)
 public final class IceAndFireNeoForgeClient {
     public IceAndFireNeoForgeClient(IEventBus modBus) {
+        if (!paulevs.edenring.ModParts.ICE_AND_FIRE) {
+            return; // content = "eden_ring"
+        }
         ClientEventIndex.register();
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {
             IafBus.post(new dev.vladeezyy.iceandfire.bus.FMLClientSetupEvent());
