@@ -123,10 +123,43 @@ public class ItemCockatriceScepter extends Item {
                     return;
                 }
 
-                EntityDataProvider.getCapability(player).ifPresent(data -> data.miscData.addScepterTarget(target));
+                Player caster = (Player) player;
+                EntityDataProvider.getCapability(player).ifPresent(data -> {
+                    // Config: other players' pets, PvP off and claims stop the beam
+                    if (!com.github.alexthe666.iceandfire.IafConfig.cockatriceScepterRespectsProtection || mayTarget(caster, target, data.miscData)) {
+                        data.miscData.addScepterTarget(target);
+                    }
+                });
             }
 
             attackTargets(player);
+        }
+    }
+
+    /** Asked once a target, a refusal again at most once a second: else a claim mod would repeat its message every tick */
+    private static boolean mayTarget(Player caster, LivingEntity target, com.github.alexthe666.iceandfire.entity.props.MiscData misc) {
+        if (misc.getTargetedByScepter().contains(target)) {
+            return true;
+        }
+        long now = caster.level.getGameTime();
+        if (now - misc.scepterRefusedAt >= 20 || now < misc.scepterRefusedAt) {
+            misc.scepterRefused.clear();
+            misc.scepterRefusedAt = now;
+        }
+        if (misc.scepterRefused.contains(target.getId())) {
+            return false;
+        }
+        if (com.github.alexthe666.iceandfire.entity.util.IafAttackRules.mayHarm(caster, target)) {
+            return true;
+        }
+        misc.scepterRefused.add(target.getId());
+        return false;
+    }
+
+    private static final class CasterWither extends net.minecraft.world.damagesource.EntityDamageSource {
+        private CasterWither(LivingEntity caster) {
+            super("wither", caster);
+            this.bypassArmor();
         }
     }
 
@@ -144,7 +177,8 @@ public class ItemCockatriceScepter extends Item {
 
                 if (caster.tickCount % 20 == 0) {
                     specialWeaponDmg++;
-                    target.hurt(DamageSource.WITHER, 2);
+                    // Config: with the caster as the attacker, so PvP off, kill credit and claim mods see it (the original names none)
+                    target.hurt(com.github.alexthe666.iceandfire.IafConfig.cockatriceScepterRespectsProtection ? new CasterWither(caster) : DamageSource.WITHER, 2);
                 }
 
                 drawParticleBeam(caster, target);

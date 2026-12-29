@@ -35,6 +35,9 @@ public class MyrmexAIForage extends Goal {
     private final int chance;
     private PathResult path;
     private int failedToFindPath = 0;
+    /** Config (myrmexForagePause, 0 as in the original): where and until when a search that found nothing counts */
+    private BlockPos emptyScanPos = null;
+    private long emptyScanUntil;
 
     public MyrmexAIForage(EntityMyrmexWorker myrmex, int chanceIn) {
         super();
@@ -184,6 +187,12 @@ public class MyrmexAIForage extends Goal {
 
     private List<BlockPos> getEdibleBlocks() {
         List<BlockPos> allBlocks = new ArrayList<>();
+        final int pause = IafConfig.myrmexForagePause;
+        final long now = this.myrmex.level.getGameTime();
+        // a worker that walked more than 4 blocks searches its new place at once
+        if (pause > 0 && this.emptyScanPos != null && now < this.emptyScanUntil && this.myrmex.blockPosition().distSqr(this.emptyScanPos) <= 16) {
+            return allBlocks;
+        }
         BlockPos.betweenClosedStream(this.myrmex.blockPosition().offset(-RADIUS, -RADIUS / 2, -RADIUS),
             this.myrmex.blockPosition().offset(RADIUS, RADIUS / 2, RADIUS)).map(BlockPos::immutable).forEach(pos -> {
             if (!MinecraftForge.EVENT_BUS
@@ -194,6 +203,9 @@ public class MyrmexAIForage extends Goal {
                 }
             }
         });
+        // up to twice as long, so the workers of a hive do not search in step
+        this.emptyScanPos = pause > 0 && allBlocks.isEmpty() ? this.myrmex.blockPosition().immutable() : null;
+        this.emptyScanUntil = now + pause + (pause > 0 ? this.myrmex.getRandom().nextInt(pause + 1) : 0);
         return allBlocks;
     }
 
