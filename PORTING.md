@@ -7,6 +7,11 @@
   由 Rampart commit `dbe6c6a74f16d99c3a71cd44cb958984efda31f5` 改到 1.21.6，改動喺 [rampart-1.21.6.patch](rampart-1.21.6.patch)。
 - 需要：Java 21；Fabric Loader 0.19.5 + Fabric API 0.128.2+1.21.6。**只限 Fabric**：NeoForge 嘅 source 仲喺度，但呢個版本冇編譯、冇測試。
 
+## 2.1.13-beta.20（2026-12-29）
+
+**內建 64x 材質**：資源包畫面多咗「Ice and Fire 64x」同「Eden Ring 64x」，喺 JAR 入面，唔使另外下載。預設熄咗，畫面同以前一樣；`content` 冇開嘅 mod 唔會出現佢嗰個。
+圖片同獨立 64x 材質包 1.0.1 一樣（無損再壓縮），喺 `eden/src/main/resources/resourcepacks/*_64x`，授權見每個資料夾嘅 `CREDITS.txt`。遊戲內容冇改。
+
 ## 2.1.13-beta.19.4（2026-12-29）
 
 **brain tree 帶電方塊射出嘅閃電**：材質路徑寫錯咗（1.21.2 至 1.21.11 都係），變咗紫黑色「缺材質」。修正咗。淨係外觀，其他內容同 beta.19.2 一樣。
@@ -102,7 +107,7 @@ Source 喺 `eden/`，以 Reforked（1.21.1）為準，再對返 1.20.1。
 | 獨立 server + 1 個 client 連線騎龍、騎 deathworm | 2/2 |
 | Rampart 自己嘅 self-test 同畫面測試 | 8/8、9/9 |
 
-**未測試**：聲音（測試機冇音效裝置）、真顯示卡、多個真人長時間遊玩、由 1.20.1／1.21.1 升級真實存檔、同其他 mod（Sodium、Iris 等）一齊用。JEI 冇出 1.21.6 版本，所以冇試。
+**未測試**：聲音（測試機冇音效裝置）、真顯示卡、多個真人長時間遊玩、由 1.20.1／1.21.1 升級真實存檔、同其他 mod（Sodium、Iris 等）一齊用。JEI 冇出 1.21.6 版本；用 1.21.7 嘅 JEI（23.1.0.8）試過，龍鍛爐配方頁正常。
 
 Build：將 `rampart-1.21.6.patch` 套用喺上面嗰個 Rampart commit，行 `./gradlew :common:publishToMavenLocal :fabric:publishToMavenLocal`，再喺呢度行 `./gradlew :fabric:build`（Gradle 用 Java 25 行，遊戲用 Java 21）。
 
