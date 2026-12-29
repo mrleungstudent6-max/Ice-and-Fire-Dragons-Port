@@ -67,6 +67,11 @@ public class ItemChain extends Item {
 
     @Override
     public @NotNull InteractionResult interactLivingEntity(@NotNull ItemStack stack, @NotNull Player playerIn, @NotNull LivingEntity target, @NotNull InteractionHand hand) {
+        // Config: players and other players' pets, both allowed in the original
+        if (target instanceof Player && !com.github.alexthe666.iceandfire.IafConfig.chainsBindPlayers
+            || !com.github.alexthe666.iceandfire.IafConfig.chainsBindOthersPets && com.github.alexthe666.iceandfire.entity.util.IafAttackRules.isForeignPet(target, playerIn)) {
+            return InteractionResult.PASS;
+        }
         EntityDataProvider.getCapability(target).ifPresent(targetData -> {
             if (targetData.chainData.isChainedTo(playerIn)) {
                 return;
