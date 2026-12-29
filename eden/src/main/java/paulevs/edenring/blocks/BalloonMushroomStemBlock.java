@@ -5,8 +5,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 
 import com.google.common.collect.Maps;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -35,7 +33,7 @@ public class BalloonMushroomStemBlock extends BaseBlockNotFull {
 	private static final Map<BalloonMushroomStemState, VoxelShape> SHAPES = Maps.newEnumMap(BalloonMushroomStemState.class);
 	
 	public BalloonMushroomStemBlock() {
-		super(P.copy(Blocks.MUSHROOM_STEM).noOcclusion().isSuffocating(Blocks::never).isViewBlocking((state, level, pos) -> false));
+		super(P.copy(Blocks.MUSHROOM_STEM).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
 		registerDefaultState(stateDefinition.any().setValue(BALLOON_MUSHROOM_STEM, BalloonMushroomStemState.UP));
 	}
 	

@@ -6,8 +6,6 @@ import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,10 +15,12 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import paulevs.edenring.EdenRing;
+import paulevs.edenring.client.LevelSubmits;
 import paulevs.edenring.client.environment.EdenFog;
 import paulevs.edenring.client.environment.animation.SpriteGrid;
 import paulevs.edenring.client.environment.weather.CloudAnimation;
 import paulevs.edenring.client.environment.weather.LightningAnimation;
+import paulevs.edenring.platform.EdenClientPlatform;
 import paulevs.edenring.registries.EdenBiomes;
 
 /** The clouds between the islands and the lightnings of the brainstorm biome */
@@ -60,24 +60,24 @@ public final class EdenSprites {
 	}
 
 	public static void init() {
-		WorldRenderEvents.END_EXTRACTION.register(context -> EdenFog.frustum = context.frustum());
-		WorldRenderEvents.BEFORE_ENTITIES.register(EdenSprites::submit);
+		EdenClientPlatform.frustum(frustum -> EdenFog.frustum = frustum);
+		EdenClientPlatform.levelSubmits(EdenSprites::submit);
 	}
 
-	private static void submit(WorldRenderContext context) {
+	private static void submit(LevelSubmits context) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		if (level == null || !level.dimension().equals(EdenRing.EDEN_RING_KEY)) return;
-		PoseStack poseStack = context.matrices();
-		CameraRenderState camera = context.worldState().cameraRenderState;
+		PoseStack poseStack = context.poseStack();
+		CameraRenderState camera = context.levelState().cameraRenderState;
 		boolean improved = Minecraft.useShaderTransparency();
 		float partialTicks = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		int distance = minecraft.options.getEffectiveRenderDistance() << 1 | 1;
 		if (minecraft.options.cloudStatus().get() != CloudStatus.OFF) {
 			CLOUD_GRID.update(level, camera, distance, partialTicks, true);
-			if (!CLOUD_GRID.isEmpty()) context.commandQueue().submitCustomGeometry(poseStack, CLOUDS.get(improved), CLOUD_GRID.geometry());
+			if (!CLOUD_GRID.isEmpty()) context.collector().submitCustomGeometry(poseStack, CLOUDS.get(improved), CLOUD_GRID.geometry());
 		}
 		LIGHTNING_GRID.update(level, camera, distance, partialTicks, false);
-		if (!LIGHTNING_GRID.isEmpty()) context.commandQueue().submitCustomGeometry(poseStack, LIGHTNING.get(improved), LIGHTNING_GRID.geometry());
+		if (!LIGHTNING_GRID.isEmpty()) context.collector().submitCustomGeometry(poseStack, LIGHTNING.get(improved), LIGHTNING_GRID.geometry());
 	}
 }

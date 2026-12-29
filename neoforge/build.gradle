@@ -5,8 +5,14 @@ plugins {
 
 // Tests (src/selftest here and the shared checks in common/src/selftest): dev runs only, never in the jar
 sourceSets {
+    main { // Eden Ring (eden/), the second mod of this jar
+        java.srcDir rootProject.file('eden/src/main/java')
+        java.srcDir rootProject.file('eden/src/neoforge/java')
+        resources.srcDir rootProject.file('eden/src/main/resources')
+    }
     selftest {
         java.srcDir rootProject.file('common/src/selftest/java')
+        java.srcDir rootProject.file('eden/src/selftest/java')
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
     }
@@ -50,6 +56,13 @@ neoForge {
         scene {
             client()
             systemProperty 'iceandfire.scene', 'true'
+        }
+        // EDEN_SCRIPT=/path/script ./gradlew :neoforge:runEdenScene
+        edenScene {
+            client()
+            gameDirectory = project.file('run-eden')
+            if (System.getenv('EDEN_SCRIPT')) systemProperty 'iceandfire.edenscene', System.getenv('EDEN_SCRIPT')
+            if (System.getenv('EDEN_DUMP')) systemProperty 'iceandfire.edendump', System.getenv('EDEN_DUMP')
         }
         // tools/nettest.sh: a dedicated server in run-netserver and a client that joins it and rides a dragon
         netserver {
@@ -133,3 +146,20 @@ neoForge.ideSyncTask generateModMetadata
 
 // the port: see every compile error at once
 tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '10000'] }
+
+base { archivesName = 'IceAndFire-EdenRing-neoforge' }
+
+processResources {
+    // a pack of the jar (EdenRingNeoForge), so that content = "eden_ring" plays without the data of Ice and Fire
+    filesMatching('data/**') { path = "resourcepacks/ice_and_fire/$path" }
+    // and without the item models of items that are not there
+    filesMatching('assets/iceandfire/items/**') { path = "resourcepacks/ice_and_fire/$path" }
+    // the common mixins, switched with it
+    filesMatching('iceandfire.mixins.json') {
+        filter { it.replace('"required": true,', '"required": true,\n  "plugin": "paulevs.edenring.mixin.PartsMixinPlugin",') }
+    }
+}
+
+jar {
+    from(rootProject.file('eden/LICENSE')) { rename { 'LICENSE_edenring' } }
+}

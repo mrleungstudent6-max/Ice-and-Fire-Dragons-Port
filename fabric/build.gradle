@@ -16,10 +16,12 @@ repositories {
 sourceSets {
     main { // Eden Ring (eden/), the second mod of this jar
         java.srcDir rootProject.file('eden/src/main/java')
+        java.srcDir rootProject.file('eden/src/fabric/java')
         resources.srcDir rootProject.file('eden/src/main/resources')
     }
     selftest {
         java.srcDir rootProject.file('common/src/selftest/java')
+        java.srcDir rootProject.file('eden/src/selftest/java')
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
@@ -139,7 +141,7 @@ processResources {
     filesMatching('data/**') { path = "resourcepacks/ice_and_fire/$path" }
     // and without the item models of items that are not there
     filesMatching('assets/iceandfire/items/**') { path = "resourcepacks/ice_and_fire/$path" }
-    // the common mixins, switched with it (NeoForge has no second mod: there the file stays as it is)
+    // the common mixins, switched with it (neoforge/build.gradle does the same)
     filesMatching('iceandfire.mixins.json') {
         filter { it.replace('"required": true,', '"required": true,\n  "plugin": "paulevs.edenring.mixin.PartsMixinPlugin",') }
     }

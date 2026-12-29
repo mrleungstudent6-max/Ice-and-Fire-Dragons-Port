@@ -1,8 +1,5 @@
 package paulevs.edenring;
 
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -24,7 +21,6 @@ import paulevs.edenring.registries.EdenItems;
 import paulevs.edenring.registries.EdenParticles;
 import paulevs.edenring.registries.EdenSounds;
 import paulevs.edenring.tab.EdenCreativeTabs;
-import paulevs.edenring.wood.WoodSet;
 import paulevs.edenring.world.EdenPortal;
 import paulevs.edenring.world.generator.EdenBiomeSource;
 import paulevs.edenring.world.generator.EdenTerrain;
@@ -32,7 +28,7 @@ import paulevs.edenring.world.generator.GeneratorOptions;
 
 import java.util.Set;
 
-public class EdenRing implements ModInitializer {
+public class EdenRing {
 	public static final String MOD_ID = "edenring";
 	public static final Logger LOGGER = LoggerFactory.getLogger("Eden Ring");
 	public static final ResourceKey<Level> EDEN_RING_KEY = ResourceKey.create(Registries.DIMENSION, makeID(MOD_ID));
@@ -42,11 +38,8 @@ public class EdenRing implements ModInitializer {
 		"chests/pillager_outpost", "chests/shipwreck_treasure", "chests/simple_dungeon"
 	);
 
-	@Override
-	public void onInitialize() {
-		if (!ModParts.EDEN_RING) return;
-		PartData.add("eden_ring", "Eden Ring");
-
+	/** Registers everything; only with the Eden Ring on */
+	public static void init() {
 		GeneratorOptions.init();
 		EdenSounds.init();
 		EdenBlocks.init();
@@ -62,14 +55,12 @@ public class EdenRing implements ModInitializer {
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, makeID("biome_source"), EdenBiomeSource.CODEC);
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, makeID("terrain"), EdenTerrain.CODEC);
 		EdenPortal.init();
-		UseBlockCallback.EVENT.register(WoodSet::strip);
+	}
 
-		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
-			Identifier id = key.identifier();
-			if (id.getNamespace().equals("minecraft") && GUIDE_BOOK_CHESTS.contains(id.getPath())) {
-				table.withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.4F)).add(LootItem.lootTableItem(EdenItems.GUIDE_BOOK)));
-			}
-		});
+	/** Guide books in chests of the game: a pool for this loot table, or null */
+	public static LootPool.Builder guideBooks(Identifier table) {
+		if (!table.getNamespace().equals("minecraft") || !GUIDE_BOOK_CHESTS.contains(table.getPath())) return null;
+		return LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.4F)).add(LootItem.lootTableItem(EdenItems.GUIDE_BOOK));
 	}
 
 	public static Identifier makeID(String path) {

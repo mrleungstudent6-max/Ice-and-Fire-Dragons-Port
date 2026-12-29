@@ -1,14 +1,9 @@
 package paulevs.edenring.registries;
 
-import net.fabricmc.fabric.api.registry.FlattenableBlockRegistry;
-import net.fabricmc.fabric.api.registry.FuelRegistryEvents;
-import net.fabricmc.fabric.api.registry.TillableBlockRegistry;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import com.google.common.collect.Maps;
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -18,6 +13,7 @@ import net.minecraft.world.level.material.MapColor;
 import paulevs.edenring.EdenRing;
 import paulevs.edenring.blocks.*;
 import paulevs.edenring.lib.BaseBlock;
+import paulevs.edenring.platform.EdenPlatform;
 import paulevs.edenring.lib.FeatureSaplingBlock;
 import paulevs.edenring.lib.P;
 import paulevs.edenring.wood.WoodSet;
@@ -133,26 +129,23 @@ public class EdenBlocks {
 	private static final TagKey<Item> NO_FUEL = TagKey.create(Registries.ITEM, EdenRing.makeID("no_fuel"));
 
 	public static void init() {
-		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
 		List<Block> flammable = new ArrayList<>(List.of(AURITIS_LEAVES, BALLOON_MUSHROOM_BLOCK, BALLOON_MUSHROOM_STEM, BALLOON_MUSHROOM_BRANCH,
 			PULSE_TREE, VOLVOX_BLOCK_DENSE, AQUATUS_BLOCK, PARIGNUM));
 		flammable.addAll(MYCOTIC_LANTERN_COLORED.values());
 		flammable.addAll(BALLOON_MUSHROOM_SPOROCARP_COLORED.values());
-		flammable.forEach(block -> fire.add(block, 5, 5));
-		FuelRegistryEvents.BUILD.register((builder, context) -> builder.add(AURITIS_SAPLING, 100));
+		flammable.forEach(block -> EdenPlatform.flammable(block, 5, 5));
+		EdenPlatform.fuel(AURITIS_SAPLING, 100);
 		// fuel by their tags, which the original does not have: they do not burn there
-		FuelRegistryEvents.EXCLUSIONS.register((builder, context) -> builder.remove(NO_FUEL));
-		for (Block block : List.of(EDEN_GRASS_BLOCK, EDEN_MYCELIUM)) {
-			FlattenableBlockRegistry.register(block, Blocks.DIRT_PATH.defaultBlockState());
-			TillableBlockRegistry.register(block, HoeItem::onlyIfAirAbove, Blocks.FARMLAND.defaultBlockState());
-		}
+		EdenPlatform.notFuel(NO_FUEL);
+		EdenPlatform.soil(EDEN_GRASS_BLOCK);
+		EdenPlatform.soil(EDEN_MYCELIUM);
 		for (WoodSet set : List.of(AURITIS_MATERIAL, BALLOON_MUSHROOM_MATERIAL, PULSE_TREE_MATERIAL, BRAIN_TREE_MATERIAL)) {
 			set.init();
-			BlockEntityType.BARREL.addSupportedBlock(set.getBlock("barrel"));
-			BlockEntityType.SIGN.addSupportedBlock(set.getBlock("sign"));
-			BlockEntityType.SIGN.addSupportedBlock(set.getBlock("wall_sign"));
-			BlockEntityType.HANGING_SIGN.addSupportedBlock(set.getBlock("hanging_sign"));
-			BlockEntityType.HANGING_SIGN.addSupportedBlock(set.getBlock("wall_hanging_sign"));
+			EdenPlatform.supports(BlockEntityType.BARREL, set.getBlock("barrel"));
+			EdenPlatform.supports(BlockEntityType.SIGN, set.getBlock("sign"));
+			EdenPlatform.supports(BlockEntityType.SIGN, set.getBlock("wall_sign"));
+			EdenPlatform.supports(BlockEntityType.HANGING_SIGN, set.getBlock("hanging_sign"));
+			EdenPlatform.supports(BlockEntityType.HANGING_SIGN, set.getBlock("wall_hanging_sign"));
 		}
 	}
 

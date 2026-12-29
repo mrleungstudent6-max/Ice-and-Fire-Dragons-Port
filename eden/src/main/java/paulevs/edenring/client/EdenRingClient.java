@@ -1,11 +1,8 @@
 package paulevs.edenring.client;
 
-import org.joml.Vector3f;
+import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import org.joml.Vector3f;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
@@ -16,23 +13,22 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import com.mojang.blaze3d.vertex.PoseStack;
-import paulevs.edenring.ModParts;
 import paulevs.edenring.client.environment.renderers.EdenSprites;
 import paulevs.edenring.gui.GuideBookScreen;
 import paulevs.edenring.items.BalloonMushroomBlockItem;
 import paulevs.edenring.items.GuideBookItem;
+import paulevs.edenring.platform.EdenClientPlatform;
 import paulevs.edenring.registries.EdenBlockEntitiesRenderers;
 import paulevs.edenring.registries.EdenBlocks;
 import paulevs.edenring.registries.EdenEntitiesRenderers;
 import paulevs.edenring.registries.EdenParticleFactories;
 
 
-public class EdenRingClient implements ClientModInitializer {
+public class EdenRingClient {
 	public static EdenClientConfig CLIENT_CONFIG;
 
-	@Override
-	public void onInitializeClient() {
-		if (!ModParts.EDEN_RING) return;
+	/** Only with the Eden Ring on */
+	public static void init() {
 		CLIENT_CONFIG = new EdenClientConfig();
 		EdenBlockEntitiesRenderers.init();
 		EdenEntitiesRenderers.init();
@@ -40,7 +36,7 @@ public class EdenRingClient implements ClientModInitializer {
 		EdenSprites.init();
 		EdenRenderLayers.init();
 		GuideBookItem.screenOpener = () -> Minecraft.getInstance().setScreen(new GuideBookScreen());
-		WorldRenderEvents.BEFORE_ENTITIES.register(EdenRingClient::submitBalloonOutline);
+		EdenClientPlatform.levelSubmits(EdenRingClient::submitBalloonOutline);
 		tint(EdenTints.GRASS,
 			EdenBlocks.EDEN_GRASS_BLOCK, EdenBlocks.PARIGNUM, EdenBlocks.GOLDEN_GRASS, EdenBlocks.COPPER_GRASS, EdenBlocks.IRON_GRASS, EdenBlocks.GOLD_GRASS,
 			EdenBlocks.TALL_COPPER_GRASS, EdenBlocks.TALL_IRON_GRASS, EdenBlocks.TALL_GOLD_GRASS, EdenBlocks.LONLIX, EdenBlocks.VIOLUM,
@@ -50,25 +46,25 @@ public class EdenRingClient implements ClientModInitializer {
 	}
 
 	/** The same colour for every tint index, as in the original */
-	private static void tint(net.minecraft.client.color.block.BlockColor source, Block... blocks) {
-		ColorProviderRegistry.BLOCK.register(source, blocks);
+	private static void tint(BlockColor source, Block... blocks) {
+		EdenClientPlatform.blockColor(source, blocks);
 	}
 
 	/** Shows where a balloon mushroom, which can be placed in the air, would go */
-	private static void submitBalloonOutline(WorldRenderContext context) {
+	private static void submitBalloonOutline(LevelSubmits context) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.level == null || minecraft.player == null || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.ENTITY) return;
 		if (!(minecraft.player.getMainHandItem().getItem() instanceof BalloonMushroomBlockItem)) return;
 		BlockPos pos = hit.getBlockPos();
 		if (!minecraft.level.getBlockState(pos).canBeReplaced()) return;
 		BlockState state = EdenBlocks.BALLOON_MUSHROOM_BLOCK.defaultBlockState();
-		Vec3 camera = context.worldState().cameraRenderState.pos;
-		PoseStack poseStack = context.matrices();
+		Vec3 camera = context.levelState().cameraRenderState.pos;
+		PoseStack poseStack = context.poseStack();
 		poseStack.pushPose();
 		poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
 		VoxelShape shape = state.getShape(minecraft.level, pos, CollisionContext.of(minecraft.player));
 		float width = minecraft.getWindow().getAppropriateLineWidth();
-		context.commandQueue().submitCustomGeometry(poseStack, RenderTypes.linesTranslucent(), (pose, lines) -> shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
+		context.collector().submitCustomGeometry(poseStack, RenderTypes.linesTranslucent(), (pose, lines) -> shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
 			Vector3f normal = new Vector3f((float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1)).normalize();
 			lines.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(0x80B3748E).setNormal(pose, normal).setLineWidth(width);
 			lines.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(0x80B3748E).setNormal(pose, normal).setLineWidth(width);
