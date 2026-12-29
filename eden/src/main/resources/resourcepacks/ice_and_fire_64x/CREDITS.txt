@@ -1,0 +1,3 @@
+Original textures of Ice and Fire: Alexthe666, TheBv and contributors (https://github.com/AlexModGuy/Ice_and_Fire), LGPL-3.0.
+Changed in December 2026: every picture is an enlarged and re-shaded version of the original picture of the same name, made by a
+script. The changed pictures stay under LGPL-3.0; the license text is in the jar. Not made or endorsed by the original authors.
